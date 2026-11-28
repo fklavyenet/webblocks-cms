@@ -202,6 +202,20 @@ Use `wb-border-0` on the `wb-pagination` navigation to remove its outer frame.
 Keep the individual controls and their visible keyboard focus styles. Use the
 simple paginator when the source offers a next page and no total.
 
+This applies to CMS screens and plugin administration screens. Include
+`webblocks-cms::admin.partials.pagination` explicitly with the list's `paginator`
+and, for compact controls, `compact => true`. The partial owns its card footer;
+do not wrap it in a second footer. Do not call bare `$paginator->links()` or use
+Laravel's default Tailwind/Bootstrap pagination templates in the admin panel.
+Do not patch those templates with local icon sizing or duplicate controls.
+
+Render the actual list with enough records to paginate. Verify the footer on
+first, middle and last pages: Previous/Next destinations and disabled states,
+current-page indication, range/total and preserved filters/sorting. Also check
+empty and single-page results. Inspect the bottom of the list on desktop and
+narrow screens in light and dark modes; a correctly rendered table alone does
+not complete list verification.
+
 Resource and file list columns follow this relative order: optional selection,
 record identity, status, context, measurements, explicitly named dates, then
 Actions. Omit absent columns. Column placement never changes default row sorting,
