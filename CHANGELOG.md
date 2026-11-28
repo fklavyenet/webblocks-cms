@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.146.0
+
+- Pin and vendor WebBlocks UI v2.41.0 for the managed Card media frame and layout API.
+- Add opt-in Card media blocks with visual placement choices, independent fit/aspect/background/size controls, focal points and live previews.
+- Preserve media identity and existing card content across placement changes, hiding, clearing and removal; retain the ordinary card and image renderer by default.
+- Reuse native image translations, responsive/mobile sources and the shared gallery viewer, with transactional placement, typed relational settings and revision/API support.
+
 ## 1.145.2
 
 - Use an explicit localized page SEO title verbatim, without adding or rearranging site branding.

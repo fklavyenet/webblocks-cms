@@ -2,6 +2,7 @@
 
 namespace WebBlocks\Cms\Support\InternalContentApi;
 
+use WebBlocks\Cms\Support\Blocks\CardMedia;
 use WebBlocks\Cms\Support\Blocks\MobileContentOrder;
 use WebBlocks\Cms\Support\Media\GalleryLayout;
 use WebBlocks\Cms\Support\Pages\PagePath;
@@ -94,6 +95,7 @@ final class BlockSettingsPatchPolicy
       'include_current' => ['bool'],
     ],
     'card' => [
+      'card_media_legacy_copy' => ['bool'],
       'layout_name' => ['text', 255],
       'url' => ['text', 2048],
       'target' => ['enum', ['_self', '_blank']],
@@ -146,6 +148,7 @@ final class BlockSettingsPatchPolicy
       'layout' => ['enum', ['left', 'centered', 'split', 'full-bleed']],
       'title_tag' => ['enum', ['h1', 'h2', 'h3']],
     ],
+    'card_media' => [],
     'image' => [
       'viewer_enabled' => ['bool'],
       'viewer_group' => ['viewer_group'],
@@ -244,6 +247,6 @@ final class BlockSettingsPatchPolicy
    */
   public static function rulesFor(string $type): array
   {
-    return self::PATCHABLE[$type] ?? [];
+    return $type === 'card_media' ? CardMedia::rules() : (self::PATCHABLE[$type] ?? []);
   }
 }

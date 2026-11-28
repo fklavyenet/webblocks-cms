@@ -13,8 +13,9 @@
   $fallbackAltText = trim((string) ($image?->alt_text ?: $image?->title ?: $caption ?: 'Image'));
   $resolvedAltText = $altText !== '' ? $altText : $fallbackAltText;
   $href = trim((string) $block->boundPublicValue('url', $block->url ?? ''));
+  if (! ($cardMediaInteractive ?? true)) { $href = ''; }
   $linkAttributes = '';
-  $viewerEnabled = (bool) $block->setting('viewer_enabled', false);
+  $viewerEnabled = ($cardMediaInteractive ?? true) && (bool) $block->setting('viewer_enabled', false);
   $viewerGroup = trim((string) $block->setting('viewer_group', 'page-images')) ?: 'page-images';
   $viewerRegistry = app(\WebBlocks\Cms\Support\Blocks\PublicOverlayRegistry::class);
   $viewerId = $viewerRegistry->imageViewerId($viewerGroup);
@@ -43,7 +44,8 @@
 @endphp
 
 @if ($imageSource)
-  <figure class="wb-stack wb-gap-2" data-wb-public-block-type="{{ $block->publicBlockTypeAttribute() }}">
+  <figure @if($cardMediaFrame ?? false) class="{{ \WebBlocks\Cms\Support\Blocks\CardMedia::frameClass($block) }}" style="{{ \WebBlocks\Cms\Support\Blocks\CardMedia::focusStyle($block) }}" @else class="wb-stack wb-gap-2" @endif data-wb-public-block-type="{{ $block->publicBlockTypeAttribute() }}">
+    @if ($cardMediaFrame ?? false)<div class="wb-card-media-viewport">@endif
     @if ($href !== '' || $opensViewer)
       <a
         @if ($opensViewer)
@@ -81,6 +83,8 @@
       </a>
     @endif
 
+    @if (($cardMediaFrame ?? false) && isset($cardMediaOverlayContent))<div class="wb-card-content">{!! $cardMediaOverlayContent !!}</div>@endif
+    @if ($cardMediaFrame ?? false)</div>@endif
     @if ($caption !== '')
       <figcaption>{{ $caption }}</figcaption>
     @endif

@@ -8,6 +8,7 @@ final class BlockMediaCompatibility
 {
   public const DIRECT_KINDS = [
     'image' => [Media::KIND_IMAGE],
+    'card_media' => [Media::KIND_IMAGE],
     'navbar-brand' => [Media::KIND_IMAGE],
     'sidebar-brand' => [Media::KIND_IMAGE],
     'hero' => [Media::KIND_IMAGE],

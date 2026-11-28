@@ -133,7 +133,7 @@ class MobileBlockMediaTest extends TestCase
     $html = $this->render($block);
     $this->assertStringContainsString('media/mobile.jpg', $html);
     $this->assertStringContainsString('media/desktop.jpg', $html);
-    if (in_array($type, ['slide', 'image', 'link-list-item'], true)) {
+    if (in_array($type, ['slide', 'image', 'card_media', 'link-list-item'], true)) {
       $this->assertStringContainsString('<picture>', $html);
       $this->assertStringContainsString('media="(max-width: 768px)"', $html);
       $this->assertMatchesRegularExpression('/<source[^>]*width="600"[^>]*height="900"/s', $html);
@@ -314,6 +314,16 @@ class MobileBlockMediaTest extends TestCase
       $parent = $this->seedBlock($page, $slot, $sliderType, null);
     }
 
+    if ($slug === 'card_media') {
+      $cardType = BlockType::query()->firstOrCreate(['slug' => 'card'], [
+        'name' => 'Card', 'category' => 'layout', 'source_type' => 'static',
+        'is_container' => true, 'sort_order' => 0, 'status' => 'published',
+      ]);
+      $parent = $this->seedBlock($page, $slot, $cardType, null);
+      $parent->url = null;
+      $parent->save();
+    }
+
     return [$page, $slot, $type, $parent];
   }
 
@@ -323,7 +333,7 @@ class MobileBlockMediaTest extends TestCase
       'page_id' => $page->id, 'block_type_id' => $type->id, 'type' => $type->slug,
       'source_type' => 'static', 'slot' => $slot->slug, 'slot_type_id' => $slot->id,
       'parent_id' => $parent?->id, 'status' => 'published', 'sort_order' => 0,
-      'media_id' => $media?->id, 'title' => 'Example', 'url' => '/guide',
+      'media_id' => $media?->id, 'title' => 'Example', 'url' => $type->slug === 'card_media' ? null : '/guide',
     ]);
   }
 }

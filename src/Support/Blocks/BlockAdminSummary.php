@@ -60,7 +60,7 @@ class BlockAdminSummary
       'content_header', 'content-header' => $this->contentHeaderLines($block),
       'code' => $this->codeLines($block),
       'button_link', 'button-link', 'button' => $this->buttonLines($block),
-      'image' => $this->imageLines($block),
+      'image', 'card_media' => $this->imageLines($block),
       'card', 'alert' => $this->contentBlockLines($block),
       'link-list-item', 'link_list_item' => $this->linkListItemLines($block),
       'section', 'container', 'cluster', 'grid' => $this->layoutLines($block),

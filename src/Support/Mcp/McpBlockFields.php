@@ -37,7 +37,7 @@ final class McpBlockFields
   {
     $type = $block instanceof Block ? $block->typeSlug() : $block;
 
-    if ($type === 'image') {
+    if (in_array($type, ['image', 'card_media'], true)) {
       return array_keys(BlockTranslationRegistry::IMAGE_BLOCK_FIELDS);
     }
 
@@ -81,7 +81,7 @@ final class McpBlockFields
   public function translationPayload(Block $block, Locale $locale, array $changes): array
   {
     $resolved = $this->translations->resolve($block, $locale);
-    if ($block->typeSlug() === 'image') {
+    if (in_array($block->typeSlug(), ['image', 'card_media'], true)) {
       $changes = array_combine(array_map(fn (string $key) => BlockTranslationRegistry::IMAGE_BLOCK_FIELDS[$key], array_keys($changes)), $changes);
     }
 

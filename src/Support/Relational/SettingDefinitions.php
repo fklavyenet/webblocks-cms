@@ -26,8 +26,8 @@ final class SettingDefinitions
         '', 'alternate_media_text_sections'
       ),
       'block_media_settings' => self::fields(
-        'background_fit background_overlay background_position image_align image_aspect image_position aspect_ratio gallery_unit gallery_vertical_alignment height min_height transition overlay content_position content_width captions_mode overlay_mode viewer_title viewer_group loading',
-        'interval_ms', 'autoplay pause_on_hover show_arrows show_dots loop swipe keyboard lightbox_enabled viewer_enabled'
+        'card_media_layout card_media_fit card_media_aspect card_media_size card_media_surface background_fit background_overlay background_position image_align image_aspect image_position aspect_ratio gallery_unit gallery_vertical_alignment height min_height transition overlay content_position content_width captions_mode overlay_mode viewer_title viewer_group loading',
+        'interval_ms card_media_focus_x card_media_focus_y card_media_width', 'card_media_legacy_copy autoplay pause_on_hover show_arrows show_dots loop swipe keyboard lightbox_enabled viewer_enabled'
       ),
       'block_navigation_settings' => self::fields(
         'url target aria_label menu_key location sticky_mode active_indicator active_matching active_mode home_label brand_url logo_path toc_position',

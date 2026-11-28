@@ -55,6 +55,12 @@ class CoreBlockTypeCatalogSyncer
   {
     return [
       [
+        'name' => 'Card media', 'slug' => 'card_media', 'category' => 'content',
+        'description' => 'Opt-in card image with visual placement, fit, aspect and focal point controls.',
+        'source_type' => 'static', 'is_system' => false, 'is_container' => false,
+        'sort_order' => 5, 'status' => 'published',
+      ],
+      [
         'name' => 'Cookie Settings',
         'slug' => 'cookie-settings',
         'category' => 'system',

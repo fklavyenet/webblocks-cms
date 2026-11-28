@@ -312,6 +312,7 @@ class WebBlocksCmsServiceProvider extends ServiceProvider
   ];
 
   public const PUBLIC_RENDERING_RUNTIME_FILES = [
+    'Support/Blocks/CardMedia.php',
     'Support/Blocks/PublicBodyEndRegistry.php',
     'Support/Blocks/PublicNavbarDrawerRegistry.php',
     'Support/Blocks/PublicOverlayRegistry.php',
@@ -619,6 +620,7 @@ class WebBlocksCmsServiceProvider extends ServiceProvider
     'cms/css/guest.css',
     'cms/css/public.css',
     'cms/js/admin/asset-picker.js',
+    'cms/js/admin/card-media.js',
     'cms/js/admin/api-token-capabilities.js',
     'cms/js/admin/builder-items.js',
     'cms/js/admin/core.js',
@@ -656,6 +658,7 @@ class WebBlocksCmsServiceProvider extends ServiceProvider
     'cms/css/guest.css',
     'cms/css/public.css',
     'cms/js/admin/asset-picker.js',
+    'cms/js/admin/card-media.js',
     'cms/js/admin/api-token-capabilities.js',
     'cms/js/admin/builder-items.js',
     'cms/js/admin/core.js',

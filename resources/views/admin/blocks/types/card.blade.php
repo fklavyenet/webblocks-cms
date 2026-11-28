@@ -48,3 +48,19 @@
 
     <div class="wb-text-sm wb-text-muted">{{ $adminText('card_help') }}</div>
 </div>
+
+@if ($block->exists)
+    @php
+        $managedCardMedia = \WebBlocks\Cms\Support\Blocks\CardMedia::media($block);
+        $cardMediaType = \WebBlocks\Cms\Models\BlockType::query()->where('slug', 'card_media')->first();
+    @endphp
+    @if ($cardMediaType)
+        <div class="wb-card"><div class="wb-card-header">{{ __('webblocks-cms::card-media.title') }}</div><div class="wb-card-body">
+            @if ($managedCardMedia)
+                <a class="wb-btn wb-btn-secondary" href="{{ route('admin.blocks.edit', $managedCardMedia) }}">{{ __('webblocks-cms::card-media.edit') }}</a>
+            @else
+                <a class="wb-btn wb-btn-secondary" href="{{ route('admin.blocks.create', ['page_id' => $block->page_id, 'slot_type_id' => $block->slot_type_id, 'parent_id' => $block->id, 'block_type_id' => $cardMediaType->id]) }}">{{ __('webblocks-cms::card-media.add') }}</a>
+            @endif
+        </div></div>
+    @endif
+@endif

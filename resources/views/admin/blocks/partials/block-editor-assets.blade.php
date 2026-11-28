@@ -32,3 +32,9 @@
         @include('webblocks-cms::admin.partials.admin-script', ['path' => 'cms/js/admin/dynamic-content-authoring.js'])
     @endpush
 @endonce
+
+@once('cms-card-media-script')
+    @push('admin-scripts')
+        @include('webblocks-cms::admin.partials.admin-script', ['path' => 'cms/js/admin/card-media.js'])
+    @endpush
+@endonce

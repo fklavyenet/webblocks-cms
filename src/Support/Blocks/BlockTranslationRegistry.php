@@ -51,7 +51,7 @@ class BlockTranslationRegistry
     return match ($slug) {
       'header', 'plain_text', 'rich-text', 'code', 'table', 'quote', 'html', 'content_header', 'hero', 'columns', 'column_item', 'feature-grid', 'feature-item', 'button_link', 'stat-card', 'gallery', 'download', 'file', 'external-content', 'video', 'audio', 'alert', 'cta', 'link-list', 'link-list-item', 'navbar-brand', 'sidebar-brand', 'sidebar-navigation', 'sidebar-nav-item', 'sidebar-nav-group', 'sidebar-footer', 'search-form', 'rating', 'toc' => 'text',
       'button' => 'button',
-      'image' => 'image',
+      'image', 'card_media' => 'image',
       'contact_form' => 'contact_form',
       default => null,
     };
@@ -96,6 +96,7 @@ class BlockTranslationRegistry
       'toc',
       'button',
       'image',
+      'card_media',
       'contact_form',
     ];
   }
@@ -168,7 +169,7 @@ class BlockTranslationRegistry
   {
     $slug = $block instanceof Block ? $block->typeSlug() : $block;
 
-    return in_array($slug, ['image'], true);
+    return in_array($slug, ['image', 'card_media'], true);
   }
 
   public function translatedFieldMap(string $family): array

@@ -19,6 +19,7 @@ use WebBlocks\Cms\Support\Applications\ApplicationRegistry;
 use WebBlocks\Cms\Support\Blocks\BlockCopyCatalog;
 use WebBlocks\Cms\Support\Blocks\BlockTranslationRegistry;
 use WebBlocks\Cms\Support\Blocks\BlockTranslationResolver;
+use WebBlocks\Cms\Support\Blocks\CardMedia;
 use WebBlocks\Cms\Support\Blocks\HeaderAnchors;
 use WebBlocks\Cms\Support\Blocks\MobileBlockMedia;
 use WebBlocks\Cms\Support\ContentSources\ContentBindingResolver;
@@ -648,7 +649,7 @@ class Block extends CmsModel
       'slider' => ['slide'],
       'columns' => ['column_item'],
       'feature-grid' => ['feature-item', 'column_item'],
-      'card' => ['card_header', 'card_body', 'card_footer'],
+      'card' => ['card_header', 'card_body', 'card_footer', 'card_media'],
       'sticky-navbar' => ['container', 'cluster', 'header', 'plain_text', 'rich-text', 'button_link', 'cookie-settings', 'navbar-brand', 'navbar-navigation', 'header-actions', 'search-form'],
       'link-list' => ['link-list-item'],
       'sidebar-navigation' => ['sidebar-nav-item', 'sidebar-nav-group'],
@@ -719,6 +720,15 @@ class Block extends CmsModel
       ->localizedPublicUrl($url, $this->renderLocaleCode(), $this->renderSite());
   }
 
+  public function save(array $options = [])
+  {
+    if ($this->type === 'card_media') {
+      return CardMedia::persist($this, fn () => parent::save($options));
+    }
+
+    return parent::save($options);
+  }
+
   public function canAcceptChildType(?string $childTypeSlug): bool
   {
     if (! $this->canAcceptChildren() || ! is_string($childTypeSlug) || $childTypeSlug === '') {
@@ -727,6 +737,10 @@ class Block extends CmsModel
 
     if (in_array($childTypeSlug, ['navbar-brand', 'navbar-navigation'], true) && ! $this->hasNavbarAncestorOrSelf()) {
       return false;
+    }
+
+    if ($childTypeSlug === 'card_media') {
+      return in_array($this->typeSlug(), ['card', 'card_header', 'card_body', 'card_footer'], true);
     }
 
     if (in_array($childTypeSlug, ['card_header', 'card_body', 'card_footer'], true)) {
@@ -1536,6 +1550,7 @@ class Block extends CmsModel
       'columns',
       'cta',
       'image',
+      'card_media',
       'gallery',
       'download',
       'file',

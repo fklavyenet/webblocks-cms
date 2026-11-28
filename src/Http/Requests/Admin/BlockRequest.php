@@ -23,6 +23,7 @@ use WebBlocks\Cms\Support\Blocks\BlockComposition;
 use WebBlocks\Cms\Support\Blocks\BlockMediaCompatibility;
 use WebBlocks\Cms\Support\Blocks\BlockTranslationRegistry;
 use WebBlocks\Cms\Support\Blocks\BlockTranslationWriter;
+use WebBlocks\Cms\Support\Blocks\CardMedia;
 use WebBlocks\Cms\Support\Blocks\MobileBlockMedia;
 use WebBlocks\Cms\Support\Blocks\MobileContentOrder;
 use WebBlocks\Cms\Support\Blocks\PageBlockStructure;
@@ -110,7 +111,7 @@ class BlockRequest extends FormRequest
     $isContentHeader = $selectedBlockType?->slug === 'content_header';
     $isButtonLink = $selectedBlockType?->slug === 'button_link';
     $isAlert = $selectedBlockType?->slug === 'alert';
-    $isImage = $selectedBlockType?->slug === 'image';
+    $isImage = in_array($selectedBlockType?->slug, ['image', 'card_media'], true);
     $isGallery = $selectedBlockType?->slug === 'gallery';
     $isSlider = $selectedBlockType?->slug === 'slider';
     $isSlide = $selectedBlockType?->slug === 'slide';
@@ -245,6 +246,7 @@ class BlockRequest extends FormRequest
       'image_position' => ['prohibited', Rule::in(['none', 'top', 'middle', 'bottom'])],
       'image_align' => ['prohibited', Rule::in(['start', 'center', 'end', 'stretch'])],
       'image_aspect' => ['prohibited', Rule::in(['auto', 'square', 'wide', 'portrait'])],
+      ...($selectedBlockType?->slug === 'card_media' ? collect(CardMedia::rules())->mapWithKeys(fn ($rule, $key) => [$key => ['nullable', ...($rule[0] === 'enum' ? [Rule::in($rule[1])] : ($rule[0] === 'int' ? ['integer', 'min:'.$rule[1], 'max:'.$rule[2]] : []))]])->all() : []),
       'image_viewer_enabled' => [$isImage ? 'nullable' : 'prohibited', 'boolean'],
       'image_viewer_group' => [$isImage ? 'nullable' : 'prohibited', 'string', 'max:64', 'regex:/^[a-z0-9][a-z0-9_-]*$/'],
       'alert_variant' => [$isAlert ? 'nullable' : 'prohibited', Rule::in(['info', 'success', 'warning', 'danger'])],
@@ -640,7 +642,7 @@ class BlockRequest extends FormRequest
         }
       }
 
-      if ($selectedBlockType?->slug === 'image') {
+      if (in_array($selectedBlockType?->slug, ['image', 'card_media'], true)) {
         $url = trim((string) $this->input('url', ''));
 
         if ($url !== '' && ! preg_match('/^(https?:\/\/|\/|#|mailto:|tel:)/i', $url)) {
@@ -1233,7 +1235,7 @@ class BlockRequest extends FormRequest
           : json_encode(array_filter($settings, fn ($value) => $value !== null && $value !== '' && $value !== []), JSON_UNESCAPED_SLASHES);
       }
 
-      if ($blockType?->slug === 'image') {
+      if (in_array($blockType?->slug, ['image', 'card_media'], true)) {
         $existingSettings = $existingBlock?->settings;
         $existingSettings = is_array($existingSettings)
           ? $existingSettings
@@ -1727,7 +1729,7 @@ class BlockRequest extends FormRequest
           : json_encode($settings, JSON_UNESCAPED_SLASHES);
       }
 
-      if ($blockType?->slug === 'image') {
+      if (in_array($blockType?->slug, ['image', 'card_media'], true)) {
         $isTranslatedImageEdit = $data['locale'] !== null;
 
         foreach (['title', 'subtitle'] as $field) {
@@ -2759,6 +2761,29 @@ class BlockRequest extends FormRequest
       }
       app(ContactConsentRequirements::class)->assertBlock($preview, $existingBlock->page->fresh());
       app(ContactConsentRequirements::class)->assertPage($existingBlock->page->fresh(), override: $preview);
+    }
+
+    if ($blockType?->slug === 'card_media') {
+      $settings = array_replace($existingBlock?->decodedSettings() ?? [], $settings);
+      foreach (CardMedia::rules() as $key => $rule) {
+        if (($data['locale'] ?? null) === null && $this->exists($key)) {
+          $settings[$key] = $data[$key] ?? null;
+          unset($data[$key]);
+        }
+      }
+      if (($data['locale'] ?? null) === null) {
+        $settings['viewer_enabled'] = $this->has('image_viewer_enabled') ? $this->boolean('image_viewer_enabled') : ($settings['viewer_enabled'] ?? false);
+        $settings['viewer_group'] = $this->input('image_viewer_group', $settings['viewer_group'] ?? 'page-images');
+      }
+      foreach (array_keys(CardMedia::rules()) as $key) {
+      unset($data[$key]);
+      }
+      $cardMediaErrors = [];
+      $settings = app(BlockSettingsValidator::class)->normalize('card_media', $settings, 'settings', $cardMediaErrors, 'admin', $existingBlock?->decodedSettings() ?? []);
+      if ($cardMediaErrors !== []) {
+        throw ValidationException::withMessages(collect($cardMediaErrors)->mapWithKeys(fn ($error) => [$error['path'] => $error['message']])->all());
+      }
+      $data['settings'] = json_encode($settings, JSON_UNESCAPED_SLASHES);
     }
 
     return $data;

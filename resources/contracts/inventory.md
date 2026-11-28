@@ -411,11 +411,11 @@ Underscores normalize to hyphens in `data-wb-public-block-type`; for example `co
 
 ## Quick Catalog Index
 
-The current published core catalog contains 57 rows:
+The current published core catalog contains 58 rows:
 
 | Group | Handles |
 | --- | --- |
-| Layout and composition | `section`, `container`, `stack`, `split`, `cluster`, `grid`, `card`, `card_header`, `card_body`, `card_footer`, `slider`, `slide` |
+| Layout and composition | `section`, `container`, `stack`, `split`, `cluster`, `grid`, `card`, `card_header`, `card_body`, `card_footer`, `card_media`, `slider`, `slide` |
 | Editorial and marketing | `header`, `plain_text`, `rich-text`, `content_header`, `hero`, `cta`, `columns`, `column_item`, `feature-grid`, `feature-item`, `stat-card`, `image`, `gallery`, `download`, `file`, `video`, `external-content`, `audio`, `code`, `button_link`, `table`, `quote`, `page-list`, `application` |
 | Navigation | `link-list`, `link-list-item`, `navigation-auto`, `toc`, `breadcrumb`, `header-actions`, `sticky-navbar`, `navbar-brand`, `navbar-navigation`, `sidebar-brand`, `sidebar-navigation`, `sidebar-nav-item`, `sidebar-nav-group`, `search-form`, `sidebar-footer` |
 | Pattern, form, and engagement | `alert`, `contact_form`, `rating`, `comments` |
@@ -503,10 +503,23 @@ The current published core catalog contains 57 rows:
 | Purpose | Composable framed surface. |
 | Admin-editable content | No normal visible parent copy; optional editor-only `layout_name`. Legacy no-region Card rows may still render old copy. |
 | Settings | Optional Card style on the shared `variant` column: `flat`, `muted`, `highlight`, `accent`; an empty variant renders the default card. Optional background image `media_id`, `background_position`, `background_overlay`. Optional `url` and `target` make the entire composable Card one semantic link. |
-| Children | Direct children restricted to `card_header`, `card_body`, `card_footer`; at least one child required by API plans. |
+| Children | Direct children restricted to `card_header`, `card_body`, `card_footer`, and `card_media`; at least one child required by API plans. |
 | HTML | Root-owning `<article class="wb-card">…</article>`, or `<a class="wb-card wb-no-decoration">…</a>` when a whole-card URL is configured. Linked Cards must not contain nested interactive controls. |
 | Example appearance | Image or icon header, editable body content, and action footer inside one native Card shell. |
 | Avoid | Cards nested inside Cards or using legacy parent copy for new content. |
+
+### `card_media` — Card media
+
+| Contract area | Source-backed behavior |
+| --- | --- |
+| Purpose | Opt-in managed image, independent of the Card background. |
+| Admin-editable content | Existing Media Library picker; translated alt text and caption; optional URL and Gallery Viewer. Native radio cards display miniature placement diagrams and a live preview of the primary image; an optional mobile override does not replace that preview. |
+| Settings | `card_media_layout`: none, top, header-first, body, header, footer, bottom, start, end, overlay. Independent fit (contain/cover), aspect (natural/wide/16-10/square/portrait), size (sm/md/lg), surface (default/muted/dark), integer focus X/Y (0–100), and width (15–85). The internal `card_media_legacy_copy` flag retains historical copy when changing or removing media. |
+| Children | Not a container. One managed image under Card or its Header/Body/Footer. Placement changes move the same block transactionally and preserve other child order. |
+| Media | Native image relation, responsive candidates, and optional mobile image at 768px; captions and alt text remain separate translations. |
+| HTML | Root-owning figure with a direct viewport. Caption stays outside the cropped viewport. Overlay content lives inside the viewport, outside any image link. |
+| Compatibility | Ordinary cards and Image/Gallery blocks keep their renderer. Hidden/cleared/deleted managed images retain legacy content. New frames use the bundled WebBlocks UI v2.41.0 card-media API. |
+| Avoid | Duplicate managed images, ambiguous target regions, and nested media links/viewer triggers inside a whole-card link. |
 
 ### `card_header` — Card Header
 
@@ -3206,3 +3219,22 @@ copies permit resolution. No forced unlock, database restore or update occurs.
 Related receipts become failed with a relational review audit; unknown original
 exit times and partial backup archives remain intact. Later phases, unknown or
 live workers, held locks and changed installations require manual recovery.
+
+
+## Opt-in card media
+
+`card_media` is a core image block, independent of the parent card background.
+One managed image belongs to a card, directly or through its Header, Body or
+Footer region. Placement is selected through native radio cards with miniature
+layout diagrams. Options are hidden (retained), top, header-first, body, header,
+footer, bottom, start, end and overlay. Fit, aspect, thumbnail size, background,
+focal percentages and horizontal width are independent typed relational settings.
+Native image translations keep caption and alternative text separate. The existing
+media picker, responsive/mobile sources and shared Gallery Viewer are reused.
+Placement writes preserve the media block identity and move it transactionally;
+duplicate managed images and ambiguous duplicate target regions are rejected.
+Old cards, generic Image/Gallery blocks and historical aspect-auto sizing remain
+unchanged unless an image placement is explicitly enabled. Linked cards never
+receive nested interactive media. API/MCP authoring, revisions and import/export
+use the same core type and typed settings declarations. Layout styling uses the WebBlocks UI card-media frame API and remains owned
+by the shared UI runtime.

@@ -8,7 +8,7 @@ class MobileBlockMedia
 
   public const MEDIA_QUERY = '(max-width: 768px)';
 
-  public const BLOCK_TYPES = ['slide', 'image', 'hero', 'section', 'card', 'cta', 'content_header', 'link-list-item'];
+  public const BLOCK_TYPES = ['slide', 'image', 'card_media', 'hero', 'section', 'card', 'cta', 'content_header', 'link-list-item'];
 
   public static function supports(?string $type): bool
   {

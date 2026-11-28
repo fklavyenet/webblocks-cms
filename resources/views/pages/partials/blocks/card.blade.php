@@ -1,4 +1,16 @@
 @php
+    $cardMedia = \WebBlocks\Cms\Support\Blocks\CardMedia::forRendering($block);
+    $restoreLegacyFallback = $cardMedia && $cardMedia->setting('card_media_legacy_copy', false) && (\WebBlocks\Cms\Support\Blocks\CardMedia::layout($cardMedia) === 'none' || ! \WebBlocks\Cms\Support\Blocks\CardMedia::hasImage($cardMedia)) && $block->children->every(fn ($region) => $region->typeSlug() === 'card_media' || $region->children->every(fn ($child) => $child->typeSlug() === 'card_media'));
+    if ($restoreLegacyFallback) {
+        $block = clone $block;
+        $block->setRelation('children', collect());
+        $cardMedia = null;
+    }
+@endphp
+@if ($cardMedia && ((\WebBlocks\Cms\Support\Blocks\CardMedia::layout($cardMedia) !== 'none' && \WebBlocks\Cms\Support\Blocks\CardMedia::hasImage($cardMedia)) || $cardMedia->setting('card_media_legacy_copy', false)))
+    @include('webblocks-cms::pages.partials.blocks.card-media-layout')
+@else
+@php
     $regionChildren = $block->children;
     $hasRegionChildren = $regionChildren->contains(fn ($child) => in_array($child->typeSlug(), ['card_header', 'card_body', 'card_footer'], true));
     $cardVariant = trim((string) ($block->variant ?? ''));
@@ -64,4 +76,6 @@
             </div>
         @endif
     </article>
+@endif
+
 @endif

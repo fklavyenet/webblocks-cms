@@ -81,7 +81,7 @@ class BlockSettingsSchemaTest extends TestCase
   {
     $registry = app(BlockSettingsSchema::class);
     $contracts = app(BlockTypeContractRegistry::class)->publishedCoreContracts();
-    $this->assertCount(57, $contracts);
+    $this->assertCount(58, $contracts);
     foreach ($contracts as $contract) {
       $schema = $registry->forType($contract->slug);
       $this->assertSame('core', $schema['mode'], $contract->slug);

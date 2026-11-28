@@ -505,7 +505,7 @@ class InternalContentApiOperations
     $translations = $payload['translations'];
     $settings = $payload['settings'] === [] ? null : json_encode($payload['settings'], JSON_UNESCAPED_SLASHES);
     $copy = Arr::only($translations, ['title', 'subtitle']);
-    if ($blockType->slug === 'image') {
+    if (in_array($blockType->slug, ['image', 'card_media'], true)) {
       foreach (BlockTranslationRegistry::IMAGE_BLOCK_FIELDS as $field => $alias) {
         $copy[$alias] = $translations[$field] ?? $copy[$alias] ?? null;
       }
