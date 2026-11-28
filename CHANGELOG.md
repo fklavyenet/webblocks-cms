@@ -1,10 +1,14 @@
 # Changelog
 
-## Unreleased
+## 1.146.2
 
 - Preserve the selected parent card when opening Card media creation from page and Shared Slot editors.
 - Load image choices in Card media creation, editing and fragment modals.
 - Accept string-encoded form IDs when validating the owning card during image saves.
+
+## 1.146.1
+
+- Restore the Icons administration page and its category/context filters after the relational storage migration.
 
 ## 1.146.0
 
