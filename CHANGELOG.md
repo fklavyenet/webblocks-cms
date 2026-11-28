@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.146.1
+
+- Restore the Icons administration page and its category/context filters after the relational storage migration.
+
 ## 1.146.0
 
 - Pin and vendor WebBlocks UI v2.41.0 for the managed Card media frame and layout API.
