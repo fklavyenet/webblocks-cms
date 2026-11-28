@@ -48,7 +48,7 @@
         <div class="wb-card-footer">
             <div class="wb-action-group">
                 @if (! $role->is_protected)<button class="wb-btn wb-btn-primary" type="submit">{{ __('webblocks-cms::acl.save') }}</button>@endif
-                <a class="wb-btn wb-btn-secondary" href="{{ route('admin.access.roles.index') }}">{{ __('webblocks-cms::acl.cancel') }}</a>
+                <a data-wb-action-dismiss class="wb-btn wb-btn-secondary" href="{{ route('admin.access.roles.index') }}">{{ __('webblocks-cms::acl.cancel') }}</a>
             </div>
         </div>
     </form>

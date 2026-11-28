@@ -278,7 +278,7 @@
                     </div>
 
                     <div class="wb-modal-footer wb-flex wb-items-center wb-justify-between wb-gap-3 wb-flex-wrap">
-                        <a href="{{ $fileDetailsCloseUrl }}" class="wb-btn wb-btn-secondary">{{ $adminText('close') }}</a>
+                        <a data-wb-action-dismiss href="{{ $fileDetailsCloseUrl }}" class="wb-btn wb-btn-secondary">{{ $adminText('close') }}</a>
                     </div>
                 </div>
             </div>

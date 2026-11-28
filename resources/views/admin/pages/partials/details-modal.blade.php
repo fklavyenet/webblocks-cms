@@ -159,7 +159,7 @@
                     @if ($page->isPublished() && $defaultPublicUrl)
                         <a href="{{ $defaultPublicUrl }}" target="_blank" rel="noopener noreferrer" class="wb-btn wb-btn-secondary">{{ $pageDetailsText('open_public_page') }}</a>
                     @endif
-                    <a href="{{ $closeUrl }}" class="wb-btn wb-btn-secondary">{{ $pageDetailsText('close') }}</a>
+                    <a data-wb-action-dismiss href="{{ $closeUrl }}" class="wb-btn wb-btn-secondary">{{ $pageDetailsText('close') }}</a>
                 </div>
             </div>
         </div>

@@ -82,9 +82,9 @@
     @endif
 
     @if ($cancelType === 'button')
-      <button type="button" class="wb-btn wb-btn-secondary"{!! $cancelAttributesString ? ' '.$cancelAttributesString : '' !!}>{{ $cancelLabel }}</button>
+      <button type="button" data-wb-action-dismiss class="wb-btn wb-btn-secondary"{!! $cancelAttributesString ? ' '.$cancelAttributesString : '' !!}>{{ $cancelLabel }}</button>
     @elseif ($cancelUrl)
-      <a href="{{ $cancelUrl }}" class="wb-btn wb-btn-secondary"{!! $cancelAttributesString ? ' '.$cancelAttributesString : '' !!}>{{ $cancelLabel }}</a>
+      <a data-wb-action-dismiss href="{{ $cancelUrl }}" class="wb-btn wb-btn-secondary"{!! $cancelAttributesString ? ' '.$cancelAttributesString : '' !!}>{{ $cancelLabel }}</a>
     @endif
   </div>
 

@@ -26,7 +26,7 @@
             </button>
         </div>
         @unless ($readOnly)
-            <form method="POST" action="{{ $record ? route('admin.notes.update', ['note' => $record->id] + $filters) : route('admin.notes.store', $filters) }}" data-wb-modal-submit-label="saving">
+            <form method="POST" action="{{ $record ? route('admin.notes.update', ['note' => $record->id] + $filters) : route('admin.notes.store', $filters) }}" data-wb-action-label="{{ __('webblocks-cms::modal-submit.saving') }}">
                 @csrf
                 @if ($record)
                     @method('PATCH')

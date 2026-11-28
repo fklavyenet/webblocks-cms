@@ -43,7 +43,7 @@
         @endif
 
         @if ($tableReady)
-            <form method="POST" action="{{ route('content-ratings.store') }}" class="wb-rating-input" aria-label="{{ $translator->get('blocks.rating.form_label', $localeCode) }}">
+            <form data-wb-action-feedback data-wb-action-label="{{ $translator->get('modal-submit.processing', $localeCode) }}" method="POST" action="{{ route('content-ratings.store') }}" class="wb-rating-input" aria-label="{{ $translator->get('blocks.rating.form_label', $localeCode) }}">
                 @csrf
                 <input type="hidden" name="block_id" value="{{ $block->id }}">
                 <input type="hidden" name="page_id" value="{{ $page->id ?? $block->renderPageId() ?? $block->page_id }}">

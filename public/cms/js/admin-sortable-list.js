@@ -97,20 +97,6 @@
         }));
     }
 
-    function restoreOriginalOrder(root) {
-        if (!root || originalOrder.length === 0) {
-            return;
-        }
-
-        originalOrder.forEach(function (item) {
-            if (item && item.parentElement === root) {
-                root.appendChild(item);
-            }
-        });
-
-        updateOrderInputs(root);
-    }
-
     function clearInvalidTargets(root) {
         sortableItems(root).forEach(function (item) {
             item.classList.remove(invalidTargetClass);
@@ -172,7 +158,7 @@
         return token ? token.getAttribute('content') : '';
     }
 
-    function persistSlotBlockReorder(root, movedItem) {
+    function persistSlotBlockReorder(root, movedItem, button) {
         var reorderUrl = root.getAttribute('data-admin-sortable-reorder-url');
         var item = movedItem || activeItem;
 
@@ -180,6 +166,19 @@
             return Promise.resolve();
         }
 
+        var finish = window.WBActionFeedback?.begin(root, button || null, { native: false });
+        if (!finish) return Promise.resolve();
+        var priorOrder = originalOrder.slice();
+        var owner = root.closest('[data-admin-sortable-reorder-url]') || root;
+        var status = owner.parentElement.querySelector('[data-wb-reorder-status]');
+        if (!status) {
+            status = document.createElement('p');
+            status.className = 'wb-alert wb-alert-warning';
+            status.setAttribute('role', 'status');
+            status.setAttribute('data-wb-reorder-status', '');
+            owner.after(status);
+        }
+        status.hidden = true;
         var ids = groupItems(root, item).map(function (groupItem) {
             return Number(groupItem.getAttribute('data-block-id') || '0');
         }).filter(function (id) {
@@ -202,6 +201,9 @@
 
             return response.json();
         }).then(function () {
+            status.className = 'wb-alert wb-alert-success';
+            status.textContent = owner.dataset.wbReorderSaved;
+            status.hidden = false;
             dispatchReordered(root, {
                 itemCount: ids.length,
                 blockIds: ids,
@@ -209,9 +211,12 @@
             });
         }).catch(function (error) {
             console.warn('[WebBlocks CMS] Slot block reorder failed.', error);
-            restoreOriginalOrder(root);
-            window.location.reload();
-        });
+            priorOrder.forEach(function (row) { if (row.parentElement === root) root.appendChild(row); });
+            updateOrderInputs(root);
+            status.className = 'wb-alert wb-alert-warning';
+            status.textContent = owner.dataset.wbReorderUnknown;
+            status.hidden = false;
+        }).finally(finish);
     }
 
     function bindRoot(root) {
@@ -227,6 +232,7 @@
         updateOrderInputs(root);
 
         root.addEventListener('dragstart', function (event) {
+            if (window.WBActionFeedback?.isPending(root)) { event.preventDefault(); return; }
             var item = event.target.closest(itemSelector);
 
             if (!item || !root.contains(item) || item.parentElement !== root || !activeHandle || !item.contains(activeHandle)) {
@@ -317,6 +323,7 @@
         var direction = button.getAttribute('data-wb-slot-block-move');
 
         if (!item || !root || rootMode(root) !== 'slot-blocks') return false;
+        if (window.WBActionFeedback?.isPending(root)) return true;
 
         var siblings = groupItems(root, item);
         var index = siblings.indexOf(item);
@@ -331,7 +338,7 @@
 
         moving.forEach(function (part) { root.insertBefore(part, reference); });
         updateOrderInputs(root);
-        persistSlotBlockReorder(root, item);
+        persistSlotBlockReorder(root, item, button);
 
         return true;
     }

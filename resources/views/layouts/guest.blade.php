@@ -32,7 +32,7 @@
             <link rel="stylesheet" href="{{ asset('cms/css/guest.css') }}?v={{ filemtime($guestCssPath) }}">
         @endif
     </head>
-    <body>
+    <body data-wb-action-feedback data-wb-action-label="{{ $guestTranslator->get('modal-submit.processing', $guestLocaleCode) }}">
         <main>
             @yield('content')
         </main>

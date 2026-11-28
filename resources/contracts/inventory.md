@@ -2956,16 +2956,37 @@ compatible plugin notifications; alerts use escaped text and do not expire on a
 timer. Shipped WebBlocks UI toast primitives and explicitly authored trusted HTML
 overlays remain supported, without generating CMS feedback toasts.
 
-From CMS 1.123.1, current-tab admin modal submissions show localized busy
-feedback after native validation and block repeat submissions while awaiting
-the response. Longer operations show a native indeterminate progress bar and
-keep-tab-open guidance. Native requests retain their form values, validation
-and redirects. Media picker uploads request an explicit JSON success receipt
-from the existing panel upload action and show an in-panel alert if the outcome
-is unknown. Site import keeps its saved phase and counts, stops between steps
-on a pause request, and retains the result in the modal until dismissal or
-opening the saved results. Rejected import input shows the validation message.
-A competing tab or unknown response stops the browser from sending further steps.
+CMS-owned admin, authentication and recovery shells opt in to the released
+WebBlocks UI Action Feedback registry with localized labels. Public Contact,
+Comments and Rating forms opt in individually, preserving unrelated host forms.
+Accepted current-tab mutations acquire shared repeat protection after validation
+and confirmation; GET filters, alternate-target previews and downloads retain
+native behavior. Native submitter values, files, external controls and prior
+ARIA/disabled states survive processing and Back navigation. Modal forms use the
+shared native indeterminate progress and close guard; no CMS feedback registry
+or generic feedback template is installed alongside it.
+
+Asynchronous media picker uploads, recovery saves, block status changes, 2FA
+code delivery, navigation ordering and fragment loading use narrow lifecycle
+adapters. Media uploads require an explicit JSON success receipt and retain
+in-panel rejection or unknown-outcome alerts. Editor checkpoints keep their
+existing independent recovery lifetime; explicit Save retains conflict handling,
+CSRF refresh, input freezing after serialization and saved-result recovery.
+Read-only live previews retain abort/latest-response behavior. Server-issued
+2FA cooldowns remain separate from transient request feedback.
+
+Manual jobs and site import reuse their detailed phase/count/time/result UI and
+actual pause-at-boundary policy. The shared registry supplies interaction guards
+without inserting another progress bar. A competing tab or unknown response
+stops further steps and directs the operator to saved results. Closing or Back
+never claims queued work completed. The embedded Publisher Client retains update
+admission, polling, modal hide/reopen, stages, elapsed time, details, terminal
+outcomes and recovery; its specialized install form excludes native automatic
+feedback. Explicit CMS and plugin update checks use localized pending feedback.
+CMS check results stay in a persistent inline alert beside update controls,
+distinguishing available, current/newer, incompatible, absent release and failed
+checks. Only the Updates screen consumes the explicit check receipt; passive
+indicator/operation polling neither consumes it nor creates a result.
 
 
 ## System page designs

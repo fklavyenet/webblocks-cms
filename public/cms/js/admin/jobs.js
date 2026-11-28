@@ -81,6 +81,7 @@
     }
     function finish(current, data, error) {
         current.ended = true;
+        current.finishFeedback?.();
         clearInterval(current.clock);
         clearTimeout(current.next);
         tick(current);
@@ -176,12 +177,17 @@
             if (active && !active.ended) return;
             var url = localUrl(button.dataset.url);
             if (!url) return;
+            var operationLabel = host.dataset.label || button.textContent;
+            var finishFeedback = window.WBActionFeedback?.begin(host, button, {
+                feedback: false, lockClose: false
+            });
+            if (!finishFeedback) return;
             active = {host: host, button: button, status: status, url: url, started: Date.now(),
                 runId: Number(host.dataset.runId) || null, pauseUrl: localUrl(host.dataset.pauseUrl), progressUrl: localUrl(host.dataset.progressUrl)};
             var current = active;
-            button.disabled = true;
+            current.finishFeedback = finishFeedback;
             status.textContent = '';
-            modal.querySelector('[data-wb-job-name]').textContent = host.dataset.label || button.textContent;
+            modal.querySelector('[data-wb-job-name]').textContent = operationLabel;
             state.textContent = modal.dataset.preparing;
             count.textContent = modal.dataset.preparing;
             bar.hidden = false;
@@ -202,6 +208,9 @@
             advance(current);
         });
         if (host.dataset.autostart === 'true' && !active) button.click();
+    });
+    window.addEventListener('pageshow', function (event) {
+        if (event.persisted && active) finish(active, null, modal.dataset.error);
     });
     window.addEventListener('pagehide', function () {
         if (!active) return;

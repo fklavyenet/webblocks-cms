@@ -137,7 +137,7 @@
                     </a>
                 </div>
 
-                <form method="POST" action="{{ $deleteAllAction }}" data-wb-modal-submit-progress="deleting">
+                <form method="POST" action="{{ $deleteAllAction }}" data-wb-action-progress="true" data-wb-action-label="{{ __('webblocks-cms::modal-submit.deleting') }}">
                     @csrf
                     @method('DELETE')
                     <input type="hidden" name="return_url" value="{{ request('return_url') }}">

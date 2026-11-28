@@ -6470,6 +6470,8 @@
     "replacement_block_id_description": ["b8c8585e431c6aada2b06b77d5cbff87aa64f9f09a79a9f656492edc31a50205", "При перемещении из заполненного Split поменяйте этот блок местами с блоком в целевой группе того же слота."]
   },
   "webblocks-cms::modal-submit": {
+    "processing": ["42074396a441a347cd5a0c2544afe9a1237167ff31dca3a4319d594156e87212", "Обработка…"],
+    "checking": ["497a19986d82eb1fb4f14a56eccac21d863459a8b5f94edc60c79a6c73f8d2e0", "Проверка обновлений…"],
     "saving": ["23e39291d6135814ed7c936e278974544b0df5fbf0eb0427b6700979b7472a93", "Спасти..."],
     "deleting": ["43b5894c3e4e2b24f13c935f4fae0a0a8fbe7d7792750a09b88c2097fd9a32b8", "Удаление..."],
     "exporting": ["c569ab835ca25d7c6eb6dfbec3720e552fbba08789cc902a709b70aa964f4689", "Подготовка экспортного пакета..."],

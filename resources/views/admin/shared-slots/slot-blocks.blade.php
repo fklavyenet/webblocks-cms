@@ -104,7 +104,7 @@
         @else
             <div class="wb-card-body">
                 <div class="wb-table-wrap wb-admin-slot-blocks-table-wrap">
-                    <table class="wb-table wb-table-sm wb-table-striped wb-table-hover wb-admin-slot-blocks-table" data-wb-slot-block-table data-admin-sortable-list data-admin-sortable-mode="slot-blocks" data-admin-sortable-reorder-url="{{ route('admin.shared-slots.blocks.reorder', $sharedSlot) }}">
+                    <table class="wb-table wb-table-sm wb-table-striped wb-table-hover wb-admin-slot-blocks-table" data-wb-slot-block-table data-admin-sortable-list data-admin-sortable-mode="slot-blocks" data-wb-action-label="{{ __('webblocks-cms::modal-submit.saving') }}" data-wb-reorder-saved="{{ __('webblocks-cms::admin-feedback.blocks.reordered') }}" data-wb-reorder-unknown="{{ __('webblocks-cms::modal-submit.unknown') }}" data-admin-sortable-reorder-url="{{ route('admin.shared-slots.blocks.reorder', $sharedSlot) }}">
                         <thead>
                             <tr>
                                 <th class="wb-admin-slot-block-summary-cell">{{ $adminText('summary') }}</th>

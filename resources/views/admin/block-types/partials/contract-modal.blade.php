@@ -281,7 +281,7 @@
 
       <div class="wb-modal-footer wb-flex wb-items-center wb-justify-between wb-gap-3 wb-flex-wrap">
         <div class="wb-flex wb-items-center wb-gap-3 wb-flex-wrap">
-          <a href="{{ $closeUrl }}" class="wb-btn wb-btn-secondary">{{ $contractModalText('close') }}</a>
+          <a data-wb-action-dismiss href="{{ $closeUrl }}" class="wb-btn wb-btn-secondary">{{ $contractModalText('close') }}</a>
         </div>
       </div>
     </div>

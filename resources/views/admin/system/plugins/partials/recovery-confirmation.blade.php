@@ -1,5 +1,5 @@
 <dialog class="wb-modal" id="{{ $id }}" aria-labelledby="{{ $id }}-title" aria-describedby="{{ $id }}-description">
-    <form class="wb-modal-dialog" method="POST" action="{{ $action }}" @if ($operation === 'restore') data-wb-modal-submit-progress="restoring" @endif>
+    <form class="wb-modal-dialog" method="POST" action="{{ $action }}" @if ($operation === 'restore') data-wb-action-progress="true" data-wb-action-label="{{ __('webblocks-cms::modal-submit.restoring') }}" @endif>
         @csrf
         <input type="hidden" name="operation" value="{{ $operation }}">
         @isset($expectedVersion)

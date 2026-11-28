@@ -27,7 +27,7 @@
             @isset($envelope)
                 <div class="wb-alert wb-alert-info" role="status">{{ $text('review') }}</div>
                 <pre><code>{{ $reportText }}</code></pre>
-                <form method="post" action="{{ route('admin.system.diagnostics.download') }}">@csrf<input type="hidden" name="report" value="{{ $envelope }}"><button class="wb-btn wb-btn-secondary" type="submit">{{ $text('download') }}</button></form>
+                <form method="post" action="{{ route('admin.system.diagnostics.download') }}" data-wb-action-feedback="off">@csrf<input type="hidden" name="report" value="{{ $envelope }}"><button class="wb-btn wb-btn-secondary" type="submit">{{ $text('download') }}</button></form>
             @endisset
         </div>
     </section>

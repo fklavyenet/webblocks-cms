@@ -46,6 +46,7 @@ class SystemUpdateController extends Controller
 
     return view('webblocks-cms::admin.system.updates', [
       'report' => $report,
+      'checkResult' => session()->pull('system_updates_check_result'),
       'schedulerNeedsSetup' => app(SchedulerHealth::class)->snapshot()['scheduler_status'] !== 'healthy',
       'runs' => $this->displayRuns(),
       'updateProgress' => app(CmsUpdateProgress::class)->activePayload(),
@@ -81,10 +82,21 @@ class SystemUpdateController extends Controller
     app(AdminUpdateIndicator::class)->storeVersionStatus($report['version'] ?? []);
     app(SystemUpdateRunRetention::class)->prune();
 
-    return redirect()
-      ->route('admin.system.updates.index')
-      ->with('status', $this->statusMessage($report))
-      ->with('system_updates_checked_at', ($report['checked_at'] ?? now())->toIso8601String());
+    $state = (string) ($report['version']['state'] ?? 'unknown');
+    // Only rendering this screen consumes the explicit check's receipt. Indicator
+    // and operation polling must not age it away like a global flash message.
+    session()->put('system_updates_check_result', [
+      'message' => $this->statusMessage($report),
+      'tone' => match ($state) {
+        'update_available' => 'info',
+        'up_to_date' => 'success',
+        'incompatible', 'no_releases' => 'warning',
+        default => 'danger',
+      },
+    ]);
+    session()->put('system_updates_checked_at', ($report['checked_at'] ?? now())->toIso8601String());
+
+    return redirect()->route('admin.system.updates.index');
   }
 
   public function store(RunSystemUpdateRequest $request): RedirectResponse|JsonResponse
@@ -244,7 +256,9 @@ class SystemUpdateController extends Controller
       'update_available' => is_string($latestVersion) && $latestVersion !== ''
         ? __('webblocks-cms::admin-feedback.updates.available_version', ['version' => $latestVersion])
         : __('webblocks-cms::admin-feedback.updates.available'),
-      'up_to_date' => __('webblocks-cms::admin-feedback.updates.current'),
+      'up_to_date' => is_string($latestVersion) && $latestVersion !== '' && version_compare((string) ($report['installed_version'] ?? ''), $latestVersion, '>')
+        ? __('webblocks-cms::admin.updates.messages.local_newer')
+        : __('webblocks-cms::admin-feedback.updates.current'),
       'incompatible' => is_string($latestVersion) && $latestVersion !== ''
         ? __('webblocks-cms::admin-feedback.updates.incompatible_version', ['version' => $latestVersion])
         : __('webblocks-cms::admin-feedback.updates.incompatible'),

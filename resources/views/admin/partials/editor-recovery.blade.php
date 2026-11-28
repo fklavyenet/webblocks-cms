@@ -25,8 +25,8 @@
                 <p class="wb-alert wb-alert-warning" data-recovery-conflict hidden>{{ __('webblocks-cms::recovery.conflict') }}</p>
                 <label class="wb-label" data-recovery-review hidden><input type="checkbox" data-recovery-reviewed> {{ __('webblocks-cms::recovery.reviewed') }}</label>
                 <div class="wb-cluster wb-cluster-2 wb-flex-wrap">
-                    <button type="button" class="wb-btn wb-btn-primary" data-recovery-restore>{{ __('webblocks-cms::recovery.restore') }}</button>
-                    <button type="button" class="wb-btn wb-btn-danger" data-recovery-discard>{{ __('webblocks-cms::recovery.discard') }}</button>
+                    <button type="button" class="wb-btn wb-btn-primary" data-recovery-restore data-wb-action-label="{{ __('webblocks-cms::modal-submit.restoring') }}">{{ __('webblocks-cms::recovery.restore') }}</button>
+                    <button type="button" class="wb-btn wb-btn-danger" data-recovery-discard data-wb-action-label="{{ __('webblocks-cms::modal-submit.processing') }}">{{ __('webblocks-cms::recovery.discard') }}</button>
                     <button type="button" class="wb-btn wb-btn-secondary" data-recovery-continue>{{ __('webblocks-cms::recovery.continue') }}</button>
                 </div>
             </div>

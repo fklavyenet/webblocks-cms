@@ -1,6 +1,8 @@
 <?php
 
 return [
+  'processing' => 'Elaborazione…',
+  'checking' => 'Ricerca aggiornamenti…',
   'saving' => 'Salvataggio…',
   'deleting' => 'Eliminazione…',
   'exporting' => 'Preparazione del pacchetto di esportazione…',

@@ -131,7 +131,6 @@
         var confirmedSnapshot = tree.innerHTML;
         var saveInFlight = false;
         var savePending = false;
-        var saveTimer = null;
         var active = null;
 
         function setStatus(text, tone) {
@@ -178,6 +177,10 @@
                 return;
             }
 
+            var finish = window.WBActionFeedback?.begin(root, null, {
+                label: root.getAttribute('data-saving-text'), lockClose: false
+            });
+            if (!finish) return;
             saveInFlight = true;
             savePending = false;
             setStatus(root.getAttribute('data-saving-text'), 'muted');
@@ -205,6 +208,7 @@
                 return response.json();
             }).then(function () {
                 confirmedSnapshot = requestedSnapshot;
+                finish();
                 saveInFlight = false;
 
                 if (savePending) {
@@ -217,18 +221,12 @@
                     row.classList.remove('is-saving');
                 });
                 setStatus(root.getAttribute('data-saved-text'), 'success');
-                window.clearTimeout(saveTimer);
-                saveTimer = window.setTimeout(function () {
-                    setStatus('', 'muted');
-                }, 1500);
             }).catch(function () {
+                finish();
                 saveInFlight = false;
                 savePending = false;
                 setStatus(root.getAttribute('data-could-not-save-text'), 'error');
                 restoreConfirmedOrder();
-                window.setTimeout(function () {
-                    window.location.reload();
-                }, 900);
             });
         }
 

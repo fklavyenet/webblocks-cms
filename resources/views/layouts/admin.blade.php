@@ -48,7 +48,7 @@
         @endif
         @stack('styles')
     </head>
-        <body class="wb-admin-dashboard-page" data-wb-admin-login-url="{{ route('webblocks.auth.login') }}" @foreach (['new_block', 'block', 'block_type', 'inline_block_editor', 'slot_type_id', 'status', 'kind', 'system_block', 'content_block', 'no_blocks_yet', 'add_first_block', 'collapse_children', 'expand_children', 'no_items_yet', 'add_first_item', 'new_item', 'collapse_item', 'expand_item', 'selected', 'select', 'selected_asset', 'choose_file_before_upload', 'upload_failed', 'select_file_to_upload', 'no_overlay_title', 'no_alt_text', 'no_caption', 'selected_image', 'item', 'items', 'heading_text', 'heading_level', 'section_title', 'section_variant', 'section_intro', 'cta_title', 'tone', 'cta_content', 'content', 'button_label', 'download_label', 'document_asset_id', 'published', 'draft'] as $javascriptLabel) data-wb-i18n-{{ str_replace('_', '-', $javascriptLabel) }}="{{ $adminText('javascript.'.$javascriptLabel) }}" @endforeach>
+        <body data-wb-action-feedback data-wb-action-label="{{ $adminTranslator->get('modal-submit.processing', $adminLocale) }}" class="wb-admin-dashboard-page" data-wb-admin-login-url="{{ route('webblocks.auth.login') }}" @foreach (['new_block', 'block', 'block_type', 'inline_block_editor', 'slot_type_id', 'status', 'kind', 'system_block', 'content_block', 'no_blocks_yet', 'add_first_block', 'collapse_children', 'expand_children', 'no_items_yet', 'add_first_item', 'new_item', 'collapse_item', 'expand_item', 'selected', 'select', 'selected_asset', 'choose_file_before_upload', 'upload_failed', 'select_file_to_upload', 'no_overlay_title', 'no_alt_text', 'no_caption', 'selected_image', 'item', 'items', 'heading_text', 'heading_level', 'section_title', 'section_variant', 'section_intro', 'cta_title', 'tone', 'cta_content', 'content', 'button_label', 'download_label', 'document_asset_id', 'published', 'draft'] as $javascriptLabel) data-wb-i18n-{{ str_replace('_', '-', $javascriptLabel) }}="{{ $adminText('javascript.'.$javascriptLabel) }}" @endforeach>
         @php
             $user = auth()->user();
             $userInitials = collect(preg_split('/\s+/', trim($user?->name ?? 'User')))
@@ -341,18 +341,6 @@
              data-wb-dirty-close="{{ $adminTranslator->admin('dirty_close.close_without_saving', $adminLocale) }}">
             @stack('overlays')
         </div>
-
-        <template data-wb-modal-submit-feedback
-            @foreach (['saving', 'deleting', 'exporting', 'importing', 'uploading', 'fetching', 'sending', 'backing_up', 'restoring', 'cleaning', 'updating', 'uninstalling', 'starting'] as $message)
-                data-{{ $message }}="{{ $adminTranslator->get('modal-submit.'.$message, $adminLocale) }}"
-            @endforeach
-        >
-            <div class="wb-stack wb-gap-2 wb-mt-3">
-                <p class="wb-sr-only" role="status"></p>
-                <progress class="wb-progress-bar"></progress>
-                <p class="wb-text-sm wb-text-muted wb-m-0">{{ $adminTranslator->get('modal-submit.keep_open', $adminLocale) }}</p>
-            </div>
-        </template>
 
         <script src="{{ WebBlocks::uiJsUrl() }}" defer></script>
         @if (is_file($adminJsAssets['core']))

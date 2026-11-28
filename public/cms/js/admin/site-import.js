@@ -14,7 +14,7 @@
     var results = modal.querySelector('[data-wb-import-results]');
     var close = modal.querySelector('[data-wb-import-close]');
     var phaseLabels = JSON.parse(window.atob(modal.dataset.wbPhaseLabels));
-    var startedAt, timer, pauseRequested, ended, leftPage;
+    var startedAt, timer, pauseRequested, ended, leftPage, finishFeedback;
 
     function tick() {
         var seconds = Math.floor((Date.now() - startedAt) / 1000);
@@ -35,6 +35,7 @@
 
     function finish(type, message) {
         ended = true;
+        finishFeedback?.();
         clearInterval(timer);
         tick();
         if (count.textContent === modal.dataset.preparing) count.textContent = type === 'success' ? '100%' : '—';
@@ -101,8 +102,10 @@
     form.addEventListener('submit', function (event) {
         event.preventDefault();
         if (startedAt) return;
+        if (!form.reportValidity()) return;
+        finishFeedback = window.WBActionFeedback?.begin(form, button, { feedback: false, lockClose: false });
+        if (!finishFeedback) return;
         var body = new FormData(form);
-        button.disabled = true;
         startedAt = Date.now();
         timer = setInterval(tick, 1000);
         window.WBModal.open(modal, button);

@@ -61,7 +61,7 @@
                 <div class="wb-flex wb-items-center wb-gap-3 wb-flex-wrap">
                     <a href="{{ route('admin.sites.edit', $site) }}" class="wb-btn wb-btn-primary">{{ $adminText('edit_title', ['name' => $site->name]) }}</a>
                     <a href="{{ route('admin.sites.domains.index', $site) }}" class="wb-btn wb-btn-secondary">{{ $adminText('manage_domains') }}</a>
-                    <a href="{{ $closeUrl }}" class="wb-btn wb-btn-secondary">{{ $adminText('close') }}</a>
+                    <a data-wb-action-dismiss href="{{ $closeUrl }}" class="wb-btn wb-btn-secondary">{{ $adminText('close') }}</a>
                 </div>
             </div>
         </div>

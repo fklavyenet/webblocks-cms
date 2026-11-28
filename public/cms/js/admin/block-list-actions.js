@@ -29,7 +29,10 @@
         var form = toggle.closest('[data-wb-block-status-form]');
         var published = toggle.checked;
         var message = form.querySelector('[data-wb-block-status-message]');
+        var finish = window.WBActionFeedback?.begin(form, null, { inline: true });
+        if (!finish) { toggle.checked = !published; return; }
         if (message) message.hidden = true;
+        var wasDisabled = toggle.disabled;
         toggle.disabled = true;
 
         window.fetch(form.action, {
@@ -53,7 +56,8 @@
             renderStatus(form, !published);
             feedback(form, error.message || form.dataset.errorMessage, 'danger');
         }).then(function () {
-            toggle.disabled = false;
+            toggle.disabled = wasDisabled;
+            finish();
         });
     });
 }());

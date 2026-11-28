@@ -75,7 +75,7 @@
 
                     <div class="wb-flex wb-items-center wb-gap-2 wb-flex-wrap">
                         <button type="submit" class="wb-btn wb-btn-primary">{{ $adminText('run_dry_run') }}</button>
-                        <a href="{{ route('admin.sites.index') }}" class="wb-btn wb-btn-secondary">{{ $adminText('cancel') }}</a>
+                        <a data-wb-action-dismiss href="{{ route('admin.sites.index') }}" class="wb-btn wb-btn-secondary">{{ $adminText('cancel') }}</a>
                     </div>
                 </form>
             </div>
@@ -229,7 +229,7 @@
                     <input type="hidden" name="plan_token" value="{{ $plan?->token }}">
                     <div class="wb-flex wb-items-center wb-gap-2 wb-flex-wrap">
                         <button type="submit" class="wb-btn wb-btn-primary" @disabled(! $plan?->canApply())>{{ $adminText('apply_promotion') }}</button>
-                        <a href="{{ route('admin.sites.index') }}" class="wb-btn wb-btn-secondary">{{ $adminText('cancel') }}</a>
+                        <a data-wb-action-dismiss href="{{ route('admin.sites.index') }}" class="wb-btn wb-btn-secondary">{{ $adminText('cancel') }}</a>
                     </div>
                 </form>
             </div>

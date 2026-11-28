@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.147.0
+
+- Show localized processing feedback and prevent repeated actions across CMS administration, authentication and public forms with bundled WebBlocks UI v2.42.0.
+- Preserve file selections, submitted action values and control states through asynchronous failures and browser Back navigation.
+- Keep explicit update-check results beside the update controls without passive polling consuming them.
+- Retain detailed update, import and maintenance progress, elapsed time, safe pause handling and recovery.
+- Keep ordering outcomes visible instead of automatically hiding them or reloading away failures.
+
 ## 1.146.2
 
 - Preserve the selected parent card when opening Card media creation from page and Shared Slot editors.

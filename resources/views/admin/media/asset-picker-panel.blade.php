@@ -284,7 +284,7 @@
 
   @if ($pickerPanelMode === 'overlay')
     @push('overlays')
-      <div class="wb-modal wb-modal-lg wb-gallery-picker-modal" id="{{ $pickerPanelId }}" role="dialog" aria-modal="true" aria-labelledby="{{ $pickerPanelTitleId }}" data-wb-picker-panel data-wb-picker-panel-mode="{{ $pickerPanelMode }}" data-wb-picker-owner-id="{{ $pickerOverlayOwnerId }}" hidden>
+      <div class="wb-modal wb-modal-lg wb-gallery-picker-modal" id="{{ $pickerPanelId }}" role="dialog" aria-modal="true" aria-labelledby="{{ $pickerPanelTitleId }}" data-wb-picker-panel data-wb-upload-label="{{ $assetPickerTranslator->get('modal-submit.uploading', $assetPickerAdminLocale) }}" data-wb-picker-panel-mode="{{ $pickerPanelMode }}" data-wb-picker-owner-id="{{ $pickerOverlayOwnerId }}" hidden>
         <div class="wb-modal-dialog wb-gallery-picker-dialog">
           <div class="wb-modal-header">
             <h2 class="wb-modal-title" id="{{ $pickerPanelTitleId }}">{{ $pickerPanelTitle }}</h2>
@@ -404,16 +404,16 @@
           </div>
 
           <div class="wb-modal-footer wb-flex wb-justify-between wb-gap-2">
-            <button type="button" class="wb-btn wb-btn-secondary" data-wb-dismiss="modal" data-wb-picker-close>{{ $assetPickerText('close') }}</button>
+            <button type="button" class="wb-btn wb-btn-secondary" data-wb-dismiss="modal" data-wb-picker-close data-wb-action-dismiss>{{ $assetPickerText('close') }}</button>
             @if ($pickerMode === 'multiple')
-              <button type="button" class="wb-btn wb-btn-primary" data-wb-picker-apply>{{ $assetPickerText('add_selected') }}</button>
+              <button type="button" class="wb-btn wb-btn-primary" data-wb-picker-apply data-wb-action-dismiss>{{ $assetPickerText('add_selected') }}</button>
             @endif
           </div>
         </div>
       </div>
     @endpush
   @else
-    <div class="wb-card" id="{{ $pickerPanelId }}" data-wb-picker-panel data-wb-picker-panel-mode="{{ $pickerPanelMode }}" hidden>
+    <div class="wb-card" id="{{ $pickerPanelId }}" data-wb-picker-panel data-wb-upload-label="{{ $assetPickerTranslator->get('modal-submit.uploading', $assetPickerAdminLocale) }}" data-wb-picker-panel-mode="{{ $pickerPanelMode }}" hidden>
       <div class="wb-card-body wb-stack wb-gap-3">
         <div class="wb-card wb-card-muted" data-wb-picker-filters-card>
           <div class="wb-card-body wb-stack wb-gap-2">
@@ -487,9 +487,9 @@
         @endif
 
         <div class="wb-cluster wb-cluster-between wb-cluster-2">
-          <button type="button" class="wb-btn wb-btn-secondary" data-wb-picker-close>{{ $assetPickerText('close_panel') }}</button>
+          <button type="button" class="wb-btn wb-btn-secondary" data-wb-picker-close data-wb-action-dismiss>{{ $assetPickerText('close_panel') }}</button>
           @if ($pickerMode === 'multiple')
-            <button type="button" class="wb-btn wb-btn-primary" data-wb-picker-apply>{{ $assetPickerText('add_selected') }}</button>
+            <button type="button" class="wb-btn wb-btn-primary" data-wb-picker-apply data-wb-action-dismiss>{{ $assetPickerText('add_selected') }}</button>
           @endif
         </div>
       </div>

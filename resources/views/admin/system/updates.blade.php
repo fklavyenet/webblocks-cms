@@ -86,10 +86,13 @@
   <section class="wb-card">
     <div class="wb-card-header wb-cluster wb-cluster-between">
       <h2 class="wb-card-title">{{ $adminText('updates.title') }}</h2>
-      <a href="{{ route('admin.system.updates.check') }}" class="wb-btn wb-btn-secondary">{{ $adminText('updates.check_button') }}</a>
+      <a href="{{ route('admin.system.updates.check') }}" data-wb-action-link data-wb-action-label="{{ $adminTranslator->get('modal-submit.checking', $adminLocale) }}" class="wb-btn wb-btn-secondary">{{ $adminText('updates.check_button') }}</a>
     </div>
 
     <div class="wb-card-body wb-stack wb-stack-4">
+      @if (is_array($checkResult ?? null))
+        <div class="wb-alert wb-alert-{{ in_array($checkResult['tone'] ?? '', ['info', 'success', 'warning', 'danger'], true) ? $checkResult['tone'] : 'info' }}" role="status" data-wb-update-check-result>{{ $checkResult['message'] }}</div>
+      @endif
       @include('webblocks-cms::admin.system.partials.update-attention')
       @include('webblocks-cms::admin.system.partials.update-schema')
       <p class="wb-text-sm wb-text-muted">{{ $adminText('update_cli.composer_notice') }}</p>
@@ -135,7 +138,7 @@
           <div class="wb-stack wb-stack-2">
             @includeWhen($canTrackUpdate, 'webblocks-cms::admin.system.partials.update-status-button')
             @if ($canUpdate && ! $trackedOperation)
-              <form method="POST" action="{{ route('admin.system.updates.store') }}" data-pc-update-form>
+              <form method="POST" action="{{ route('admin.system.updates.store') }}" data-pc-update-form data-wb-action-feedback="off">
                 @csrf
                 <button type="submit" class="wb-btn wb-btn-primary" data-wb-update-submit>
                   {{ $adminText('updates.update_button', ['version' => $latestVersion ?? ($version['current_version'] ?? '')]) }}

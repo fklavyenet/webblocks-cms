@@ -90,16 +90,15 @@
             });
         }
 
-        function buttons(disabled) {
-            document.querySelectorAll('[data-cms-consent-accept], [data-cms-consent-reject], [data-cms-consent-save]').forEach(function (button) {
-                button.disabled = disabled;
-            });
-        }
-
-        function persist(grants, status) {
+        function persist(grants, status, button) {
             if (pending) return Promise.resolve(false);
+            var surface = button?.closest('.wb-modal, [data-cms-consent-banner]')
+                || (window.WBModal?.getActive() === modal ? modal : root);
+            var finish = window.WBActionFeedback?.begin(surface, button || null, {
+                label: root.dataset.wbActionLabel, native: false
+            });
+            if (!finish) return Promise.resolve(false);
             pending = true;
-            buttons(true);
             document.querySelectorAll('[data-cms-consent-error]').forEach(function (error) { error.hidden = true; });
             var revisions = {};
             Object.keys(services).forEach(function (handle) { revisions[handle] = services[handle].revision; });
@@ -144,13 +143,13 @@
                 document.querySelectorAll('[data-cms-consent-error]').forEach(function (error) { error.hidden = false; });
                 if (!window.WBModal || window.WBModal.getActive() !== modal) open();
                 return false;
-            }).finally(function () { pending = false; buttons(false); });
+            }).finally(function () { pending = false; finish(); });
         }
 
-        function all(enabled) {
+        function all(enabled, button) {
             var grants = {};
             Object.keys(services).forEach(function (handle) { grants[handle] = enabled || services[handle].category === 'necessary'; });
-            return persist(grants, enabled ? 'accepted' : 'rejected');
+            return persist(grants, enabled ? 'accepted' : 'rejected', button);
         }
 
         function isPreferencesLink(link) {
@@ -183,12 +182,12 @@
             var save = event.target.closest('[data-cms-consent-save]');
             if (accept || reject || save) {
                 event.preventDefault();
-                if (accept) all(true);
-                else if (reject) all(false);
+                if (accept) all(true, accept);
+                else if (reject) all(false, reject);
                 else {
                     var grants = {};
                     document.querySelectorAll('[data-cms-consent-service]').forEach(function (control) { grants[control.dataset.cmsConsentService] = control.checked; });
-                    persist(grants, 'custom');
+                    persist(grants, 'custom', save);
                 }
                 return;
             }
@@ -203,7 +202,7 @@
                     once.add(embed);
                     embeds();
                 } else {
-                    persist(Object.assign({}, state.services, { [handle]: true }), 'custom');
+                    persist(Object.assign({}, state.services, { [handle]: true }), 'custom', action);
                 }
             }
             if (event.target.closest('[data-cms-consent-reload-page]')) window.location.reload();

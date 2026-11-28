@@ -69,7 +69,7 @@
                         data-wb-target="#delete-shared-slot-{{ $sharedSlot->id }}"
                         aria-haspopup="dialog"
                     >{{ $adminText('delete_shared_slot') }}</button>
-                    <a href="{{ $indexUrl }}" class="wb-btn wb-btn-secondary">{{ $adminText('cancel') }}</a>
+                    <a data-wb-action-dismiss href="{{ $indexUrl }}" class="wb-btn wb-btn-secondary">{{ $adminText('cancel') }}</a>
                 </div>
             </div>
         </div>

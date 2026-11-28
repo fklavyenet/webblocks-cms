@@ -49,7 +49,7 @@
             </div>
         @endif
 
-        <form method="POST" action="{{ route('contact-messages.store') }}" class="wb-stack wb-gap-3">
+        <form data-wb-action-feedback data-wb-action-label="{{ $translator->get('modal-submit.processing', $resolvedLocaleCode) }}" method="POST" action="{{ route('contact-messages.store') }}" class="wb-stack wb-gap-3">
             @csrf
             <input type="hidden" name="block_id" value="{{ $block->id }}">
             <input type="hidden" name="page_id" value="{{ $page->id ?? $block->renderPageId() ?? $block->page_id }}">

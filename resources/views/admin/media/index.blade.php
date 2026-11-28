@@ -448,7 +448,7 @@
                         </a>
                     </div>
 
-                    <form method="POST" action="{{ route('admin.media.store') }}" data-wb-modal-submit-progress="uploading" enctype="multipart/form-data" class="wb-stack wb-gap-4">
+                    <form method="POST" action="{{ route('admin.media.store') }}" data-wb-action-progress="true" data-wb-action-label="{{ __('webblocks-cms::modal-submit.uploading') }}" enctype="multipart/form-data" class="wb-stack wb-gap-4">
                         @csrf
                         <input type="hidden" name="_media_modal" value="upload-asset">
 
@@ -526,7 +526,7 @@
                         </a>
                     </div>
 
-                    <form method="POST" action="{{ route('admin.media.fetch') }}" data-wb-modal-submit-progress="fetching" class="wb-stack wb-gap-4">
+                    <form method="POST" action="{{ route('admin.media.fetch') }}" data-wb-action-progress="true" data-wb-action-label="{{ __('webblocks-cms::modal-submit.fetching') }}" class="wb-stack wb-gap-4">
                         @csrf
                         <input type="hidden" name="_media_modal" value="fetch-media">
 

@@ -257,11 +257,25 @@ Use the shared **Filter** and **Reset** labels for submitted list filters.
 Reset returns the list to its default filters. Live search uses the search
 input's built-in clear control.
 
-Admin modal forms that submit in the current tab show a busy submit button
-after validation. Longer requests also show an indeterminate progress bar and
-guidance to keep the tab open. Keep the dialog visible while awaiting the
-response and preserve native form values and the selected submit action.
-JavaScript-owned requests keep their own result and retry behavior.
+Use the pinned WebBlocks UI `WBActionFeedback` registry for CMS-owned action
+feedback. Opt in owning admin/auth/recovery shells and individual public CMS
+forms with localized `data-wb-action-feedback` / `data-wb-action-label` hooks;
+do not enable unrelated host forms. Existing `WBBusySubmit` hooks share the same
+registry. Keep semantic labels on forms/actions, including external submitters.
+Do not add a project feedback Map, automatic submit binder or generic Blade
+feedback template. Async handlers call `begin` after validation/approval and
+release its callback at their real lifecycle boundary; retain domain checkpoint,
+queue, conflict, pause and recovery state. Real cancellation uses `lockClose:
+false`. Unknown outcomes never mean completion and never trigger mutation retry.
+
+Explicit update checks use shared pending protection and persistent inline results
+beside their controls. Passive indicator/operation polling must not consume the
+receipt. Keep the embedded Publisher Client install form explicitly excluded;
+its operation admission, stages, elapsed time, logs, hide/reopen and recovery
+remain authoritative. Do not edit the embedded/generated client to duplicate a
+generic progress bar. Download responses and alternate-target previews retain
+their native lifetime. Read the pinned UI's `docs/action-feedback.md` for the API
+and acceptance checklist.
 
 Multi-step manual work uses the shared native `wb-modal` progress dialog: explain
 that the tab must remain open, show truthful counts (indeterminate until known),
@@ -317,6 +331,7 @@ php -S 127.0.0.1:8089 tests/Browser/parent-block-fixture.php
 php -S 127.0.0.1:8089 tests/Browser/dirty-overlay-fixture.php
 php -S 127.0.0.1:8089 tests/Browser/editor-save.php
 php -S 127.0.0.1:8089 tests/Browser/asset-picker-fixture.php
+php -S 127.0.0.1:8089 tests/Browser/action-feedback-fixture.php
 php -S 127.0.0.1:8089 tests/Browser/rich-text-editor.php
 php -S 127.0.0.1:8089 tests/Browser/update-progress-fixture.php
 php -S 127.0.0.1:8089 tests/Browser/update-attention.php
@@ -329,6 +344,14 @@ php -S 127.0.0.1:8089 tests/Browser/two-factor-policy-fixture.php
 Open `http://127.0.0.1:8089/` in a new tab of the already-open Chrome. These tools never start a browser process. Each reload regenerates synthetic fixture data through PHPUnit; temporary exports are removed after rendering. The routers serve only fixture assets and synthetic picker thumbnails, and reject form submissions. Stop the server with Ctrl-C and close only the test tab when done. Node.js, npm and Playwright are not required.
 
 PHP tests cover localized parent choices/order/selection in full and fragment editors, inert picker rows and initial media selections, rich-text field/form ownership, shared dialogs, toolbar controls and server-side rich-text sanitization. They do not execute browser JavaScript. Preserve the following browser checks during an authorized visual QA session:
+
+The Action Feedback fixture exercises the real CMS media adapter, ordering adapter
+and pinned UI runtime against synthetic transport. Run its media tests for file
+payloads, duplicate requests, overlay guards, persistent errors and state
+restoration. Its external native submitter posts a synthetic multipart payload
+to a local receipt; use browser Back to verify BFCache restoration and retained
+inputs. No CMS service receives these writes. Use the operator's already-running
+Chrome in a new test tab and close only that tab when done.
 
 The update-progress fixture uses the real rendered modal, shared progress script and bundled WebBlocks UI. It intercepts all update/status requests with synthetic responses; its read-only server rejects mutations. The default case tests delayed server admission, monotonic elapsed time, fixed modal height, short status outages, foreign status, interruption/recheck and verified completion. The `reconnect` case covers sustained outages, continued polling and automatic recovery. Query cases `resume`, `client`, `legacy`, `auth` and `rejected` cover an existing operation, client-owned admission, older product views and admission failures. Each case reports PASS or FAIL on the page. These browser checks are optional and separate from the PHP-only CI suite.
 

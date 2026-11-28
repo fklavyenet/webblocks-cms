@@ -104,7 +104,7 @@
 
                 <div class="wb-card-body">
                     <form method="POST" action="{{ route('admin.site-transfers.imports.run', $siteImport) }}" class="wb-stack wb-gap-4"
-                        data-wb-import-form
+                        data-wb-import-form data-wb-action-feedback="off"
                         data-wb-step-url="{{ route('admin.site-transfers.imports.step', $siteImport) }}"
                         data-wb-resuming="{{ $siteImport->isResumable() ? '1' : '0' }}">
                         @csrf
@@ -140,7 +140,7 @@
                                 <button type="submit" class="wb-btn wb-btn-primary" data-wb-import-submit>
                                     {{ $siteImport->isResumable() ? $adminText('site_transfers.resume_import') : $adminText('site_transfers.run_import') }}
                                 </button>
-                                <a href="{{ route('admin.site-transfers.exports.index') }}" class="wb-btn wb-btn-secondary">{{ $adminText('common.cancel') }}</a>
+                                <a data-wb-action-dismiss href="{{ route('admin.site-transfers.exports.index') }}" class="wb-btn wb-btn-secondary">{{ $adminText('common.cancel') }}</a>
                             </div>
                         </div>
                     </form>

@@ -20,6 +20,7 @@
         root.dataset.recoveryBound = 'true';
         var form = root.closest('form');
         if (!form) return;
+        form.setAttribute('data-wb-action-feedback', 'off');
         var status = root.querySelector('[data-recovery-status]');
         var choice = root.querySelector('[data-recovery-choice]');
         var review = root.querySelector('[data-recovery-reviewed]');
@@ -197,6 +198,8 @@
         restore.addEventListener('click', async function () {
             if (stopped) return;
             if (conflict && !review.checked) return;
+            var finish = window.WBActionFeedback?.begin(root, restore);
+            if (!finish) return;
             restore.disabled = true;
             try {
                 var data = await api('POST', '/restore', { reviewed_conflict: conflict && review.checked });
@@ -205,10 +208,12 @@
                 if (error.status === 409) offer({ conflict: true });
                 else message('failed');
                 restore.disabled = conflict && !review.checked;
-            }
+            } finally { finish(); }
         }, { signal: listeners.signal });
-        root.querySelector('[data-recovery-discard]').addEventListener('click', async function () {
+        root.querySelector('[data-recovery-discard]').addEventListener('click', async function (event) {
             if (stopped) return;
+            var finish = window.WBActionFeedback?.begin(root, event.currentTarget);
+            if (!finish) return;
             try {
                 if (inFlight) await inFlight;
                 await api('DELETE');
@@ -217,6 +222,7 @@
                 session = crypto.randomUUID(); sessionStorage.setItem(storageKey, session);
                 await Promise.resolve(); acquire();
             } catch (error) { message('failed'); }
+            finally { finish(); }
         }, { signal: listeners.signal });
         root.querySelector('[data-recovery-continue]').addEventListener('click', function () {
             if (stopped) return;
@@ -275,7 +281,11 @@
         form.addEventListener('submit', async function (event) {
             if (stopped) return;
             event.preventDefault(); event.stopImmediatePropagation();
-            if (submitting) return;
+            if (submitting || !form.reportValidity()) return;
+            var finishFeedback = window.WBActionFeedback?.begin(form, event.submitter, {
+                label: root.dataset.messageSaving, native: false
+            });
+            if (!finishFeedback) return;
             submitting = true; saveError = false; clearTimeout(timer);
             root.querySelector('[data-recovery-errors]').replaceChildren();
             root.querySelector('[data-recovery-login]').hidden = true;
@@ -309,7 +319,6 @@
                 var action = new URL(form.action, window.location.href);
                 if (action.origin !== window.location.origin) throw new Error('Invalid save destination');
                 saving = true; unlock = lockForm(); message('saving');
-                form.setAttribute('aria-busy', 'true');
                 saveController = new AbortController();
                 timeout = setTimeout(function () { saveController?.abort(); }, 30000);
                 attemptedSave = true;
@@ -330,7 +339,7 @@
             finally {
                 clearTimeout(timeout); saveController = null;
                 if (unlock) unlock();
-                if (!stopped) form.removeAttribute('aria-busy');
+                finishFeedback();
                 saving = false; submitting = false;
             }
         }, { capture: true, signal: listeners.signal });

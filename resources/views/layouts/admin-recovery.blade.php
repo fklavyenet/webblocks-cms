@@ -21,7 +21,7 @@
             <link rel="stylesheet" href="{{ asset('cms/css/admin.css') }}?v={{ filemtime($adminCssPath) }}">
         @endif
     </head>
-    <body class="wb-admin-dashboard-page">
+    <body class="wb-admin-dashboard-page" data-wb-action-feedback data-wb-action-label="{{ $translator->get('modal-submit.processing', $adminLocale) }}">
         {{-- Use CMS-owned chrome here. The normal admin layout resolves extension and site features. --}}
         <div class="wb-dashboard-shell">
             <div class="wb-sidebar-backdrop" data-wb-sidebar-backdrop></div>

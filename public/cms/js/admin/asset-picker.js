@@ -674,12 +674,17 @@
         if (!finish) return;
         failure.hidden = true;
         status.hidden = true;
+        var fileDisabled = fileInput.disabled;
+        var titleDisabled = titleInput?.disabled;
         fileInput.disabled = true;
         if (titleInput) titleInput.disabled = true;
-        function showFailure(message) {
+        function releaseUpload() {
             finish();
-            fileInput.disabled = false;
-            if (titleInput) titleInput.disabled = false;
+            fileInput.disabled = fileDisabled;
+            if (titleInput) titleInput.disabled = titleDisabled;
+        }
+        function showFailure(message) {
+            releaseUpload();
             status.hidden = false;
             failure.hidden = false;
             failure.textContent = message;
@@ -694,6 +699,7 @@
         })
             .then(async function (response) {
                 if ([401, 419].includes(response.status) && admin.redirectToLoginFromAdmin) {
+                    releaseUpload();
                     admin.redirectToLoginFromAdmin();
                     return;
                 }
@@ -702,6 +708,7 @@
                     return;
                 }
                 if (response.status !== 201 || (await response.json())?.uploaded !== true) throw new Error();
+                releaseUpload();
                 window.location.reload();
             })
             .catch(function () {

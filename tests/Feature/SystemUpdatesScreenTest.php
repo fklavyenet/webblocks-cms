@@ -15,6 +15,7 @@ use WebBlocks\Cms\Models\AdminUpdateOperation;
 use WebBlocks\Cms\Models\SystemUpdateRun;
 use WebBlocks\Cms\Support\System\SystemUpdateInspector;
 use WebBlocks\Cms\Support\System\Updates\AdminUpdateIndicator;
+use WebBlocks\Cms\Support\Translations\CmsTranslator;
 use WebBlocks\Cms\Support\Updates\Client\Updates\ProgressAssets;
 use WebBlocks\Cms\Support\WebBlocks;
 use WebBlocks\Cms\Tests\TestCase;
@@ -38,6 +39,85 @@ class SystemUpdatesScreenTest extends TestCase
   protected function defineDatabaseMigrations(): void
   {
     $this->loadMigrationsFrom(dirname(__DIR__, 2).'/database/migrations/fresh');
+  }
+
+  #[Test]
+  public function shared_confirmation_labels_name_the_operation_without_treating_every_post_as_deletion(): void
+  {
+    foreach ([['DELETE', null, 'deleting'], ['POST', null, 'processing'], ['POST', 'restoring', 'restoring']] as [$method, $pendingOperation, $label]) {
+      $html = view('webblocks-cms::admin.partials.destructive-confirmation-modal', [
+        'id' => 'synthetic-confirmation', 'title' => 'Synthetic action', 'action' => '/synthetic-action',
+        'method' => $method, 'pendingOperation' => $pendingOperation, 'slot' => '',
+      ])->render();
+      $form = $this->xpath($html)->query('//form')->item(0);
+      $this->assertSame(__('webblocks-cms::modal-submit.'.$label), $form->getAttribute('data-wb-action-label'));
+    }
+  }
+
+  #[Test]
+  public function explicit_check_results_survive_passive_polling_and_only_the_updates_screen_consumes_them(): void
+  {
+    $inspector = $this->mock(SystemUpdateInspector::class);
+    foreach (['en', 'tr', 'de', 'fr', 'es', 'it'] as $locale) {
+      app()->setLocale($locale);
+      foreach (['update_available', 'up_to_date', 'incompatible', 'no_releases', 'unknown', 'error', 'local_newer'] as $state) {
+        $report = $this->updateAvailableReport();
+        $report['version']['state'] = $state === 'local_newer' ? 'up_to_date' : $state;
+        $report['version']['update_available'] = $state === 'update_available';
+        if ($state === 'local_newer') {
+          $report['version']['latest_version'] = '1.39.0';
+        }
+        $inspector->shouldReceive('refreshReport')->once()->andReturn($report);
+        $inspector->shouldReceive('report')->once()->andReturn($report);
+        $controller = app(SystemUpdateController::class);
+        $controller->check();
+        $receipt = session('system_updates_check_result');
+        $expected = match ($state) {
+          'update_available' => __('webblocks-cms::admin-feedback.updates.available_version', ['version' => '1.41.0']),
+          'up_to_date' => __('webblocks-cms::admin-feedback.updates.current'),
+          'local_newer' => __('webblocks-cms::admin.updates.messages.local_newer'),
+          'incompatible' => __('webblocks-cms::admin-feedback.updates.incompatible_version', ['version' => '1.41.0']),
+          'no_releases' => __('webblocks-cms::admin-feedback.updates.no_releases'),
+          default => __('webblocks-cms::admin-feedback.updates.check_failed'),
+        };
+        $this->assertSame($expected, $receipt['message']);
+        $this->assertSame(in_array($state, ['unknown', 'error'], true), $receipt['tone'] === 'danger');
+        // Simulate unrelated web requests aging global flash data, including both
+        // topbar and operation polling. Neither may consume the explicit receipt.
+        foreach ([[], ['active' => '1']] as $query) {
+          $controller->indicator(Request::create('/indicator', 'GET', $query));
+          session()->ageFlashData();
+          $this->assertSame($receipt, session('system_updates_check_result'));
+        }
+        $html = $controller->index(Request::create('/updates'))->render();
+        $xpath = $this->xpath($html);
+        $result = $xpath->query('//*[@data-wb-update-check-result]')->item(0);
+        $this->assertNotNull($result);
+        $this->assertSame($expected, trim($result->textContent));
+        $this->assertSame(1, $xpath->query('//*[@data-wb-update-check-result]/ancestor::section[contains(@class,"wb-card")]//a[@data-wb-action-link]')->length);
+        $this->assertNull(session('system_updates_check_result'));
+        $this->assertNull(session('status'));
+      }
+    }
+  }
+
+  #[Test]
+  public function cms_owned_shells_localize_shared_feedback_without_replacing_detailed_updates(): void
+  {
+    $html = $this->renderScreen($this->updateAvailableReport(), collect());
+    $xpath = $this->xpath($html);
+    $this->assertSame(1, $xpath->query('//body[@data-wb-action-feedback and @data-wb-action-label]')->length);
+    $this->assertSame(1, $xpath->query('//form[@data-pc-update-form and @data-wb-action-feedback="off"]')->length);
+    $this->assertSame(1, $xpath->query('//*[@data-update-elapsed]')->length);
+    $this->assertSame(1, $xpath->query('//*[@data-update-stage]')->length);
+    $this->assertSame(0, $xpath->query('//template[@data-wb-modal-submit-feedback]')->length);
+    foreach (['en', 'tr', 'de', 'fr', 'es', 'it'] as $locale) {
+      $translator = app(CmsTranslator::class);
+      $label = $translator->get('modal-submit.processing', $locale);
+      $this->assertNotSame('modal-submit.processing', $label);
+      $guest = view('webblocks-cms::layouts.guest', ['guestLocaleCode' => $locale])->render();
+      $this->assertStringContainsString('data-wb-action-label="'.e($label).'"', $guest);
+    }
   }
 
   #[Test]
@@ -112,7 +192,7 @@ class SystemUpdatesScreenTest extends TestCase
     $this->assertStringContainsString('Update history', $html);
     $this->assertStringNotContainsString('href="'.route('admin.system.diagnostics.index').'"', $html);
     $document = new DOMDocument;
-    @$document->loadHTML($html);
+    @$document->loadHTML('<?xml encoding="utf-8" ?>'.$html);
     $xpath = new DOMXPath($document);
     $actions = $xpath->query('//div[@id="wb-update-history"]//td[@class="wb-table-actions"]/div[@class="wb-action-group"]/*');
     $this->assertSame(3, $actions->length);
@@ -131,7 +211,7 @@ class SystemUpdatesScreenTest extends TestCase
   {
     $html = $this->renderScreen($this->updateAvailableReport(), runs: collect());
     $document = new DOMDocument;
-    @$document->loadHTML($html);
+    @$document->loadHTML('<?xml encoding="utf-8" ?>'.$html);
     $xpath = new DOMXPath($document);
 
     $scripts = $xpath->query('//script[@src="'.ProgressAssets::url().'?v='.WebBlocks::VERSION.'"]');
@@ -267,7 +347,7 @@ class SystemUpdatesScreenTest extends TestCase
     $request = Request::create('/?completed_operation='.$operation->id);
     $html = $controller->index($request)->render();
     $document = new DOMDocument;
-    @$document->loadHTML($html);
+    @$document->loadHTML('<?xml encoding="utf-8" ?>'.$html);
     $xpath = new DOMXPath($document);
     $message = 'Updated to '.$version.' successfully.';
     $this->assertSame($message, trim($xpath->query('//*[@role="status" and contains(@class, "wb-alert-success")]')->item(0)->textContent));
@@ -445,5 +525,13 @@ class SystemUpdatesScreenTest extends TestCase
     $this->assertStringNotContainsString('data-webblocks-updates-hero', $html);
     $this->assertStringNotContainsString('Package Safety Details', $html);
     $this->assertStringNotContainsString('Technical details and history', $html);
+  }
+
+  private function xpath(string $html): DOMXPath
+  {
+    $document = new DOMDocument;
+    @$document->loadHTML('<?xml encoding="utf-8" ?>'.$html);
+
+    return new DOMXPath($document);
   }
 }

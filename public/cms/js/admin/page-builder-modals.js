@@ -75,7 +75,8 @@
             return;
         }
 
-        link.setAttribute('aria-busy', 'true');
+        var finish = window.WBActionFeedback?.begin(link.closest('.wb-modal') || link, link, { native: false });
+        if (!finish) return;
 
         window.fetch(url, {
             headers: {
@@ -94,7 +95,7 @@
         }).catch(function () {
             window.location.assign(url);
         }).finally(function () {
-            link.removeAttribute('aria-busy');
+            finish();
         });
     }
 

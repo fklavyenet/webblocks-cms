@@ -463,7 +463,7 @@
                         <div class="wb-modal-footer wb-flex wb-items-center wb-justify-between wb-gap-3 wb-flex-wrap">
                             <div class="wb-flex wb-items-center wb-gap-3 wb-flex-wrap">
                                 <button type="submit" class="wb-btn wb-btn-danger" @disabled($deleteSlotBlockCount > 0)>{{ $adminText('delete_slot') }}</button>
-                                <a href="{{ $deleteSlotCloseUrl }}" class="wb-btn wb-btn-secondary">{{ $adminText('cancel') }}</a>
+                                <a data-wb-action-dismiss href="{{ $deleteSlotCloseUrl }}" class="wb-btn wb-btn-secondary">{{ $adminText('cancel') }}</a>
                             </div>
                         </div>
                     </form>

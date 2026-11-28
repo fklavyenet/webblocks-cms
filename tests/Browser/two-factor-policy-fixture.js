@@ -68,7 +68,7 @@
         assert(!limits.contains(button) && !form.contains(limits), 'Policy and limit form ownership mixed');
         button.click();
         button.click();
-        assert(button.disabled && button.getAttribute('aria-busy') === 'true', 'Missing pending state');
+        assert(!button.disabled && WBActionFeedback.isPending(button) && button.getAttribute('aria-disabled') === 'true' && button.getAttribute('aria-busy') === 'true', 'Missing shared pending state');
         await delivered();
         assert(calls === 1 && status.textContent === 'Synthetic sent' && !status.classList.contains('wb-field-error'), 'Delivery success or duplicate suppression');
         assert(document.activeElement === code && button.disabled, 'Code focus or resend lock');

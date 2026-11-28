@@ -24,9 +24,11 @@
 
         button.addEventListener('click', async function () {
             if (pending || retryAt > Date.now()) return;
+            var finish = window.WBActionFeedback?.begin(form, button, {
+                label: button.dataset.sending
+            });
+            if (!finish) return;
             pending = true;
-            button.setAttribute('aria-busy', 'true');
-            updateButton();
             showStatus(button.dataset.sending, false);
             var controller = new AbortController();
             var timeout = window.setTimeout(function () { controller.abort(); }, 30000);
@@ -60,7 +62,7 @@
             } finally {
                 window.clearTimeout(timeout);
                 pending = false;
-                button.removeAttribute('aria-busy');
+                finish();
                 updateButton();
             }
         });
