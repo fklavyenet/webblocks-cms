@@ -115,7 +115,7 @@ class IconCatalogController extends Controller
   {
     return IconCatalogItem::query()
       ->orderBy('label')
-      ->get(['categories', 'contexts'])
+      ->get()
       ->flatMap(function (IconCatalogItem $icon): array {
         return array_merge($icon->categories ?? [], $icon->contexts ?? []);
       })
