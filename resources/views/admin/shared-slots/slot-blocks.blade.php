@@ -107,9 +107,9 @@
                     <table class="wb-table wb-table-sm wb-table-striped wb-table-hover wb-admin-slot-blocks-table" data-wb-slot-block-table data-admin-sortable-list data-admin-sortable-mode="slot-blocks" data-wb-action-label="{{ __('webblocks-cms::modal-submit.saving') }}" data-wb-reorder-saved="{{ __('webblocks-cms::admin-feedback.blocks.reordered') }}" data-wb-reorder-unknown="{{ __('webblocks-cms::modal-submit.unknown') }}" data-admin-sortable-reorder-url="{{ route('admin.shared-slots.blocks.reorder', $sharedSlot) }}">
                         <thead>
                             <tr>
+                                <th class="wb-admin-slot-block-type-cell">{{ $adminText('block_type') }}</th>
                                 <th class="wb-admin-slot-block-summary-cell">{{ $adminText('summary') }}</th>
                                 <th class="wb-admin-slot-block-status-cell">{{ $adminText('status') }}</th>
-                                <th class="wb-admin-slot-block-type-cell">{{ $adminText('block_type') }}</th>
                                 <th class="wb-cms-block-children-cell">{{ $adminText('children') }}</th>
                                 <th class="wb-admin-slot-block-actions-cell">{{ $adminText('actions') }}</th>
                             </tr>

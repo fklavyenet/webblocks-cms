@@ -93,6 +93,43 @@ use WebBlocks\Cms\Tests\TestCase;
     }
 
     #[Test]
+    #[DataProvider('slotTitleCases')]
+    public function page_slot_title_identifies_the_page_when_the_default_translation_is_missing(bool $english, bool $german, string $locale, string $pageName): void
+    {
+      [$page, $slot] = $this->seedPageBlockContext();
+      $de = Locale::query()->create([
+        'code' => 'de', 'name' => 'German', 'is_default' => false, 'is_enabled' => true,
+      ]);
+      $page->site->locales()->syncWithoutDetaching([$de->id => ['is_enabled' => true]]);
+
+      if ($german) {
+        $page->translations()->create(['locale_id' => $de->id, 'name' => 'Deutsche Seite', 'slug' => 'deutsche-seite']);
+      }
+      if (! $english) {
+        $page->translations()->where('locale_id', Page::defaultLocaleId())->delete();
+      }
+      $pageName = $pageName === '#id' ? '#'.$page->id : $pageName;
+      $response = $this->get(route('admin.pages.slots.blocks', [
+        'page' => $page, 'slot' => $slot, 'locale' => $locale,
+      ]))->assertOk();
+      $xpath = $this->formXPath($response);
+      $title = 'Edit slot: Main ('.$pageName.')';
+      $this->assertSame($title, trim($xpath->evaluate('string(//h1)')));
+      $this->assertSame($title, trim($xpath->evaluate('string(//header//span[@aria-current="page"])')));
+      $this->assertSame($title.' - WebBlocks CMS', $xpath->evaluate('string(//title)'));
+    }
+
+    public static function slotTitleCases(): array
+    {
+      return [
+        'selected translation' => [true, true, 'de', 'Deutsche Seite'],
+        'missing default translation' => [false, true, 'en', 'Deutsche Seite'],
+        'missing selected translation' => [true, false, 'de', 'Fragment Safety Page'],
+        'no translations' => [false, false, 'en', '#id'],
+      ];
+    }
+
+    #[Test]
     public function page_slot_editor_preloads_rich_text_assets_for_dynamically_fetched_modals(): void
     {
       [$page, $slot] = $this->seedPageBlockContext();
@@ -232,7 +269,7 @@ use WebBlocks\Cms\Tests\TestCase;
       $xpath = $this->formXPath($response);
       $table = '//table[@data-wb-slot-block-table]';
       $row = $table.'//tr[@id="slot-block-row-'.$block->id.'"]';
-      $columns = ['wb-admin-slot-block-summary-cell', 'wb-admin-slot-block-status-cell', 'wb-admin-slot-block-type-cell', 'wb-cms-block-children-cell', 'wb-admin-slot-block-actions-cell'];
+      $columns = ['wb-admin-slot-block-type-cell', 'wb-admin-slot-block-summary-cell', 'wb-admin-slot-block-status-cell', 'wb-cms-block-children-cell', 'wb-admin-slot-block-actions-cell'];
 
       foreach ($columns as $index => $column) {
         $position = $index + 1;
@@ -262,6 +299,10 @@ use WebBlocks\Cms\Tests\TestCase;
       $this->assertSame($edit->getAttribute('href'), $summary->getAttribute('href'));
       $this->assertSame($edit->getAttribute('data-base-url'), $summary->getAttribute('data-base-url'));
       $this->getFragment($summary->getAttribute('data-base-url'))->assertOk()->assertSee('id="slot-block-editor-form"', false);
+
+      if ($fixtureRoot = getenv('WEBBLOCKS_SLOT_LAYOUT_FIXTURE')) {
+        file_put_contents($fixtureRoot.($shared ? '/shared.html' : '/page.html'), $response->getContent());
+      }
     }
 
     #[Test]

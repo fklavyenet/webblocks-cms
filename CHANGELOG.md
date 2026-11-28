@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.147.1
+
+- Restore Block type as the first column in page-slot and Shared Slot block lists.
+- Keep the slot heading, breadcrumb and browser title identifiable when the default page translation is missing, using an available translated name or the page ID.
+
 ## 1.147.0
 
 - Show localized processing feedback and prevent repeated actions across CMS administration, authentication and public forms with bundled WebBlocks UI v2.42.0.

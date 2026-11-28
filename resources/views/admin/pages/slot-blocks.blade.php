@@ -6,7 +6,9 @@
   $adminTranslator = app(CmsTranslator::class);
   $adminText = static fn (string $key, array $replace = []) => $adminTranslator->admin('page_slot_blocks.'.$key, $adminLocale, $replace);
   $slotName = $slot->slotType?->name ?? $adminText('fallback_slot');
-  $slotTitle = $adminText('title', ['slot' => $slotName, 'page' => $page->title]);
+  $pageName = collect([$page->translationForLocale($activeLocale)?->name, $page->title, ...$page->translations->pluck('name')])
+    ->first(static fn ($name) => is_string($name) && trim($name) !== '') ?? '#'.$page->id;
+  $slotTitle = $adminText('title', ['slot' => $slotName, 'page' => $pageName]);
   $activePreviewUrl = $page->isPublished() ? $page->publicUrl($activeLocale->code) : null;
   $draftPreviewUrl = $page->translationForLocale($activeLocale)
     ? route('admin.pages.preview', ['page' => $page, 'locale' => $activeLocale->code])
@@ -51,7 +53,7 @@
     @endphp
 
     @include('webblocks-cms::admin.partials.page-header', [
-        'breadcrumb' => '<nav class="wb-breadcrumb" aria-label="'.e($adminText('breadcrumb')).'"><ol class="wb-breadcrumb-list"><li class="wb-breadcrumb-item"><a class="wb-breadcrumb-link" href="'.$pagesIndexUrl.'">'.e($adminText('pages')).'</a></li><li class="wb-breadcrumb-item"><a class="wb-breadcrumb-link" href="'.$pagesIndexUrl.'">'.e($siteName).'</a></li><li class="wb-breadcrumb-item"><a class="wb-breadcrumb-link" href="'.route('admin.pages.edit', ['page' => $page, 'return_url' => $pageReturnUrl]).'">'.e($page->title).'</a></li><li class="wb-breadcrumb-item"><span class="wb-breadcrumb-current" aria-current="page">'.e($slotName).'</span></li></ol></nav>',
+        'breadcrumb' => '<nav class="wb-breadcrumb" aria-label="'.e($adminText('breadcrumb')).'"><ol class="wb-breadcrumb-list"><li class="wb-breadcrumb-item"><a class="wb-breadcrumb-link" href="'.$pagesIndexUrl.'">'.e($adminText('pages')).'</a></li><li class="wb-breadcrumb-item"><a class="wb-breadcrumb-link" href="'.$pagesIndexUrl.'">'.e($siteName).'</a></li><li class="wb-breadcrumb-item"><a class="wb-breadcrumb-link" href="'.route('admin.pages.edit', ['page' => $page, 'return_url' => $pageReturnUrl]).'">'.e($pageName).'</a></li><li class="wb-breadcrumb-item"><span class="wb-breadcrumb-current" aria-current="page">'.e($slotName).'</span></li></ol></nav>',
         'title' => $slotTitle,
         'actions' => '<div class="wb-cluster wb-cluster-2"><a href="'.route('admin.pages.edit', ['page' => $page, 'return_url' => $pageReturnUrl]).'" class="wb-btn wb-btn-secondary">'.e($adminText('back_to_page_slots')).'</a>'.($draftPreviewUrl ? '<a href="'.$draftPreviewUrl.'" class="wb-btn wb-btn-secondary" target="_blank" rel="noopener noreferrer"><i class="wb-icon wb-icon-eye" aria-hidden="true"></i> <span>'.e($adminTranslator->admin('page_edit.preview', $adminLocale)).'</span></a>' : '').($activePreviewUrl ? '<a href="'.$activePreviewUrl.'" class="wb-btn wb-btn-secondary" target="_blank" rel="noopener noreferrer"><i class="wb-icon wb-icon-globe" aria-hidden="true"></i> <span>'.e($adminText('view_page')).'</span></a>' : '').'</div>',
     ])
@@ -122,9 +124,9 @@
                     <table class="wb-table wb-table-sm wb-table-striped wb-table-hover wb-admin-slot-blocks-table" data-wb-slot-block-table data-admin-sortable-list data-admin-sortable-mode="slot-blocks" data-wb-action-label="{{ __('webblocks-cms::modal-submit.saving') }}" data-wb-reorder-saved="{{ __('webblocks-cms::admin-feedback.blocks.reordered') }}" data-wb-reorder-unknown="{{ __('webblocks-cms::modal-submit.unknown') }}" data-admin-sortable-reorder-url="{{ route('admin.pages.slots.blocks.reorder', [$page, $slot]) }}">
                         <thead>
                             <tr>
+                                <th class="wb-admin-slot-block-type-cell">{{ $adminText('block_type') }}</th>
                                 <th class="wb-admin-slot-block-summary-cell">{{ $adminText('summary') }}</th>
                                 <th class="wb-admin-slot-block-status-cell">{{ $adminText('status') }}</th>
-                                <th class="wb-admin-slot-block-type-cell">{{ $adminText('block_type') }}</th>
                                 <th class="wb-cms-block-children-cell">{{ $adminText('children') }}</th>
                                 <th class="wb-admin-slot-block-actions-cell">{{ $adminText('actions') }}</th>
                             </tr>

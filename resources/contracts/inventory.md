@@ -2309,13 +2309,18 @@ site-read visibility. No new persistence or public content field is introduced.
 
 ## Slot block editor
 
-In page slots and Shared Slots, the block table starts with Block Type, Summary
-and Children. Select the summary to open Edit Block. Rows without a summary
-show the block type as the edit link in that column. The search field filters
+In page slots and Shared Slots, the block table columns are Block type, Summary,
+Status, Children and Actions, in that order. Select the summary to open Edit Block.
+Rows without a summary show the block type as the edit link in that column. The search field filters
 by block ID, type or summary as the editor types. Use the field's clear control
 to restore the previous block tree display. The Blocks information button
 explains the active content language on hover or focus and opens the same help
 on click, tap or keyboard activation.
+
+The page-slot heading uses the selected content translation, then the default
+page name or another nonempty translation, with the page ID as a final fallback.
+The heading, browser title and current breadcrumb never show empty page-name
+parentheses when the default translation is missing.
 
 Page slots and Shared Slots use the same Add Block and Edit Block form
 dialog. Its height follows the visible viewport. On narrow screens the main
