@@ -88,7 +88,7 @@ final class CardMedia
   {
     return DB::transaction(function () use ($media, $save): bool {
       $card = self::card($media);
-      if (! $card || $card->page_id !== $media->page_id || $card->slot_type_id !== $media->slot_type_id) {
+      if (! $card || (int) $card->page_id !== (int) $media->page_id || (int) $card->slot_type_id !== (int) $media->slot_type_id) {
         self::fail('parent_id', 'parent_error');
       }
       Block::query()->whereKey($card->id)->lockForUpdate()->firstOrFail();

@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- Preserve the selected parent card when opening Card media creation from page and Shared Slot editors.
+- Load image choices in Card media creation, editing and fragment modals.
+- Accept string-encoded form IDs when validating the owning card during image saves.
+
 ## 1.146.0
 
 - Pin and vendor WebBlocks UI v2.41.0 for the managed Card media frame and layout API.

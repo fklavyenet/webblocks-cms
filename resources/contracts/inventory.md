@@ -513,7 +513,7 @@ The current published core catalog contains 58 rows:
 | Contract area | Source-backed behavior |
 | --- | --- |
 | Purpose | Opt-in managed image, independent of the Card background. |
-| Admin-editable content | Existing Media Library picker; translated alt text and caption; optional URL and Gallery Viewer. Native radio cards display miniature placement diagrams and a live preview of the primary image; an optional mobile override does not replace that preview. |
+| Admin-editable content | Existing Media Library picker; translated alt text and caption; optional URL and Gallery Viewer. Native radio cards display miniature placement diagrams and a live preview of the primary image; an optional mobile override does not replace that preview. Card entry links retain their owning card in page and Shared Slot editors; full and fragment modals load permitted media choices. Browser form IDs are normalized before checking the parent page and slot. |
 | Settings | `card_media_layout`: none, top, header-first, body, header, footer, bottom, start, end, overlay. Independent fit (contain/cover), aspect (natural/wide/16-10/square/portrait), size (sm/md/lg), surface (default/muted/dark), integer focus X/Y (0–100), and width (15–85). The internal `card_media_legacy_copy` flag retains historical copy when changing or removing media. |
 | Children | Not a container. One managed image under Card or its Header/Body/Footer. Placement changes move the same block transactionally and preserve other child order. |
 | Media | Native image relation, responsive candidates, and optional mobile image at 768px; captions and alt text remain separate translations. |

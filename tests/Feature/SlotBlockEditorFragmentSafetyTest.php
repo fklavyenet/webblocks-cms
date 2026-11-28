@@ -34,8 +34,10 @@ namespace WebBlocks\Cms\Tests\Feature {
   use WebBlocks\Cms\Models\SharedSlot;
   use WebBlocks\Cms\Models\Site;
   use WebBlocks\Cms\Models\SlotType;
-  use WebBlocks\Cms\Support\SharedSlots\SharedSlotSourcePageManager;
-  use WebBlocks\Cms\Tests\TestCase;
+  use WebBlocks\Cms\Support\Blocks\CardMedia;
+  use WebBlocks\Cms\Support\Blocks\CoreBlockTypeCatalogSyncer;
+use WebBlocks\Cms\Support\SharedSlots\SharedSlotSourcePageManager;
+use WebBlocks\Cms\Tests\TestCase;
 
   class SlotBlockEditorFragmentSafetyTest extends TestCase
   {
@@ -455,6 +457,56 @@ namespace WebBlocks\Cms\Tests\Feature {
       if (! $shared && ($fixturePath = getenv('WEBBLOCKS_PARENT_FIXTURE'))) {
         file_put_contents($fixturePath, $fragment->getContent());
       }
+    }
+
+    #[Test]
+    #[DataProvider('imageSummaryEditors')]
+    public function card_media_add_link_keeps_parent_and_loads_media_through_create_and_edit(bool $shared): void
+    {
+      if ($shared) {
+        [$sharedSlot, $page, $slot] = $this->seedSharedSlotBlockContext();
+        $route = 'admin.shared-slots.blocks.edit';
+        $parameters = ['shared_slot' => $sharedSlot];
+      } else {
+        [$page, $slot] = $this->seedPageBlockContext();
+        $route = 'admin.pages.slots.blocks';
+        $parameters = ['page' => $page, 'slot' => $slot];
+      }
+      app(CoreBlockTypeCatalogSyncer::class)->sync();
+      $cardType = BlockType::where('slug', 'card')->firstOrFail();
+      $mediaType = BlockType::where('slug', 'card_media')->firstOrFail();
+      $card = $this->createBlock($page, $slot->slotType, $cardType, '');
+      $asset = Media::create(['disk' => 'public', 'path' => 'showcase/card-cover.png', 'filename' => 'Card media picker fixture.png', 'mime_type' => 'image/png', 'kind' => 'image', 'visibility' => 'public']);
+      $redirect = $this->get(route('admin.blocks.create', [
+        'page_id' => $page->id, 'slot_type_id' => $slot->slot_type_id,
+        'parent_id' => $card->id, 'block_type_id' => $mediaType->id,
+      ]))->assertRedirect();
+      $target = $redirect->headers->get('Location');
+      parse_str(parse_url($target, PHP_URL_QUERY), $query);
+      $this->assertSame((string) $card->id, $query['parent_id'] ?? null);
+      $form = $this->get($target)->assertOk();
+      $form->assertViewHas('assetPickerAssets', fn ($assets) => $assets->contains('id', $asset->id));
+      $form->assertSee('Card media picker fixture.png')->assertSee('data-wb-asset-select', false);
+      $xpath = $this->formXPath($form);
+      $this->assertSame((string) $card->id, $xpath->evaluate('string(//select[@name="parent_id"]/option[@selected]/@value)'));
+      $payload = array_replace($this->hiddenValues($form), [
+        'page_id' => $page->id, 'slot_type_id' => $slot->slot_type_id,
+        'block_type_id' => $mediaType->id, 'parent_id' => $card->id,
+        'status' => 'published', 'source_type' => 'static', 'sort_order' => 0,
+        'asset_id' => $asset->id, 'card_media_layout' => 'end',
+        'card_media_fit' => 'contain', 'card_media_aspect' => 'portrait',
+        'title' => 'Separate caption', 'subtitle' => 'A synthetic book cover',
+      ]);
+      // Browser form fields arrive as strings, including foreign-key IDs.
+      $payload = array_map(fn ($value) => is_scalar($value) ? (string) $value : $value, $payload);
+      $this->post($this->formContract($form)['action'], $payload)->assertSessionHasNoErrors()->assertRedirect();
+      $managed = CardMedia::media($card->fresh('children.children'));
+      $this->assertNotNull($managed);
+      $this->assertSame($asset->id, $managed->media_id);
+      $this->assertSame($card->id, $managed->parent_id);
+      $fragment = $this->getFragment(route($route, $parameters + ['edit' => $managed->id]))->assertOk();
+      $fragment->assertViewHas('assetPickerAssets', fn ($assets) => $assets->contains('id', $asset->id));
+      $fragment->assertSee('data-wb-asset-select', false);
     }
 
     private function getFragment(string $url): TestResponse

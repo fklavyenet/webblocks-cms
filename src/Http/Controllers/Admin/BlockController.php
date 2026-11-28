@@ -171,6 +171,7 @@ class BlockController extends Controller
         return redirect()->route('admin.shared-slots.blocks.edit', array_filter([
           'shared_slot' => $sharedSlot,
           'block_type_id' => $request->integer('block_type_id') ?: null,
+          'parent_id' => $request->integer('parent_id') ?: null,
           'picker' => $request->integer('block_type_id') ? 1 : null,
           'locale' => $this->requestedLocaleCode($request),
           'return_url' => $request->input('return_url'),
@@ -184,6 +185,7 @@ class BlockController extends Controller
           'page' => $request->integer('page_id'),
           'slot' => $pageSlotId,
           'block_type_id' => $request->integer('block_type_id') ?: null,
+          'parent_id' => $request->integer('parent_id') ?: null,
           'return_url' => $request->input('return_url'),
         ])->throwResponse();
       }

@@ -1293,6 +1293,7 @@ class PageController extends Controller
   {
     return in_array($blockType->slug, [
       'image',
+      'card_media',
       'gallery',
       'download',
       'file',
