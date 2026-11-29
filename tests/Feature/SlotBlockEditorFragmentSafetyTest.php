@@ -143,6 +143,11 @@ use WebBlocks\Cms\Tests\TestCase;
       foreach (['rich-text-editor', 'table-editor', 'asset-picker', 'gallery-items', 'icon-picker', 'builder-items', 'inline-block-builder'] as $script) {
         $response->assertSee('cms/js/admin/'.$script.'.js', false);
       }
+      $xpath = $this->formXPath($response);
+      $this->assertSame(0.0, $xpath->evaluate('count(//body/@*[starts-with(name(), "data-wb-i18n-")])'));
+      foreach (['asset-picker' => 'select', 'gallery-items' => 'selected-image', 'builder-items' => 'new-item', 'inline-block-builder' => 'heading-text', 'slot-block-tree' => 'collapse-children'] as $script => $label) {
+        $this->assertSame(1.0, $xpath->evaluate('count(//script[contains(@src, "cms/js/admin/'.$script.'.js") and @data-wb-i18n-'.$label.'])'));
+      }
       $response->assertSee('data-wb-rich-text-link-modal', false);
     }
 

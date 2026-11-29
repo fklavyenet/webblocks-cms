@@ -5,10 +5,26 @@ namespace WebBlocks\Cms\Tests\Unit;
 use PHPUnit\Framework\TestCase;
 use WebBlocks\Cms\Support\InternalApiTokens\CmsApiTokenCapabilities;
 use WebBlocks\Cms\Support\Translations\AdminLocaleResolver;
+use WebBlocks\Cms\Support\Translations\AdminScriptTranslations;
 use WebBlocks\Cms\Support\Translations\PanelLanguageSource;
 
 class AdminTranslationCoverageTest extends TestCase
 {
+  public function test_each_editor_script_receives_all_and_only_its_used_translation_keys(): void
+  {
+    foreach (['inline-block-builder', 'slot-block-tree', 'builder-items', 'asset-picker', 'gallery-items'] as $module) {
+      $path = 'cms/js/admin/'.$module.'.js';
+      $source = file_get_contents(dirname(__DIR__, 2).'/public/'.$path);
+      preg_match_all('/i18n\(([^)]*)\)/', $source, $calls);
+      preg_match_all("/'([^']+)'/", implode(' ', $calls[1]), $labels);
+      $used = array_values(array_unique($labels[1]));
+      $provided = array_map(static fn ($key) => str_replace('_', '-', $key), AdminScriptTranslations::keys($path));
+      sort($used);
+      sort($provided);
+      $this->assertSame($used, $provided, $module);
+    }
+  }
+
   public function test_dynamic_admin_javascript_does_not_embed_english_ui_fallbacks(): void
   {
     $root = dirname(__DIR__, 2).'/public/cms/js/admin';

@@ -173,7 +173,7 @@ final class BrowserFixtureServer
       $head .= '<link rel="stylesheet" href="'.$css.'">';
     }
     $head .= '<script src="/cms/webblocks-ui/'.$version.'/webblocks-ui.js" defer></script>';
-    if (! in_array($scenario, ['parent', 'job-progress', 'update-progress', 'update-attention', 'retention', 'scheduler', 'consent'], true)) {
+    if (! in_array($scenario, ['parent', 'job-progress', 'update-progress', 'update-attention', 'retention', 'scheduler', 'consent', 'asset-picker'], true)) {
       $script = match ($scenario) {
         'consent-admin', 'system-picker' => 'core',
         'dirty-overlay' => 'core',
@@ -205,7 +205,9 @@ final class BrowserFixtureServer
       $head = str_replace('</head>', '<script src="/progress.js" defer></script></head>', $head);
     }
     $html = str_replace('<body', $head.'<body data-fixture-scenario="'.$scenario.'"', $html);
-    $html = str_replace('http://localhost/storage/', '/storage/', $html);
+    $html = $scenario === 'asset-picker'
+      ? str_replace('http://localhost/', '/', $html)
+      : str_replace('http://localhost/storage/', '/storage/', $html);
 
     return str_replace('</body>', '<output id="test-status" aria-live="off"></output></body>', $html);
   }

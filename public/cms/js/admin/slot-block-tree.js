@@ -1,5 +1,6 @@
 (function () {
-    function i18n(key) { return document.body.getAttribute('data-wb-i18n-' + key) || ''; }
+    var translations = document.currentScript;
+    function i18n(key) { return translations?.getAttribute('data-wb-i18n-' + key) || ''; }
     var treeSelector = '[data-wb-cms-slot-block-tree][data-page-id][data-slot-type-id]';
     var storagePrefix = 'webblocks.cms.slotBlocks.expanded';
 

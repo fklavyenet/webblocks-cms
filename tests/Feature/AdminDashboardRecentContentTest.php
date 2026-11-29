@@ -56,6 +56,7 @@ class AdminDashboardRecentContentTest extends TestCase
     $dom = new DOMDocument;
     @$dom->loadHTML($response->getContent(), LIBXML_NONET);
     $xpath = new DOMXPath($dom);
+    $this->assertSame(0.0, $xpath->evaluate('count(//@*[starts-with(name(), "data-wb-i18n-")])'));
     $overview = '//table[@aria-labelledby="dashboard-overview-title"]';
     $this->assertSame(3.0, $xpath->evaluate('count('.$overview.'/tbody[1]/tr/th[@scope="row"])'));
     $this->assertSame(2.0, $xpath->evaluate('count('.$overview.'/tbody[2]/tr/th[@scope="row"])'));

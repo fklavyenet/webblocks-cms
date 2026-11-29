@@ -1,5 +1,6 @@
 (function () {
-    function i18n(key) { return document.body.getAttribute('data-wb-i18n-' + key) || ''; }
+    var translations = document.currentScript;
+    function i18n(key) { return translations?.getAttribute('data-wb-i18n-' + key) || ''; }
     function addInlineBlock(builder, payload) {
         var template = builder.querySelector('[data-wb-inline-template]');
         var list = builder.querySelector('[data-wb-inline-list]');

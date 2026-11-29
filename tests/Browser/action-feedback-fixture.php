@@ -57,10 +57,10 @@ header('Content-Type: text/html; charset=UTF-8');
 <link rel="stylesheet" href="/cms/webblocks-ui/<?= $version ?>/webblocks-icons.css">
 <meta name="csrf-token" content="synthetic-fixture-token">
 <script src="/cms/webblocks-ui/<?= $version ?>/webblocks-ui.js" defer></script>
-<script src="/cms/js/admin/core.js" defer></script><script src="/cms/js/admin/asset-picker.js" defer></script>
+<script src="/cms/js/admin/core.js" defer></script><script src="/cms/js/admin/asset-picker.js" defer data-wb-i18n-choose-file-before-upload="Choose a file"></script>
 <script src="/cms/js/admin-sortable-list.js" defer></script>
 <script src="/fixture.js?scenario=action-feedback" defer></script></head>
-<body data-wb-action-feedback data-wb-action-label="<?= htmlspecialchars($copy['processing']) ?>" data-wb-i18n-choose-file-before-upload="Choose a file">
+<body data-wb-action-feedback data-wb-action-label="<?= htmlspecialchars($copy['processing']) ?>">
 <main class="wb-container wb-py-6 wb-stack wb-stack-4"><h1>CMS media upload acceptance</h1>
 <button class="wb-btn wb-btn-primary" id="run-tests">Run media tests</button><output id="test-status">Ready</output>
 <ul data-admin-sortable-list data-admin-sortable-mode="slot-blocks" data-admin-sortable-reorder-url="/synthetic-reorder" data-wb-action-label="Saving…" data-wb-reorder-saved="Saved order" data-wb-reorder-unknown="Check saved order before retrying">
