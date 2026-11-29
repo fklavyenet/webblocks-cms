@@ -129,10 +129,12 @@
             <span class="wb-avatar wb-avatar-lg wb-avatar-info" aria-hidden="true">
               <i class="wb-icon wb-icon-lg wb-icon-arrow-up-circle" aria-hidden="true"></i>
             </span>
-            <div class="wb-stack wb-stack-1">
-              <strong class="wb-callout-title">{{ $stateLabel }}</strong>
-              <span class="wb-text-sm wb-text-muted">{{ $adminText('updates.available_help') }}</span>
-              <h3 class="wb-mt-2">{{ $installedVersion ?: '—' }} → {{ $latestVersion }}</h3>
+            <div class="wb-stack wb-stack-2">
+              <div class="wb-stack wb-stack-1">
+                <strong class="wb-callout-title">{{ $stateLabel }}</strong>
+                <span class="wb-text-sm wb-text-muted">{{ $adminText('updates.available_help') }}</span>
+              </div>
+              <h3>{{ $installedVersion ?: '—' }} → {{ $latestVersion }}</h3>
             </div>
           </div>
           <div class="wb-stack wb-stack-2">

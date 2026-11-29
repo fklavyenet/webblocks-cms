@@ -164,6 +164,10 @@ class SystemUpdatesScreenTest extends TestCase
       $this->makeRun(2, '1.38.0', '1.39.0', SystemUpdateRun::STATUS_SUCCESS),
     ]));
 
+    if ($path = getenv('WEBBLOCKS_STACK_UPDATES_FIXTURE')) {
+      file_put_contents($path, $html);
+    }
+
     // Single-card header with avatar + icon.
     $this->assertStringContainsString('wb-avatar wb-avatar-lg wb-avatar-info', $html);
     $this->assertStringContainsString('wb-icon-arrow-up-circle', $html);
