@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.147.2
+
+- Bundle WebBlocks UI v2.42.1 to keep visible stack items evenly spaced without hidden-input offsets or duplicate gap spacing.
+- Preserve the System updates notice's existing spacing with both margin-based and gap-based stack layouts.
+- Load block editor and media picker translations only with their owning scripts, removing editor translation attributes from the Dashboard body.
+- Preserve translated labels across all six panel languages, dynamically opened editors and media selection.
+
 ## 1.147.1
 
 - Restore Block type as the first column in page-slot and Shared Slot block lists.

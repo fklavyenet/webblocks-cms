@@ -382,6 +382,13 @@ promotion retain the complete accepted source binding.
 
 ## Public Rendering Shell
 
+From CMS 1.147.2, the bundled WebBlocks UI spaces `wb-stack` children with
+one flex gap. Hidden inputs and non-rendered children do not add leading or
+trailing spacing. Explicit `wb-gap-*` values take precedence instead of adding
+to a second sibling-margin layer. Nested stacks keep their own spacing, and
+authored child margins remain additive. Existing size-only stack classes keep
+their historical block-flow spacing; new vertical layouts include `wb-stack`.
+
 The packaged favicon URLs use a revision derived from each asset's file
 contents. Normal pages, the branded 404 and the built-in maintenance page
 use the same revision rule. A site's selected public favicon still takes

@@ -1,6 +1,6 @@
 @charset "UTF-8";
 /*!
- * WebBlocks UI v2.42.0 (https://webblocksui.com/)
+ * WebBlocks UI v2.42.1 (https://webblocksui.com/)
  * Copyright 2026 WebBlocks UI
  * Licensed under MIT
  */
@@ -1027,16 +1027,23 @@ padding-block: var(--wb-s12);
 .wb-section-sm { padding-block: var(--wb-s6); }
 .wb-section-lg { padding-block: calc(var(--wb-s12) * 2); }
 .wb-stack {
+--wb-stack-gap: var(--wb-s4);
 display: flex;
 flex-direction: column;
 }
-.wb-stack > * + * { margin-top: var(--wb-s4); }
-.wb-stack-1 > * + * { margin-top: var(--wb-s1); }
-.wb-stack-2 > * + * { margin-top: var(--wb-s2); }
-.wb-stack-3 > * + * { margin-top: var(--wb-s3); }
-.wb-stack-4 > * + * { margin-top: var(--wb-s4); }
-.wb-stack-6 > * + * { margin-top: var(--wb-s6); }
-.wb-stack-8 > * + * { margin-top: var(--wb-s8); }
+:where(.wb-stack) { gap: var(--wb-stack-gap); }
+.wb-stack-1 { --wb-stack-gap: var(--wb-s1); }
+.wb-stack-2 { --wb-stack-gap: var(--wb-s2); }
+.wb-stack-3 { --wb-stack-gap: var(--wb-s3); }
+.wb-stack-4 { --wb-stack-gap: var(--wb-s4); }
+.wb-stack-6 { --wb-stack-gap: var(--wb-s6); }
+.wb-stack-8 { --wb-stack-gap: var(--wb-s8); }
+.wb-stack-1:where(:not(.wb-stack)) > * + * { margin-top: var(--wb-s1); }
+.wb-stack-2:where(:not(.wb-stack)) > * + * { margin-top: var(--wb-s2); }
+.wb-stack-3:where(:not(.wb-stack)) > * + * { margin-top: var(--wb-s3); }
+.wb-stack-4:where(:not(.wb-stack)) > * + * { margin-top: var(--wb-s4); }
+.wb-stack-6:where(:not(.wb-stack)) > * + * { margin-top: var(--wb-s6); }
+.wb-stack-8:where(:not(.wb-stack)) > * + * { margin-top: var(--wb-s8); }
 .wb-cluster {
 display: flex;
 flex-wrap: wrap;
