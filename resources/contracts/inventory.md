@@ -2176,6 +2176,44 @@ explicit validation message instead of a foreign-key error. A paused rule may be
 again and activated only after a new valid digest; its configuration remains
 immutable. This is an explicit publication operation, never automatic recovery.
 
+### Sitemap and public language discovery (1.148.0)
+
+`PublicPageDiscovery` supplies shared indexability, eligible language URLs and
+alternate sets for native/automatic sitemaps and public HTML. Published native
+pages and active automatic records retain distinct publication rules: an active
+rule may use a retained draft design. Protected, system, Shared Slot source,
+noindex and page-configured redirect records are not discoverable. Restoring
+previous publication can return eligible native pages to the sitemap; pausing a
+rule does not suppress those restored publications. Private previews preserve
+their separate noindex behavior and transient record identities.
+
+Known effective redirects are checked after the native entry cache and removed
+from both `loc` and hreflang. Remaining language sets are rebuilt together;
+x-default appears only when the default language remains and at least two
+languages qualify. A single eligible language has no alternate cluster. Canonical
+URL generation and public delivery are unchanged; external redirect destinations
+are not imported into this site's sitemap. Enabled-language values participate
+in the cache fingerprint, including same-second pivot changes.
+
+`PublicRouteDiscovery` matches cloned Laravel route metadata without binding the
+live request, constructing controllers, dispatching middleware, making HTTP
+requests or writing redirect hits. It recognizes Laravel `Route::redirect`
+routes and the existing Redirect Manager 0.1.32 web middleware when active and
+actually mounted on the matched route. That compatibility bridge preserves
+domain/site/global order, disabled rules, self-target fallthrough, bypassed
+prefixes and a preceding CMS catch-all bridge. Redirect changes are read outside
+the persistent native cache; no plugin installation or plugin schema ownership
+is introduced. Other plugin versions are not presumed compatible.
+
+Hosts can tag a read-only implementation of
+`WebBlocks\Cms\Support\Pages\Contracts\PublicRouteDiscoveryProvider` under that
+interface. Its `redirects(Request $request, Site $site): bool` returns true only
+for a redirect known to apply to the supplied canonical GET URL; false includes
+unknown. Resolvers must not execute work, mutate counters or fetch URLs, and
+must respect host/site, locale, mount, middleware precedence and access scope.
+Arbitrary controller and web-server redirects remain unknown without an explicit
+integration. This discovery policy does not certify live HTTP or Google indexing.
+
 
 ### General page preview and translation-record labels (1.104.1)
 

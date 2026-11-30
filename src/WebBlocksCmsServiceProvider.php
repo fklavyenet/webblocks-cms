@@ -128,7 +128,9 @@ use WebBlocks\Cms\Support\Logging\LogFormatSettings;
 use WebBlocks\Cms\Support\NativeLocal\NativeLocalProbe;
 use WebBlocks\Cms\Support\NativeLocal\SystemNativeLocalProbe;
 use WebBlocks\Cms\Support\Navigation\NavigationCache;
+use WebBlocks\Cms\Support\Pages\Contracts\PublicRouteDiscoveryProvider;
 use WebBlocks\Cms\Support\Pages\PageListCache;
+use WebBlocks\Cms\Support\Pages\RedirectManagerDiscovery;
 use WebBlocks\Cms\Support\Plugins\InstalledPluginDefinitionFactory;
 use WebBlocks\Cms\Support\Plugins\InstalledPluginRepository;
 use WebBlocks\Cms\Support\Plugins\PluginAccessResolver;
@@ -318,8 +320,12 @@ class WebBlocksCmsServiceProvider extends ServiceProvider
     'Support/Blocks/PublicOverlayRegistry.php',
     'Support/Blocks/TrustedHtmlOverlayExtractor.php',
     'Support/Pages/PageRouteResolver.php',
+    'Support/Pages/Contracts/PublicRouteDiscoveryProvider.php',
+    'Support/Pages/PublicPageDiscovery.php',
     'Support/Pages/PublicPagePresenter.php',
+    'Support/Pages/PublicRouteDiscovery.php',
     'Support/Pages/PublicSharedSlotResolver.php',
+    'Support/Pages/RedirectManagerDiscovery.php',
     'Support/PublicRendering/SiteAssetResolver.php',
     'Support/PublicRendering/SlotWrapperResolver.php',
     'Support/Search/PublicSearchQuery.php',
@@ -1029,6 +1035,7 @@ class WebBlocksCmsServiceProvider extends ServiceProvider
     });
     $this->app->singleton(ConsentIntegrations::class);
     $this->app->scoped(RequestMemo::class);
+    $this->app->tag([RedirectManagerDiscovery::class], PublicRouteDiscoveryProvider::class);
     $this->app->extend('translation.loader', fn ($loader) => new NativeLanguageLoader($loader));
     $this->app->scoped(SiteLocaleValidation::class);
     $this->app->scoped(BlockCopyCatalog::class);

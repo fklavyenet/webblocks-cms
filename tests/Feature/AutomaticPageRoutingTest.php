@@ -199,6 +199,52 @@ class AutomaticPageRoutingTest extends TestCase
   }
 
   #[Test]
+  public function sixty_redirected_automatic_urls_leave_both_sitemap_locations_and_alternates_without_changing_publication(): void
+  {
+    [$site, $page, $rule] = $this->prepared();
+    $this->activate($rule);
+    RoutingPublicationFixture::$mode = 'ten_records';
+    $english = Locale::where('code', 'en')->firstOrFail();
+    $native = Page::create(['site_id' => $site->id, 'status' => 'published']);
+    $native->translations()->create(['locale_id' => $english->id, 'name' => 'Unrelated', 'slug' => 'unrelated', 'path' => '/unrelated']);
+    $generator = app(SitemapGenerator::class);
+    $this->assertSame(61, substr_count($generator->sitemap($site), '<loc>'));
+    $before = [Page::count(), PageTranslation::count(), $rule->fresh()->status, $page->fresh()->status, AutomaticPageAdoption::count()];
+    Route::redirect('/library/{slug}', 'https://destination.test/library/{slug}', 301);
+    Route::redirect('/{locale}/library/{slug}', 'https://destination.test/library/{slug}', 301)->where('locale', 'tr|de|es|it|fr');
+    $xml = $generator->sitemap($site);
+    $this->assertSame(1, substr_count($xml, '<loc>'));
+    $this->assertStringContainsString('http://library.test/unrelated', $xml);
+    $this->assertStringNotContainsString('/library/record-', $xml);
+    $this->assertStringNotContainsString('destination.test', $xml);
+    foreach (ContentSourceContract::languages() as $locale) {
+      foreach (range(1, 10) as $number) {
+        $prefix = $locale === 'en' ? '' : '/'.$locale;
+        $this->get('http://library.test'.$prefix.'/library/record-'.$number)
+          ->assertStatus(301)->assertRedirect('https://destination.test/library/record-'.$number);
+      }
+    }
+    $this->assertSame($before, [Page::count(), PageTranslation::count(), $rule->fresh()->status, $page->fresh()->status, AutomaticPageAdoption::count()]);
+  }
+
+  #[Test]
+  public function automatic_html_and_sitemap_drop_only_the_redirected_language_and_keep_draft_designs(): void
+  {
+    [$site, $page, $rule] = $this->prepared();
+    $this->activate($rule);
+    Route::redirect('/fr/library/second', '/replacement', 302);
+    $xml = app(SitemapGenerator::class)->sitemap($site);
+    $this->assertStringNotContainsString('http://library.test/fr/library/second', $xml);
+    $this->assertStringContainsString('http://library.test/fr/library/brand-new', $xml);
+    $this->get('http://library.test/test/route/second')->assertOk()
+      ->assertDontSee('hreflang="fr"', false)
+      ->assertSee('hreflang="de" href="http://library.test/de/library/second"', false)
+      ->assertSee('rel="canonical" href="http://library.test/library/second"', false);
+    $this->assertSame('draft', $page->fresh()->status);
+    $this->get('http://library.test/fr/library/second')->assertStatus(302)->assertRedirect('/replacement');
+  }
+
+  #[Test]
   public function restoring_previous_publication_retains_content_and_can_be_reviewed_again(): void
   {
     [$site, $page, $rule] = $this->prepared();
@@ -208,6 +254,9 @@ class AutomaticPageRoutingTest extends TestCase
     app(PauseAutomaticPageRule::class)->handle($rule, $this->actor(), $rule->revision);
     $this->assertSame('paused', $rule->fresh()->status);
     $this->assertSame('published', $page->fresh()->status);
+    $xml = app(SitemapGenerator::class)->sitemap($site);
+    $this->assertStringContainsString('http://library.test/library/second', $xml);
+    $this->assertStringNotContainsString('http://library.test/library/brand-new', $xml);
     $this->assertSame($translations, PageTranslation::all()->map(fn ($translation) => $translation->makeHidden(['created_at', 'updated_at'])->toArray())->all());
     $this->get('http://library.test/test/route/second')->assertSee('native-fallback');
     $this->activate($rule->fresh());
@@ -578,7 +627,9 @@ class RoutingPublicationFixture implements ContentCollectionSourceResolver, Cont
   {
     $entries = [['key' => 'second', 'label' => 'Second book'], ['key' => 'brand-new', 'label' => 'New book']];
     $entries = match (self::$mode) {
-      'missing' => [], 'withdraw_second' => [$entries[1]], default => $entries,
+      'missing' => [], 'withdraw_second' => [$entries[1]],
+      'ten_records' => array_map(fn ($number) => ['key' => 'record-'.$number, 'label' => 'Record '.$number], range(1, 10)),
+      default => $entries,
     };
 
     return new ContentPublicationPage($entries, null, count($entries));

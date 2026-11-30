@@ -85,6 +85,8 @@
             'ogSiteName' => $publicMeta['og_site_name'] ?? null,
             'hreflangPage' => $page ?? null,
             'hreflangSite' => $resolvedSite,
+            'hreflangAutomaticRule' => $publicAutomaticRule ?? null,
+            'hreflangPreview' => (bool) ($previewMode ?? false),
         ])
         @if (isset($themePreview) || ($previewMode ?? false) || ($systemPageRuntime ?? false))
             <meta name="robots" content="noindex, nofollow">

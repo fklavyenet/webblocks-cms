@@ -61,7 +61,7 @@ final class AutomaticPagePreview
         ? Media::find($image)?->transformUrl('social') : $image;
     }
 
-    return view('webblocks-cms::public.pages.show', [...$data, 'previewMode' => ! $public])->render();
+    return view('webblocks-cms::public.pages.show', [...$data, 'previewMode' => ! $public, 'publicAutomaticRule' => $rule])->render();
   }
 
   private function bind(Block $block, string $source, array $record, array $localeLinks, int $pageId): void

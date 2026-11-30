@@ -19,6 +19,8 @@ use WebBlocks\Cms\Support\ContentSources\AutomaticPageDesign;
 use WebBlocks\Cms\Support\ContentSources\AutomaticPageInspector;
 use WebBlocks\Cms\Support\Pages\PageRouteResolver;
 use WebBlocks\Cms\Support\Pages\PublicPageAccess;
+use WebBlocks\Cms\Support\Pages\PublicPageDiscovery;
+use WebBlocks\Cms\Support\Pages\PublicRouteDiscovery;
 
 class SitemapGenerator
 {
@@ -60,7 +62,7 @@ class SitemapGenerator
   {
     $native = $this->nativeEntries($site);
     if (! Schema::hasTable('wbcms_automatic_page_rules')) {
-      return $native;
+      return $this->discoverableEntries($native, $site);
     }
     $rules = AutomaticPageRule::query()->where('site_id', $site->id)->where('status', 'active')->get();
     $native = $native->reject(function ($entry) use ($rules, $site) {
@@ -84,7 +86,7 @@ class SitemapGenerator
       foreach ($records as $key => $record) {
         $adoption = AutomaticPageAdoption::query()->where('automatic_page_rule_id', $rule->id)->where('record_key', $key)->first();
         $design = $adoption ? Page::query()->visibleInAdmin()->where('site_id', $site->id)->find($adoption->page_id) : app(AutomaticPageDesign::class)->page($rule);
-        if (! $design || app(PublicPageAccess::class)->protected($design) || ! $this->isIndexable($design)) {
+        if (! $design || ! app(PublicPageDiscovery::class)->indexable($design)) {
         continue;
         }
         $alternates = [];
@@ -102,7 +104,21 @@ class SitemapGenerator
       }
     }
 
-    return $native->unique('loc')->values();
+    return $this->discoverableEntries($native->unique('loc')->values(), $site);
+  }
+
+  /** Apply live route knowledge after the native cache, including both loc and hreflang. */
+  private function discoverableEntries(Collection $entries, Site $site): Collection
+  {
+    $entries = $entries->reject(fn (array $entry): bool => app(PublicRouteDiscovery::class)->redirects($entry['loc'], $site))->values();
+    $available = $entries->pluck('loc')->flip();
+
+    return $entries->map(function (array $entry) use ($site, $available): array {
+      $urls = array_filter($entry['alternates'], fn ($url, $locale) => $locale !== 'x-default' && $available->has($url), ARRAY_FILTER_USE_BOTH);
+      $entry['alternates'] = app(PublicPageDiscovery::class)->alternates($urls, $site);
+
+      return $entry;
+    });
   }
 
   private function nativeEntries(Site $site): Collection
@@ -133,14 +149,17 @@ class SitemapGenerator
     $enabledLocales = $site->enabledLocales()->orderByDesc('is_default')->orderBy('code')->get();
     $enabledLocaleIds = $enabledLocales->pluck('id')->map(fn ($id): int => (int) $id)->all();
 
-    $pages = app(PublicPageAccess::class)->scopePublic(Page::query())
+    $access = app(PublicPageAccess::class);
+    $pages = $access->scopePublic(Page::query())
       ->with(['site', 'translations.locale'])
+      ->when($access->available(), fn ($query) => $query->with('accessRule'))
       ->where('site_id', $site->id)
       ->whereNotIn('page_type', [Page::TYPE_SHARED_SLOT_SOURCE, Page::TYPE_SYSTEM])
       ->where('status', Page::STATUS_PUBLISHED)
       ->orderBy('id')
-      ->get()
-      ->filter(fn (Page $page): bool => $this->isIndexable($page));
+      ->get();
+    $access->primeRules($pages);
+    $pages = $pages->filter(fn (Page $page): bool => app(PublicPageDiscovery::class)->indexable($page));
 
     return $pages->flatMap(function (Page $page) use ($site, $enabledLocales, $enabledLocaleIds): array {
       $translations = $page->translations
@@ -182,21 +201,6 @@ class SitemapGenerator
         ];
       })->filter()->all();
     })->values();
-  }
-
-  private function isIndexable(Page $page): bool
-  {
-    $settings = is_array($page->settings) ? $page->settings : [];
-    $robots = strtolower((string) data_get($settings, 'seo.robots', data_get($settings, 'robots', '')));
-    $redirect = data_get($settings, 'redirect.url')
-      ?? data_get($settings, 'redirect.to')
-      ?? data_get($settings, 'redirect_url')
-      ?? data_get($settings, 'redirect_to');
-
-    return ! filter_var(data_get($settings, 'seo.noindex', data_get($settings, 'noindex', false)), FILTER_VALIDATE_BOOL)
-      && data_get($settings, 'indexable', true) !== false
-      && ! str_contains($robots, 'noindex')
-      && ! (is_string($redirect) && trim($redirect) !== '');
   }
 
   /** @param Collection<int, array{loc: string, lastmod: ?string, alternates: array<string, string>}> $entries */
@@ -262,6 +266,9 @@ class SitemapGenerator
     })->all();
 
     $state['public_origin_and_mount'] = $this->pageRouteResolver->homeUrl(null, $site);
+    // Pivot updates can share a timestamp with the previous value and bypass model events.
+    $state['enabled_languages'] = $site->enabledLocales()->orderBy('code')->get()
+      ->map(fn ($locale) => [$locale->id, $locale->code, $locale->is_default])->all();
 
     return hash('sha256', json_encode($state, JSON_THROW_ON_ERROR));
   }

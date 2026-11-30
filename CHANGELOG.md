@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.148.0
+
+- Keep sitemap URLs and public language alternatives consistent with shared page indexability and known effective redirects, without changing public routes, canonical addresses or publication state.
+- Recognize Laravel redirect routes and the active Redirect Manager 0.1.32 web middleware, preserving domain/site/global priority, self-target fallthrough and CMS catch-all precedence. Discovery reads do not dispatch requests or record redirect hits.
+- Apply redirect decisions after the native sitemap cache and remove excluded language alternatives together. Hosts can supply additional read-only redirect knowledge through the public discovery provider contract.
+- Refresh native sitemap entries when enabled-language values change, including same-second pivot updates. Preserve Automatic Pages activation, retained drafts, restoration and source failure behavior.
+
 ## 1.147.4
 
 - Show the system-update indicator before notifications and Quick settings in the admin navbar, preserving update visibility, permissions and keyboard order.

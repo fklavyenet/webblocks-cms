@@ -1,5 +1,26 @@
 # Upgrading and Installation Topologies
 
+## 1.148.0: Sitemap and language discovery
+
+Sitemaps and public HTML language alternatives now share page indexability and
+known redirect checks. Effective Laravel redirect routes and Redirect Manager
+0.1.32 rules are omitted from both URL locations and language alternatives.
+The Redirect Manager bridge requires its active web middleware on the matched
+route and preserves its scope and middleware precedence. Other plugin versions,
+arbitrary controller redirects and web-server rules require an explicit host
+discovery provider; they are not inferred from a stored redirect alone.
+
+No migration, plugin installation or content change is required. Automatic Pages
+rules retain their current state. Restoring previous publication still pauses
+automatic routes and restores retained native pages; eligible restored pages
+can appear in the sitemap. Redirect targets are not imported into this site's
+sitemap. Existing 301/302 responses and canonical URLs are unchanged.
+
+Redirect knowledge is checked after the native sitemap cache. Disabled rules
+can therefore make an eligible URL reappear without waiting for cache expiry.
+Private previews retain their existing noindex behavior. See the independent
+documentation's Coexistence guide for the read-only host integration contract.
+
 ## 1.143.2: Extensions catalog address
 
 Plugins and public themes use `https://extensions.webblocksui.com` by default.

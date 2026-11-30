@@ -32,25 +32,14 @@
      also have a $page in scope, and only the public layout opts in. --}}
 @if (($hreflangPage ?? null) instanceof \WebBlocks\Cms\Models\Page)
     @php
-        $hreflangRouteResolver = app(\WebBlocks\Cms\Support\Pages\PageRouteResolver::class);
         $hreflangSite = ($hreflangSite ?? null) ?? $hreflangPage->site;
-        $hreflangLinks = ($hreflangSite ? $hreflangSite->enabledLocales()->get() : collect())
-            ->map(fn ($hreflangLocale) => [
-                'locale' => $hreflangLocale,
-                'url' => $hreflangRouteResolver->urlFor($hreflangPage, $hreflangLocale, $hreflangSite),
-            ])
-            ->filter(fn (array $entry) => $entry['url'] !== null)
-            ->values();
+        $hreflangDiscovery = app(\WebBlocks\Cms\Support\Pages\PublicPageDiscovery::class);
+        $hreflangUrls = $hreflangSite ? $hreflangDiscovery->urls($hreflangPage, $hreflangSite, $hreflangAutomaticRule ?? null, $hreflangPreview ?? false) : [];
+        $hreflangLinks = count($hreflangUrls) > 1 ? $hreflangDiscovery->alternates($hreflangUrls, $hreflangSite) : [];
     @endphp
-    @if ($hreflangLinks->count() > 1)
-        @foreach ($hreflangLinks as $hreflangEntry)
-            <link rel="alternate" hreflang="{{ $hreflangEntry['locale']->code }}" href="{{ $hreflangEntry['url'] }}">
-        @endforeach
-        @php $hreflangDefaultEntry = $hreflangLinks->first(fn (array $entry) => $entry['locale']->is_default); @endphp
-        @if ($hreflangDefaultEntry)
-            <link rel="alternate" hreflang="x-default" href="{{ $hreflangDefaultEntry['url'] }}">
-        @endif
-    @endif
+    @foreach ($hreflangLinks as $hreflangCode => $hreflangUrl)
+        <link rel="alternate" hreflang="{{ $hreflangCode }}" href="{{ $hreflangUrl }}">
+    @endforeach
 @endif
 @if ($faviconUrl !== '')
     <link rel="icon" href="{{ $faviconUrl }}">
