@@ -57,17 +57,18 @@ class AdminUiPrimitiveStructureTest extends TestCase
         ] as $relativePath) {
             $view = file_get_contents($root.'/'.$relativePath);
 
-            preg_match_all('/<details\b[^>]*wb-collapse-panel[^>]*>([\s\S]*?)<\/details>/', $view, $accordions);
+            preg_match_all('/<details\b[^>]*wb-(?:collapse-panel|accordion-item)[^>]*>([\s\S]*?)<\/details>/', $view, $accordions);
             $this->assertNotEmpty($accordions[1], $relativePath);
 
             foreach ($accordions[1] as $accordion) {
+                $component = str_contains($accordion, 'wb-accordion-trigger') ? 'accordion' : 'collapse';
                 $this->assertMatchesRegularExpression(
-                    '/<summary\b[^>]*wb-collapse-trigger[^>]*>[\s\S]*?<\/summary>/',
+                    '/<summary\b[^>]*wb-'.$component.'-trigger[^>]*>[\s\S]*?<\/summary>/',
                     $accordion,
                     $relativePath,
                 );
                 $this->assertStringNotContainsString('wb-icon-chevron-down', $accordion);
-                $this->assertStringContainsString('wb-collapse-body', $accordion);
+                $this->assertStringContainsString('wb-'.$component.'-body', $accordion);
             }
         }
     }
@@ -78,9 +79,10 @@ class AdminUiPrimitiveStructureTest extends TestCase
         $view = file_get_contents(dirname(__DIR__, 2).'/resources/views/admin/system/plugins/show.blade.php');
 
         $this->assertStringContainsString("'actions' => \$pageActions", $view);
-        $this->assertStringContainsString("@disabled(! \$plugin['migrations_pending'])", $view);
+        $this->assertStringContainsString("\$plugin['can_setup'] && \$plugin['migrations_pending']", $view);
+        $this->assertStringContainsString("@disabled(\$plugin['enabled'])", $view);
         $this->assertStringNotContainsString('<div class="wb-grid wb-grid-2">', $view);
-        $this->assertSame(2, substr_count($view, '<details class="wb-collapse-panel">'));
-        $this->assertGreaterThanOrEqual(4, substr_count($view, '<table class="wb-table">'));
+        $this->assertStringContainsString('wb-accordion wb-accordion-flush', $view);
+        $this->assertGreaterThanOrEqual(3, substr_count($view, '<table class="wb-table wb-table-break"'));
     }
 }

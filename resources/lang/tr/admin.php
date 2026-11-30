@@ -2049,6 +2049,11 @@ $translations = [
     ],
   ],
   'system_plugins_show' => [
+    'optional_integrations' => 'İsteğe bağlı entegrasyonlar',
+    'optional_integration_help' => 'Bu entegrasyonlar isteğe bağlıdır. Eksik olmaları eklentinin çalışmasını engellemez.',
+    'manage_plugin' => 'Devre dışı bırak veya kaldır',
+    'disable_help' => 'Eklentiyi geçici olarak durdurun. Verileri korunur.',
+    'uninstall_help' => 'Kaldırma işlemi eklenti paketini siler. Eklentiye ait veritabanı tabloları korunur.',
     'database_update_busy' => 'Başka bir eklenti işlemi sürüyor. Tamamlandıktan sonra tekrar deneyin.',
     'database_update_completed' => 'Eklenti veritabanı güncel.',
     'retry_database_update' => 'Veritabanı güncellemesini tekrar dene',

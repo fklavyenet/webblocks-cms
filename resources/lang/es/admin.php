@@ -2035,6 +2035,11 @@ $translations = [
     ],
   ],
   'system_plugins_show' => [
+    'optional_integrations' => 'Integraciones opcionales',
+    'optional_integration_help' => 'Estas integraciones son opcionales. Su ausencia no impide que funcione este complemento.',
+    'manage_plugin' => 'Desactivar o desinstalar',
+    'disable_help' => 'Detener temporalmente el complemento. Sus datos se conservan.',
+    'uninstall_help' => 'La desinstalación elimina el paquete del complemento. Sus tablas de base de datos se conservan.',
     'database_update_busy' => 'Hay otra operación del plugin en curso. Vuelva a intentarlo cuando termine.',
     'database_update_completed' => 'La base de datos del plugin está actualizada.',
     'retry_database_update' => 'Reintentar actualización de base de datos',

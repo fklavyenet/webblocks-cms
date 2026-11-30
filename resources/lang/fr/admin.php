@@ -2035,6 +2035,11 @@ $translations = [
     ],
   ],
   'system_plugins_show' => [
+    'optional_integrations' => 'Intégrations facultatives',
+    'optional_integration_help' => 'Ces intégrations sont facultatives. Leur absence ne bloque pas le fonctionnement de cette extension.',
+    'manage_plugin' => 'Désactiver ou désinstaller',
+    'disable_help' => 'Arrêter temporairement cette extension. Ses données sont conservées.',
+    'uninstall_help' => 'La désinstallation supprime le paquet de l’extension. Ses tables de base de données sont conservées.',
     'database_update_busy' => 'Une autre opération de l’extension est en cours. Réessayez après sa fin.',
     'database_update_completed' => 'La base de données de l’extension est à jour.',
     'retry_database_update' => 'Réessayer la mise à jour de la base de données',

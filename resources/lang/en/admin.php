@@ -2259,6 +2259,11 @@ return [
     ],
   ],
   'system_plugins_show' => [
+    'optional_integrations' => 'Optional integrations',
+    'optional_integration_help' => 'These integrations are optional. Their absence does not prevent this plugin from running.',
+    'manage_plugin' => 'Disable or uninstall',
+    'disable_help' => 'Temporarily stop the plugin. Its data is preserved.',
+    'uninstall_help' => 'Uninstalling removes the plugin package. Plugin-owned database tables are preserved.',
     'database_update_busy' => 'Another plugin operation is running. Please try again after it finishes.',
     'database_update_completed' => 'Plugin database is up to date.',
     'retry_database_update' => 'Retry database update',

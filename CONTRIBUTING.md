@@ -178,6 +178,17 @@ manual disclosure icons and local styling. External builder controls use
 `WBCollapse`; table-tree filtering and ancestor visibility remain CMS domain
 logic. Preserve independent nested state and script-free native disclosure.
 
+Installed plugin details keep status, version, available updates and blocking
+problems visible. Use one compact content card with native accordion sections
+for technical details, menu appearance and disable/uninstall operations. Keep
+optional integration notices informational and omit empty dependency groups.
+Technical identifiers and registration counts belong in the technical section.
+Reopen menu appearance after validation or saved feedback; preserve the separate
+icon form on plugin settings pages. A current database is status text, while
+pending migrations retain an actionable control. Reuse the installed list's
+update confirmation and saved catalog snapshot; do not refresh the catalog on
+a detail read. Keep uninstall disabled until the plugin is disabled.
+
 The CMS adds a 10 px plug marker beside every plugin-contributed sidebar link
 and plugin-created group label. Keep the registered plugin identity through
 menu composition; never infer ownership from a URL, icon or translated label.

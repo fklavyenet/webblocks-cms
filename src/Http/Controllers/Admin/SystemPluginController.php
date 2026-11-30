@@ -15,6 +15,7 @@ use WebBlocks\Cms\Actions\Plugins\UpdatePluginAppearance;
 use WebBlocks\Cms\Http\Requests\Admin\PluginAppearanceRequest;
 use WebBlocks\Cms\Policies\Plugins\PluginRecoveryPolicy;
 use WebBlocks\Cms\Queries\ExtensionListSearch;
+use WebBlocks\Cms\Support\Access\CmsAuthorization;
 use WebBlocks\Cms\Support\Extensions\ExtensionOperation;
 use WebBlocks\Cms\Support\Plugins\Catalog\CatalogPlugin;
 use WebBlocks\Cms\Support\Plugins\Catalog\CatalogPluginInstallBridge;
@@ -103,6 +104,7 @@ class SystemPluginController extends Controller
       'title' => $definition->labelText(),
       'adminProjectIdentity' => $this->systemSettings->adminProjectIdentity(),
       'plugin' => $this->pluginSummary($definition->handle()),
+      'pluginAppearanceEmbedded' => true,
     ]);
   }
 
@@ -375,7 +377,9 @@ class SystemPluginController extends Controller
 
     abort_if($summary === null, 404);
 
-    return $this->decorateSummary($summary);
+    $updates = app(CmsAuthorization::class)->isSuperAdmin(request()->user()) ? $this->catalogUpdates->snapshot()['updates'] : [];
+
+    return $this->decorateSummary($summary, $updates);
   }
 
   /**

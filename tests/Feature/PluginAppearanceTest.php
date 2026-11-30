@@ -8,6 +8,7 @@ use Illuminate\Foundation\Auth\User;
 use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Route;
+use Illuminate\Support\MessageBag;
 use Illuminate\Support\ViewErrorBag;
 use RuntimeException;
 use WebBlocks\Cms\Models\IconCatalogItem;
@@ -215,6 +216,36 @@ class PluginAppearanceTest extends TestCase
     $this->assertStringNotContainsString('name="icon_tone"', $html);
     $this->actingAs((new User)->forceFill(['name' => 'Editor']));
     $this->get('/webadmin/plugins/alpha/settings')->assertOk()->assertDontSee('id="plugin-menu-appearance"', escape: false);
+  }
+
+  public function test_details_embed_one_appearance_accordion_and_reopen_it_for_feedback(): void
+  {
+    $this->actingAs((new User)->forceFill(['name' => 'Administrator']));
+    $html = $this->get('/webadmin/system/plugins/alpha')->assertOk()->getContent();
+    $document = new DOMDocument;
+    @$document->loadHTML($html);
+    $xpath = new DOMXPath($document);
+    $this->assertSame(1, $xpath->query('//*[@id="plugin-menu-appearance"]')->length);
+    $this->assertSame(1, $xpath->query('//details[@id="plugin-menu-appearance"][not(@open)]/summary')->length);
+    $this->assertSame(1, $xpath->query('//details[@id="plugin-menu-appearance"]//form/input[@name="origin"][@value="details"]')->length);
+
+    foreach ([
+      ['plugin_appearance_status' => 'Saved icon.'],
+      ['errors' => (new ViewErrorBag)->put('pluginAppearance', new MessageBag(['sidebar_icon' => 'Choose an active icon.']))],
+    ] as $session) {
+      $this->flushSession();
+      view()->share('errors', $session['errors'] ?? new ViewErrorBag);
+      $html = $this->withSession($session)->get('/webadmin/system/plugins/alpha')->assertOk()->getContent();
+      $document = new DOMDocument;
+      @$document->loadHTML($html);
+      $xpath = new DOMXPath($document);
+      $this->assertSame(1, $xpath->query('//details[@id="plugin-menu-appearance"][@open]')->length);
+      $this->assertSame(0, $xpath->query('//form//form')->length);
+      $this->assertStringContainsString($session['plugin_appearance_status'] ?? 'Choose an active icon.', $html);
+    }
+
+    $this->actingAs((new User)->forceFill(['name' => 'Editor']));
+    $this->get('/webadmin/system/plugins/alpha')->assertOk()->assertDontSee('id="plugin-menu-appearance"', escape: false);
   }
 
   public function test_new_explicit_defaults_must_be_bundled_and_menu_packages_must_declare_an_icon(): void
