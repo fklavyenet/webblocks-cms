@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.147.3
+
+- Simplify installed plugin details with a compact status summary and native accordions for technical details, menu appearance and disable/uninstall actions.
+- Keep database and required dependency problems visible, treat unavailable optional integrations as informational, and reopen the icon form after saved feedback or validation errors.
+- Review saved catalog updates and release notes from plugin details through the installed list's shared update confirmation.
+- Place update and version-restore actions before the details icon in the installed plugins list, with translated interface copy and preserved lifecycle safeguards.
+
 ## 1.147.2
 
 - Bundle WebBlocks UI v2.42.1 to keep visible stack items evenly spaced without hidden-input offsets or duplicate gap spacing.
