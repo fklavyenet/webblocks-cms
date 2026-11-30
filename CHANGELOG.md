@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.147.4
+
+- Show the system-update indicator before notifications and Quick settings in the admin navbar, preserving update visibility, permissions and keyboard order.
+
 ## 1.147.3
 
 - Simplify installed plugin details with a compact status summary and native accordions for technical details, menu appearance and disable/uninstall actions.
