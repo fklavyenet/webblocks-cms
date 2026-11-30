@@ -2036,6 +2036,11 @@ $translations = [
     ],
   ],
   'system_plugins_show' => [
+    'optional_integrations' => 'Optionale Integrationen',
+    'optional_integration_help' => 'Diese Integrationen sind optional. Ihr Fehlen verhindert nicht den Betrieb dieses Plugins.',
+    'manage_plugin' => 'Deaktivieren oder deinstallieren',
+    'disable_help' => 'Das Plugin vorübergehend deaktivieren. Seine Daten bleiben erhalten.',
+    'uninstall_help' => 'Bei der Deinstallation wird das Plugin-Paket entfernt. Die Datenbanktabellen des Plugins bleiben erhalten.',
     'database_update_busy' => 'Ein anderer Plugin-Vorgang läuft. Versuchen Sie es nach dessen Abschluss erneut.',
     'database_update_completed' => 'Die Plugin-Datenbank ist aktuell.',
     'retry_database_update' => 'Datenbankaktualisierung erneut versuchen',

@@ -326,7 +326,7 @@
                     <div class="wb-stack wb-stack-6">
                         <div data-wb-page-feedback hidden></div>
                         @yield('content')
-                        @if ($pluginAppearanceCard)
+                        @if ($pluginAppearanceCard && ! ($pluginAppearanceEmbedded ?? false))
                             @include('webblocks-cms::admin.system.plugins.partials.appearance')
                         @endif
                     </div>

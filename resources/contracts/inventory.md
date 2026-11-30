@@ -1872,7 +1872,18 @@ transitively at runtime and before activation. Cycles and incompatible provider
 versions are rejected. Missing or disabled optional integrations do not deactivate
 the consumer. Summaries expose `dependencies`, `dependency_problems`,
 `optional_dependency_problems`, `dependents` and active `service_contracts`.
-The plugin detail screen shows both declaration kinds and unavailable integrations.
+The installed plugin detail screen keeps lifecycle status, installed version,
+pending database actions and required dependency problems visible above a native
+accordion. Unavailable optional integrations are informational and do not imply
+that the plugin cannot run. Technical details contains both dependency declaration
+kinds, active dependents, installation identifiers and registration counts; empty
+dependency groups are omitted. Menu appearance and Disable or uninstall are
+separate disclosures. The icon form reopens after validation errors or a saved
+result, and uninstall remains unavailable while the plugin is enabled. Super
+admins can review a saved catalog update and its release notes from the detail
+screen through the same confirmation used by the installed list. The detail
+request reads the saved catalog snapshot without refreshing it or executing
+plugin health reporters.
 
 Normal disable/uninstall operations reject providers used by configured required
 consumers. Updates and recovery activation check incoming version constraints as
