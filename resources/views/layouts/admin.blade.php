@@ -235,8 +235,6 @@
 
                     <div class="wb-navbar-end wb-ms-auto">
                         <div class="wb-cluster wb-cluster-2">
-                            @include('webblocks-cms::admin.partials.panel-notifications-indicator')
-                            @include('webblocks-cms::admin.partials.quick-settings')
                             @if ($user?->can('access-system') && Route::has('admin.system.updates.indicator'))
                                 <a
                                     href="{{ route('admin.system.updates.index') }}"
@@ -253,6 +251,9 @@
                                     <span class="wb-sr-only" data-wb-update-indicator-label>{{ $adminText('topbar.system_updates') }}</span>
                                 </a>
                             @endif
+
+                            @include('webblocks-cms::admin.partials.panel-notifications-indicator')
+                            @include('webblocks-cms::admin.partials.quick-settings')
 
                             <button type="button" class="wb-btn wb-btn-ghost wb-btn-icon" data-wb-mode-cycle
                                 data-wb-mode-label-light="{{ $adminText('topbar.mode_light') }}"
