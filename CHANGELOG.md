@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+- Show installed Embedded Application ZIP versions, the current entry and paginated
+  package file paths/sizes on the site-scoped file manager. Preserve immutable
+  package files and label the separate individual-file list and empty state
+  accurately in all six administration languages. Existing packages need no reinstall.
+
 ## 1.148.1
 
 - Align admin navbar actions with the shared order: site, system updates, notifications, Quick settings, color mode, language and account, omitting unavailable controls.

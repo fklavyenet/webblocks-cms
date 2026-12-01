@@ -10,6 +10,7 @@ use RuntimeException;
 use WebBlocks\Cms\Http\Requests\Admin\EmbeddedApplicationAssetRequest;
 use WebBlocks\Cms\Models\EmbeddedApplication;
 use WebBlocks\Cms\Models\Site;
+use WebBlocks\Cms\Queries\EmbeddedApplicationPackageQuery;
 use WebBlocks\Cms\Support\Applications\ApplicationAssetStore;
 use WebBlocks\Cms\Support\Applications\ApplicationPackageStore;
 use WebBlocks\Cms\Support\Translations\AdminLocaleResolver;
@@ -20,7 +21,7 @@ class EmbeddedApplicationAssetController extends Controller
 {
   public function __construct(private readonly ApplicationAssetStore $assets, private readonly ApplicationPackageStore $packages) {}
 
-  public function index(Request $request, EmbeddedApplication $embeddedApplication): View
+  public function index(Request $request, EmbeddedApplication $embeddedApplication, EmbeddedApplicationPackageQuery $packages): View
   {
     $sites = Site::query()->orderBy('name')->get();
     $site = $sites->firstWhere('id', (int) $request->query('site')) ?? $sites->first();
@@ -30,7 +31,7 @@ class EmbeddedApplicationAssetController extends Controller
       'sites' => $sites,
       'site' => $site,
       'assets' => $site ? $this->assets->all($site, $embeddedApplication) : [],
-    ]);
+    ] + $packages->listing($site, $embeddedApplication, $request->query('package_version')));
   }
 
   public function store(EmbeddedApplicationAssetRequest $request, EmbeddedApplication $embeddedApplication): RedirectResponse

@@ -138,6 +138,59 @@ class ApplicationPackageStore
     return '/webblocks-applications/'.trim((string) $application->handle).'/'.$this->normalizeVersion($version).'/'.$this->normalizePath($path);
   }
 
+  /** Existing releases are inspected in place, including packages installed before this listing existed. */
+  public function installed(Site $site, EmbeddedApplication $application): array
+  {
+    $root = dirname($this->releaseDirectory($site, $application, '0'));
+    if (! is_dir($root) || is_link($root)) {
+      return [];
+    }
+
+    $packages = [];
+    foreach (File::directories($root) as $directory) {
+      $version = basename($directory);
+      try {
+        if ($this->normalizeVersion($version) !== $version) {
+          continue;
+        }
+      } catch (RuntimeException) {
+        continue;
+      }
+      // Staging folders and symlinked releases are never installed packages.
+      if (preg_match('/\.installing-[a-f0-9]{12}$/D', $version) === 1 || is_link($directory)
+        || ! is_file($directory.'/index.html') || is_link($directory.'/index.html')) {
+        continue;
+      }
+      $entry = $this->publicPath($application, $version, 'index.html');
+      $packages[] = ['version' => $version, 'entry_url' => $entry,
+        'active' => $application->render_mode === 'iframe' && parse_url((string) $application->entry_url, PHP_URL_PATH) === $entry];
+    }
+    usort($packages, fn (array $left, array $right): int => strnatcmp($right['version'], $left['version']));
+
+    return $packages;
+  }
+
+  /** Read file metadata only; package members remain immutable and are never loaded into the individual-file editor. */
+  public function files(Site $site, EmbeddedApplication $application, string $version): array
+  {
+    $directory = $this->releaseDirectory($site, $application, $this->normalizeVersion($version));
+    if (! is_dir($directory) || is_link($directory)) {
+      return [];
+    }
+    $root = realpath($directory).DIRECTORY_SEPARATOR;
+    $files = [];
+    foreach (File::allFiles($directory) as $file) {
+      $absolute = $file->getRealPath();
+      if ($file->isLink() || $absolute === false || ! str_starts_with($absolute, $root)) {
+        continue;
+      }
+      $files[] = ['path' => str_replace(DIRECTORY_SEPARATOR, '/', substr($absolute, strlen($root))), 'size' => $file->getSize()];
+    }
+    usort($files, fn (array $left, array $right): int => strcmp($left['path'], $right['path']));
+
+    return $files;
+  }
+
   private function releaseDirectory(Site $site, EmbeddedApplication $application, string $version): string
   {
     $siteHandle = SiteHandle::normalize((string) $site->handle);
