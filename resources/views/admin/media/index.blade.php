@@ -382,7 +382,7 @@
     @if ($usageAsset)
         <div class="wb-overlay-layer wb-overlay-layer--dialog">
             <div class="wb-overlay-backdrop"></div>
-            <div class="wb-drawer wb-drawer-right wb-drawer-sm is-open" id="media-usage-drawer" role="dialog" aria-modal="true" aria-labelledby="media-usage-title">
+            <div class="wb-drawer {{ \WebBlocks\Cms\Support\Translations\LocaleDirection::for($adminLocale) === 'rtl' ? 'wb-drawer-left' : 'wb-drawer-right' }} wb-drawer-sm is-open" id="media-usage-drawer" role="dialog" aria-modal="true" aria-labelledby="media-usage-title">
                 <div class="wb-drawer-header">
                     <h2 class="wb-drawer-title" id="media-usage-title">{{ $adminText('media_usage') }}</h2>
                     <a href="{{ route('admin.media.index', $previewBaseQuery) }}" class="wb-drawer-close" aria-label="{{ $adminText('close_usage_details') }}"><i class="wb-icon wb-icon-x" aria-hidden="true"></i></a>
@@ -540,7 +540,7 @@
                             <div class="wb-grid wb-grid-2">
                                 <div class="wb-stack wb-gap-1">
                                     <label for="source_url">{{ $adminText('remote_url') }}</label>
-                                    <input id="source_url" name="source_url" type="url" class="wb-input" value="{{ old('source_url') }}" placeholder="https://example.com/image.jpg" required>
+                                    <input id="source_url" name="source_url" type="url" class="wb-input" value="{{ old('source_url') }}" placeholder="https://example.com/image.jpg" required dir="ltr">
                                     <span>{{ $adminText('remote_url_help') }}</span>
                                 </div>
 
@@ -623,7 +623,7 @@
 
                                 <div class="wb-stack wb-gap-1">
                                     <label for="folder_slug">{{ $adminText('slug') }}</label>
-                                    <input id="folder_slug" name="slug" type="text" class="wb-input" value="{{ old('slug') }}">
+                                    <input dir="ltr" id="folder_slug" name="slug" type="text" class="wb-input" value="{{ old('slug') }}">
                                 </div>
 
                                 <div class="wb-stack wb-gap-1">

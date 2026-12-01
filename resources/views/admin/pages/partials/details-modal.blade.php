@@ -59,11 +59,11 @@
                                             </tr>
                                             <tr>
                                                 <th scope="row" class="wb-table-key">{{ $pageDetailsText('slug') }}</th>
-                                                <td><code>{{ $page->slug }}</code></td>
+                                                <td><code dir="ltr">{{ $page->slug }}</code></td>
                                             </tr>
                                             <tr>
                                                 <th scope="row" class="wb-table-key">{{ $pageDetailsText('path') }}</th>
-                                                <td><code>{{ $defaultPublicPath ?? $pageDetailsText('missing') }}</code></td>
+                                                <td><code dir="ltr">{{ $defaultPublicPath ?? $pageDetailsText('missing') }}</code></td>
                                             </tr>
                                             <tr>
                                                 <th scope="row" class="wb-table-key">{{ $pageDetailsText('site') }}</th>
@@ -71,7 +71,7 @@
                                             </tr>
                                             <tr>
                                                 <th scope="row" class="wb-table-key">{{ $pageDetailsText('default_url') }}</th>
-                                                <td><code>{{ $defaultPublicUrl ?? $pageDetailsText('missing') }}</code></td>
+                                                <td><code dir="ltr">{{ $defaultPublicUrl ?? $pageDetailsText('missing') }}</code></td>
                                             </tr>
                                             <tr>
                                                 <th scope="row" class="wb-table-key">{{ $pageDetailsText('locales') }}</th>
@@ -137,11 +137,11 @@
                                             </tr>
                                             <tr>
                                                 <th scope="row" class="wb-table-key">{{ $pageDetailsText('created') }}</th>
-                                                <td>{{ $page->created_at?->format('Y-m-d H:i') }}</td>
+                                                <td><bdi dir="ltr">{{ $page->created_at?->format('Y-m-d H:i') }}</bdi></td>
                                             </tr>
                                             <tr>
                                                 <th scope="row" class="wb-table-key">{{ $pageDetailsText('updated') }}</th>
-                                                <td>{{ $page->updated_at?->format('Y-m-d H:i') }}</td>
+                                                <td><bdi dir="ltr">{{ $page->updated_at?->format('Y-m-d H:i') }}</bdi></td>
                                             </tr>
                                         </tbody>
                                     </table>

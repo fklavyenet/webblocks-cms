@@ -11,7 +11,7 @@
     $adminText = static fn (string $key, array $replace = []) => $adminTranslator->admin($key, $adminLocale, $replace);
     $adminSlogan = $adminTranslator->get('admin-feedback.panel_copy.brand_slogan', $adminLocale);
 @endphp
-<html lang="{{ str_replace('_', '-', $adminLocale) }}">
+<html lang="{{ str_replace('_', '-', $adminLocale) }}" data-wb-cms-direction dir="{{ \WebBlocks\Cms\Support\Translations\LocaleDirection::for($adminLocale) }}">
     @php
         $resolvedAdminBrowserTitle = app(SystemSettings::class)->adminBrowserTitle($title ?? $heading ?? null);
         $adminCssPath = public_path('cms/css/admin.css');
@@ -37,6 +37,7 @@
 
         <link rel="stylesheet" href="{{ WebBlocks::uiCssUrl() }}">
         <link rel="stylesheet" href="{{ WebBlocks::iconsCssUrl() }}">
+        @include('webblocks-cms::partials.direction-assets')
         @if (is_file($adminCssPath))
             <link rel="stylesheet" href="{{ asset('cms/css/admin.css') }}?v={{ filemtime($adminCssPath) }}">
         @endif
@@ -267,18 +268,19 @@
                             </button>
 
                             @if (app(AdminLocaleResolver::class)->userPreferencesAvailable() && count(app(AdminLocaleResolver::class)->options()) > 1)
+                                @php($adminLanguageLabel = $adminText('settings.admin_locale').': '.\Illuminate\Support\Str::after(app(AdminLocaleResolver::class)->options()[$adminLocale], ' - '))
                                 <div class="wb-language-switcher wb-language-switcher--code wb-dropdown wb-dropdown-end" data-wb-navbar-secondary>
                                     <button
                                         class="wb-btn wb-btn-ghost wb-language-switcher-trigger"
                                         type="button"
                                         data-wb-toggle="dropdown"
                                         data-wb-target="#admin-language-menu"
-                                        data-wb-navbar-label="{{ $adminText('topbar.choose_language') }}"
-                                        data-wb-tooltip="{{ $adminText('topbar.choose_language') }}"
-                                        aria-label="{{ $adminText('topbar.choose_language') }}"
+                                        data-wb-navbar-label="{{ $adminLanguageLabel }}"
+                                        data-wb-tooltip="{{ $adminLanguageLabel }}"
+                                        aria-label="{{ $adminLanguageLabel }}"
                                         aria-expanded="false"
                                     >
-                                        <span class="wb-language-switcher-code" lang="{{ $adminLocale }}" aria-hidden="true">{{ strtoupper($adminLocale) }}</span>
+                                        <span class="wb-language-switcher-code" dir="ltr" lang="{{ $adminLocale }}" aria-hidden="true">{{ strtoupper($adminLocale) }}</span>
                                         <i class="wb-icon wb-icon-chevron-down wb-language-switcher-chevron" aria-hidden="true"></i>
                                     </button>
 
@@ -294,8 +296,8 @@
                                                     lang="{{ $localeCode }}"
                                                     @if ($adminLocale === $localeCode) aria-current="true" @endif
                                                 >
-                                                    <span class="wb-language-switcher-item-code">{{ strtoupper($localeCode) }}</span>
-                                                    {{ in_array($localeCode, AdminLocaleResolver::SUPPORTED_LOCALES, true) ? $adminText('topbar.language_'.$localeCode) : \Illuminate\Support\Str::after($localeLabel, ' - ') }}
+                                                    <span class="wb-language-switcher-item-code" dir="ltr">{{ strtoupper($localeCode) }}</span>
+                                                    <bdi dir="auto">{{ in_array($localeCode, AdminLocaleResolver::SUPPORTED_LOCALES, true) ? $adminText('topbar.language_'.$localeCode) : \Illuminate\Support\Str::after($localeLabel, ' - ') }}</bdi>
                                                 </button>
                                             </form>
                                         @endforeach

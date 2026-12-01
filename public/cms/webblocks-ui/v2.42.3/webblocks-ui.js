@@ -1,5 +1,5 @@
 /*!
- * WebBlocks UI v2.42.1 (https://webblocksui.com/)
+ * WebBlocks UI v2.42.3 (https://webblocksui.com/)
  * Copyright 2026 WebBlocks UI
  * Licensed under MIT
  */
@@ -3586,10 +3586,15 @@
     var idx  = btns.indexOf(document.activeElement);
     if (idx === -1) return;
 
+    // The navigation row owns order; an individual label may use another direction.
+    var list = document.activeElement.closest('.wb-tabs-nav, .wb-tab-list');
+    var rtl = getComputedStyle(list && container.contains(list) ? list : container).direction === 'rtl';
+    var forward = rtl ? 'ArrowLeft' : 'ArrowRight';
+    var backward = rtl ? 'ArrowRight' : 'ArrowLeft';
     var next = null;
-    if (e.key === 'ArrowRight' || e.key === 'ArrowDown') {
+    if (e.key === forward || e.key === 'ArrowDown') {
       next = btns[(idx + 1) % btns.length];
-    } else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
+    } else if (e.key === backward || e.key === 'ArrowUp') {
       next = btns[(idx - 1 + btns.length) % btns.length];
     } else if (e.key === 'Home') {
       next = btns[0];

@@ -9,7 +9,7 @@
     @include('webblocks-cms::admin.partials.page-header', [
         'title' => $pluginCatalogText('title'),
         'description' => $pluginCatalogText('description'),
-        'actions' => '<a href="'.e(route('admin.system.plugins.index')).'" class="wb-btn wb-btn-secondary"><i class="wb-icon wb-icon-arrow-left" aria-hidden="true"></i> '.e($pluginCatalogText('back_to_plugins')).'</a>',
+        'actions' => '<a href="'.e(route('admin.system.plugins.index')).'" class="wb-btn wb-btn-secondary"><i class="wb-icon wb-icon-arrow-left wb-cms-directional-icon" aria-hidden="true"></i> '.e($pluginCatalogText('back_to_plugins')).'</a>',
         'context' => '<span class="wb-text-sm wb-text-muted">'.e($pluginCatalogText('context')).'</span>',
     ])
 

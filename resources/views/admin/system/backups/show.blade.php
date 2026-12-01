@@ -75,8 +75,8 @@
                         <div><strong>{{ $summary }}</strong></div>
                     @endif
                     <div class="wb-table-wrap"><table class="wb-table"><tbody>
-                        <tr><th scope="row">{{ $adminText('backups.started') }}</th><td>{{ $backup->started_at?->format('Y-m-d H:i:s') ?? '-' }}</td></tr>
-                        <tr><th scope="row">{{ $adminText('backups.finished') }}</th><td>{{ $backup->finished_at?->format('Y-m-d H:i:s') ?? '-' }}</td></tr>
+                        <tr><th scope="row">{{ $adminText('backups.started') }}</th><td><bdi dir="ltr">{{ $backup->started_at?->format('Y-m-d H:i:s') ?? '-' }}</bdi></td></tr>
+                        <tr><th scope="row">{{ $adminText('backups.finished') }}</th><td><bdi dir="ltr">{{ $backup->finished_at?->format('Y-m-d H:i:s') ?? '-' }}</bdi></td></tr>
                         <tr><th scope="row">{{ $adminText('backups.duration') }}</th><td>{{ $backup->durationLabel() }}</td></tr>
                         <tr><th scope="row">{{ $adminText('backups.triggered_by') }}</th><td>{{ $backup->triggeredBy?->name ?? '-' }}</td></tr>
                     </tbody></table></div>
@@ -112,7 +112,7 @@
                                         @else
                                             <details class="wb-collapse-panel">
                                                 <summary class="wb-collapse-trigger">{{ $adminTranslator->admin('record_tables.full_value', $adminLocale) }}</summary>
-                                                <div class="wb-collapse-body"><code>{{ $displayArchivePath }}</code></div>
+                                                <div class="wb-collapse-body"><code dir="ltr">{{ $displayArchivePath }}</code></div>
                                             </details>
                                         @endif
                                     </td>
@@ -161,7 +161,7 @@
                     </div>
                 </div>
 
-                <div class="wb-text-sm wb-text-muted">{{ $adminText('backups.selected_backup') }}: <strong>{{ $backup->archive_filename ?? $adminText('backups.backup_number', ['id' => $backup->id]) }}</strong> {{ $adminText('backups.at') }} <code>{{ $displayArchivePath !== '-' ? $displayArchivePath : $adminText('backups.archive_unavailable') }}</code></div>
+                <div class="wb-text-sm wb-text-muted">{{ $adminText('backups.selected_backup') }}: <strong>{{ $backup->archive_filename ?? $adminText('backups.backup_number', ['id' => $backup->id]) }}</strong> {{ $adminText('backups.at') }} <code dir="ltr">{{ $displayArchivePath !== '-' ? $displayArchivePath : $adminText('backups.archive_unavailable') }}</code></div>
 
                 @if ($canRestore)
                     <div class="wb-stack wb-gap-3">
@@ -219,7 +219,7 @@
                             <tbody>
                                 @foreach ($restoreRuns as $restoreRun)
                                     <tr>
-                                        <td>{{ $restoreRun->started_at?->format('Y-m-d H:i:s') ?? '-' }}</td>
+                                        <td><bdi dir="ltr">{{ $restoreRun->started_at?->format('Y-m-d H:i:s') ?? '-' }}</bdi></td>
                                         <td><span class="wb-status-pill {{ $restoreRun->statusBadgeClass() }}">{{ $restoreStatusLabel($restoreRun->status) }}</span></td>
                                         <td>{{ $restorePartsLabel($restoreRun) }}</td>
                                         <td>
@@ -260,7 +260,7 @@
 
             <div class="wb-card-body">
                 @if ($output = $backup->panelOutput($adminLocale))
-                    <pre class="wb-code-block">{{ $output }}</pre>
+                    <pre class="wb-code-block" dir="ltr">{{ $output }}</pre>
                 @else
                     <div class="wb-empty wb-empty-sm">
                         <div class="wb-empty-title">{{ $adminText('backups.no_log_output') }}</div>
@@ -321,7 +321,7 @@
             'method' => 'DELETE',
             'submitLabel' => $adminText('backups.delete_restore_history'),
         ])
-            <p>{{ $adminText('backups.delete_restore_history_confirm_prefix') }} <strong>#{{ $restoreRun->id }}</strong> ({{ $restoreRun->started_at?->format('Y-m-d H:i:s') ?? '-' }})? {{ $adminText('backups.delete_restore_history_note') }}</p>
+            <p>{{ $adminText('backups.delete_restore_history_confirm_prefix') }} <strong>#{{ $restoreRun->id }}</strong> (<bdi dir="ltr">{{ $restoreRun->started_at?->format('Y-m-d H:i:s') ?? '-' }}</bdi>)? {{ $adminText('backups.delete_restore_history_note') }}</p>
         @endcomponent
     @endforeach
 @endpush

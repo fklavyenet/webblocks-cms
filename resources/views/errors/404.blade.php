@@ -53,7 +53,7 @@
     }
 @endphp
 <!DOCTYPE html>
-<html lang="{{ str_replace('_', '-', $notFoundLocaleCode ?? app()->getLocale()) }}">
+<html lang="{{ str_replace('_', '-', $notFoundLocaleCode ?? app()->getLocale()) }}" data-wb-cms-direction dir="{{ \WebBlocks\Cms\Support\Translations\LocaleDirection::for($notFoundLocaleCode ?? app()->getLocale()) }}">
     <head>
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">

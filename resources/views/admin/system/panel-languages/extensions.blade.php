@@ -8,7 +8,7 @@
     @component('webblocks-cms::admin.partials.page-header', ['title' => $text('catalog_title'), 'description' => $text('extensions_for_cms', ['version' => $cmsVersion])])
         @slot('actions')
             <a class="wb-btn wb-btn-secondary" href="{{ route('admin.system.panel-languages.index') }}">
-                <i class="wb-icon wb-icon-arrow-left" aria-hidden="true"></i> {{ $text('back') }}
+                <i class="wb-icon wb-icon-arrow-left wb-cms-directional-icon" aria-hidden="true"></i> {{ $text('back') }}
             </a>
         @endslot
     @endcomponent

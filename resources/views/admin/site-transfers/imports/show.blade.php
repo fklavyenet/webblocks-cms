@@ -193,7 +193,7 @@
 
             <div class="wb-card-body">
                 @if (trim($outputLog) !== '')
-                    <pre class="wb-code-block">{{ SiteTransferLog::display($outputLog, $adminLocale) }}</pre>
+                    <pre class="wb-code-block" dir="ltr">{{ SiteTransferLog::display($outputLog, $adminLocale) }}</pre>
                 @else
                     <div class="wb-empty wb-empty-sm">
                         <div class="wb-empty-title">{{ $adminText('site_transfers.no_output_log') }}</div>

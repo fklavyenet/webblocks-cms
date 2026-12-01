@@ -348,7 +348,7 @@
                                                     </tr></thead>
                                                     <tbody>@foreach ($quality['flagged_rows'] as $row)
                                                         <tr>
-                                                            <td><code>{{ $row['label'] }}</code></td>
+                                                            <td><code dir="ltr">{{ $row['label'] }}</code></td>
                                                             <td>{{ number_format($row['page_views']) }}</td>
                                                             <td>{{ $trackedMetric($row['unique_visitors'], $row['tracking_state']) }}</td>
                                                             <td>{{ $trackedMetric($row['sessions'], $row['tracking_state']) }}</td>
@@ -391,7 +391,7 @@
                                 <tbody>
                                     @foreach ($report['top_entry_pages'] as $row)
                                         <tr>
-                                            <td><code>{{ $row['path'] }}</code></td>
+                                            <td><code dir="ltr">{{ $row['path'] }}</code></td>
                                             <td>{{ $row['site_name'] }}</td>
                                             <td>{{ strtoupper($row['locale_code']) }}</td>
                                             <td>{{ number_format($row['sessions']) }}</td>
@@ -571,7 +571,7 @@
                             <tbody>
                                 @foreach ($report['top_pages'] as $row)
                                     <tr>
-                                        <td><code>{{ $row['path'] }}</code></td>
+                                        <td><code dir="ltr">{{ $row['path'] }}</code></td>
                                         <td>{{ $row['site_name'] }}</td>
                                         <td>{{ strtoupper($row['locale_code']) }}</td>
                                         <td>{{ number_format($row['page_views']) }}</td>

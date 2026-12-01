@@ -396,7 +396,7 @@ class PageLocaleRestoreTest extends TestCase
     $this->app->instance('request', $request);
     $request->validateResolved();
     $html = app(PageController::class)->preview($candidate->candidatePage, app(PublicPagePresenter::class))->getContent();
-    $this->assertStringContainsString('<html lang="de">', $html);
+    $this->assertStringContainsString('<html lang="de"', $html);
     $this->assertStringContainsString('Old German', $html);
     $this->assertStringContainsString('German gallery 0', $html);
     $this->assertStringNotContainsString('Current gallery 0', $html);

@@ -32,7 +32,7 @@
 
         <div class="wb-stack wb-gap-1">
             <label for="shared_slot_handle">{{ $adminText('handle') }}</label>
-            <input id="shared_slot_handle" name="handle" class="wb-input" type="text" value="{{ old('handle', $sharedSlot->handle) }}" maxlength="100" required>
+            <input dir="ltr" id="shared_slot_handle" name="handle" class="wb-input" type="text" value="{{ old('handle', $sharedSlot->handle) }}" maxlength="100" required>
             <div class="wb-text-sm wb-text-muted">{{ $adminText('handle_help') }}</div>
         </div>
 

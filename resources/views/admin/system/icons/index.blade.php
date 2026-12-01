@@ -113,7 +113,7 @@
                                     <td>
                                         <div class="wb-stack wb-gap-1">
                                             <strong><a href="{{ $editUrl }}" class="wb-link" aria-haspopup="dialog" aria-controls="iconEditModal-{{ $icon->id }}">{{ $icon->label }}</a></strong>
-                                            <span class="wb-text-sm wb-text-muted"><code>{{ $icon->slug }}</code></span>
+                                            <span class="wb-text-sm wb-text-muted"><code dir="ltr">{{ $icon->slug }}</code></span>
                                         </div>
                                     </td>
                                     <td>
@@ -122,7 +122,7 @@
                                     <td class="wb-nowrap">
                                         <span class="wb-cluster wb-cluster-2">
                                             <i class="wb-icon {{ $icon->css_class }}" aria-hidden="true"></i>
-                                            <code>{{ $icon->css_class }}</code>
+                                            <code dir="ltr">{{ $icon->css_class }}</code>
                                         </span>
                                     </td>
                                     <td>{{ $icon->source }}</td>

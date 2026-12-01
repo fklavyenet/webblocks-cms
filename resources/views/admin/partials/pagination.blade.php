@@ -75,7 +75,7 @@
       @if ($summaryText)
         <div class="wb-text-sm wb-text-muted wb-pagination-info{{ $compact ? ' wb-nowrap' : '' }}" data-admin-pagination-summary>
           @if ($compact)
-            {{ $summaryText }}
+            <bdi dir="ltr">{{ $summaryText }}</bdi>
           @else
             {{ $adminText('showing', ['first' => $paginator->firstItem(), 'last' => $paginator->lastItem(), 'total' => $paginator->total()]) }}
           @endif

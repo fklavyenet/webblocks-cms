@@ -60,7 +60,7 @@
                                     <table class="wb-table wb-table-sm wb-table-striped wb-table-break wb-cms-detail-table" aria-label="{{ $adminText('site_transfers.site') }}">
                                         <tbody>
                                             <tr><th scope="row">{{ $adminText('site_transfers.site_name') }}</th><td>{{ $selectedSite->name }}</td></tr>
-                                            <tr><th scope="row">{{ $adminText('site_transfers.site_handle') }}</th><td><code>{{ $selectedSite->handle }}</code></td></tr>
+                                            <tr><th scope="row">{{ $adminText('site_transfers.site_handle') }}</th><td><code dir="ltr">{{ $selectedSite->handle }}</code></td></tr>
                                         </tbody>
                                     </table>
                                 </div>

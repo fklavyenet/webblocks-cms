@@ -11,7 +11,7 @@
         @foreach ($items as $item)
             <div>
                 @if ($code)
-                    <code>{{ $item }}</code>
+                    <code dir="ltr">{{ $item }}</code>
                 @else
                     {{ $item }}
                 @endif

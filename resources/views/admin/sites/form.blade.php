@@ -127,13 +127,13 @@
 
                   <div class="wb-stack-2 wb-field">
                     <label for="site_handle">{{ $adminText('handle') }}</label>
-                    <input id="site_handle" name="handle" class="wb-input" type="text" value="{{ old('handle', $site->handle) }}" required pattern="[a-z0-9]+(?:-[a-z0-9]+)*" inputmode="text" data-site-handle-input data-site-handle-autosuggest="{{ $site->exists ? 'off' : 'on' }}" @disabled($isReadOnly)>
+                    <input dir="ltr" id="site_handle" name="handle" class="wb-input" type="text" value="{{ old('handle', $site->handle) }}" required pattern="[a-z0-9]+(?:-[a-z0-9]+)*" inputmode="text" data-site-handle-input data-site-handle-autosuggest="{{ $site->exists ? 'off' : 'on' }}" @disabled($isReadOnly)>
                     <div class="wb-text-sm wb-text-muted">{{ $adminText('handle_help') }}</div>
                   </div>
 
                   <div class="wb-stack-2 wb-field">
                     <label for="site_domain">{{ $adminText('domain') }}</label>
-                    <input id="site_domain" name="domain" class="wb-input" type="text" value="{{ old('domain', $site->domain) }}" @disabled($isReadOnly)>
+                    <input dir="ltr" id="site_domain" name="domain" class="wb-input" type="text" value="{{ old('domain', $site->domain) }}" @disabled($isReadOnly)>
                     <div class="wb-text-sm wb-text-muted">{{ $adminText('domain_help') }}</div>
                   </div>
 
@@ -318,7 +318,7 @@
 
                   <div class="wb-stack-2 wb-field">
                     <label for="site_contact_recipient_email">{{ $adminText('default_recipient_email') }}</label>
-                    <input id="site_contact_recipient_email" name="contact_recipient_email" class="wb-input" type="email" value="{{ old('contact_recipient_email', $site->contact_recipient_email) }}" autocomplete="email" @disabled($isReadOnly)>
+                    <input dir="ltr" id="site_contact_recipient_email" name="contact_recipient_email" class="wb-input" type="email" value="{{ old('contact_recipient_email', $site->contact_recipient_email) }}" autocomplete="email" @disabled($isReadOnly)>
                     <div class="wb-text-sm wb-text-muted">{{ $adminText('default_recipient_email_help') }}</div>
                   </div>
                   @include('webblocks-cms::admin.sites.partials.notifications')

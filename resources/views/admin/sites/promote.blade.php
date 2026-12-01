@@ -99,7 +99,7 @@
                                                 <tr><th scope="row">{{ rtrim($adminText('target_label'), ': ') }}</th><td>{{ $plan->targetSite['name'] ?? '-' }} ({{ $plan->targetSite['handle'] ?? '-' }})</td></tr>
                                                 <tr><th scope="row">{{ rtrim($adminText('strategy_label'), ': ') }}</th><td>{{ str($plan->strategy())->replace('_', ' ')->title() }}</td></tr>
                                                 <tr><th scope="row">{{ rtrim($adminText('apply_assets_label'), ': ') }}</th><td>{{ $plan->applyAssets() ? $adminText('yes') : $adminText('no') }}</td></tr>
-                                                <tr><th scope="row">{{ rtrim($adminText('dry_run_token_label'), ': ') }}</th><td><details class="wb-collapse-panel"><summary class="wb-collapse-trigger">{{ $adminTranslator->admin('record_tables.full_value', $adminLocale) }}</summary><div class="wb-collapse-body"><code>{{ $plan->token }}</code></div></details></td></tr>
+                                                <tr><th scope="row">{{ rtrim($adminText('dry_run_token_label'), ': ') }}</th><td><details class="wb-collapse-panel"><summary class="wb-collapse-trigger">{{ $adminTranslator->admin('record_tables.full_value', $adminLocale) }}</summary><div class="wb-collapse-body"><code dir="ltr">{{ $plan->token }}</code></div></details></td></tr>
                                             </tbody>
                                         </table>
                                     </div>

@@ -18,7 +18,7 @@
         @endif
         <div class="wb-stack wb-gap-1 wb-flex-1">
             <label for="search-form-{{ $block->id }}">{{ $label }}</label>
-            <input id="search-form-{{ $block->id }}" type="search" name="q" class="wb-input" placeholder="{{ $placeholder }}" value="{{ request()->query('q', '') }}">
+            <input dir="auto" id="search-form-{{ $block->id }}" type="search" name="q" class="wb-input" placeholder="{{ $placeholder }}" value="{{ request()->query('q', '') }}">
         </div>
 
         @if ($showButton)

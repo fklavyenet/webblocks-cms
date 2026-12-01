@@ -14,7 +14,7 @@
     <div class="wb-grid wb-grid-2">
         <div class="wb-stack wb-gap-1">
             <label for="title">{{ $adminText('title_label') }}</label>
-            <input id="title" name="title" class="wb-input" type="text" value="{{ old('title', $block->title) }}">
+            <input dir="{{ isset($activeLocale) ? \WebBlocks\Cms\Support\Translations\LocaleDirection::for($activeLocale->code) : 'auto' }}" id="title" name="title" class="wb-input" type="text" value="{{ old('title', $block->title) }}">
         </div>
 
         <div class="wb-stack wb-gap-1">
@@ -28,7 +28,7 @@
 
     <div class="wb-stack wb-gap-1">
         <label for="content">{{ $adminText('items_label') }}</label>
-        <textarea id="content" name="content" class="wb-textarea" rows="8" placeholder="{{ $adminText('items_placeholder') }}">{{ old('content', $block->content) }}</textarea>
+        <textarea dir="{{ isset($activeLocale) ? \WebBlocks\Cms\Support\Translations\LocaleDirection::for($activeLocale->code) : 'auto' }}" id="content" name="content" class="wb-textarea" rows="8" placeholder="{{ $adminText('items_placeholder') }}">{{ old('content', $block->content) }}</textarea>
         <div class="wb-text-sm wb-text-muted">{{ $adminText('items_help') }}</div>
     </div>
 </div>

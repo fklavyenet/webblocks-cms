@@ -151,7 +151,7 @@
 
                         <div class="wb-field wb-stack-2">
                             <label for="slug">{{ $pageDuplicateText('new_page_slug') }}</label>
-                            <input id="slug" name="slug" class="wb-input" type="text" value="{{ $defaultSlug }}" required>
+                            <input dir="ltr" id="slug" name="slug" class="wb-input" type="text" value="{{ $defaultSlug }}" required>
                             <div class="wb-text-sm wb-text-muted">{{ $pageDuplicateText('source_path', ['path' => $defaultTranslation?->path ?? $pageDuplicateText('missing')]) }}</div>
                             @error('slug')
                                 <div class="wb-alert wb-alert-danger wb-text-sm">{{ $message }}</div>

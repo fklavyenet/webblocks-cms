@@ -17,7 +17,7 @@
                     </summary>
                     <div class="wb-accordion-body">
                     <div id="system-page-details-panel" role="region" aria-labelledby="system-page-details-trigger">
-                        <table class="wb-table wb-table-break"><tbody><tr><th scope="row">{{ __('webblocks-cms::system_pages.technical_identifier') }}</th><td><code>{{ $systemPageKey }}</code></td></tr></tbody></table>
+                        <table class="wb-table wb-table-break"><tbody><tr><th scope="row">{{ __('webblocks-cms::system_pages.technical_identifier') }}</th><td><code dir="ltr">{{ $systemPageKey }}</code></td></tr></tbody></table>
                     </div>
                 </div>
                 </details>
@@ -43,11 +43,11 @@
             </div>
             <div class="wb-stack-2 wb-field">
                 <label for="title">{{ $pageFormText('title') }}</label>
-                <input id="title" name="title" @disabled(! $canEditContent) class="wb-input" type="text" value="{{ old('title', $page->title) }}" required>
+                <input dir="{{ isset($activeLocale) ? \WebBlocks\Cms\Support\Translations\LocaleDirection::for($activeLocale->code) : 'auto' }}" id="title" name="title" @disabled(! $canEditContent) class="wb-input" type="text" value="{{ old('title', $page->title) }}" required>
             </div>
             <div class="wb-stack-2 wb-field">
                 <label for="slug">{{ $pageFormText('slug') }}</label>
-                <input id="slug" name="slug" @readonly($page->isSystemPage()) @disabled(! $canEditContent) class="wb-input" type="text" value="{{ old('slug', $page->slug) }}">
+                <input dir="ltr" id="slug" name="slug" @readonly($page->isSystemPage()) @disabled(! $canEditContent) class="wb-input" type="text" value="{{ old('slug', $page->slug) }}">
             </div>
         </div>
         <div class="wb-stack wb-gap-2">

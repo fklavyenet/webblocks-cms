@@ -49,7 +49,7 @@
                             @php($editUrl = route('admin.locales.edit', $locale))
                             @php($report = $reports->get($locale->id))
                             <tr>
-                                <td><a class="wb-link" href="{{ $editUrl }}"><code>{{ $locale->code }}</code></a></td>
+                                <td><a class="wb-link" href="{{ $editUrl }}"><code dir="ltr">{{ $locale->code }}</code></a></td>
                                 <td><strong><a href="{{ $editUrl }}" class="wb-link">{{ $locale->name }}</a></strong></td>
                                 <td>
                                     <div class="wb-cluster wb-cluster-2">
@@ -153,7 +153,7 @@
                 'method' => 'DELETE',
                 'submitLabel' => $localesIndexText('delete_locale'),
             ])
-                <p>{{ $localesIndexText('delete_confirm_prefix') }} <strong>{{ $locale->name }}</strong> (<code>{{ $locale->code }}</code>)? {{ $localesIndexText('cannot_be_undone') }}</p>
+                <p>{{ $localesIndexText('delete_confirm_prefix') }} <strong>{{ $locale->name }}</strong> (<code dir="ltr">{{ $locale->code }}</code>)? {{ $localesIndexText('cannot_be_undone') }}</p>
 
                 <div class="wb-alert wb-alert-warning">
                     {{ $localesIndexText('delete_unused_warning') }}

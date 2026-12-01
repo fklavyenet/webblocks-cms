@@ -14,7 +14,7 @@
 
         <div class="wb-stack wb-gap-1">
             <label for="page_layout_handle">{{ $pageLayoutsText('handle') }}</label>
-            <input id="page_layout_handle" name="handle" class="wb-input" type="text" value="{{ old('handle', $pageLayout->handle) }}" maxlength="100" @readonly($isSystem) required>
+            <input dir="ltr" id="page_layout_handle" name="handle" class="wb-input" type="text" value="{{ old('handle', $pageLayout->handle) }}" maxlength="100" @readonly($isSystem) required>
             <div class="wb-text-sm wb-text-muted">{!! $pageLayoutsText('handle_help') !!}</div>
         </div>
     </div>

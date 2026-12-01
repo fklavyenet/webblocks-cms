@@ -15,4 +15,4 @@
   $language = trim($language, '-');
 @endphp
 
-<pre>@if ($language !== '')<code data-language="{{ $language }}">@else<code>@endif{{ $block->content }}</code></pre>
+<pre dir="ltr">@if ($language !== '')<code data-language="{{ $language }}">@else<code>@endif{{ $block->content }}</code></pre>

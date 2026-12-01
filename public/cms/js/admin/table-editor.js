@@ -125,6 +125,7 @@
 
     function buildHead(editor) {
         var width = editor.rows[0].length;
+        var rtl = getComputedStyle(editor.grid).direction === 'rtl';
         var html = '<thead><tr><th class="wb-admin-table-grid-corner" scope="col"><span class="wb-sr-only">'
             + escapeHtml(label(editor, 'row_number')) + '</span></th>';
 
@@ -132,8 +133,8 @@
             html += '<th class="wb-admin-table-grid-colhead" scope="col">'
                 + '<span class="wb-admin-table-grid-colname">' + escapeHtml(columnLabel(column)) + '</span>'
                 + '<span class="wb-admin-table-grid-colactions">'
-                + actionButton(editor, 'column-move-left', 'move_column_left', { 'wb-table-column': column }, column === 0)
-                + actionButton(editor, 'column-move-right', 'move_column_right', { 'wb-table-column': column }, column === width - 1)
+                + actionButton(editor, 'column-move-left', 'move_column_left', { 'wb-table-column': column }, (rtl ? column === width - 1 : column === 0))
+                + actionButton(editor, 'column-move-right', 'move_column_right', { 'wb-table-column': column }, (rtl ? column === 0 : column === width - 1))
                 + actionButton(editor, 'column-remove', 'remove_column', { 'wb-table-column': column }, width <= 1)
                 + '</span>'
                 + '</th>';
@@ -161,7 +162,7 @@
 
             row.forEach(function (cell, columnIndex) {
                 html += '<td class="wb-admin-table-grid-cell">'
-                    + '<input type="text" class="wb-input wb-admin-table-grid-input" autocomplete="off"'
+                    + '<input type="text" dir="auto" class="wb-input wb-admin-table-grid-input" autocomplete="off"'
                     + ' value="' + escapeHtml(cell) + '"'
                     + ' data-wb-table-cell data-wb-table-row="' + rowIndex + '" data-wb-table-column="' + columnIndex + '"'
                     + ' aria-label="' + escapeHtml(columnLabel(columnIndex) + (rowIndex + 1)) + '">'
@@ -330,7 +331,8 @@
         }
 
         if (action === 'column-move-left' || action === 'column-move-right') {
-            var targetColumn = action === 'column-move-left' ? column - 1 : column + 1;
+            var delta = action === 'column-move-left' ? -1 : 1;
+            var targetColumn = column + (getComputedStyle(editor.grid).direction === 'rtl' ? -delta : delta);
 
             if (targetColumn < 0 || targetColumn >= editor.rows[0].length) {
                 return;

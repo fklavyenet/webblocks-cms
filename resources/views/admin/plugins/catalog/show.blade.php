@@ -50,7 +50,7 @@
         <div class="wb-alert wb-alert-danger wb-mb-4">{{ $catalog->message ?? $adminText('unavailable_alert') }}</div>
         <div class="wb-card"><div class="wb-card-body"><div class="wb-empty">
             <div class="wb-empty-title">{{ $adminText('unavailable_title') }}</div>
-            <div class="wb-empty-text">{!! $adminText('unavailable_text', ['handle' => '<code>'.e($handle).'</code>']) !!}</div>
+            <div class="wb-empty-text">{!! $adminText('unavailable_text', ['handle' => '<code dir="ltr">'.e($handle).'</code>']) !!}</div>
         </div></div></div>
     @else
         <div class="wb-cluster wb-cluster-end wb-mb-4">
@@ -154,9 +154,9 @@
                         <div class="wb-slider wb-slider-ratio-video wb-slider-height-auto wb-slider-overlay-none wb-border"
                              data-wb-slider data-wb-slider-autoplay="false" role="region" aria-label="{{ $sliderText('slides') }}">
                             <div class="wb-slider-viewport">
-                                <div class="wb-slider-track">
+                                <div class="wb-slider-track" dir="ltr">
                                     @foreach ($slides as $slide)
-                                        <figure @class(['wb-slide', 'is-active' => $loop->first]) @unless ($loop->first) aria-hidden="true" @endunless>
+                                        <figure dir="{{ \WebBlocks\Cms\Support\Translations\LocaleDirection::for($adminLocale) }}" @class(['wb-slide', 'is-active' => $loop->first]) @unless ($loop->first) aria-hidden="true" @endunless>
                                             <a class="wb-slide-media" href="{{ $slide['url'] }}" target="_blank" rel="noopener noreferrer">
                                                 <img class="wb-slide-media wb-slide-media-contain" src="{{ $slide['url'] }}" alt="{{ $slide['alt'] ?? $slide['caption'] ?? $plugin->label }}"
                                                      @if ($slide['width'] !== null && $slide['height'] !== null) width="{{ $slide['width'] }}" height="{{ $slide['height'] }}" @endif

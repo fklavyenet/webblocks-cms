@@ -98,7 +98,7 @@
                                     <span class="wb-status-pill {{ $selectedAsset->type === 'js' ? 'wb-status-pending' : 'wb-status-info' }}">{{ strtoupper($selectedAsset->type) }}</span>
                                     <span class="wb-status-pill {{ $selectedAsset->is_enabled ? 'wb-status-active' : 'wb-status-danger' }}">{{ $selectedAsset->is_enabled ? $pageAssetsText('enabled') : $pageAssetsText('disabled') }}</span>
                                 </div>
-                                <strong title="{{ $selectedAsset->path }}"><code>{{ $selectedAsset->path }}</code></strong>
+                                <strong title="{{ $selectedAsset->path }}"><code dir="ltr">{{ $selectedAsset->path }}</code></strong>
                                 <div class="wb-text-sm wb-text-muted">{{ $pageAssetsText('sort_order_label', ['order' => $selectedAsset->sort_order]) }}</div>
                             </div>
                         </div>

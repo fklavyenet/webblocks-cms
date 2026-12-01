@@ -49,7 +49,7 @@
                                 <span class="wb-status-pill {{ $isJs ? 'wb-status-pending' : 'wb-status-info' }}">{{ strtoupper($asset->type) }}</span>
                                 <span class="wb-text-sm wb-text-muted">{{ $pageAssetsText('type_fixed') }}</span>
                             </div>
-                            <div>{{ $pageAssetsText('suggested_base') }} <code>{{ $suggestedBase }}</code></div>
+                            <div>{{ $pageAssetsText('suggested_base') }} <code dir="ltr">{{ $suggestedBase }}</code></div>
                         </div>
                     </div>
 

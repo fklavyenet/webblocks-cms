@@ -86,10 +86,10 @@
                               <tr><th scope="row">{{ $workspaceText('page_id') }}</th><td>#{{ $finding->page_id }}</td></tr>
                               <tr><th scope="row">{{ $seoText('language') }}</th><td>{{ $finding->locale }}</td></tr>
                               <tr><th scope="row">{{ $seoText('page_status') }}</th><td>{{ $workspaceText('page_states.'.$finding->page_status) }}</td></tr>
-                              <tr><th scope="row">{{ $workspaceText('code') }}</th><td><code>{{ $finding->code }}</code></td></tr>
+                              <tr><th scope="row">{{ $workspaceText('code') }}</th><td><code dir="ltr">{{ $finding->code }}</code></td></tr>
                               <tr><th scope="row">{{ $seoText('count') }}</th><td>{{ $finding->occurrences }}</td></tr>
                               @if ($finding->target)
-                                  <tr><th scope="row">{{ $seoText('target') }}</th><td><code>{{ $finding->target }}</code></td></tr>
+                                  <tr><th scope="row">{{ $seoText('target') }}</th><td><code dir="ltr">{{ $finding->target }}</code></td></tr>
                               @endif
                               @if ($finding->example)
                                   <tr><th scope="row">{{ $seoText('example') }}</th><td>{{ $finding->example }}</td></tr>
@@ -140,15 +140,15 @@
                             <tr><th scope="row">{{ $seoText('language') }}</th><td>{{ $link->locale }}</td></tr>
                             <tr><th scope="row">{{ $adminTranslator->admin('record_tables.source', $adminLocale) }}</th><td>{{ $workspaceText($link->source === 'rendered' ? 'rendered' : 'navigation_definition') }}</td></tr>
                             <tr><th scope="row">{{ $adminTranslator->admin('record_tables.link_text', $adminLocale) }}</th><td>{{ $link->text }}</td></tr>
-                            <tr><th scope="row">{{ $adminTranslator->admin('record_tables.url', $adminLocale) }}</th><td><code>{{ $link->href }}</code></td></tr>
+                            <tr><th scope="row">{{ $adminTranslator->admin('record_tables.url', $adminLocale) }}</th><td><code dir="ltr">{{ $link->href }}</code></td></tr>
                             @if ($link->target_page_id)
                                 <tr><th scope="row">{{ $workspaceText('target_page') }}</th><td>#{{ $link->target_page_id }} · {{ $link->target_locale }}</td></tr>
                             @endif
                             @if ($link->suggested_url)
-                                <tr><th scope="row">{{ $workspaceText('suggested_url') }}</th><td><code>{{ $link->suggested_url }}</code></td></tr>
+                                <tr><th scope="row">{{ $workspaceText('suggested_url') }}</th><td><code dir="ltr">{{ $link->suggested_url }}</code></td></tr>
                             @endif
                             @if ($link->location)
-                                <tr><th scope="row">{{ $seoText('target') }}</th><td><code>{{ $link->location }}</code></td></tr>
+                                <tr><th scope="row">{{ $seoText('target') }}</th><td><code dir="ltr">{{ $link->location }}</code></td></tr>
                             @endif
                         </tbody>
                     </table>

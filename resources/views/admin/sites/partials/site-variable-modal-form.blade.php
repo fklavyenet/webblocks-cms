@@ -40,7 +40,7 @@
 
                     <div class="wb-card wb-card-muted">
                         <div class="wb-card-body wb-stack wb-gap-2 wb-text-sm">
-                            <div>{{ $adminText('public_token') }} <code>{{ $publicToken }}</code></div>
+                            <div>{{ $adminText('public_token') }} <code dir="ltr">{{ $publicToken }}</code></div>
                             <div class="wb-text-sm wb-text-muted">{{ $adminText('site_variable_key_help') }}</div>
                         </div>
                     </div>

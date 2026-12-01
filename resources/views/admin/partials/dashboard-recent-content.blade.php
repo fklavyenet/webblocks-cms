@@ -43,7 +43,7 @@
                             @endforeach
                         </div>
                     @endif
-                    <div class="wb-cms-dashboard-content-link"><a href="{{ route('admin.pages.index') }}" class="wb-btn wb-btn-secondary wb-btn-sm">{{ $adminText('dashboard.view_all') }} <i class="wb-icon wb-icon-arrow-right" aria-hidden="true"></i></a></div>
+                    <div class="wb-cms-dashboard-content-link"><a href="{{ route('admin.pages.index') }}" class="wb-btn wb-btn-secondary wb-btn-sm">{{ $adminText('dashboard.view_all') }} <i class="wb-icon wb-icon-arrow-right wb-cms-directional-icon" aria-hidden="true"></i></a></div>
                 </div>
             @endif
             @if ($showRecentMedia)
@@ -59,7 +59,7 @@
                             @endforeach
                         </div>
                     @endif
-                    <div class="wb-cms-dashboard-content-link"><a href="{{ route('admin.media.index') }}" class="wb-btn wb-btn-secondary wb-btn-sm">{{ $adminText('dashboard.manage') }} <i class="wb-icon wb-icon-arrow-right" aria-hidden="true"></i></a></div>
+                    <div class="wb-cms-dashboard-content-link"><a href="{{ route('admin.media.index') }}" class="wb-btn wb-btn-secondary wb-btn-sm">{{ $adminText('dashboard.manage') }} <i class="wb-icon wb-icon-arrow-right wb-cms-directional-icon" aria-hidden="true"></i></a></div>
                 </div>
             @endif
         </div>

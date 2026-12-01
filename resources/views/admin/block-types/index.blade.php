@@ -128,7 +128,7 @@
                                                 <strong>
                                                     <a href="{{ route('admin.block-types.index', array_filter(array_merge($baseQuery, ['modal' => 'block-type-contract', 'contract_block_type' => $blockType->id]))) }}" class="wb-link" aria-haspopup="dialog" aria-controls="blockTypeContractModal-{{ $blockType->id }}">{{ $blockType->displayName() }}</a>
                                                 </strong>
-                                                <span class="wb-text-sm wb-text-muted"><code>{{ $blockType->slug }}</code> | {{ $blockType->source_type ?: 'static' }} | {{ $blockType->is_system ? $blockTypesIndexText('system') : $blockTypesIndexText('user') }}{{ $blockType->is_container ? ' | '.$blockTypesIndexText('container') : '' }}</span>
+                                                <span class="wb-text-sm wb-text-muted"><code dir="ltr">{{ $blockType->slug }}</code> | {{ $blockType->source_type ?: 'static' }} | {{ $blockType->is_system ? $blockTypesIndexText('system') : $blockTypesIndexText('user') }}{{ $blockType->is_container ? ' | '.$blockTypesIndexText('container') : '' }}</span>
                                             </div>
                                         </td>
                                         <td>

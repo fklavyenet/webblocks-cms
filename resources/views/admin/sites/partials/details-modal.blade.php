@@ -31,7 +31,7 @@
                                 <table class="wb-table wb-table-sm wb-table-striped wb-table-break wb-cms-detail-table" aria-label="{{ $adminText('site') }}">
                                     <tbody>
                                         <tr><th scope="row">{{ $adminText('name') }}</th><td>{{ $site->name }}</td></tr>
-                                        <tr><th scope="row">{{ rtrim($adminText('handle_label'), ': ') }}</th><td><code>{{ $site->handle }}</code></td></tr>
+                                        <tr><th scope="row">{{ rtrim($adminText('handle_label'), ': ') }}</th><td><code dir="ltr">{{ $site->handle }}</code></td></tr>
                                         <tr><th scope="row">{{ rtrim($adminText('status_label'), ': ') }}</th><td>{{ $site->is_primary ? $adminText('primary') : $adminText('standard') }}</td></tr>
                                         <tr><th scope="row">{{ rtrim($adminText('pages_label'), ': ') }}</th><td>{{ $site->pages_count }}</td></tr>
                                     </tbody>

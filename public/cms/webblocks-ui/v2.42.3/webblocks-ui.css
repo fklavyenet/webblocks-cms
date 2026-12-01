@@ -1,6 +1,6 @@
 @charset "UTF-8";
 /*!
- * WebBlocks UI v2.42.1 (https://webblocksui.com/)
+ * WebBlocks UI v2.42.3 (https://webblocksui.com/)
  * Copyright 2026 WebBlocks UI
  * Licensed under MIT
  */
@@ -3283,6 +3283,39 @@ text-align: left;
 .wb-table-actions .wb-action-group {
 justify-content: flex-start;
 flex-wrap: nowrap;
+}
+.wb-table.wb-table-fixed {
+table-layout: fixed;
+}
+.wb-table :is(th, td).wb-table-fit {
+width: 1px;
+white-space: nowrap;
+}
+.wb-table.wb-table-fixed > :is(thead, tbody, tfoot) > tr > :is(th, td):is(.wb-table-fit, .wb-table-key, .wb-table-actions) {
+width: var(--wb-table-col-width, auto);
+}
+.wb-table :is(col, th, td).wb-table-col {
+width: var(--wb-table-col-width, auto);
+}
+.wb-table :is(th, td).wb-table-wrap-text {
+white-space: normal;
+overflow-wrap: anywhere;
+word-break: normal;
+}
+.wb-table :is(th, td).wb-table-nowrap {
+white-space: nowrap;
+overflow-wrap: normal;
+word-break: normal;
+}
+.wb-table .wb-table-truncate {
+display: block;
+min-width: 0;
+max-width: 100%;
+overflow: hidden;
+white-space: nowrap;
+overflow-wrap: normal;
+word-break: normal;
+text-overflow: ellipsis;
 }
 .wb-chart {
 --wb-chart-height: 18rem;

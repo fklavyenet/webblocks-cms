@@ -431,7 +431,8 @@ svg.wb-sidebar-brand-logo {
 }
 
 .wb-admin-dashboard-page .wb-sidebar-nav > .wb-nav-group > .wb-nav-group-items {
-    padding-left: 18px;
+    padding-left: 0;
+    padding-inline-start: 18px;
 }
 
 .wb-card-body:not(.wb-stack) > [data-wb-admin-bulk-actions]:not([hidden]) + .wb-table-wrap {
@@ -548,7 +549,7 @@ svg.wb-sidebar-brand-logo {
    a bullet. */
 .wb-admin-rich-text-surface ul,
 .wb-admin-rich-text-surface ol {
-    padding-left: 1.5rem;
+    padding-inline-start: 1.5rem;
     list-style: revert;
 }
 
@@ -941,6 +942,8 @@ input.wb-admin-table-grid-input:focus {
 
 @media (max-width: 720px) {
     .wb-admin-navbar {
+        height: auto;
+        min-height: var(--wb-navbar-h, 56px);
         padding-inline: var(--wb-s2);
         gap: var(--wb-s1);
         flex-wrap: wrap;
@@ -1322,7 +1325,7 @@ input.wb-admin-table-grid-input:focus {
 
 .wb-navigation-children {
     margin-top: var(--wb-s2);
-    padding-left: var(--wb-s5);
+    padding-inline-start: var(--wb-s5);
 }
 
 .wb-navigation-tree-item + .wb-navigation-tree-item {
@@ -1838,7 +1841,7 @@ input.wb-admin-table-grid-input:focus {
 .wb-editor-preview-open { display: grid; grid-template-columns: minmax(340px, 1fr) minmax(340px, 1fr); align-items: start; gap: 1rem; }
 .wb-editor-preview-editor, .wb-editor-preview-panel { min-width: 0; }
 .wb-editor-preview-panel { position: sticky; top: 1rem; }
-.wb-editor-preview-panel > .wb-card-header { align-items: stretch; text-align: left; }
+.wb-editor-preview-panel > .wb-card-header { align-items: stretch; text-align: start; }
 .wb-editor-preview-viewport { overflow: auto; max-height: 70vh; background: var(--wb-surface, #fff); }
 .wb-editor-preview-viewport iframe { display: block; border: 0; width: 1024px; height: 720px; background: #fff; }
 .wb-editor-preview-viewport[data-width="phone"] iframe { width: 390px; height: 720px; }
@@ -2180,3 +2183,8 @@ input.wb-admin-table-grid-input:focus {
 .wb-cms-card-media-option[data-option$="-square"] { aspect-ratio: 1; height: auto; }
 .wb-cms-card-media-option[data-option$="-portrait"] { aspect-ratio: 4 / 5; height: auto; }
 .wb-cms-card-media-option[data-option$="-dark"] { background: var(--wb-text); }
+
+/* Indent/outdent describe the content's writing direction, not panel chrome. */
+[data-wb-rich-text-editor][data-wb-content-direction="rtl"] .wb-cms-rich-text-indent-icon {
+    transform: scaleX(-1);
+}

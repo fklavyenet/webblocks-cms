@@ -30,7 +30,7 @@
 <section class="wb-card wb-mb-4">
     <div class="wb-card-header">
         <div>
-            <div class="wb-cluster"><strong>{{ $selected['label'] }}</strong><code>{{ $selected['handle'] }}</code></div>
+            <div class="wb-cluster"><strong>{{ $selected['label'] }}</strong><code dir="ltr">{{ $selected['handle'] }}</code></div>
             <p class="wb-card-description">{{ $selected['contract']['description'] ?? $dc('legacy_help') }}</p>
         </div>
     </div>
@@ -43,14 +43,14 @@
                     <tr><th scope="row">{{ $dc('state') }}</th><td>{{ $dc('state_'.$selected['state']) }}</td></tr>
                     <tr><th scope="row">{{ $dc('origin') }}</th><td>{{ $selected['contract']['origin'] ?? $dc('unknown') }}</td></tr>
                     <tr><th scope="row">{{ $dc('languages') }}</th><td>{{ isset($selected['contract']['locales']) ? strtoupper(implode(' · ', $selected['contract']['locales'])) : $dc('unknown') }} <span class="wb-text-muted">{{ $dc('declared_only') }}</span></td></tr>
-                    <tr><th scope="row">{{ $dc('record_key') }}</th><td><code>{{ $selected['contract']['record_key'] ?? $dc('unknown') }}</code></td></tr>
+                    <tr><th scope="row">{{ $dc('record_key') }}</th><td><code dir="ltr">{{ $selected['contract']['record_key'] ?? $dc('unknown') }}</code></td></tr>
                     @if ($selected['capabilities']['collection'] ?? false)
                         <tr><th scope="row">{{ $dc('query_execution') }}</th><td>{{ $dc('execution_'.$selected['capabilities']['query_execution']) }}</td></tr>
                     @endif
                 </tbody>
             </table>
         </div>
-        <div class="wb-table-wrap"><table class="wb-table"><thead><tr><th>{{ $dc('field') }}</th><th>{{ $dc('key') }}</th><th>{{ $dc('type') }}</th></tr></thead><tbody>@forelse ($selected['fields'] as $key => $field)<tr><td>{{ $field['label'] }}</td><td><code>{{ $key }}</code></td><td>{{ $dc('type_'.$field['type']) }}</td></tr>@empty<tr><td colspan="3">{{ $dc('no_fields') }}</td></tr>@endforelse</tbody></table></div>
+        <div class="wb-table-wrap"><table class="wb-table"><thead><tr><th>{{ $dc('field') }}</th><th>{{ $dc('key') }}</th><th>{{ $dc('type') }}</th></tr></thead><tbody>@forelse ($selected['fields'] as $key => $field)<tr><td>{{ $field['label'] }}</td><td><code dir="ltr">{{ $key }}</code></td><td>{{ $dc('type_'.$field['type']) }}</td></tr>@empty<tr><td colspan="3">{{ $dc('no_fields') }}</td></tr>@endforelse</tbody></table></div>
         <p class="wb-text-sm wb-text-muted">{{ $dc('passive_inventory') }}</p>
         @if ($selected['publication'] ?? null)<a class="wb-btn wb-btn-secondary" href="{{ route('admin.automatic-pages.create', ['site' => $siteId, 'source' => $selected['handle']]) }}">{{ app(\WebBlocks\Cms\Support\Translations\CmsTranslator::class)->get('automatic-pages.create', $dcLocale) }}</a>@endif
         @if ($selected['state'] === 'declared')<a class="wb-btn wb-btn-primary" href="{{ route('admin.dynamic-content.author', ['source' => $selected['handle'], 'site' => $siteId]) }}">{{ app(\WebBlocks\Cms\Support\Translations\CmsTranslator::class)->get('dynamic-authoring.use') }}</a>@endif
@@ -68,7 +68,7 @@
     <div class="wb-card-body"><div class="wb-table-wrap"><table class="wb-table">
     @if ($tab === 'sources')
         <thead><tr><th>{{ $dc('source') }}</th><th>{{ $dc('state') }}</th><th>{{ $dc('provider') }}</th><th>{{ $dc('type') }}</th><th>{{ $dc('blocks') }}</th><th>{{ $dc('actions') }}</th></tr></thead>
-        <tbody>@forelse ($filteredSources as $source)<tr><td><strong><a class="wb-link" href="{{ $link(['source' => $source['handle']]) }}">{{ $source['label'] }}</a></strong><div class="wb-text-sm"><code>{{ $source['handle'] }}</code></div></td><td><span class="wb-status-pill wb-status-info">{{ $dc('state_'.$source['state']) }}</span></td><td>{{ $source['provider_label'] ?: $dc('unknown') }}</td><td>{{ $dc($source['kind']) }}</td><td>{{ $source['blocks_count'] }}</td><td class="wb-table-actions"><div class="wb-action-group"><a class="wb-btn wb-btn-secondary wb-btn-sm" href="{{ $link(['source' => $source['handle']]) }}">{{ $dc('details') }}</a></div></td></tr>@empty<tr><td colspan="6">{{ $dc('no_sources') }}</td></tr>@endforelse</tbody>
+        <tbody>@forelse ($filteredSources as $source)<tr><td><strong><a class="wb-link" href="{{ $link(['source' => $source['handle']]) }}">{{ $source['label'] }}</a></strong><div class="wb-text-sm"><code dir="ltr">{{ $source['handle'] }}</code></div></td><td><span class="wb-status-pill wb-status-info">{{ $dc('state_'.$source['state']) }}</span></td><td>{{ $source['provider_label'] ?: $dc('unknown') }}</td><td>{{ $dc($source['kind']) }}</td><td>{{ $source['blocks_count'] }}</td><td class="wb-table-actions"><div class="wb-action-group"><a class="wb-btn wb-btn-secondary wb-btn-sm" href="{{ $link(['source' => $source['handle']]) }}">{{ $dc('details') }}</a></div></td></tr>@empty<tr><td colspan="6">{{ $dc('no_sources') }}</td></tr>@endforelse</tbody>
     @else
         <thead><tr><th>{{ $dc('location') }}</th><th>{{ $dc('publication') }}</th><th>{{ $dc('source') }}</th><th>{{ $dc('connection') }}</th><th>{{ $dc('actions') }}</th></tr></thead>
         <tbody>@forelse ($rows as $row)<tr>

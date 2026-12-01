@@ -64,7 +64,7 @@
                         <tbody>
                             @foreach ($revisions as $revision)
                                 <tr>
-                                    <td>{{ $revision->created_at?->format('Y-m-d H:i') ?? '-' }}</td>
+                                    <td><bdi dir="ltr">{{ $revision->created_at?->format('Y-m-d H:i') ?? '-' }}</bdi></td>
                                     <td>
                                         <div class="wb-stack wb-gap-1">
                                             <strong><a class="wb-link" href="{{ route('admin.pages.revisions.show', [$page, $revision]) }}">{{ $revision->labelText() }}</a></strong>

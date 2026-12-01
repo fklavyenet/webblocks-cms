@@ -52,7 +52,7 @@
                             <tr>
                                 <td class="wb-nowrap"><strong>{{ $slotType->name }}</strong></td>
                                 <td><span class="wb-status-pill {{ $slotType->status === 'published' ? 'wb-status-active' : 'wb-status-pending' }}">{{ $adminText('status_'.$slotType->status) }}</span></td>
-                                <td class="wb-nowrap"><code>{{ $slotType->slug }}</code></td>
+                                <td class="wb-nowrap"><code dir="ltr">{{ $slotType->slug }}</code></td>
                                 <td class="wb-nowrap">{{ $slotType->axis ?: '-' }}</td>
                                 <td class="wb-text-muted">{{ $slotType->description ?: '-' }}</td>
                                 <td><span class="wb-status-pill {{ $slotType->is_system ? 'wb-status-info' : 'wb-status-pending' }}">{{ $slotType->is_system ? $adminText('system_status') : $adminText('user_status') }}</span></td>

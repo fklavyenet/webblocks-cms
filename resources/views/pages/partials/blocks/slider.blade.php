@@ -31,7 +31,7 @@
     @if ($style !== null) style="{{ $style }}"@endif
 >
     <div class="wb-slider-viewport">
-        <div class="wb-slider-track">
+        <div class="wb-slider-track" dir="ltr">
             @foreach ($slides as $slide)
                 @include('webblocks-cms::pages.partials.block', [
                     'block' => $slide,

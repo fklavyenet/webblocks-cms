@@ -78,23 +78,23 @@
                 @csrf
                 <input type="hidden" name="block_id" value="{{ $block->id }}">
                 <input type="hidden" name="page_id" value="{{ $page->id ?? $block->renderPageId() ?? $block->page_id }}">
-                <input type="hidden" name="source_url" value="{{ request()->getRequestUri() }}">
+                <input dir="ltr" type="hidden" name="source_url" value="{{ request()->getRequestUri() }}">
                 <input type="hidden" name="_form_stamp" value="{{ $formCheck->issueStamp($block) }}">
                 <input type="hidden" name="_form_check_name" value="{{ $formCheck->signedFieldName($block) }}">
 
                 <div class="wb-sr-only" inert aria-hidden="true">
                     <label for="comment-form-check-{{ $block->id }}">{{ $translator->get('blocks.comments.honeypot_label', $localeCode) }}</label>
-                    <input id="comment-form-check-{{ $block->id }}" type="text" name="{{ $formCheckName }}" tabindex="-1" autocomplete="off">
+                    <input dir="auto" id="comment-form-check-{{ $block->id }}" type="text" name="{{ $formCheckName }}" tabindex="-1" autocomplete="off">
                 </div>
 
                 <div class="wb-stack wb-stack-1 wb-public-comments__name">
                     <label for="comment-author-{{ $block->id }}">{{ $translator->get('blocks.comments.name_label', $localeCode) }}</label>
-                    <input id="comment-author-{{ $block->id }}" name="author_name" type="text" class="wb-input" value="{{ old('block_id') == $block->id ? old('author_name') : '' }}" maxlength="80">
+                    <input dir="auto" id="comment-author-{{ $block->id }}" name="author_name" type="text" class="wb-input" value="{{ old('block_id') == $block->id ? old('author_name') : '' }}" maxlength="80">
                 </div>
 
                 <div class="wb-stack wb-stack-1">
                     <label for="comment-body-{{ $block->id }}">{{ $translator->get('blocks.comments.body_label', $localeCode) }}</label>
-                    <textarea id="comment-body-{{ $block->id }}" name="body" class="wb-textarea" rows="3" maxlength="1200" required>{{ old('block_id') == $block->id ? old('body') : '' }}</textarea>
+                    <textarea dir="auto" id="comment-body-{{ $block->id }}" name="body" class="wb-textarea" rows="3" maxlength="1200" required>{{ old('block_id') == $block->id ? old('body') : '' }}</textarea>
                 </div>
 
                 <div class="wb-cluster wb-cluster-between wb-cluster-2">

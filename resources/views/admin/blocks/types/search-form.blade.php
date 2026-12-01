@@ -14,19 +14,19 @@
     <div class="wb-grid wb-grid-2">
         <div class="wb-stack wb-gap-1">
             <label for="title">{{ $adminText('label') }}</label>
-            <input id="title" name="title" class="wb-input" type="text" value="{{ old('title', $block->title ?: 'Search') }}" required>
+            <input dir="{{ isset($activeLocale) ? \WebBlocks\Cms\Support\Translations\LocaleDirection::for($activeLocale->code) : 'auto' }}" id="title" name="title" class="wb-input" type="text" value="{{ old('title', $block->title ?: 'Search') }}" required>
         </div>
 
         <div class="wb-stack wb-gap-1">
             <label for="content">{{ $adminText('placeholder_label') }}</label>
-            <input id="content" name="content" class="wb-input" type="text" value="{{ old('content', $block->content ?: 'Search this site') }}" required>
+            <input dir="{{ isset($activeLocale) ? \WebBlocks\Cms\Support\Translations\LocaleDirection::for($activeLocale->code) : 'auto' }}" id="content" name="content" class="wb-input" type="text" value="{{ old('content', $block->content ?: 'Search this site') }}" required>
         </div>
     </div>
 
     <div class="wb-grid wb-grid-2">
         <div class="wb-stack wb-gap-1">
             <label for="subtitle">{{ $adminText('button_label') }}</label>
-            <input id="subtitle" name="subtitle" class="wb-input" type="text" value="{{ old('subtitle', $block->subtitle ?: 'Search') }}">
+            <input dir="{{ isset($activeLocale) ? \WebBlocks\Cms\Support\Translations\LocaleDirection::for($activeLocale->code) : 'auto' }}" id="subtitle" name="subtitle" class="wb-input" type="text" value="{{ old('subtitle', $block->subtitle ?: 'Search') }}">
         </div>
 
         <div class="wb-stack wb-gap-1">

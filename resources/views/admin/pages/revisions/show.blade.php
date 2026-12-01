@@ -26,7 +26,7 @@
                 <div class="wb-table-wrap">
                     <table class="wb-table wb-table-sm wb-table-striped wb-table-break wb-cms-detail-table" aria-label="{{ $text('version_details') }}">
                         <tbody>
-                            <tr><th scope="row">{{ $text('saved_at') }}</th><td>{{ $revision->created_at?->format('Y-m-d H:i:s') ?? '—' }}</td></tr>
+                            <tr><th scope="row">{{ $text('saved_at') }}</th><td><bdi dir="ltr">{{ $revision->created_at?->format('Y-m-d H:i:s') ?? '—' }}</bdi></td></tr>
                             <tr><th scope="row">{{ $text('saved_by') }}</th><td>@include('webblocks-cms::admin.partials.audit-actor', ['actor' => $revision->createdByUser])</td></tr>
                             <tr><th scope="row">{{ $text('source') }}</th><td>{{ $revision->sourceText() }}</td></tr>
                             <tr><th scope="row">{{ $text('event') }}</th><td>{{ $revision->eventText() }}</td></tr>
@@ -81,7 +81,7 @@
         <div class="wb-alert wb-alert-info">
             <div>
                 <div class="wb-alert-title">{{ $text('candidate_ready') }}</div>
-                <div>{{ $text('candidate_ready_help', ['time' => $candidate->created_at?->format('Y-m-d H:i') ?? '—']) }}</div>
+                <div><bdi dir="ltr">{{ $text('candidate_ready_help', ['time' => $candidate->created_at?->format('Y-m-d H:i') ?? '—']) }}</bdi></div>
             </div>
         </div>
     @endif

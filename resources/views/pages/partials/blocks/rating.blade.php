@@ -47,7 +47,7 @@
                 @csrf
                 <input type="hidden" name="block_id" value="{{ $block->id }}">
                 <input type="hidden" name="page_id" value="{{ $page->id ?? $block->renderPageId() ?? $block->page_id }}">
-                <input type="hidden" name="source_url" value="{{ request()->getRequestUri() }}">
+                <input dir="ltr" type="hidden" name="source_url" value="{{ request()->getRequestUri() }}">
 
                 @for ($rating = 1; $rating <= 5; $rating++)
                     <button type="submit" name="rating_value" value="{{ $rating }}" aria-pressed="{{ $visitorRating?->rating_value === $rating ? 'true' : 'false' }}" @disabled($visitorRating && ! (bool) $block->setting('allow_change', true)) aria-label="{{ $translator->get('blocks.rating.option_label', $localeCode, ['rating' => $rating]) }}">★</button>

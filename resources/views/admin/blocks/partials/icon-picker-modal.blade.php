@@ -80,7 +80,7 @@
         @else
           <div class="wb-stack wb-gap-1">
             <label for="wb_icon_picker_search">{{ $iconPickerText('search') }}</label>
-            <input type="search" id="wb_icon_picker_search" class="wb-input" autocomplete="off"
+            <input dir="auto" type="search" id="wb_icon_picker_search" class="wb-input" autocomplete="off"
                    placeholder="{{ $iconPickerText('search_placeholder') }}" data-wb-icon-picker-search>
           </div>
 

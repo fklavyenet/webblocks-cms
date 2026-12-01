@@ -13,7 +13,7 @@
     $maintenanceText = static fn (string $key) => $maintenanceTranslator->public('errors.maintenance.'.$key, $maintenanceLocale);
 @endphp
 <!DOCTYPE html>
-<html lang="{{ $maintenanceLocale }}">
+<html lang="{{ $maintenanceLocale }}" data-wb-cms-direction dir="{{ \WebBlocks\Cms\Support\Translations\LocaleDirection::for($maintenanceLocale) }}">
     <head>
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">

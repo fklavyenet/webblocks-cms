@@ -36,13 +36,13 @@
 
         <div class="wb-stack wb-gap-1">
             <label for="submit_label">{{ $adminText('submit_label') }}</label>
-            <input id="submit_label" name="submit_label" class="wb-input" type="text" value="{{ $submitLabel }}" required>
+            <input dir="{{ isset($activeLocale) ? \WebBlocks\Cms\Support\Translations\LocaleDirection::for($activeLocale->code) : 'auto' }}" id="submit_label" name="submit_label" class="wb-input" type="text" value="{{ $submitLabel }}" required>
         </div>
     </div>
 
     <div class="wb-stack wb-gap-1">
         <label for="intro_text">{{ $adminText('intro_label') }}</label>
-        <textarea id="intro_text" name="intro_text" class="wb-textarea" rows="4">{{ old('intro_text', $block->content) }}</textarea>
+        <textarea dir="{{ isset($activeLocale) ? \WebBlocks\Cms\Support\Translations\LocaleDirection::for($activeLocale->code) : 'auto' }}" id="intro_text" name="intro_text" class="wb-textarea" rows="4">{{ old('intro_text', $block->content) }}</textarea>
     </div>
 
     <div class="wb-stack wb-gap-1">
@@ -53,7 +53,7 @@
     <div class="wb-grid wb-grid-2">
         <div class="wb-stack wb-gap-1">
             <label for="recipient_email">{{ $adminText('recipient_label') }}</label>
-            <input id="recipient_email" name="recipient_email" class="wb-input" type="email" value="{{ $recipientEmail }}" @disabled(isset($activeLocale) && ! $isDefaultLocale)>
+            <input id="recipient_email" name="recipient_email" class="wb-input" type="email" value="{{ $recipientEmail }}" @disabled(isset($activeLocale) && ! $isDefaultLocale) dir="ltr">
             <span class="wb-text-sm wb-text-muted">
                 @if (isset($activeLocale) && ! $isDefaultLocale)
                     {{ $adminText('recipient_locked_help') }}
@@ -104,7 +104,7 @@
                 <label for="consent_label">{{ $adminText('consent_label') }}</label>
                 <button type="button" class="wb-btn wb-btn-outline wb-btn-sm" data-wb-contact-consent-reset aria-controls="consent_label">{{ $adminText('consent_reset') }}</button>
             </div>
-            <textarea id="consent_label" name="consent_label" class="wb-textarea" rows="3" maxlength="1000" aria-describedby="contact-consent-help" data-wb-contact-consent-default="{{ $defaultNotice }}">{{ $consentLabel }}</textarea>
+            <textarea dir="{{ isset($activeLocale) ? \WebBlocks\Cms\Support\Translations\LocaleDirection::for($activeLocale->code) : 'auto' }}" id="consent_label" name="consent_label" class="wb-textarea" rows="3" maxlength="1000" aria-describedby="contact-consent-help" data-wb-contact-consent-default="{{ $defaultNotice }}">{{ $consentLabel }}</textarea>
             <span id="contact-consent-help" class="wb-text-sm wb-text-muted">{{ $adminText('consent_help') }}</span>
             @error('consent_label')
                 <div class="wb-text-sm wb-text-danger">{{ $message }}</div>

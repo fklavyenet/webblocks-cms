@@ -292,7 +292,7 @@
             @if ($block->title)
                 <label>{{ $block->title }}</label>
             @endif
-            <textarea class="wb-textarea" rows="4" placeholder="{{ $block->subtitle ?: $block->content }}"></textarea>
+            <textarea dir="auto" class="wb-textarea" rows="4" placeholder="{{ $block->subtitle ?: $block->content }}"></textarea>
         </div>
         @break
 

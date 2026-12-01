@@ -30,6 +30,7 @@
 @endphp
 
 <article
+    dir="{{ \WebBlocks\Cms\Support\Translations\LocaleDirection::for($block->renderLocaleCode() ?? $publicLocaleCode ?? app()->getLocale()) }}"
     class="{{ $classes }}"
     data-wb-public-block-type="{{ $block->publicBlockTypeAttribute() }}"
     @if ($label !== '') aria-label="{{ $label }}"@endif

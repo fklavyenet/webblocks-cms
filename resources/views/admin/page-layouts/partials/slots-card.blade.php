@@ -55,7 +55,7 @@
                                             <strong><a href="{{ $editUrl }}" class="wb-link">{{ $layoutSlot->label ?: ($layoutSlot->slotType?->name ?? $layoutSlot->slot_name) }}</a></strong>
                                             <span class="wb-status-pill wb-status-info">{{ $layoutSlot->slotType?->name ?? $pageLayoutsText('no_slot_type') }}</span>
                                         </div>
-                                        <div class="wb-text-sm wb-text-muted"><code>{{ $layoutSlot->slot_name }}</code></div>
+                                        <div class="wb-text-sm wb-text-muted"><code dir="ltr">{{ $layoutSlot->slot_name }}</code></div>
                                     </div>
                                 </td>
                                 <td>
@@ -68,7 +68,7 @@
                                 </td>
                                 <td>
                                     <div class="wb-stack wb-gap-1 wb-text-sm">
-                                        <div><strong>{{ $pageLayoutsText('element_label') }}</strong> <code>{{ $layoutSlot->html_element }}</code></div>
+                                        <div><strong>{{ $pageLayoutsText('element_label') }}</strong> <code dir="ltr">{{ $layoutSlot->html_element }}</code></div>
                                         <div><strong>{{ $pageLayoutsText('id_label') }}</strong> <span title="{{ $layoutSlot->html_id ?: '-' }}">{{ $layoutSlot->html_id ?: '-' }}</span></div>
                                         <div title="{{ $layoutSlot->css_classes ?: '-' }}"><strong>{{ $pageLayoutsText('classes_label') }}</strong> {{ \Illuminate\Support\Str::limit($layoutSlot->css_classes ?: '-', 48) }}</div>
                                     </div>

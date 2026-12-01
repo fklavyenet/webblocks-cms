@@ -7,7 +7,7 @@
     <div class="wb-card-header wb-cluster wb-cluster-between">
         <div class="wb-stack wb-gap-1">
             <strong>{{ $adminText('variables') }}</strong>
-            <p class="wb-card-description">{!! $adminText('variables_help', ['token' => '<code>'.e($exampleToken).'</code>']) !!}</p>
+            <p class="wb-card-description">{!! $adminText('variables_help', ['token' => '<code dir="ltr">'.e($exampleToken).'</code>']) !!}</p>
         </div>
 
         @if ($site->exists && $canManageSiteSettings)
@@ -66,14 +66,14 @@
                                                 @endif
                                             </strong>
                                             @if ($siteVariable->label)
-                                                <span class="wb-text-sm wb-text-muted"><code>{{ $siteVariable->key }}</code></span>
+                                                <span class="wb-text-sm wb-text-muted"><code dir="ltr">{{ $siteVariable->key }}</code></span>
                                             @endif
                                         </div>
                                     </td>
                                     <td>
                                         <span class="wb-status-pill {{ $siteVariable->is_enabled ? 'wb-status-active' : 'wb-status-pending' }}">{{ $siteVariable->is_enabled ? $adminText('enabled') : $adminText('disabled') }}</span>
                                     </td>
-                                    <td><code>{{ $token }}</code></td>
+                                    <td><code dir="ltr">{{ $token }}</code></td>
                                     <td>
                                         <span title="{{ $siteVariable->value }}">{{ str($siteVariable->value ?? '')->limit(80) }}</span>
                                     </td>

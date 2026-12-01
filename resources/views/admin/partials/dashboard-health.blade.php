@@ -79,7 +79,7 @@
                                 @endforeach
                             </tbody>
                         </table>
-                        <div><a href="{{ $healthUrl }}" class="wb-btn wb-btn-secondary wb-btn-sm">{{ $healthText('title') }} <i class="wb-icon wb-icon-arrow-right" aria-hidden="true"></i></a></div>
+                        <div><a href="{{ $healthUrl }}" class="wb-btn wb-btn-secondary wb-btn-sm">{{ $healthText('title') }} <i class="wb-icon wb-icon-arrow-right wb-cms-directional-icon" aria-hidden="true"></i></a></div>
                     </div>
                 </div>
             @endif

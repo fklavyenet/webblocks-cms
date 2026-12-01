@@ -22,7 +22,7 @@
     <div class="wb-table-wrap"><table class="wb-table"><tbody>
 
             <tr><th scope="row">{{ $adminText('handle') }}</th>
-            <td><code>{{ $sharedSlot->handle }}</code></td></tr>
+            <td><code dir="ltr">{{ $sharedSlot->handle }}</code></td></tr>
 
 
             <tr><th scope="row">{{ $adminText('slot') }}</th>

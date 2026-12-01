@@ -161,7 +161,7 @@
                                     <div class="wb-stack wb-gap-1">
                                         @if ($sourceType === PageSlot::SOURCE_TYPE_SHARED_SLOT && $sharedSlot)
                                             <strong>{{ $adminText('shared_slot_source', ['name' => $sharedSlot->name]) }}</strong>
-                                            <span class="wb-text-sm wb-text-muted"><code>{{ $sharedSlot->handle }}</code></span>
+                                            <span class="wb-text-sm wb-text-muted"><code dir="ltr">{{ $sharedSlot->handle }}</code></span>
                                         @elseif ($sourceType === PageSlot::SOURCE_TYPE_DISABLED)
                                             <strong>{{ $adminText('disabled') }}</strong>
                                         @else
@@ -389,7 +389,7 @@
                                     <button type="submit" class="wb-btn wb-btn-primary">{{ $adminText('save_source') }}</button>
                                     <button type="button" class="wb-btn wb-btn-secondary" data-wb-dismiss="modal" data-wb-page-slot-source-modal-close>{{ $adminText('cancel') }}</button>
                                 </div>
-                                <span class="wb-text-sm wb-text-muted">{{ $adminText('slot_key') }} <code>{{ $pageSlot->slotSlug() }}</code></span>
+                                <span class="wb-text-sm wb-text-muted">{{ $adminText('slot_key') }} <code dir="ltr">{{ $pageSlot->slotSlug() }}</code></span>
                             </div>
                         </form>
                     </div>

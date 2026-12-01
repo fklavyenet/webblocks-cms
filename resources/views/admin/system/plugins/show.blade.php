@@ -21,7 +21,7 @@
     @php(ob_start())
     <div class="wb-cluster wb-cluster-2">
         <a href="{{ route('admin.system.plugins.index') }}" class="wb-btn wb-btn-secondary">
-            <i class="wb-icon wb-icon-arrow-left" aria-hidden="true"></i>
+            <i class="wb-icon wb-icon-arrow-left wb-cms-directional-icon" aria-hidden="true"></i>
             {{ $adminText('back_to_plugins') }}
         </a>
 
@@ -131,23 +131,23 @@
                             <div class="wb-table-wrap">
                                 <table class="wb-table wb-table-break" aria-label="{{ $adminText('technical_details') }}">
                                     <tbody>
-                                    <tr><th scope="row" class="wb-table-key">{{ $adminText('handle') }}</th><td><code>{{ $plugin['handle'] }}</code></td></tr>
+                                    <tr><th scope="row" class="wb-table-key">{{ $adminText('handle') }}</th><td><code dir="ltr">{{ $plugin['handle'] }}</code></td></tr>
                                     <tr><th scope="row" class="wb-table-key">{{ __('webblocks-cms::admin.extensions_ui.installation_type') }}</th><td>{{ $plugin['manual_upload'] ? __('webblocks-cms::admin.extensions_ui.cms_managed_package') : $plugin['source'] }}</td></tr>
                                     <tr><th scope="row" class="wb-table-key">{{ $adminText('provider') }}</th><td>{{ $plugin['provider'] ?? $adminText('not_declared') }}</td></tr>
                                     <tr><th scope="row" class="wb-table-key">{{ $adminText('required_cms') }}</th><td>{{ $plugin['required_cms_version'] ?? $adminText('not_declared') }}</td></tr>
                                     @if (($plugin['requires'] ?? []) !== [])
                                         <tr><th scope="row" class="wb-table-key">{{ $adminText('requires') }}</th><td>
                                             @foreach ($plugin['requires'] as $requirement => $constraint)
-                                                <div><code>{{ $requirement }}</code> {{ $constraint }}</div>
+                                                <div><code dir="ltr">{{ $requirement }}</code> {{ $constraint }}</div>
                                             @endforeach
                                         </td></tr>
                                     @endif
-                                    <tr><th scope="row" class="wb-table-key">{{ $adminText('settings_namespace') }}</th><td><code>{{ $plugin['settings_namespace'] }}</code></td></tr>
-                                    <tr><th scope="row" class="wb-table-key">{{ $adminText('database_prefix') }}</th><td><code>{{ $plugin['database_prefix'] }}</code></td></tr>
-                                    <tr><th scope="row" class="wb-table-key">{{ $adminText('route_namespace') }}</th><td><code>{{ $plugin['route_name_prefix'] }}</code></td></tr>
+                                    <tr><th scope="row" class="wb-table-key">{{ $adminText('settings_namespace') }}</th><td><code dir="ltr">{{ $plugin['settings_namespace'] }}</code></td></tr>
+                                    <tr><th scope="row" class="wb-table-key">{{ $adminText('database_prefix') }}</th><td><code dir="ltr">{{ $plugin['database_prefix'] }}</code></td></tr>
+                                    <tr><th scope="row" class="wb-table-key">{{ $adminText('route_namespace') }}</th><td><code dir="ltr">{{ $plugin['route_name_prefix'] }}</code></td></tr>
                                     <tr><th scope="row" class="wb-table-key">{{ $adminText('install_path') }}</th><td>{{ $plugin['install_path'] ?? $adminText('not_installed_manual') }}</td></tr>
                                     @if ($plugin['settings'])
-                                        <tr><th scope="row" class="wb-table-key">{{ $adminText('route_label') }}</th><td><code>{{ $plugin['settings_route'] ?? $adminText('available_after_enabling') }}</code></td></tr>
+                                        <tr><th scope="row" class="wb-table-key">{{ $adminText('route_label') }}</th><td><code dir="ltr">{{ $plugin['settings_route'] ?? $adminText('available_after_enabling') }}</code></td></tr>
                                     @endif
                                     </tbody>
                                 </table>
@@ -161,7 +161,7 @@
                                             <table class="wb-table wb-table-break" aria-labelledby="plugin-dependencies-{{ $kind }}">
                                                 <tbody>
                                                 @foreach ($plugin['dependencies'][$kind] as $handle => $constraint)
-                                                    <tr><th scope="row" class="wb-table-key"><code>{{ $handle }}</code></th><td>{{ $constraint }}</td></tr>
+                                                    <tr><th scope="row" class="wb-table-key"><code dir="ltr">{{ $handle }}</code></th><td>{{ $constraint }}</td></tr>
                                                 @endforeach
                                                 </tbody>
                                             </table>

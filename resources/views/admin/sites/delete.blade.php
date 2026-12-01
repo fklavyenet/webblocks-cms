@@ -24,7 +24,7 @@
             <div class="wb-card-body wb-stack wb-gap-3">
                 <div>
                     <strong>{{ $site->name }}</strong>
-                    <div class="wb-text-sm wb-text-muted"><code>{{ $site->handle }}</code></div>
+                    <div class="wb-text-sm wb-text-muted"><code dir="ltr">{{ $site->handle }}</code></div>
                 </div>
 
                 <div class="wb-table-wrap">

@@ -11,7 +11,7 @@
     @include('webblocks-cms::admin.partials.page-header', [
         'breadcrumb' => '<nav class="wb-breadcrumb" aria-label="'.e($pageLayoutsText('breadcrumb')).'"><ol class="wb-breadcrumb-list"><li class="wb-breadcrumb-item"><a class="wb-breadcrumb-link" href="'.$indexUrl.'">'.e($pageLayoutsText('title')).'</a></li><li class="wb-breadcrumb-item"><span class="wb-breadcrumb-current" aria-current="page">'.e($pageLayout->name).'</span></li></ol></nav>',
         'title' => $pageLayoutsText('edit_page_layout'),
-        'context' => '<span><code>'.e($pageLayout->handle).'</code></span>',
+        'context' => '<span><code dir="ltr">'.e($pageLayout->handle).'</code></span>',
         'actions' => '<a href="'.$indexUrl.'" class="wb-btn wb-btn-secondary">'.e($pageLayoutsText('back_to_page_layouts')).'</a>',
     ])
 
@@ -43,10 +43,10 @@
                         <div class="wb-table-wrap">
                             <table class="wb-table wb-table-sm wb-table-striped wb-table-break wb-cms-detail-table" aria-label="{{ $pageLayoutsText('usage') }}">
                                 <tbody>
-                                    <tr><th scope="row">{{ rtrim($pageLayoutsText('handle_label'), ': ') }}</th><td><code>{{ $pageLayout->handle }}</code></td></tr>
+                                    <tr><th scope="row">{{ rtrim($pageLayoutsText('handle_label'), ': ') }}</th><td><code dir="ltr">{{ $pageLayout->handle }}</code></td></tr>
                                     <tr><th scope="row">{{ rtrim($pageLayoutsText('status_label'), ': ') }}</th><td><span class="wb-status-pill {{ $pageLayout->statusBadgeClass() }}">{{ $pageLayout->is_active ? $pageLayoutsText('active') : $pageLayoutsText('inactive') }}</span></td></tr>
                                     <tr><th scope="row">{{ rtrim($pageLayoutsText('ownership_label'), ': ') }}</th><td>{{ $pageLayout->is_system ? $pageLayoutsText('system') : $pageLayoutsText('custom') }}</td></tr>
-                                    <tr><th scope="row">{{ rtrim($pageLayoutsText('body_class_label'), ': ') }}</th><td><code>{{ $pageLayout->body_class ?: '-' }}</code></td></tr>
+                                    <tr><th scope="row">{{ rtrim($pageLayoutsText('body_class_label'), ': ') }}</th><td><code dir="ltr">{{ $pageLayout->body_class ?: '-' }}</code></td></tr>
                                 </tbody>
                             </table>
                         </div>

@@ -36,7 +36,7 @@
                             <i class="wb-icon wb-icon-check wb-page-layout-selected" aria-hidden="true"></i>
                         </span>
                         @if ($diagram !== [])
-                            <span class="wb-page-layout-diagram" data-layout="{{ $value }}" aria-hidden="true">
+                            <span class="wb-page-layout-diagram" dir="ltr" data-layout="{{ $value }}" aria-hidden="true">
                                 @foreach ($diagram as $slot)
                                     <span data-region="{{ $slot }}">{{ $layoutText($slot) }}</span>
                                 @endforeach

@@ -56,8 +56,8 @@
                                     </div>
                                 </td>
                                 <td><span class="wb-status-pill {{ $pageLayout->statusBadgeClass() }}">{{ $pageLayout->is_active ? $pageLayoutsText('active') : $pageLayoutsText('inactive') }}</span></td>
-                                <td class="wb-nowrap"><code>{{ $pageLayout->handle }}</code></td>
-                                <td class="wb-nowrap"><code>{{ $pageLayout->body_class ?: '-' }}</code></td>
+                                <td class="wb-nowrap"><code dir="ltr">{{ $pageLayout->handle }}</code></td>
+                                <td class="wb-nowrap"><code dir="ltr">{{ $pageLayout->body_class ?: '-' }}</code></td>
                                 <td><span class="wb-status-pill {{ $pageLayout->is_system ? 'wb-status-info' : 'wb-status-pending' }}">{{ $pageLayout->is_system ? $pageLayoutsText('system') : $pageLayoutsText('custom') }}</span></td>
                                 <td class="wb-nowrap">{{ $pageLayout->sort_order }}</td>
                                 <td class="wb-nowrap">

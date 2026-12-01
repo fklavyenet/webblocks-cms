@@ -36,7 +36,7 @@
                         <td><div class="wb-stack wb-gap-1"><strong><a class="wb-link" href="{{ route('admin.engagement.comments.show', ['commentEntry' => $comment] + request()->query()) }}">{{ $comment->author_name ?: $adminText('anonymous') }}</a></strong><span>{{ \Illuminate\Support\Str::limit($comment->body, 140) }}</span></div></td>
                         <td><span class="wb-status-pill {{ $comment->statusClass() }}">{{ $adminText('status_'.$comment->status) }}</span></td>
                         <td><div class="wb-stack wb-gap-1"><span>{{ $comment->sourceLabel() }}</span><span class="wb-text-sm wb-text-muted">{{ $comment->site?->name }}</span>@if (! $comment->block_id)<span class="wb-text-sm wb-text-muted">{{ $adminText('previous_block') }}</span>@endif</div></td>
-                        <td>{{ $comment->spam_score }}</td><td>{{ $comment->created_at?->format('Y-m-d H:i') }}</td>
+                        <td>{{ $comment->spam_score }}</td><td><bdi dir="ltr">{{ $comment->created_at?->format('Y-m-d H:i') }}</bdi></td>
                         <td class="wb-table-actions">@include('webblocks-cms::admin.engagement.comment-actions')</td>
                     </tr>
                 @empty

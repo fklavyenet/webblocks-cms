@@ -9,7 +9,7 @@
     <div class="wb-field">
         <label class="wb-label" for="{{ $fieldPrefix }}-code">{{ __('webblocks-cms::two-factor.verification_code') }}</label>
         @if ($inlineSend ?? false)<div class="wb-input-group">@endif
-        <input class="wb-input" id="{{ $fieldPrefix }}-code" type="text" name="code" maxlength="64" autocomplete="one-time-code" spellcheck="false" aria-describedby="{{ $fieldPrefix }}-factor-help{{ $errors->hasAny(['code', 'recovery_code']) ? ' '.$fieldPrefix.'-code-error' : '' }}" @if ($errors->hasAny(['code', 'recovery_code'])) aria-invalid="true" @endif required>
+        <input dir="ltr" class="wb-input" id="{{ $fieldPrefix }}-code" type="text" name="code" maxlength="64" autocomplete="one-time-code" spellcheck="false" aria-describedby="{{ $fieldPrefix }}-factor-help{{ $errors->hasAny(['code', 'recovery_code']) ? ' '.$fieldPrefix.'-code-error' : '' }}" @if ($errors->hasAny(['code', 'recovery_code'])) aria-invalid="true" @endif required>
         @if ($inlineSend ?? false)
             <button type="button" class="wb-btn wb-btn-secondary wb-input-addon-btn" data-wb-policy-send-code
                 data-url="{{ route('webblocks.two-factor.send') }}" data-code-id="{{ $fieldPrefix }}-code"

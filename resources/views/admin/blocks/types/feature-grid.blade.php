@@ -14,18 +14,18 @@
     <div class="wb-grid wb-grid-2">
         <div class="wb-stack wb-gap-1">
             <label for="title">{{ $adminText('title_label') }}</label>
-            <input id="title" name="title" class="wb-input" type="text" value="{{ old('title', $block->title) }}">
+            <input dir="{{ isset($activeLocale) ? \WebBlocks\Cms\Support\Translations\LocaleDirection::for($activeLocale->code) : 'auto' }}" id="title" name="title" class="wb-input" type="text" value="{{ old('title', $block->title) }}">
         </div>
 
         <div class="wb-stack wb-gap-1">
             <label for="subtitle">{{ $adminText('subtitle_label') }}</label>
-            <input id="subtitle" name="subtitle" class="wb-input" type="text" value="{{ old('subtitle', $block->subtitle) }}">
+            <input dir="{{ isset($activeLocale) ? \WebBlocks\Cms\Support\Translations\LocaleDirection::for($activeLocale->code) : 'auto' }}" id="subtitle" name="subtitle" class="wb-input" type="text" value="{{ old('subtitle', $block->subtitle) }}">
         </div>
     </div>
 
     <div class="wb-stack wb-gap-1">
         <label for="content">{{ $adminText('intro_label') }}</label>
-        <textarea id="content" name="content" class="wb-textarea" rows="5">{{ old('content', $block->content) }}</textarea>
+        <textarea dir="{{ isset($activeLocale) ? \WebBlocks\Cms\Support\Translations\LocaleDirection::for($activeLocale->code) : 'auto' }}" id="content" name="content" class="wb-textarea" rows="5">{{ old('content', $block->content) }}</textarea>
     </div>
 
     @include('webblocks-cms::admin.blocks.partials.column-items-editor', [

@@ -28,7 +28,7 @@
                     <tr><td><div class="wb-stack wb-gap-1"><span>@if ($rating->page?->status === 'published')<a class="wb-link" href="{{ $rating->page->publicUrl() }}" target="_blank" rel="noopener">{{ $rating->page->title }}</a>@else{{ $rating->page?->title ?: '—' }}@endif</span><span class="wb-text-sm wb-text-muted">{{ $rating->site?->name }}</span>@if (! $rating->block_id)<span class="wb-text-sm wb-text-muted">{{ $adminText('previous_block') }}</span>@endif</div></td>
                         <td><span class="wb-status-pill {{ $rating->status === 'active' ? 'wb-status-active' : 'wb-status-pending' }}">{{ $rating->status === 'active' ? $adminText('status_active') : $adminText('status_inactive') }}</span></td>
                         <td><strong>{{ $rating->rating_value }} / {{ $rating->rating_max }}</strong></td>
-                        <td>{{ $rating->created_at?->format('Y-m-d H:i') }}</td><td>{{ $rating->updated_at?->format('Y-m-d H:i') }}</td>
+                        <td><bdi dir="ltr">{{ $rating->created_at?->format('Y-m-d H:i') }}</bdi></td><td><bdi dir="ltr">{{ $rating->updated_at?->format('Y-m-d H:i') }}</bdi></td>
                         <td class="wb-table-actions">@if ($rating->page?->status === 'published')<div class="wb-action-group"><a class="wb-action-btn wb-action-btn-view" href="{{ $rating->page->publicUrl() }}" target="_blank" rel="noopener" data-wb-tooltip="{{ $adminText('open_page') }}" aria-label="{{ $adminText('open_page') }}"><i class="wb-icon wb-icon-external-link" aria-hidden="true"></i></a></div>@endif</td>
                     </tr>
                 @empty

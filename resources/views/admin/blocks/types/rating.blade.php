@@ -34,13 +34,13 @@
 
     <div class="wb-stack wb-gap-1">
         <label for="title">{{ $adminText('title_label') }}</label>
-        <input type="text" id="title" name="title" class="wb-input" maxlength="255" value="{{ old('title', $block->title ?: ($settings['title'] ?? '')) }}" placeholder="{{ $adminText('title_placeholder') }}">
+        <input dir="{{ isset($activeLocale) ? \WebBlocks\Cms\Support\Translations\LocaleDirection::for($activeLocale->code) : 'auto' }}" type="text" id="title" name="title" class="wb-input" maxlength="255" value="{{ old('title', $block->title ?: ($settings['title'] ?? '')) }}" placeholder="{{ $adminText('title_placeholder') }}">
         <div class="wb-text-sm wb-text-muted">{{ $adminText('title_help') }}</div>
     </div>
 
     <div class="wb-stack wb-gap-1">
         <label for="subtitle">{{ $adminText('subtitle_label') }}</label>
-        <textarea id="subtitle" name="subtitle" class="wb-textarea" rows="3" maxlength="255" placeholder="{{ $adminText('subtitle_placeholder') }}">{{ old('subtitle', $block->subtitle) }}</textarea>
+        <textarea dir="{{ isset($activeLocale) ? \WebBlocks\Cms\Support\Translations\LocaleDirection::for($activeLocale->code) : 'auto' }}" id="subtitle" name="subtitle" class="wb-textarea" rows="3" maxlength="255" placeholder="{{ $adminText('subtitle_placeholder') }}">{{ old('subtitle', $block->subtitle) }}</textarea>
         <div class="wb-text-sm wb-text-muted">{{ $adminText('subtitle_help') }}</div>
     </div>
 

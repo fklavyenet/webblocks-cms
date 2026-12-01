@@ -27,6 +27,6 @@
 @if ($supportsBadgeLabel)
     <div class="wb-stack wb-gap-1">
         <label for="badge_label">{{ $adminText('badge_label') }}</label>
-        <input id="badge_label" name="badge_label" class="wb-input" type="text" maxlength="255" data-wb-badge-label-input value="{{ old('badge_label', $block->eyebrow ?? $block->translatedTextFieldValue('eyebrow')) }}">
+        <input dir="{{ isset($activeLocale) ? \WebBlocks\Cms\Support\Translations\LocaleDirection::for($activeLocale->code) : 'auto' }}" id="badge_label" name="badge_label" class="wb-input" type="text" maxlength="255" data-wb-badge-label-input value="{{ old('badge_label', $block->eyebrow ?? $block->translatedTextFieldValue('eyebrow')) }}">
     </div>
 @endif

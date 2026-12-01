@@ -58,7 +58,7 @@
 
                         <div class="wb-stack-2 wb-field">
                             <label for="translation_slug">{{ $adminText('slug') }}</label>
-                            <input id="translation_slug" name="slug" class="wb-input" type="text" value="{{ old('slug', $translation->slug) }}" required>
+                            <input dir="ltr" id="translation_slug" name="slug" class="wb-input" type="text" value="{{ old('slug', $translation->slug) }}" required>
                         </div>
 
                         <div class="wb-stack-2 wb-field">

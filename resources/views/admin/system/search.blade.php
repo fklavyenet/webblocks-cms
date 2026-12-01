@@ -48,7 +48,7 @@
                                         <strong>{{ $adminText('last_indexed_at') }}</strong>
                                         <div class="wb-text-sm wb-text-muted">{{ $adminText('last_indexed_at_help') }}</div>
                                     </td>
-                                    <td class="wb-text-end">{{ $lastIndexedAt ? \Illuminate\Support\Carbon::parse($lastIndexedAt)->format('Y-m-d H:i:s') : $adminText('never') }}</td>
+                                    <td class="wb-text-end"><bdi dir="ltr">{{ $lastIndexedAt ? \Illuminate\Support\Carbon::parse($lastIndexedAt)->format('Y-m-d H:i:s') : $adminText('never') }}</bdi></td>
                                 </tr>
                             </tbody>
                         </table>

@@ -83,8 +83,8 @@
                         <div class="wb-table-wrap">
                             <table class="wb-table wb-table-sm wb-table-striped wb-table-break wb-cms-detail-table" aria-label="{{ $adminText('backups.latest_status') }}">
                                 <tbody>
-                                    <tr><th scope="row">{{ $adminText('backups.started') }}</th><td>{{ $latestBackup->started_at?->format('Y-m-d H:i:s') ?? '-' }}</td></tr>
-                                    <tr><th scope="row">{{ $adminText('backups.finished') }}</th><td>{{ $latestBackup->finished_at?->format('Y-m-d H:i:s') ?? '-' }}</td></tr>
+                                    <tr><th scope="row">{{ $adminText('backups.started') }}</th><td><bdi dir="ltr">{{ $latestBackup->started_at?->format('Y-m-d H:i:s') ?? '-' }}</bdi></td></tr>
+                                    <tr><th scope="row">{{ $adminText('backups.finished') }}</th><td><bdi dir="ltr">{{ $latestBackup->finished_at?->format('Y-m-d H:i:s') ?? '-' }}</bdi></td></tr>
                                     <tr><th scope="row">{{ $adminText('backups.contents_label') }}</th><td>{{ $backupContentsLabel($latestBackup) }}</td></tr>
                                     <tr><th scope="row">{{ $adminText('backups.size') }}</th><td>{{ $latestBackup->humanArchiveSize() }}</td></tr>
                                     <tr><th scope="row">{{ $adminText('backups.duration') }}</th><td>{{ $latestBackup->durationLabel() }}</td></tr>
@@ -120,7 +120,7 @@
                         <div class="wb-alert wb-alert-success">
                             <div>
                                 <div class="wb-alert-title">{{ $adminText('backups.recent_available') }}</div>
-                                <div>{{ $adminText('backups.recent_available_help', ['date' => $freshness['latest_successful']?->finished_at?->format('Y-m-d H:i:s'), 'hours' => $freshness['hours']]) }}</div>
+                                <div><bdi dir="ltr">{{ $adminText('backups.recent_available_help', ['date' => $freshness['latest_successful']?->finished_at?->format('Y-m-d H:i:s'), 'hours' => $freshness['hours']]) }}</bdi></div>
                             </div>
                         </div>
                     @else
@@ -284,7 +284,7 @@
                                         <td>{{ $backupContentsLabel($backup) }}</td>
                                         <td>{{ $backup->triggeredBy?->name ?? '-' }}</td>
                                         <td>{{ $backup->humanArchiveSize() }}</td>
-                                        <td>{{ $backup->created_at?->format('Y-m-d H:i:s') ?? '-' }}</td>
+                                        <td><bdi dir="ltr">{{ $backup->created_at?->format('Y-m-d H:i:s') ?? '-' }}</bdi></td>
                                         <td class="wb-table-actions">
                                             <div class="wb-action-group">
                                                 <a href="{{ route('admin.system.backups.show', $backup) }}#backup-retention" class="wb-action-btn wb-action-btn-edit" data-wb-tooltip="{{ $retentionText('manage') }}" aria-label="{{ $retentionText('manage') }}"><i class="wb-icon {{ $backup->is_protected ? 'wb-icon-lock' : 'wb-icon-settings' }}" aria-hidden="true"></i></a>
@@ -335,7 +335,7 @@
                                             <div class="wb-card wb-card-muted">
                                                 <div class="wb-card-body wb-stack wb-gap-2">
                                                     <div><strong>{{ $backup->archive_filename ?? $adminText('backups.backup_number', ['id' => $backup->id]) }}</strong></div>
-                                                    <div class="wb-text-sm wb-text-muted">{{ $adminText('common.status') }} {{ $backupStatusLabel($backup->status) }} | {{ $adminText('backups.created') }} {{ $backup->created_at?->format('Y-m-d H:i:s') ?? '-' }}</div>
+                                                    <div class="wb-text-sm wb-text-muted">{{ $adminText('common.status') }} {{ $backupStatusLabel($backup->status) }} | {{ $adminText('backups.created') }} <bdi dir="ltr">{{ $backup->created_at?->format('Y-m-d H:i:s') ?? '-' }}</bdi></div>
                                                 </div>
                                             </div>
 

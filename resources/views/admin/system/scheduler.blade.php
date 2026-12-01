@@ -32,7 +32,7 @@
                     <p>{{ $text('php_help') }}</p>
                     <div class="wb-table-wrap"><table class="wb-table"><tbody>
                         @foreach (['schedule', 'command', 'setup_command', 'install_command', 'status_command'] as $key)
-                            <tr><th scope="row">{{ $text($key) }}</th><td><code class="wb-cms-scheduler-command">{{ $setup[$key] }}</code></td></tr>
+                            <tr><th scope="row">{{ $text($key) }}</th><td><code class="wb-cms-scheduler-command" dir="ltr">{{ $setup[$key] }}</code></td></tr>
                         @endforeach
                     </tbody></table></div>
                 @else

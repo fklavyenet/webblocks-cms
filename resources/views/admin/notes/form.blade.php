@@ -39,7 +39,7 @@
                             <tbody>
                                 <tr><th scope="row" class="wb-table-key">{{ $text('author') }}</th><td>{{ $record->author?->name ?? $text('unavailable_account') }}</td></tr>
                                 <tr><th scope="row" class="wb-table-key">{{ $text('recipient') }}</th><td>{{ $record->is_private ? ($record->recipient?->name ?? $text('author_only')) : $text('everyone') }}</td></tr>
-                                <tr><th scope="row" class="wb-table-key">{{ $text('created') }}</th><td><time datetime="{{ $record->created_at->toIso8601String() }}">{{ $record->created_at->format('Y-m-d H:i') }}</time></td></tr>
+                                <tr><th scope="row" class="wb-table-key">{{ $text('created') }}</th><td><time datetime="{{ $record->created_at->toIso8601String() }}"><bdi dir="ltr">{{ $record->created_at->format('Y-m-d H:i') }}</bdi></time></td></tr>
                             </tbody>
                         </table>
                     </div>

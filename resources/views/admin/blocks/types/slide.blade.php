@@ -13,7 +13,7 @@
 
     <div class="wb-stack wb-gap-1">
         <label for="slide_aria_label">{{ $adminText('aria_label') }}</label>
-        <input id="slide_aria_label" name="slide_aria_label" class="wb-input" type="text" maxlength="255" value="{{ old('slide_aria_label', $block->setting('aria_label')) }}">
+        <input dir="{{ isset($activeLocale) ? \WebBlocks\Cms\Support\Translations\LocaleDirection::for($activeLocale->code) : 'auto' }}" id="slide_aria_label" name="slide_aria_label" class="wb-input" type="text" maxlength="255" value="{{ old('slide_aria_label', $block->setting('aria_label')) }}">
         <div class="wb-text-sm wb-text-muted">{{ $adminText('aria_help') }}</div>
     </div>
 

@@ -45,7 +45,7 @@
                         <div class="wb-card-body wb-cluster wb-cluster-2 wb-items-center">
                             <i class="wb-icon {{ $icon->css_class }}" aria-hidden="true"></i>
                             <div class="wb-stack wb-gap-1">
-                                <strong><code>{{ $icon->slug }}</code></strong>
+                                <strong><code dir="ltr">{{ $icon->slug }}</code></strong>
                                 <span class="wb-text-sm wb-text-muted">{{ $icon->css_class }} | {{ $icon->source }}</span>
                             </div>
                         </div>

@@ -13,7 +13,7 @@
     @include('webblocks-cms::admin.partials.page-header', [
         'breadcrumb' => '<nav class="wb-breadcrumb" aria-label="'.e($pageLayoutsText('breadcrumb')).'"><ol class="wb-breadcrumb-list"><li class="wb-breadcrumb-item"><a class="wb-breadcrumb-link" href="'.route('admin.page-layouts.index').'">'.e($pageLayoutsText('title')).'</a></li><li class="wb-breadcrumb-item"><a class="wb-breadcrumb-link" href="'.$pageLayoutUrl.'">'.e($pageLayout->name).'</a></li><li class="wb-breadcrumb-item"><span class="wb-breadcrumb-current" aria-current="page">'.e($slotContext).'</span></li></ol></nav>',
         'title' => $pageTitle,
-        'context' => '<span class="wb-status-pill wb-status-info">'.e($pageLayoutsText('slot_context')).'</span> <code>'.e($pageLayoutSlot->slot_name).'</code>',
+        'context' => '<span class="wb-status-pill wb-status-info">'.e($pageLayoutsText('slot_context')).'</span> <code dir="ltr">'.e($pageLayoutSlot->slot_name).'</code>',
     ])
 
     @include('webblocks-cms::admin.partials.flash')

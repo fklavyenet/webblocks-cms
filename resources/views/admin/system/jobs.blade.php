@@ -56,10 +56,10 @@
                 <section class="wb-card"><div class="wb-card-header"><h2 class="wb-card-title">{{ $j('install') }}</h2></div><div class="wb-card-body">
                     <p>{{ $j('hosting_help') }}</p>
                     <h3>{{ $j('hosting') }}</h3>
-                    <div class="wb-table-wrap"><table class="wb-table"><tbody>@foreach (['schedule', 'command', 'setup_command', 'status_command'] as $key)<tr><th scope="row">{{ $translator->get('scheduler.'.$key, $locale) }}</th><td><code>{{ $automation['instructions'][$key] ?? '—' }}</code></td></tr>@endforeach</tbody></table></div>
+                    <div class="wb-table-wrap"><table class="wb-table"><tbody>@foreach (['schedule', 'command', 'setup_command', 'status_command'] as $key)<tr><th scope="row">{{ $translator->get('scheduler.'.$key, $locale) }}</th><td><code dir="ltr">{{ $automation['instructions'][$key] ?? '—' }}</code></td></tr>@endforeach</tbody></table></div>
                 </div></section>
                 <section class="wb-card"><div class="wb-card-header"><h2 class="wb-card-title">{{ $j('http') }}</h2></div><div class="wb-card-body">
-                    <p>{{ $j('http_help') }}</p><p><code>POST {{ route('webblocks.jobs.tick', [], true) }}</code></p>
+                    <p>{{ $j('http_help') }}</p><p><code dir="ltr">POST {{ route('webblocks.jobs.tick', [], true) }}</code></p>
                     <button type="button" class="wb-btn wb-btn-secondary" data-wb-toggle="modal" data-wb-target="#job-automation-rotate">{{ $j('rotate') }}</button>
                     @if ($automation['http_enabled'])<button type="button" class="wb-btn wb-btn-secondary" data-wb-toggle="modal" data-wb-target="#job-automation-disable">{{ $j('disable') }}</button>@endif
                 </div></section>

@@ -13,7 +13,7 @@
 
     <div class="wb-stack wb-gap-1">
         <label for="text">{{ $adminText('text_label') }}</label>
-        <textarea id="text" name="text" class="wb-textarea" rows="3" required>{{ old('text', $block->title) }}</textarea>
+        <textarea dir="{{ isset($activeLocale) ? \WebBlocks\Cms\Support\Translations\LocaleDirection::for($activeLocale->code) : 'auto' }}" id="text" name="text" class="wb-textarea" rows="3" required>{{ old('text', $block->title) }}</textarea>
     </div>
 
     <div class="wb-stack wb-gap-1">

@@ -45,7 +45,7 @@
                     @include('webblocks-cms::auth.partials.two-factor-send-code', ['purpose' => 'setup', 'sendTab' => 'recovery'])
                     <form method="POST" action="{{ route('webblocks.two-factor.confirm') }}" class="wb-stack-4">
                         @csrf
-                        <div class="wb-field"><label class="wb-label" for="setup-code">{{ __('webblocks-cms::two-factor.code') }}</label><input class="wb-input" id="setup-code" type="text" name="code" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="one-time-code" required></div>
+                        <div class="wb-field"><label class="wb-label" for="setup-code">{{ __('webblocks-cms::two-factor.code') }}</label><input dir="ltr" class="wb-input" id="setup-code" type="text" name="code" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="one-time-code" required></div>
                         <button class="wb-btn wb-btn-primary" type="submit">{{ __('webblocks-cms::two-factor.enable') }}</button>
                     </form>
                 @else

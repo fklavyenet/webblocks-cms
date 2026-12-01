@@ -32,7 +32,7 @@
 
                             <div class="wb-stack-2 wb-field">
                                 <label for="user_email">{{ $adminText('email') }}</label>
-                                <input id="user_email" name="email" class="wb-input" type="email" value="{{ old('email', $managedUser->email) }}" required>
+                                <input dir="ltr" id="user_email" name="email" class="wb-input" type="email" value="{{ old('email', $managedUser->email) }}" required>
                             </div>
 
                             <div class="wb-stack-2 wb-field">
@@ -175,8 +175,8 @@
                                 <div class="wb-text-sm wb-text-muted">{{ $adminText('inactive_help') }}</div>
 
                                 @if ($managedUser->exists)
-                                    <div class="wb-text-sm wb-text-muted">{{ $adminText('last_login_label') }} <strong>{{ $managedUser->last_login_at?->format('Y-m-d H:i') ?? $adminText('never') }}</strong></div>
-                                    <div class="wb-text-sm wb-text-muted">{{ $adminText('created_label') }} <strong>{{ $managedUser->created_at?->format('Y-m-d H:i') }}</strong></div>
+                                    <div class="wb-text-sm wb-text-muted">{{ $adminText('last_login_label') }} <strong><bdi dir="ltr">{{ $managedUser->last_login_at?->format('Y-m-d H:i') ?? $adminText('never') }}</bdi></strong></div>
+                                    <div class="wb-text-sm wb-text-muted">{{ $adminText('created_label') }} <strong><bdi dir="ltr">{{ $managedUser->created_at?->format('Y-m-d H:i') }}</bdi></strong></div>
                                 @endif
 
                                 @if (! empty($deleteBlockedMessage))

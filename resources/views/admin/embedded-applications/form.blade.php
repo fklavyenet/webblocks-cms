@@ -35,7 +35,7 @@
                 <div class="wb-alert wb-alert-warning"><div><strong>{{ $text('trust_title') }}</strong><div>{{ $text('trust_help') }}</div></div></div>
                 <div class="wb-grid wb-grid-2">
                     <div class="wb-stack wb-gap-1"><label for="name">{{ $text('name') }}</label><input class="wb-input" id="name" name="name" required value="{{ old('name', $application->name) }}"></div>
-                    <div class="wb-stack wb-gap-1"><label for="handle">{{ $text('handle') }}</label><input class="wb-input" id="handle" name="handle" required value="{{ old('handle', $application->handle) }}"></div>
+                    <div class="wb-stack wb-gap-1"><label for="handle">{{ $text('handle') }}</label><input dir="ltr" class="wb-input" id="handle" name="handle" required value="{{ old('handle', $application->handle) }}"></div>
                     <div class="wb-stack wb-gap-1"><label for="version">{{ $text('version') }}</label><input class="wb-input" id="version" name="version" required value="{{ old('version', $application->version ?: '1.0.0') }}"></div>
                     <div class="wb-stack wb-gap-1"><label for="render_mode">{{ $text('mode') }}</label><select class="wb-select" id="render_mode" name="render_mode"><option value="iframe" @selected(old('render_mode', $application->render_mode ?: 'iframe') === 'iframe')> {{ $text('render_mode_iframe') }}</option><option value="inline" @selected(old('render_mode', $application->render_mode) === 'inline')> {{ $text('render_mode_inline') }}</option></select></div>
                 </div>

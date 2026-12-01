@@ -60,7 +60,7 @@
                         <div class="wb-card wb-card-muted">
                             <div class="wb-card-body wb-stack wb-gap-2 wb-text-sm">
                                 <div><strong>{{ $adminText('primary_replacement') }}</strong></div>
-                                <div>{!! $adminText('primary_replacement_help', ['domain' => '<code>'.e($replacementPrimary->domain).'</code>']) !!}</div>
+                                <div>{!! $adminText('primary_replacement_help', ['domain' => '<code dir="ltr">'.e($replacementPrimary->domain).'</code>']) !!}</div>
                             </div>
                         </div>
                     @endif

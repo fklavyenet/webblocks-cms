@@ -64,6 +64,42 @@ installed strings. When a CMS upgrade changes the English source, installed
 strings with matching fingerprints remain usable. New or changed messages use
 normal locale fallback until the corresponding pack is installed.
 
+### Text direction
+
+CMS-owned document roots declare both `lang` and `dir`. Panel, authentication
+and recovery screens use the resolved interface locale; public pages, previews,
+consent previews and error screens use their resolved content/system locale.
+Localized mail uses its translation locale. The legacy English contact-message
+notification remains explicitly English/LTR. Direction does not install a
+language pack, enable a site locale or create a translation.
+
+`LocaleDirection` normalizes supported locale codes, gives an explicit script
+priority, then applies Unicode CLDR 48 language/territory direction metadata.
+Unknown or malformed codes fall back to LTR. No optional Intl extension or
+network lookup is required at runtime. Content fields and rich-text/table
+editors follow their selected content locale independently of panel chrome;
+unknown prose uses automatic direction. Email, URL, identifiers, code and
+machine-formatted timestamps retain isolated LTR order without changing values.
+
+The CMS-scoped direction stylesheet adapts physical geometry in the pinned UI
+for sidebar, forms, tables, dropdowns, modal close controls and pagination.
+The small placement adapter supplies the existing WebBlocks dropdown placement
+attribute; the shared runtime retains all overlay, keyboard and focus ownership.
+Navigation tree pointer/keyboard indentation follows inline direction. Table
+column Left/Right actions follow the rendered table's physical columns.
+
+Explicit left/right Columns slots, layout diagrams and TOC placement keep their
+physical meaning while each content region retains its locale direction.
+Slider/gallery axes and controls remain physical LTR to match the pinned media
+runtime; slide and caption copy retain their content direction. Authored images,
+focal coordinates, code and logos are not mirrored. Host overrides, custom HTML,
+themes and plugin-owned documents remain their owners' responsibility.
+
+The pinned WebBlocks UI v2.42.3 owns horizontal tab-keyboard navigation: Left
+advances in RTL and Right advances in LTR, following the navigation row's
+computed direction. CMS does not patch its vendored runtime or install a second
+tab handler.
+
 The Internal Content API at `/webadmin/api/system/panel-languages` requires an
 installation-wide system token with `panel-languages.manage` owned by an
 active Super admin. `GET /` lists installed packs and available panel

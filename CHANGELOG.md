@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.148.2
+
+- Support right-to-left interface and content locales across CMS administration, authentication, public pages, previews and system screens, keeping panel and content language directions independent.
+- Align sidebars, menus, forms, tables, dialogs, drawers and pagination for RTL; preserve readable email addresses, URLs, code, identifiers and timestamps alongside translated text.
+- Make navigation-tree indentation and table-column movement follow the visible writing direction while preserving explicit left/right layout positions and physical media controls.
+- Bundle WebBlocks UI v2.42.3 for correct RTL tab keyboard navigation, reserve the mobile navbar's actual height and announce the selected interface language accurately.
+- Keep existing language catalogs and locale selections unchanged. Full language packs remain separate installations.
+
 ## 1.148.1
 
 - Align admin navbar actions with the shared order: site, system updates, notifications, Quick settings, color mode, language and account, omitting unavailable controls.

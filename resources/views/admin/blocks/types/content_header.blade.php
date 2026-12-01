@@ -21,12 +21,12 @@
 
     <div class="wb-stack wb-gap-1">
         <label for="title">{{ $adminText('title') }}</label>
-        <input id="title" name="title" class="wb-input" type="text" value="{{ old('title', $block->title) }}" required>
+        <input dir="{{ isset($activeLocale) ? \WebBlocks\Cms\Support\Translations\LocaleDirection::for($activeLocale->code) : 'auto' }}" id="title" name="title" class="wb-input" type="text" value="{{ old('title', $block->title) }}" required>
     </div>
 
     <div class="wb-stack wb-gap-1">
         <label for="intro_text">{{ $adminText('intro_text') }}</label>
-        <textarea id="intro_text" name="intro_text" class="wb-textarea" rows="4">{{ old('intro_text', $block->subtitle) }}</textarea>
+        <textarea dir="{{ isset($activeLocale) ? \WebBlocks\Cms\Support\Translations\LocaleDirection::for($activeLocale->code) : 'auto' }}" id="intro_text" name="intro_text" class="wb-textarea" rows="4">{{ old('intro_text', $block->subtitle) }}</textarea>
     </div>
 
     @include('webblocks-cms::admin.blocks.types.partials.icon-badge-fields')

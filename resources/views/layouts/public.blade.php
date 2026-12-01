@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="{{ str_replace('_', '-', $publicLocaleCode ?? app()->getLocale()) }}"@isset($themePreview) data-mode="{{ $themePreview['mode'] }}"@endisset>
+<html lang="{{ str_replace('_', '-', $publicLocaleCode ?? app()->getLocale()) }}"@isset($themePreview) data-mode="{{ $themePreview['mode'] }}"@endisset data-wb-cms-direction dir="{{ \WebBlocks\Cms\Support\Translations\LocaleDirection::for($publicLocaleCode ?? app()->getLocale()) }}">
     @php
         use WebBlocks\Cms\Support\Blocks\PublicBodyEndRegistry;
         use WebBlocks\Cms\Support\Blocks\PublicOverlayRegistry;
@@ -97,6 +97,7 @@
         {{-- Public CSS assets --}}
         <link rel="stylesheet" href="{{ WebBlocks::uiCssUrl() }}">
         <link rel="stylesheet" href="{{ WebBlocks::iconsCssUrl() }}">
+        @include('webblocks-cms::partials.direction-assets')
         @if (is_file($cmsPublicCssPath))
             <link rel="stylesheet" href="{{ asset('cms/css/public.css') }}?v={{ filemtime($cmsPublicCssPath) }}">
         @endif
@@ -184,7 +185,8 @@
                 $slotCollection->splice($footerIndex === false ? $slotCollection->count() : $footerIndex, 0, [$main]);
             }
             $systemContentRendered = false;
-            $renderSlot = function (array $slot) use ($page, $systemPageContent, &$systemContentRendered) {
+            $slotContentDirection = \WebBlocks\Cms\Support\Translations\LocaleDirection::for($publicLocaleCode ?? app()->getLocale());
+            $renderSlot = function (array $slot) use ($page, $publicShell, $slotContentDirection, $systemPageContent, &$systemContentRendered) {
                 $wrapper = is_array($slot['wrapper'] ?? null) ? $slot['wrapper'] : [];
                 $tag = $wrapper['element'] ?? 'div';
                 if ($systemPageContent !== null && ($slot['slug'] ?? null) === 'main' && $tag === 'main' && preg_match('/<main(?:\s|>)/i', $systemPageContent)) {
@@ -194,7 +196,13 @@
                 $startHtml = $wrapper['start_html'] ?? null;
                 $endHtml = $wrapper['end_html'] ?? null;
                 $afterHtml = $wrapper['after_html'] ?? null;
-                $attributes = collect($wrapper['attributes'] ?? [])
+                $slotAttributes = $wrapper['attributes'] ?? [];
+                if ($publicShell === 'columns' && in_array($slot['slug'] ?? null, ['sidebar-left', 'main', 'sidebar-right'], true)) {
+                    // These catalog slot names describe physical sides. Their
+                    // LTR layout axis must not change the content's direction.
+                    $slotAttributes['dir'] ??= $slotContentDirection;
+                }
+                $attributes = collect($slotAttributes)
                     ->map(fn ($value, $name) => e((string) $name).'="'.e((string) $value).'"')
                     ->values()
                     ->all();
@@ -251,7 +259,7 @@
                 {!! $renderSlot($slot) !!}
             @endforeach
 
-            <div class="wb-public-columns">
+            <div class="wb-public-columns" dir="ltr">
                 @foreach ($slotCollection->whereIn('slug', ['sidebar-left', 'main', 'sidebar-right']) as $slot)
                     {!! $renderSlot($slot) !!}
                 @endforeach

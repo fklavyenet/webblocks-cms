@@ -15,7 +15,7 @@
                     @if ($viewerTitle !== '')
                         <h2 class="wb-gallery-viewer-title wb-m-0" id="{{ $viewerTitleId }}">{{ $viewerTitle }}</h2>
                     @endif
-                    <div class="wb-gallery-viewer-toolbar">
+                    <div class="wb-gallery-viewer-toolbar" dir="ltr">
                         <button class="wb-btn wb-btn-secondary wb-btn-icon wb-gallery-viewer-prev" type="button" aria-label="{{ $a11y('previous_image') }}">
                             <i class="wb-icon wb-icon-chevron-left" aria-hidden="true"></i>
                         </button>

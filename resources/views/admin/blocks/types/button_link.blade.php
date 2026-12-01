@@ -13,7 +13,7 @@
 
     <div class="wb-stack wb-gap-1">
         <label for="label">{{ $adminText('label') }}</label>
-        <input id="label" name="label" class="wb-input" type="text" value="{{ old('label', $block->title) }}" required>
+        <input dir="{{ isset($activeLocale) ? \WebBlocks\Cms\Support\Translations\LocaleDirection::for($activeLocale->code) : 'auto' }}" id="label" name="label" class="wb-input" type="text" value="{{ old('label', $block->title) }}" required>
     </div>
 
     <div class="wb-stack wb-gap-1">

@@ -5,7 +5,7 @@
     $guestLocaleCode = $guestLocaleCode ?? app(AdminLocaleResolver::class)->locale();
 @endphp
 <!DOCTYPE html>
-<html lang="{{ str_replace('_', '-', $guestLocaleCode) }}">
+<html lang="{{ str_replace('_', '-', $guestLocaleCode) }}" data-wb-cms-direction dir="{{ \WebBlocks\Cms\Support\Translations\LocaleDirection::for($guestLocaleCode) }}">
     @php
         use WebBlocks\Cms\Support\WebBlocks;
 
@@ -28,6 +28,7 @@
 
         <link rel="stylesheet" href="{{ WebBlocks::uiCssUrl() }}">
         <link rel="stylesheet" href="{{ WebBlocks::iconsCssUrl() }}">
+        @include('webblocks-cms::partials.direction-assets')
         @if (is_file($guestCssPath))
             <link rel="stylesheet" href="{{ asset('cms/css/guest.css') }}?v={{ filemtime($guestCssPath) }}">
         @endif

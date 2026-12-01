@@ -10,13 +10,14 @@
     $pluginsUrl = Route::has('admin.system.plugins.index') ? route('admin.system.plugins.index') : null;
 @endphp
 <!DOCTYPE html>
-<html lang="{{ str_replace('_', '-', $adminLocale) }}">
+<html lang="{{ str_replace('_', '-', $adminLocale) }}" data-wb-cms-direction dir="{{ \WebBlocks\Cms\Support\Translations\LocaleDirection::for($adminLocale) }}">
     <head>
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
         @include('webblocks-cms::partials.head-meta', ['title' => WebBlocks::browserTitle($title ?? null), 'brandName' => WebBlocks::name(), 'faviconUrl' => ''])
         <link rel="stylesheet" href="{{ WebBlocks::uiCssUrl() }}">
         <link rel="stylesheet" href="{{ WebBlocks::iconsCssUrl() }}">
+        @include('webblocks-cms::partials.direction-assets')
         @if (is_file($adminCssPath))
             <link rel="stylesheet" href="{{ asset('cms/css/admin.css') }}?v={{ filemtime($adminCssPath) }}">
         @endif

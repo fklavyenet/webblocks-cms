@@ -184,7 +184,7 @@
                                         @endif
                                     </strong></td>
                                     <td><span class="wb-status-pill {{ $sharedSlot->statusBadgeClass() }}">{{ $sharedSlot->statusLabel() }}</span></td>
-                                    <td><code>{{ $sharedSlot->handle }}</code></td>
+                                    <td><code dir="ltr">{{ $sharedSlot->handle }}</code></td>
                                     <td>{{ $sharedSlot->site?->name }}</td>
                                     <td>{{ $sharedSlot->slotLabel() }}</td>
                                     <td>{{ $sharedSlot->publicShellLabel() }}</td>
@@ -192,7 +192,7 @@
                                     <td>
                                         <span class="wb-status-pill {{ $usageCount > 0 ? 'wb-status-active' : 'wb-status-info' }}">{{ $adminText('usage_count', ['count' => $usageCount]) }}</span>
                                     </td>
-                                    <td>{{ $sharedSlot->updated_at?->format('Y-m-d H:i') }}</td>
+                                    <td><bdi dir="ltr">{{ $sharedSlot->updated_at?->format('Y-m-d H:i') }}</bdi></td>
                                     <td>
                                         <div class="wb-action-group">
                                             <a href="{{ $editUrl }}" class="wb-action-btn wb-action-btn-edit" data-wb-tooltip="{{ $adminText('edit_shared_slot') }}" aria-label="{{ $adminText('edit_shared_slot') }}"><i class="wb-icon wb-icon-pencil" aria-hidden="true"></i></a>

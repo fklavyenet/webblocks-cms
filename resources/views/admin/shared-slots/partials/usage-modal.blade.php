@@ -51,7 +51,7 @@
                                             <strong>{{ $translation?->name ?: $pageSlot->page->title }}</strong>
                                         </a>
                                     </td>
-                                    <td><code>{{ $translation?->path ?: '-' }}</code></td>
+                                    <td><code dir="ltr">{{ $translation?->path ?: '-' }}</code></td>
                                     <td>{{ $pageSlot->slotSlug() }}</td>
                                     <td><span class="wb-status-pill {{ $pageSlot->page->status === 'published' ? 'wb-status-active' : 'wb-status-pending' }}">{{ $pageSlot->page->status }}</span></td>
                                 </tr>

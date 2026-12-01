@@ -20,7 +20,7 @@
     <div class="wb-grid wb-grid-2">
         <div class="wb-stack wb-gap-1">
             <label for="title">{{ $adminText('group_label') }}</label>
-            <input id="title" name="title" class="wb-input" type="text" value="{{ old('title', $block->title) }}" required>
+            <input dir="{{ isset($activeLocale) ? \WebBlocks\Cms\Support\Translations\LocaleDirection::for($activeLocale->code) : 'auto' }}" id="title" name="title" class="wb-input" type="text" value="{{ old('title', $block->title) }}" required>
         </div>
 
         @include('webblocks-cms::admin.blocks.partials.icon-picker-field', [

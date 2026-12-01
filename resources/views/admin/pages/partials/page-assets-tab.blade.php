@@ -25,7 +25,7 @@
     </div>
 
     <div class="wb-card-body wb-stack wb-gap-4">
-        <div class="wb-text-sm wb-text-muted">{{ $pageAssetsText('suggested_base') }} <code title="{{ $suggestedBase }}">{{ $suggestedBase }}</code></div>
+        <div class="wb-text-sm wb-text-muted">{{ $pageAssetsText('suggested_base') }} <code title="{{ $suggestedBase }}" dir="ltr">{{ $suggestedBase }}</code></div>
 
         @if (! $canManagePageAssets && $pageAssets->isNotEmpty())
             <div class="wb-alert wb-alert-info">{{ $pageAssetsText('super_admin_only') }}</div>
@@ -55,7 +55,7 @@
                             <tr>
                                 <td>
                                     <div class="wb-stack wb-gap-1">
-                                        <span title="{{ $pageAsset->path }}"><code>
+                                        <span title="{{ $pageAsset->path }}"><code dir="ltr">
                                             @if ($canManagePageAssets)
                                                 <a href="{{ $editUrl }}" class="wb-link" aria-haspopup="dialog">{{ $pageAsset->path }}</a>
                                             @else

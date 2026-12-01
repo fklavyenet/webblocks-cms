@@ -46,7 +46,7 @@
                     <div class="wb-table-wrap">
                         <table class="wb-table wb-table-sm wb-table-striped wb-table-break wb-cms-detail-table" aria-label="{{ $adminText('usage') }}">
                             <tbody>
-                                <tr><th scope="row">{{ $adminText('handle') }}</th><td><code>{{ $sharedSlot->handle }}</code></td></tr>
+                                <tr><th scope="row">{{ $adminText('handle') }}</th><td><code dir="ltr">{{ $sharedSlot->handle }}</code></td></tr>
                                 <tr><th scope="row">{{ rtrim($adminText('slot'), ': ') }}</th><td>{{ $sharedSlot->slotLabel() }}</td></tr>
                                 <tr><th scope="row">{{ $adminText('page_layout') }}</th><td>{{ $sharedSlot->publicShellLabel() }}</td></tr>
                                 <tr><th scope="row">{{ $adminText('status') }}</th><td><span class="wb-status-pill {{ $sharedSlot->statusBadgeClass() }}">{{ $sharedSlot->statusLabel() }}</span></td></tr>

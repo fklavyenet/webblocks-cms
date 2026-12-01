@@ -97,7 +97,7 @@
                                         <td>
                                             <span class="wb-status-pill {{ $suggestion->confidence >= 85 ? 'wb-status-active' : ($suggestion->confidence >= 65 ? 'wb-status-pending' : 'wb-status-info') }}">{{ $suggestion->confidence }}%</span>
                                         </td>
-                                        <td><code>{{ $suggestion->sourceSummary }}</code></td>
+                                        <td><code dir="ltr">{{ $suggestion->sourceSummary }}</code></td>
                                         <td>
                                             @if ($suggestion->warnings === [])
                                                 <span class="wb-text-muted">-</span>

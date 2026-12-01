@@ -7,11 +7,11 @@
 <div class="wb-stack wb-gap-4">
     <div class="wb-stack wb-gap-1">
         <label for="title">{{ $adminText('question') }}</label>
-        <input id="title" name="title" class="wb-input" type="text" value="{{ old('title', $block->title) }}" required>
+        <input dir="{{ isset($activeLocale) ? \WebBlocks\Cms\Support\Translations\LocaleDirection::for($activeLocale->code) : 'auto' }}" id="title" name="title" class="wb-input" type="text" value="{{ old('title', $block->title) }}" required>
     </div>
 
     <div class="wb-stack wb-gap-1">
         <label for="content">{{ $adminText('answer') }}</label>
-        <textarea id="content" name="content" class="wb-textarea" rows="6" required>{{ old('content', $block->content) }}</textarea>
+        <textarea dir="{{ isset($activeLocale) ? \WebBlocks\Cms\Support\Translations\LocaleDirection::for($activeLocale->code) : 'auto' }}" id="content" name="content" class="wb-textarea" rows="6" required>{{ old('content', $block->content) }}</textarea>
     </div>
 </div>

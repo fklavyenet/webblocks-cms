@@ -30,7 +30,7 @@
 
     <div class="wb-stack wb-gap-1">
         <label for="title">{{ $adminText('aria_label') }}</label>
-        <input id="title" name="title" class="wb-input" type="text" value="{{ old('title', $block->title ?: $adminText('default_aria_label')) }}">
+        <input dir="{{ isset($activeLocale) ? \WebBlocks\Cms\Support\Translations\LocaleDirection::for($activeLocale->code) : 'auto' }}" id="title" name="title" class="wb-input" type="text" value="{{ old('title', $block->title ?: $adminText('default_aria_label')) }}">
     </div>
 
     <div class="wb-stack wb-gap-1">

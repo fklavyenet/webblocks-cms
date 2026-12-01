@@ -84,7 +84,7 @@
                         <div class="wb-card wb-card-muted">
                             <div class="wb-card-body wb-stack wb-gap-2">
                                 <strong>{{ $selectedVariable->displayLabel() }}</strong>
-                                <div><code>{{ $deleteToken }}</code></div>
+                                <div><code dir="ltr">{{ $deleteToken }}</code></div>
                                 <div class="wb-text-sm wb-text-muted">{{ str($selectedVariable->value ?? '')->limit(160) }}</div>
                             </div>
                         </div>

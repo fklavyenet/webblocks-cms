@@ -301,7 +301,7 @@
                           @endphp
                           <td><span class="wb-status-pill {{ $run->statusBadgeClass() }}">{{ $needsReview ? __('webblocks-cms::update_recovery.attention') : $adminText('updates.statuses.'.$run->status) }}</span></td>
                           <td class="wb-text-sm">{{ $run->durationLabel() }}</td>
-                          <td class="wb-text-sm">{{ optional($run->finished_at)->format('Y-m-d H:i') ?? optional($run->started_at)->format('Y-m-d H:i') ?? '—' }}</td>
+                          <td class="wb-text-sm"><bdi dir="ltr">{{ optional($run->finished_at)->format('Y-m-d H:i') ?? optional($run->started_at)->format('Y-m-d H:i') ?? '—' }}</bdi></td>
                           <td class="wb-table-actions">
                             <div class="wb-action-group">
                               @if ($run->output)
@@ -342,7 +342,7 @@
           </div>
           <div class="wb-modal-body">
             <p>{{ $sanitizer->sanitize($run->summary) }}</p>
-            <pre class="wb-cms-update-log wb-text-xs">{{ $sanitizer->sanitize($run->output, 20000) }}</pre>
+            <pre class="wb-cms-update-log wb-text-xs" dir="ltr">{{ $sanitizer->sanitize($run->output, 20000) }}</pre>
           </div>
         </div>
       </div>

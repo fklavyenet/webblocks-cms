@@ -76,7 +76,7 @@
                                     </td>
                                     <td>{{ $version->version }}</td>
                                     <td>{{ implode(', ', $version->layouts) }}</td>
-                                    <td><time datetime="{{ $uploaded->toIso8601String() }}">{{ $uploaded->format('Y-m-d H:i') }}</time></td>
+                                    <td><time datetime="{{ $uploaded->toIso8601String() }}"><bdi dir="ltr">{{ $uploaded->format('Y-m-d H:i') }}</bdi></time></td>
                                     <td class="wb-table-actions">
                                         <div class="wb-action-group">
                                             @if ($version->uses)

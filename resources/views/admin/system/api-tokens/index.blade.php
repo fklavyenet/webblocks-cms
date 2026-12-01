@@ -69,8 +69,8 @@ WEBBLOCKS_CMS_API_TOKEN={{ $createdToken }}</textarea>
                 <div class="wb-table-wrap">
                     <table class="wb-table wb-table-sm wb-table-striped wb-table-break wb-cms-detail-table" aria-label="{{ $adminText('usage_title') }}">
                         <tbody>
-                            <tr><th scope="row">{{ $adminText('api_base_url') }}</th><td><code>{{ $apiBaseUrl }}</code></td></tr>
-                            <tr><th scope="row">{{ $adminText('start_here') }}</th><td><code>{{ $adminText('discovery_request') }}</code></td></tr>
+                            <tr><th scope="row">{{ $adminText('api_base_url') }}</th><td><code dir="ltr">{{ $apiBaseUrl }}</code></td></tr>
+                            <tr><th scope="row">{{ $adminText('start_here') }}</th><td><code dir="ltr">{{ $adminText('discovery_request') }}</code></td></tr>
                         </tbody>
                     </table>
                 </div>
@@ -109,8 +109,8 @@ WEBBLOCKS_CMS_API_TOKEN={{ $createdToken }}</textarea>
                     <div class="wb-table-wrap">
                         <table class="wb-table wb-table-sm wb-table-striped wb-table-break wb-cms-detail-table" aria-label="{{ $adminText('create_token') }}">
                             <tbody>
-                                <tr><th scope="row">{{ $adminText('api_base_url') }}</th><td><code>/webadmin/api</code></td></tr>
-                                <tr><th scope="row">{{ $adminText('first_request') }}</th><td><code>{{ $adminText('discovery_request') }}</code></td></tr>
+                                <tr><th scope="row">{{ $adminText('api_base_url') }}</th><td><code dir="ltr">/webadmin/api</code></td></tr>
+                                <tr><th scope="row">{{ $adminText('first_request') }}</th><td><code dir="ltr">{{ $adminText('discovery_request') }}</code></td></tr>
                             </tbody>
                         </table>
                     </div>
@@ -185,7 +185,7 @@ WEBBLOCKS_CMS_API_TOKEN={{ $createdToken }}</textarea>
                                         </div>
                                     </td>
                                     <td><span class="wb-status-pill {{ $token->statusBadgeClass() }}">{{ $token->statusLabel() }}</span></td>
-                                    <td><code>{{ $token->token_preview }}</code></td>
+                                    <td><code dir="ltr">{{ $token->token_preview }}</code></td>
                                     <td>{{ $token->createdAtLabel() }}</td>
                                     <td>
                                         <div class="wb-stack wb-gap-1">

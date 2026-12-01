@@ -1,12 +1,12 @@
 <!DOCTYPE html>
-<html lang="{{ app()->getLocale() }}">
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" dir="{{ \WebBlocks\Cms\Support\Translations\LocaleDirection::for(app()->getLocale()) }}">
 <head><meta charset="utf-8"></head>
 <body>
 @foreach ($messages as $message)
 <section>
-<h2>{{ $message->subject }}</h2>
-<p>{{ $message->name }} &lt;{{ $message->email }}&gt;</p>
-<p>{!! nl2br(e($message->message)) !!}</p>
+<h2 dir="auto">{{ $message->subject }}</h2>
+<p><bdi>{{ $message->name }}</bdi> &lt;<bdi dir="ltr">{{ $message->email }}</bdi>&gt;</p>
+<p dir="auto">{!! nl2br(e($message->message)) !!}</p>
 </section>
 @endforeach
 </body>

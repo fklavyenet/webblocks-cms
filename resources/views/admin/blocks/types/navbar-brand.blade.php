@@ -32,7 +32,7 @@
     <div class="wb-grid wb-grid-2">
         <div class="wb-stack wb-gap-1">
             <label for="title">{{ $adminText('title_label') }}</label>
-            <input id="title" name="title" class="wb-input" type="text" value="{{ old('title', $block->title) }}">
+            <input dir="{{ isset($activeLocale) ? \WebBlocks\Cms\Support\Translations\LocaleDirection::for($activeLocale->code) : 'auto' }}" id="title" name="title" class="wb-input" type="text" value="{{ old('title', $block->title) }}">
             <div class="wb-text-sm wb-text-muted">{{ $adminText('title_help') }}</div>
         </div>
 
@@ -44,12 +44,12 @@
 
     <div class="wb-stack wb-gap-1">
         <label for="subtitle">{{ $adminText('subtitle_label') }}</label>
-        <input id="subtitle" name="subtitle" class="wb-input" type="text" value="{{ old('subtitle', $block->subtitle) }}">
+        <input dir="{{ isset($activeLocale) ? \WebBlocks\Cms\Support\Translations\LocaleDirection::for($activeLocale->code) : 'auto' }}" id="subtitle" name="subtitle" class="wb-input" type="text" value="{{ old('subtitle', $block->subtitle) }}">
     </div>
 
     <div class="wb-stack wb-gap-1">
         <label for="navbar_brand_aria_label">{{ $adminText('aria_label') }}</label>
-        <input id="navbar_brand_aria_label" name="navbar_brand_aria_label" class="wb-input" type="text" value="{{ old('navbar_brand_aria_label', $block->navbarBrandAriaLabel()) }}">
+        <input dir="{{ isset($activeLocale) ? \WebBlocks\Cms\Support\Translations\LocaleDirection::for($activeLocale->code) : 'auto' }}" id="navbar_brand_aria_label" name="navbar_brand_aria_label" class="wb-input" type="text" value="{{ old('navbar_brand_aria_label', $block->navbarBrandAriaLabel()) }}">
         <div class="wb-text-sm wb-text-muted">{{ $adminText('aria_help') }}</div>
     </div>
 

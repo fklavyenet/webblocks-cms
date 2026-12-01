@@ -59,9 +59,9 @@
             <div class="wb-table-wrap">
                 <table class="wb-table wb-table-sm wb-table-striped wb-table-break wb-cms-detail-table" aria-label="{{ $contractModalText('catalog') }}">
                     <tbody>
-                        <tr><th scope="row">{{ $contractModalText('slug') }}</th><td><span><code>{{ $contract?->slug ?? $blockType->slug }}</code></span></td></tr>
+                        <tr><th scope="row">{{ $contractModalText('slug') }}</th><td><span><code dir="ltr">{{ $contract?->slug ?? $blockType->slug }}</code></span></td></tr>
                         <tr><th scope="row">{{ $contractModalText('category') }}</th><td><span>{{ $contract?->category ?: $contractModalText('none_documented') }}</span></td></tr>
-                        <tr><th scope="row">{{ $contractModalText('source_type') }}</th><td><span><code>{{ $contract?->sourceType ?: ($blockType->source_type ?: 'static') }}</code></span></td></tr>
+                        <tr><th scope="row">{{ $contractModalText('source_type') }}</th><td><span><code dir="ltr">{{ $contract?->sourceType ?: ($blockType->source_type ?: 'static') }}</code></span></td></tr>
                         <tr>
                             <th scope="row">
                                 {{ $contractModalText('support_flags') }}
@@ -96,7 +96,7 @@
                                   @if ($contract?->adminFormSource)
                                       <details class="wb-collapse-panel">
                                         <summary class="wb-collapse-trigger">{{ $contractModalTranslator->admin('record_tables.full_value', $contractModalLocale) }}</summary>
-                                        <div class="wb-collapse-body"><code>{{ $contract->adminFormSource }}</code></div>
+                                        <div class="wb-collapse-body"><code dir="ltr">{{ $contract->adminFormSource }}</code></div>
                                       </details>
                                   @else
                                       <span class="wb-text-sm wb-text-muted">{{ $contractModalText('none_documented_sentence') }}</span>
@@ -240,7 +240,7 @@
                                   @if ($contract?->publicRendererSource)
                                       <details class="wb-collapse-panel">
                                         <summary class="wb-collapse-trigger">{{ $contractModalTranslator->admin('record_tables.full_value', $contractModalLocale) }}</summary>
-                                        <div class="wb-collapse-body"><code>{{ $contract->publicRendererSource }}</code></div>
+                                        <div class="wb-collapse-body"><code dir="ltr">{{ $contract->publicRendererSource }}</code></div>
                                       </details>
                                   @else
                                       <span class="wb-text-sm wb-text-muted">{{ $contractModalText('none_documented_sentence') }}</span>

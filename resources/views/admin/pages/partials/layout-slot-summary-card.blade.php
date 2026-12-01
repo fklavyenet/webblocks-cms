@@ -86,14 +86,14 @@
                                 <td>
                                     <div class="wb-stack wb-gap-1">
                                         <strong>{{ $row['layout_label'] }}</strong>
-                                        <span class="wb-text-sm wb-text-muted"><code>{{ $row['layout_slot_name'] }}</code></span>
+                                        <span class="wb-text-sm wb-text-muted"><code dir="ltr">{{ $row['layout_slot_name'] }}</code></span>
                                     </div>
                                 </td>
                                 <td>
                                     @if ($pageSlot)
                                         <div class="wb-stack wb-gap-1">
                                             <strong>{{ $row['page_slot_label'] ?: $layoutSlotSummaryText('page_slot') }}</strong>
-                                            <span class="wb-text-sm wb-text-muted"><code>{{ $row['page_slot_name'] }}</code></span>
+                                            <span class="wb-text-sm wb-text-muted"><code dir="ltr">{{ $row['page_slot_name'] }}</code></span>
                                         </div>
                                     @else
                                         <span class="wb-text-sm wb-text-muted">{{ $layoutSlotSummaryText('missing_on_page') }}</span>
@@ -133,7 +133,7 @@
                                 <td>
                                     <div class="wb-stack wb-gap-1">
                                         <strong>{{ $row['page_slot_label'] ?: $layoutSlotSummaryText('page_slot') }}</strong>
-                                        <span class="wb-text-sm wb-text-muted"><code>{{ $row['page_slot_name'] }}</code></span>
+                                        <span class="wb-text-sm wb-text-muted"><code dir="ltr">{{ $row['page_slot_name'] }}</code></span>
                                     </div>
                                 </td>
                                 <td>

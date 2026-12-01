@@ -18,7 +18,7 @@
                 <table class="wb-table wb-table-sm wb-table-striped wb-table-break wb-cms-detail-table" aria-label="{{ $adminText('source') }}">
                     <tbody>
                         <tr><th scope="row">{{ $adminText('source') }}</th><td>{{ $comment->sourceLabel() }} · {{ $comment->site?->name }}</td></tr>
-                        <tr><th scope="row">{{ $adminText('submitted') }}</th><td>{{ $comment->created_at?->format('Y-m-d H:i') }}</td></tr>
+                        <tr><th scope="row">{{ $adminText('submitted') }}</th><td><bdi dir="ltr">{{ $comment->created_at?->format('Y-m-d H:i') }}</bdi></td></tr>
                         <tr><th scope="row">{{ $adminText('spam') }}</th><td>{{ $comment->spam_score }}</td></tr>
                     </tbody>
                 </table>

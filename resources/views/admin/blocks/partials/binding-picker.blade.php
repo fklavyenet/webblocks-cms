@@ -19,6 +19,6 @@
         @endforeach
     </div>
     <label for="{{ $pickerId }}-search">{{ $pickerText('search_choices') }}</label>
-    <input id="{{ $pickerId }}-search" type="search" class="wb-input" data-wb-binding-search autocomplete="off">
+    <input dir="auto" id="{{ $pickerId }}-search" type="search" class="wb-input" data-wb-binding-search autocomplete="off">
     <span class="wb-text-sm wb-text-muted" data-wb-binding-summary aria-live="polite">{{ $pickerText('fallback_help') }}</span>
 </div>

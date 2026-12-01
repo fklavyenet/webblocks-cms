@@ -120,7 +120,7 @@
                                         <td><span class="wb-status-pill {{ $note->is_read ? 'wb-status-neutral' : 'wb-status-info' }}">{{ $text($note->is_read ? 'read' : 'unread') }}</span></td>
                                         <td>{{ $note->author?->name ?? $text('unavailable_account') }}</td>
                                         <td>{{ $note->is_private ? ($note->recipient?->name ?? $text('author_only')) : $text('everyone') }}</td>
-                                        <td><time datetime="{{ $note->created_at->toIso8601String() }}">{{ $note->created_at->format('Y-m-d H:i') }}</time></td>
+                                        <td><time datetime="{{ $note->created_at->toIso8601String() }}"><bdi dir="ltr">{{ $note->created_at->format('Y-m-d H:i') }}</bdi></time></td>
                                     @endunless
                                     <td class="wb-table-actions">
                                         <div class="wb-action-group">

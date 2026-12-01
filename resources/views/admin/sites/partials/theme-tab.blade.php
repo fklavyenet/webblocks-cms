@@ -59,7 +59,7 @@
           </div>
         </div>
         <div class="wb-card-footer">
-          <span class="wb-text-sm wb-text-muted">{{ $adminText('body_hook') }} <code data-wb-theme-preview-hook>data-wb-public-theme="{{ $selectedPublicThemePreset }}"</code></span>
+          <span class="wb-text-sm wb-text-muted">{{ $adminText('body_hook') }} <code data-wb-theme-preview-hook dir="ltr">data-wb-public-theme="{{ $selectedPublicThemePreset }}"</code></span>
         </div>
       </div>
     </div>

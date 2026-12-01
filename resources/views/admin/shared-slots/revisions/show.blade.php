@@ -44,7 +44,7 @@
                     <table class="wb-table wb-table-sm wb-table-striped wb-table-break wb-cms-detail-table" aria-label="{{ $adminText('revision_metadata') }}">
                         <tbody>
                             <tr><th scope="row">{{ rtrim($adminText('shared_slot'), ': ') }}</th><td>{{ $sharedSlot->name }}</td></tr>
-                            <tr><th scope="row">{{ $adminText('created') }}</th><td>{{ $revision->created_at?->format('Y-m-d H:i') ?? '-' }}</td></tr>
+                            <tr><th scope="row">{{ $adminText('created') }}</th><td><bdi dir="ltr">{{ $revision->created_at?->format('Y-m-d H:i') ?? '-' }}</bdi></td></tr>
                             <tr><th scope="row">{{ $adminText('source') }}</th><td>{{ $revision->sourceText() }}</td></tr>
                             <tr><th scope="row">{{ $adminText('event') }}</th><td>{{ $revision->eventText() }}</td></tr>
                             <tr><th scope="row">{{ $adminText('user') }}</th><td>@include('webblocks-cms::admin.partials.audit-actor', ['actor' => $revision->createdByUser])</td></tr>
@@ -65,7 +65,7 @@
                     <table class="wb-table wb-table-sm wb-table-striped wb-table-break wb-cms-detail-table" aria-label="{{ $adminText('snapshot_metadata') }}">
                         <tbody>
                             <tr><th scope="row">{{ $adminText('name') }}</th><td>{{ $snapshotMetadata['name'] ?? '-' }}</td></tr>
-                            <tr><th scope="row">{{ $adminText('handle') }}</th><td><code>{{ $snapshotMetadata['handle'] ?? '-' }}</code></td></tr>
+                            <tr><th scope="row">{{ $adminText('handle') }}</th><td><code dir="ltr">{{ $snapshotMetadata['handle'] ?? '-' }}</code></td></tr>
                             <tr><th scope="row">{{ rtrim($adminText('slot'), ': ') }}</th><td>{{ $snapshotMetadata['slot_name'] ?? $adminText('any') }}</td></tr>
                             <tr><th scope="row">{{ $adminText('page_layout') }}</th><td>{{ $snapshotMetadata['public_shell'] ?? $adminText('any_page_layout') }}</td></tr>
                             <tr><th scope="row">{{ $adminText('status') }}</th><td>{{ array_key_exists('is_active', $snapshotMetadata) ? ((bool) $snapshotMetadata['is_active'] ? $adminText('active') : $adminText('inactive')) : '-' }}</td></tr>

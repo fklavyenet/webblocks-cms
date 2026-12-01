@@ -69,7 +69,7 @@
                 @else
                     <label for="{{ $extraSearch['id'] }}" class="wb-label">{{ $extraSearch['label'] }}</label>
                 @endif
-                <input id="{{ $extraSearch['id'] }}" name="{{ $extraSearch['name'] }}" type="search" class="wb-input" value="{{ $extraSearch['value'] }}" @if (! empty($extraSearch['hint'])) aria-describedby="{{ $hintId }}" @endif>
+                <input dir="auto" id="{{ $extraSearch['id'] }}" name="{{ $extraSearch['name'] }}" type="search" class="wb-input" value="{{ $extraSearch['value'] }}" @if (! empty($extraSearch['hint'])) aria-describedby="{{ $hintId }}" @endif>
                 @if (! empty($extraSearch['hint']) && empty($extraSearch['hintLabel']))
                     <div id="{{ $hintId }}" class="wb-field-hint">{{ $extraSearch['hint'] }}</div>
                 @endif

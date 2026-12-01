@@ -71,7 +71,7 @@
                   <div class="wb-table-wrap">
                       <table class="wb-table wb-table-sm wb-table-striped wb-table-break wb-cms-detail-table" aria-label="{{ $seoFinding['message'] }}">
                           <tbody>
-                              <tr><th scope="row">{{ $seoText('target') }}</th><td><code>{{ $seoFinding['target'] }}</code></td></tr>
+                              <tr><th scope="row">{{ $seoText('target') }}</th><td><code dir="ltr">{{ $seoFinding['target'] }}</code></td></tr>
                               <tr><th scope="row">{{ $seoText('count') }}</th><td>{{ $seoFinding['count'] }}</td></tr>
                           </tbody>
                       </table>

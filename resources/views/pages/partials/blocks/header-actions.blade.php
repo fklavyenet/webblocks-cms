@@ -77,7 +77,7 @@
                         aria-label="{{ $currentLocaleName ?? 'Language' }}"
                         aria-expanded="false"
                     >
-                        <span class="wb-language-switcher-code" lang="{{ $currentLocaleCode }}" aria-hidden="true">{{ strtoupper((string) $currentLocaleCode) }}</span>
+                        <span class="wb-language-switcher-code" dir="ltr" lang="{{ $currentLocaleCode }}" aria-hidden="true">{{ strtoupper((string) $currentLocaleCode) }}</span>
                         <i class="wb-icon wb-icon-chevron-down wb-language-switcher-chevron" aria-hidden="true"></i>
                     </button>
 
@@ -89,8 +89,8 @@
                                 lang="{{ $entry['locale']->code }}"
                                 @if ($entry['locale']->code === $currentLocaleCode) aria-current="true" @endif
                             >
-                                <span class="wb-language-switcher-item-code">{{ strtoupper($entry['locale']->code) }}</span>
-                                {{ $entry['locale']->name }}
+                                <span class="wb-language-switcher-item-code" dir="ltr">{{ strtoupper($entry['locale']->code) }}</span>
+                                <bdi dir="auto">{{ $entry['locale']->name }}</bdi>
                             </a>
                         @endforeach
                     </div>

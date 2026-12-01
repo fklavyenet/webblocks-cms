@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="{{ app()->getLocale() }}">
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" dir="{{ \WebBlocks\Cms\Support\Translations\LocaleDirection::for(app()->getLocale()) }}">
 <head><meta charset="utf-8"></head>
 <body>
 <p>{{ __('webblocks-cms::notifications.'.($summary === null ? 'new_body' : 'summary_body'), ['count' => $messageCount, 'unread' => $summary['unread'] ?? 0, 'awaiting' => $summary['awaiting'] ?? 0]) }}</p>

@@ -26,7 +26,7 @@
                 <table class="wb-table wb-table-sm wb-table-striped wb-table-break wb-cms-detail-table" aria-label="{{ $pageTitle }}">
                     <tbody>
                         <tr><th scope="row">{{ rtrim($adminText('site_label'), ': ') }}</th><td>{{ $sharedSlot->site?->name ?? $adminText('fallback_site') }}</td></tr>
-                        <tr><th scope="row">{{ rtrim($adminText('handle_label'), ': ') }}</th><td><code>{{ $sharedSlot->handle }}</code></td></tr>
+                        <tr><th scope="row">{{ rtrim($adminText('handle_label'), ': ') }}</th><td><code dir="ltr">{{ $sharedSlot->handle }}</code></td></tr>
                         <tr><th scope="row">{{ $adminText('total_revisions') }}</th><td>{{ $revisions->total() }}</td></tr>
                     </tbody>
                 </table>
@@ -64,7 +64,7 @@
                         <tbody>
                             @foreach ($revisions as $revision)
                                 <tr>
-                                    <td>{{ $revision->created_at?->format('Y-m-d H:i') ?? '-' }}</td>
+                                    <td><bdi dir="ltr">{{ $revision->created_at?->format('Y-m-d H:i') ?? '-' }}</bdi></td>
                                     <td>
                                         <div class="wb-stack wb-gap-1">
                                             <strong><a class="wb-link" href="{{ route('admin.shared-slots.revisions.show', [$sharedSlot, $revision]) }}">{{ $revision->labelText() }}</a></strong>

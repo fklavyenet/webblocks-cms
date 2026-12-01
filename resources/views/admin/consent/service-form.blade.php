@@ -27,12 +27,12 @@
                             <label for="consent-service-name">{{ $t('name') }}</label><input id="consent-service-name" class="wb-input" name="name" value="{{ old('name', $service['name']) }}" maxlength="160" required @readonly(! $canWrite)>
                             <label for="consent-service-description">{{ $t('description') }}</label><textarea id="consent-service-description" class="wb-textarea" name="description" maxlength="2000" @readonly(! $canWrite)>{{ old('description', $service['description']) }}</textarea>
                             <label for="consent-service-category">{{ $t('category') }}</label><select id="consent-service-category" class="wb-select" name="category" @disabled(! $canWrite)>@foreach (\WebBlocks\Cms\Support\Consent\ConsentPresets::CATEGORIES as $category)<option value="{{ $category }}" @selected(old('category', $service['category']) === $category)>{{ $t($category) }}</option>@endforeach</select>
-                            <label for="consent-service-privacy">{{ $t('privacy_url') }}</label><input type="url" id="consent-service-privacy" class="wb-input" name="privacy_url" maxlength="2048" value="{{ old('privacy_url', $service['privacy_url']) }}" @readonly(! $canWrite)>
+                            <label for="consent-service-privacy">{{ $t('privacy_url') }}</label><input type="url" id="consent-service-privacy" class="wb-input" name="privacy_url" maxlength="2048" value="{{ old('privacy_url', $service['privacy_url']) }}" @readonly(! $canWrite) dir="ltr">
                             <input type="hidden" name="enabled" value="0"><label class="wb-switch"><input type="checkbox" name="enabled" value="1" @checked(old('enabled', $service['enabled'])) @disabled(! $canWrite)><span class="wb-switch-track"></span><span>{{ $t('enabled') }}</span></label>
                         </div>
                         <div id="consent-service-sources" class="wb-tabs-panel {{ $serviceTab === 'consent-service-sources' ? 'is-active' : '' }} wb-stack-3">
                             <p>{{ $t('source_help') }}</p>
-                            @if ($canCode && $canWrite && $service['provider'] === 'custom')<label for="consent-service-script">{{ $t('script_url') }}</label><input type="url" id="consent-service-script" class="wb-input" name="script_url" maxlength="2048" value="{{ old('script_url', $service['script_url']) }}">@endif
+                            @if ($canCode && $canWrite && $service['provider'] === 'custom')<label for="consent-service-script">{{ $t('script_url') }}</label><input type="url" id="consent-service-script" class="wb-input" name="script_url" maxlength="2048" value="{{ old('script_url', $service['script_url']) }}" dir="ltr">@endif
                         </div>
                         <div id="consent-service-cookies" class="wb-tabs-panel {{ $serviceTab === 'consent-service-cookies' ? 'is-active' : '' }} wb-stack-3">
                             <p>{{ $t('cookie_help') }}</p>

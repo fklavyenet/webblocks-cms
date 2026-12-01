@@ -80,7 +80,7 @@
                                                 <span class="wb-sr-only">{{ $adminText('site_transfers.select_export', ['name' => $siteExport->archive_name ?? '#'.$siteExport->id]) }}</span>
                                             </label>
                                         </td>
-                                        <td>{{ $siteExport->created_at?->format('Y-m-d H:i:s') ?? '-' }}</td>
+                                        <td><bdi dir="ltr">{{ $siteExport->created_at?->format('Y-m-d H:i:s') ?? '-' }}</bdi></td>
                                         <td><a class="wb-link" href="{{ route('admin.site-transfers.exports.show', $siteExport) }}">{{ $siteExport->site?->name ?? $adminText('site_transfers.export_number', ['id' => $siteExport->id]) }}</a></td>
                                         <td>{{ $yesNoLabel((bool) $siteExport->includes_media) }}</td>
                                         <td>{{ $siteExport->humanArchiveSize() }}</td>
@@ -229,7 +229,7 @@
                                                 <span class="wb-sr-only">{{ $adminText('site_transfers.select_import', ['name' => $siteImport->source_archive_name ?? '#'.$siteImport->id]) }}</span>
                                             </label>
                                         </td>
-                                        <td>{{ $siteImport->created_at?->format('Y-m-d H:i:s') ?? '-' }}</td>
+                                        <td><bdi dir="ltr">{{ $siteImport->created_at?->format('Y-m-d H:i:s') ?? '-' }}</bdi></td>
                                         <td>
                                             @if ($siteImport->targetSite)
                                                 {{ $siteImport->targetSite->name }} ({{ $siteImport->targetSite->handle }})

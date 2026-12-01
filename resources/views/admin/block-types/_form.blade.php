@@ -21,7 +21,7 @@
 
         <div class="wb-stack wb-gap-1">
             <label for="slug">{{ $blockTypeFormText('slug') }}</label>
-            <input id="slug" name="slug" class="wb-input" type="text" value="{{ old('slug', $blockType->slug) }}">
+            <input dir="ltr" id="slug" name="slug" class="wb-input" type="text" value="{{ old('slug', $blockType->slug) }}">
         </div>
     </div>
 

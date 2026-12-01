@@ -1,0 +1,104 @@
+/* CMS-owned compatibility with WebBlocks UI v2.42.3 physical geometry.
+   Remove each adapter when the pinned UI ships its logical equivalent.
+   Scope excludes host pages; :dir() respects nested LTR/content-language islands. */
+:where([data-wb-cms-direction]) :is(.wb-table th, .wb-table td, .wb-table-actions,
+    .wb-nav-group-toggle, .wb-dropdown-item, .wb-menu-item, .wb-accordion-trigger,
+    .wb-collapse-trigger, .wb-cmd-item, .wb-user-menu-copy):dir(rtl) {
+    text-align: start;
+}
+
+:where([data-wb-cms-direction]) .wb-sidebar:dir(rtl) {
+    border-right: 0;
+    border-left: 1px solid var(--wb-border);
+}
+:where([data-wb-cms-direction]) :is(.wb-nav-group-items, .wb-sidebar-sub):dir(rtl) {
+    padding-left: 0;
+    padding-inline-start: calc(var(--wb-s3) + 1.2em + var(--wb-s3));
+}
+:where([data-wb-cms-direction]) :is(.wb-nav-group-arrow, .wb-nav-group-count,
+    .wb-sidebar-badge, .wb-pagination-info, .wb-toolbar-bulk-clear):dir(rtl) {
+    margin-left: 0;
+    margin-inline-start: auto;
+}
+:where([data-wb-cms-direction]) .wb-submenu:dir(rtl) {
+    padding-left: 0;
+    padding-inline-start: var(--wb-s4);
+    margin-left: 0;
+    margin-inline-start: var(--wb-s2);
+    border-left: 0;
+    border-inline-start: 2px solid var(--wb-border);
+}
+:where([data-wb-cms-direction]) :is(.wb-select, .wb-filter-select):dir(rtl) {
+    background-position: left 0.85em center;
+    padding-left: 2.2em;
+    padding-right: 0.85em;
+}
+:where([data-wb-cms-direction]) .wb-input-wrap:dir(rtl) .wb-input {
+    padding-left: 0.85em;
+    padding-right: 2.2em;
+}
+:where([data-wb-cms-direction]) .wb-input-wrap:dir(rtl) .wb-input-icon {
+    left: auto;
+    right: 0.75em;
+}
+:where([data-wb-cms-direction]) .wb-input-wrap:dir(rtl) .wb-input-suffix {
+    right: auto;
+    left: 0.75em;
+}
+:where([data-wb-cms-direction]) .wb-switch:dir(rtl) .wb-switch-track::after {
+    left: auto;
+    right: 0.15rem;
+}
+:where([data-wb-cms-direction]) .wb-switch:dir(rtl) input:checked + .wb-switch-track::after {
+    transform: translateX(-1.05rem);
+}
+:where([data-wb-cms-direction]) .wb-input-group:dir(rtl) > :is(.wb-input, .wb-select, .wb-input-addon, .wb-input-addon-btn):first-child {
+    border-radius: 0 var(--wb-r-md) var(--wb-r-md) 0;
+}
+:where([data-wb-cms-direction]) .wb-input-group:dir(rtl) > :is(.wb-input, .wb-select, .wb-input-addon, .wb-input-addon-btn):last-child {
+    border-radius: var(--wb-r-md) 0 0 var(--wb-r-md);
+}
+:where([data-wb-cms-direction]) .wb-input-group:dir(rtl) > .wb-input-addon:first-child {
+    border-right: 1px solid var(--wb-border);
+    border-left: 0;
+}
+:where([data-wb-cms-direction]) .wb-input-group:dir(rtl) > .wb-input-addon:last-child {
+    border-left: 1px solid var(--wb-border);
+    border-right: 0;
+}
+:where([data-wb-cms-direction]) .wb-input-group:dir(rtl) > .wb-input-addon-btn {
+    margin-left: 0;
+    margin-right: -1px;
+}
+:where([data-wb-cms-direction]) .wb-input-group:dir(rtl) > .wb-input-addon-btn:first-child {
+    margin-right: 0;
+    margin-left: -1px;
+}
+:where([data-wb-cms-direction]) .wb-modal-dialog:dir(rtl) > .wb-modal-close {
+    right: auto;
+    left: var(--wb-s4);
+}
+:where([data-wb-cms-direction]) .wb-cms-directional-icon:dir(rtl) {
+    transform: scaleX(-1);
+}
+/* The shared slider's track math is physical LTR. Keep its axis and controls
+   physical while each slide retains its own explicit content direction. */
+:where([data-wb-cms-direction]) .wb-slider-controls {
+    direction: ltr;
+}
+
+@media (max-width: 768px) {
+    :where([data-wb-cms-direction]) .wb-sidebar:dir(rtl) {
+        left: auto;
+        right: 0;
+        transform: translateX(100%);
+    }
+    :where([data-wb-cms-direction]) .wb-sidebar:dir(rtl).is-open {
+        transform: translateX(0);
+    }
+}
+@media (max-width: 640px) {
+    :where([data-wb-cms-direction]) .wb-pagination-info:dir(rtl) {
+        margin-inline-start: 0;
+    }
+}

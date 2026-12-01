@@ -250,11 +250,11 @@
                                 <div class="wb-table-wrap">
                                     <table class="wb-table wb-table-sm wb-table-striped wb-table-break wb-cms-detail-table" aria-label="{{ $adminText('storage') }}">
                                         <tbody>
-                                            <tr><th scope="row">{{ $adminText('path') }}</th><td><code class="wb-admin-code-wrap">{{ $asset->path }}</code></td></tr>
+                                            <tr><th scope="row">{{ $adminText('path') }}</th><td><code class="wb-admin-code-wrap" dir="ltr">{{ $asset->path }}</code></td></tr>
                                             <tr>
                                                 <th scope="row">{{ $adminText('public_url') }}</th>
                                                 <td>
-                                                    <code class="wb-admin-code-wrap">{{ $publicUrl ?: '-' }}</code>
+                                                    <code class="wb-admin-code-wrap" dir="ltr">{{ $publicUrl ?: '-' }}</code>
                                                     @if ($publicUrl)
                                                         <button
                                                             type="button"
@@ -268,8 +268,8 @@
                                                     @endif
                                                 </td>
                                             </tr>
-                                            <tr><th scope="row">{{ rtrim($adminText('created_label'), ': ') }}</th><td>{{ $asset->created_at?->format('Y-m-d H:i') ?? '-' }}</td></tr>
-                                            <tr><th scope="row">{{ rtrim($adminText('updated_label'), ': ') }}</th><td>{{ $asset->updated_at?->format('Y-m-d H:i') ?? '-' }}</td></tr>
+                                            <tr><th scope="row">{{ rtrim($adminText('created_label'), ': ') }}</th><td><bdi dir="ltr">{{ $asset->created_at?->format('Y-m-d H:i') ?? '-' }}</bdi></td></tr>
+                                            <tr><th scope="row">{{ rtrim($adminText('updated_label'), ': ') }}</th><td><bdi dir="ltr">{{ $asset->updated_at?->format('Y-m-d H:i') ?? '-' }}</bdi></td></tr>
                                         </tbody>
                                     </table>
                                 </div>
@@ -311,7 +311,7 @@
                                 <div class="wb-card-body wb-stack wb-gap-2">
                                     <strong>{{ $editTitle }}</strong>
                                     <div class="wb-text-sm wb-text-muted">{{ $asset->original_name }}</div>
-                                    <div class="wb-text-sm wb-text-muted"><code>{{ $asset->path }}</code></div>
+                                    <div class="wb-text-sm wb-text-muted"><code dir="ltr">{{ $asset->path }}</code></div>
                                 </div>
                             </div>
                         </div>

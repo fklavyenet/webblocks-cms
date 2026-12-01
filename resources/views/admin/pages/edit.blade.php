@@ -92,9 +92,9 @@
                         <th scope="row">{{ $adminText('status') }}</th>
                         <td><span class="wb-status-pill {{ $page->workflowBadgeClass() }}">{{ $page->workflowLabel() }}</span></td>
                       </tr>
-                      <tr><th scope="row">{{ $adminText('published') }}</th><td>{{ $page->published_at ? $page->published_at->format('Y-m-d H:i') : $adminText('not_published') }}</td></tr>
+                      <tr><th scope="row">{{ $adminText('published') }}</th><td><bdi dir="ltr">{{ $page->published_at ? $page->published_at->format('Y-m-d H:i') : $adminText('not_published') }}</bdi></td></tr>
                       @if ($page->review_requested_at)
-                        <tr><th scope="row">{{ $adminText('review_requested') }}</th><td>{{ $page->review_requested_at->format('Y-m-d H:i') }}</td></tr>
+                        <tr><th scope="row">{{ $adminText('review_requested') }}</th><td><bdi dir="ltr">{{ $page->review_requested_at->format('Y-m-d H:i') }}</bdi></td></tr>
                       @endif
                     </tbody>
                   </table>

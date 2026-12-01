@@ -31,7 +31,7 @@
 
                 <input type="hidden" name="_site_domain_modal" value="manage-domain">
                 <input type="hidden" name="_site_domain_id" value="{{ $domain->id }}">
-                <input type="hidden" name="domain" value="{{ $domain->domain }}">
+                <input dir="ltr" type="hidden" name="domain" value="{{ $domain->domain }}">
                 @if (! $draftIsPrimary)
                     <input type="hidden" name="is_primary" value="0">
                 @endif

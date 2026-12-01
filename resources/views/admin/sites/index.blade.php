@@ -68,7 +68,7 @@
                                 <td>
                                     <span class="wb-status-pill {{ $site->is_primary ? 'wb-status-info' : 'wb-status-pending' }}">{{ $site->is_primary ? $adminText('sites.primary') : $adminText('sites.standard') }}</span>
                                 </td>
-                                <td><code>{{ $site->handle }}</code></td>
+                                <td><code dir="ltr">{{ $site->handle }}</code></td>
                                 <td>
                                     <div class="wb-stack wb-gap-1">
                                         <span>{{ $site->canonicalDomain() ?: $adminText('common.not_set') }}</span>

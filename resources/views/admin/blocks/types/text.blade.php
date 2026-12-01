@@ -12,5 +12,5 @@
     @endif
 
     <label for="content">{{ $adminText('label') }}</label>
-    <textarea id="content" name="content" class="wb-textarea" rows="8" required>{{ old('content', $block->content) }}</textarea>
+    <textarea dir="{{ isset($activeLocale) ? \WebBlocks\Cms\Support\Translations\LocaleDirection::for($activeLocale->code) : 'auto' }}" id="content" name="content" class="wb-textarea" rows="8" required>{{ old('content', $block->content) }}</textarea>
 </div>

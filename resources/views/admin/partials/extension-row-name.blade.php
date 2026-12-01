@@ -6,4 +6,4 @@
                 aria-controls="{{ $target }}" aria-haspopup="dialog" @isset($language) lang="{{ $language }}" @endisset>{{ $name }}</button>
     @endisset
 </strong>
-<div class="wb-text-sm wb-text-muted"><code>{{ $identifier }}</code></div>
+<div class="wb-text-sm wb-text-muted"><code dir="ltr">{{ $identifier }}</code></div>

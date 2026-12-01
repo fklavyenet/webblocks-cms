@@ -61,7 +61,7 @@
 
                     <div class="wb-stack-2 wb-field">
                         <label for="profile_email">{{ $adminText('email') }}</label>
-                        <input
+                        <input dir="ltr"
                             id="profile_email"
                             name="email"
                             class="wb-input @if ($errors->has('email')) wb-border-danger @endif"

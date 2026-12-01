@@ -62,6 +62,33 @@ class ColumnsPageLayoutTest extends TestCase
   }
 
   #[Test]
+  public function rtl_content_keeps_explicit_left_and_right_slots_on_their_physical_sides(): void
+  {
+    $locale = Locale::create(['code' => 'ar', 'name' => 'العربية', 'is_enabled' => true]);
+    $this->site->locales()->syncWithoutDetaching([$locale->id => ['is_enabled' => true]]);
+    $page = $this->draft('columns', ['sidebar-left', 'sidebar-right']);
+    $page->translations()->create(['locale_id' => $locale->id, 'name' => 'أعمدة تجريبية', 'slug' => 'columns-ar', 'path' => '/columns-ar']);
+    foreach (['sidebar-left', 'main', 'sidebar-right'] as $name) {
+      $this->textBlock($page, $this->slot($page, $name), 'محتوى تجريبي '.$name);
+    }
+    $page = $page->fresh(['site', 'slots.slotType', 'blocks']);
+    $page->setRelation('currentTranslation', $page->translations()->with('locale')->where('locale_id', $locale->id)->firstOrFail());
+    $render = app(PublicPagePresenter::class)->present($page, preview: true, locale: $locale);
+    $html = view('webblocks-cms::pages.show', $render)->render();
+    $dom = new \DOMDocument;
+    @$dom->loadHTML($html);
+    $xpath = new \DOMXPath($dom);
+    $this->assertSame('rtl', $dom->getElementsByTagName('html')->item(0)->getAttribute('dir'));
+    $this->assertSame('ltr', $xpath->query('//*[@class="wb-public-columns"]')->item(0)->getAttribute('dir'));
+    foreach (['sidebar-left', 'main', 'sidebar-right'] as $name) {
+      $this->assertSame('rtl', $xpath->query('//*[@data-wb-slot="'.$name.'"]')->item(0)->getAttribute('dir'));
+    }
+    if ($directory = getenv('WEBBLOCKS_RTL_FIXTURE_DIR')) {
+      file_put_contents($directory.'/columns-ar.html', str_replace('http://localhost/', '/', $html));
+    }
+  }
+
+  #[Test]
   public function columns_renders_each_side_from_its_own_source_and_blocks_loss_on_layout_change(): void
   {
     $page = $this->draft('columns', ['sidebar-left', 'sidebar-right']);

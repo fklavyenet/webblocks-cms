@@ -388,7 +388,7 @@
                 <div class="wb-modal-body">
                     <div class="wb-stack-2 wb-field">
                         <label for="settings_mail_test_recipient_email">{{ $systemText('recipient_email') }}</label>
-                        <input id="settings_mail_test_recipient_email" name="recipient_email" type="email" class="wb-input" maxlength="255" required value="{{ old('recipient_email') }}" @error('recipient_email') aria-invalid="true" aria-describedby="settings_mail_test_recipient_email_error" @enderror>
+                        <input id="settings_mail_test_recipient_email" name="recipient_email" type="email" class="wb-input" maxlength="255" required value="{{ old('recipient_email') }}" @error('recipient_email') aria-invalid="true" aria-describedby="settings_mail_test_recipient_email_error" @enderror dir="ltr">
                         @error('recipient_email')
                             <div id="settings_mail_test_recipient_email_error" class="wb-field-error">{{ $message }}</div>
                         @enderror

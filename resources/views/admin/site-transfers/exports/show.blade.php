@@ -104,7 +104,7 @@
 
             <div class="wb-card-body">
                 @if ($siteExport->output_log)
-                    <pre class="wb-code-block">{{ SiteTransferLog::display($siteExport->output_log, $adminLocale) }}</pre>
+                    <pre class="wb-code-block" dir="ltr">{{ SiteTransferLog::display($siteExport->output_log, $adminLocale) }}</pre>
                 @else
                     <div class="wb-empty wb-empty-sm">
                         <div class="wb-empty-title">{{ $adminText('site_transfers.no_output_log') }}</div>

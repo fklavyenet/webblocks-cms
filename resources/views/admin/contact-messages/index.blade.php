@@ -199,7 +199,7 @@
                                             <span class="wb-sr-only">{{ $adminText('legacy_notification_state') }}</span>
                                         @endif
                                     </td>
-                                    <td>{{ $message->created_at?->format('Y-m-d H:i') }}</td>
+                                    <td><bdi dir="ltr">{{ $message->created_at?->format('Y-m-d H:i') }}</bdi></td>
                                     <td class="wb-table-actions">
                                         <div class="wb-action-group">
                                             <a href="{{ route('admin.contact-messages.show', $message) }}" class="wb-action-btn wb-action-btn-view" data-wb-tooltip="{{ $adminText('view_message') }}" aria-label="{{ $adminText('view_message') }}">

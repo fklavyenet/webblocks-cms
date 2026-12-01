@@ -39,7 +39,7 @@
           <div class="wb-card-header wb-cluster wb-cluster-between wb-cluster-2">
             <div class="wb-stack wb-gap-1">
               <strong>{{ $asset['label'] }} {{ $adminText('override_suffix') }}</strong>
-              <span class="wb-text-sm wb-text-muted"><code>/{{ $asset['relative_path'] }}</code></span>
+              <span class="wb-text-sm wb-text-muted"><code dir="ltr">/{{ $asset['relative_path'] }}</code></span>
             </div>
 
             <div class="wb-cluster wb-cluster-2 wb-flex-wrap">

@@ -17,11 +17,11 @@
 
 @if ($slotToc)
     <div class="wb-cms-toc-scope">
-        <div class="wb-cms-toc-layout wb-cms-toc-layout-{{ $slotToc->tocPosition() }}">
-            <div class="wb-cms-toc-rail">
+        <div class="wb-cms-toc-layout wb-cms-toc-layout-{{ $slotToc->tocPosition() }}" dir="ltr">
+            <div class="wb-cms-toc-rail" dir="{{ \WebBlocks\Cms\Support\Translations\LocaleDirection::for($slotToc->renderLocaleCode() ?? app()->getLocale()) }}">
                 {!! $renderBlock($slotToc) !!}
             </div>
-            <div class="wb-cms-toc-body wb-stack wb-gap-6">
+            <div class="wb-cms-toc-body wb-stack wb-gap-6" dir="{{ \WebBlocks\Cms\Support\Translations\LocaleDirection::for($slotToc->renderLocaleCode() ?? app()->getLocale()) }}">
                 @foreach ($contentBlocks as $block)
                     {!! $renderBlock($block) !!}
                 @endforeach

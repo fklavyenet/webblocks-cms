@@ -15,7 +15,7 @@
                 <div class="wb-table-wrap">
                     <table class="wb-table wb-table-sm wb-table-striped wb-table-break wb-cms-detail-table" aria-label="{{ $insightText('details') }}">
                         <tbody>
-                            <tr><th scope="row">{{ $pageDetailText('path') }}</th><td><code>{{ $row['path'] }}</code></td></tr>
+                            <tr><th scope="row">{{ $pageDetailText('path') }}</th><td><code dir="ltr">{{ $row['path'] }}</code></td></tr>
                             <tr><th scope="row">{{ $pageDetailText('site') }}</th><td>{{ $row['site_name'] }}</td></tr>
                             <tr><th scope="row">{{ $pageDetailText('locale') }}</th><td>{{ strtoupper($row['locale_code']) }}</td></tr>
                             <tr><th scope="row">{{ $insightText('views') }}</th><td>{{ number_format($row['page_views']) }}</td></tr>

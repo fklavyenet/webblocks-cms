@@ -53,20 +53,20 @@
             @csrf
             <input type="hidden" name="block_id" value="{{ $block->id }}">
             <input type="hidden" name="page_id" value="{{ $page->id ?? $block->renderPageId() ?? $block->page_id }}">
-            <input type="hidden" name="source_url" value="{{ request()->getRequestUri() }}">
+            <input dir="ltr" type="hidden" name="source_url" value="{{ request()->getRequestUri() }}">
             <input type="hidden" name="_form_stamp" value="{{ $formCheck->issueStamp($block) }}">
             <input type="hidden" name="_form_check_name" value="{{ $formCheck->signedFieldName($block) }}">
 
             <div class="wb-sr-only" inert aria-hidden="true">
                 <label for="contact-form-check-{{ $block->id }}">Leave this field empty</label>
-                <input id="contact-form-check-{{ $block->id }}" type="text" name="{{ $formCheckName }}" tabindex="-1" autocomplete="off">
+                <input dir="auto" id="contact-form-check-{{ $block->id }}" type="text" name="{{ $formCheckName }}" tabindex="-1" autocomplete="off">
             </div>
 
             <div @class(['wb-grid wb-grid-2' => $showName])>
                 @if ($showName)
                     <div class="wb-stack wb-gap-1">
                         <label for="contact-name-{{ $block->id }}" class="wb-label">{{ $contactFormCopy['name'] }}</label>
-                        <input id="contact-name-{{ $block->id }}" name="name" type="text" class="wb-input" value="{{ old('block_id') == $block->id ? old('name') : '' }}" maxlength="255" autocomplete="name" required>
+                        <input dir="auto" id="contact-name-{{ $block->id }}" name="name" type="text" class="wb-input" value="{{ old('block_id') == $block->id ? old('name') : '' }}" maxlength="255" autocomplete="name" required>
                         @if ((int) old('block_id') === $block->id)
                             @foreach ($errors->get('name') as $message)
                                 <div class="wb-text-sm wb-text-danger">{{ $message }}</div>
@@ -77,7 +77,7 @@
 
                 <div class="wb-stack wb-gap-1">
                     <label for="contact-email-{{ $block->id }}" class="wb-label">{{ $contactFormCopy['email'] }}</label>
-                    <input id="contact-email-{{ $block->id }}" name="email" type="email" class="wb-input" value="{{ old('block_id') == $block->id ? old('email') : '' }}" maxlength="255" autocomplete="email" required>
+                    <input dir="ltr" id="contact-email-{{ $block->id }}" name="email" type="email" class="wb-input" value="{{ old('block_id') == $block->id ? old('email') : '' }}" maxlength="255" autocomplete="email" required>
                     @if ((int) old('block_id') === $block->id)
                         @foreach ($errors->get('email') as $message)
                             <div class="wb-text-sm wb-text-danger">{{ $message }}</div>
@@ -89,7 +89,7 @@
             @if ($showSubject)
                 <div class="wb-stack wb-gap-1">
                     <label for="contact-subject-{{ $block->id }}" class="wb-label">{{ $contactFormCopy['subject'] }}</label>
-                    <input id="contact-subject-{{ $block->id }}" name="subject" type="text" class="wb-input" value="{{ old('block_id') == $block->id ? old('subject') : '' }}" maxlength="255">
+                    <input dir="auto" id="contact-subject-{{ $block->id }}" name="subject" type="text" class="wb-input" value="{{ old('block_id') == $block->id ? old('subject') : '' }}" maxlength="255">
                     @if ((int) old('block_id') === $block->id)
                         @foreach ($errors->get('subject') as $message)
                             <div class="wb-text-sm wb-text-danger">{{ $message }}</div>
@@ -100,7 +100,7 @@
 
             <div class="wb-stack wb-gap-1">
                 <label for="contact-message-{{ $block->id }}" class="wb-label">{{ $contactFormCopy['message'] }}</label>
-                <textarea id="contact-message-{{ $block->id }}" name="message" class="wb-textarea" rows="7" required>{{ old('block_id') == $block->id ? old('message') : '' }}</textarea>
+                <textarea dir="auto" id="contact-message-{{ $block->id }}" name="message" class="wb-textarea" rows="7" required>{{ old('block_id') == $block->id ? old('message') : '' }}</textarea>
                 @if ((int) old('block_id') === $block->id)
                     @foreach ($errors->get('message') as $message)
                         <div class="wb-text-sm wb-text-danger">{{ $message }}</div>

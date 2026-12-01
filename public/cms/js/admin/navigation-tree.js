@@ -273,7 +273,11 @@
                 }
             }
 
-            var desiredDepth = Math.min(maximumDepth, Math.max(1, Math.round(Math.max(0, event.clientX - tree.getBoundingClientRect().left - 24) / 32) + 1));
+            var treeRect = tree.getBoundingClientRect();
+            var inlineOffset = getComputedStyle(tree).direction === 'rtl'
+                ? treeRect.right - event.clientX
+                : event.clientX - treeRect.left;
+            var desiredDepth = Math.min(maximumDepth, Math.max(1, Math.round(Math.max(0, inlineOffset - 24) / 32) + 1));
 
             while (desiredDepth > itemDepth(active.item) && indent(active.item)) {
                 active.moved = true;
@@ -336,9 +340,9 @@
             } else if (event.key === 'ArrowDown') {
                 var next = item.nextElementSibling;
                 moved = next && next.matches(itemSelector) ? moveBeforeOrAfter(item, next, true) : false;
-            } else if (event.key === 'ArrowRight') {
+            } else if (event.key === (getComputedStyle(tree).direction === 'rtl' ? 'ArrowLeft' : 'ArrowRight')) {
                 moved = indent(item);
-            } else if (event.key === 'ArrowLeft') {
+            } else {
                 moved = outdent(item);
             }
 

@@ -8,7 +8,7 @@
     $recoveryText = static fn (string $key, array $replace = []) => $recoveryTranslator->admin('plugin_recovery.'.$key, $recoveryLocale, $replace);
     $heading = $recoveryText('title');
     $actions = Route::has('admin.system.plugins.index')
-        ? '<a href="'.e(route('admin.system.plugins.index')).'" class="wb-btn wb-btn-secondary"><i class="wb-icon wb-icon-arrow-left" aria-hidden="true"></i> '.e($recoveryText('back_to_plugins')).'</a>'
+        ? '<a href="'.e(route('admin.system.plugins.index')).'" class="wb-btn wb-btn-secondary"><i class="wb-icon wb-icon-arrow-left wb-cms-directional-icon" aria-hidden="true"></i> '.e($recoveryText('back_to_plugins')).'</a>'
         : (Route::has('admin.dashboard') ? '<a href="'.e(route('admin.dashboard')).'" class="wb-btn wb-btn-secondary">'.e($recoveryText('return')).'</a>' : null);
 @endphp
 
@@ -58,7 +58,7 @@
                             <th scope="row" role="rowheader" class="wb-table-break">
                                 {{ $plugin['label'] }}
                                 @if ($plugin['failed'] && $plugin['label'] !== $plugin['handle'])
-                                    <div class="wb-text-sm wb-text-muted"><code>{{ $plugin['handle'] }}</code></div>
+                                    <div class="wb-text-sm wb-text-muted"><code dir="ltr">{{ $plugin['handle'] }}</code></div>
                                 @endif
                             </th>
                             <td role="cell">

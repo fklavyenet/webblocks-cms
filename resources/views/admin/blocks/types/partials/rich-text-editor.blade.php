@@ -6,6 +6,7 @@
     $inputName = $inputName ?? 'content';
     $inputId = $inputId ?? 'content';
     $value = old($inputName, $value ?? '');
+    $contentDirection = isset($activeLocale) ? \WebBlocks\Cms\Support\Translations\LocaleDirection::for($activeLocale->code) : 'auto';
     $surfaceId = $inputId.'__surface';
 @endphp
 
@@ -21,7 +22,7 @@
     <div class="wb-stack wb-gap-1">
         <label for="{{ $surfaceId }}">{{ $adminText('rich_text') }}</label>
 
-        <div class="wb-admin-rich-text-editor" data-wb-rich-text-editor data-word-count-singular="{{ $adminText('word_count_singular') }}" data-word-count-plural="{{ $adminText('word_count_plural') }}">
+        <div class="wb-admin-rich-text-editor" data-wb-rich-text-editor data-wb-content-direction="{{ $contentDirection }}" data-word-count-singular="{{ $adminText('word_count_singular') }}" data-word-count-plural="{{ $adminText('word_count_plural') }}">
             <div class="wb-toolbar wb-toolbar-sm wb-admin-rich-text-toolbar" role="toolbar" aria-label="{{ $adminText('formatting') }}">
                 <div class="wb-toolbar-start">
                     <div class="wb-action-group" role="group" aria-label="{{ $adminText('history') }}">
@@ -49,8 +50,8 @@
                     <div class="wb-action-group" role="group" aria-label="{{ $adminText('lists') }}">
                         <button type="button" class="wb-btn wb-btn-sm wb-btn-ghost" data-wb-rich-text-action="bullet-list" aria-pressed="false" aria-label="{{ $adminText('bullet_list') }}" data-wb-tooltip="{{ $adminText('bullet_list') }}"><i class="wb-icon wb-icon-list" aria-hidden="true"></i></button>
                         <button type="button" class="wb-btn wb-btn-sm wb-btn-ghost" data-wb-rich-text-action="numbered-list" aria-pressed="false" aria-label="{{ $adminText('numbered_list') }}" data-wb-tooltip="{{ $adminText('numbered_list') }}"><i class="wb-icon wb-icon-list-ordered" aria-hidden="true"></i></button>
-                        <button type="button" class="wb-btn wb-btn-sm wb-btn-ghost" data-wb-rich-text-action="outdent" aria-label="{{ $adminText('outdent') }}" data-wb-tooltip="{{ $adminText('outdent') }}"><i class="wb-icon wb-icon-chevron-left" aria-hidden="true"></i></button>
-                        <button type="button" class="wb-btn wb-btn-sm wb-btn-ghost" data-wb-rich-text-action="indent" aria-label="{{ $adminText('indent') }}" data-wb-tooltip="{{ $adminText('indent') }}"><i class="wb-icon wb-icon-chevron-right" aria-hidden="true"></i></button>
+                        <button type="button" class="wb-btn wb-btn-sm wb-btn-ghost" data-wb-rich-text-action="outdent" aria-label="{{ $adminText('outdent') }}" data-wb-tooltip="{{ $adminText('outdent') }}"><i class="wb-icon wb-icon-chevron-left wb-cms-rich-text-indent-icon" aria-hidden="true"></i></button>
+                        <button type="button" class="wb-btn wb-btn-sm wb-btn-ghost" data-wb-rich-text-action="indent" aria-label="{{ $adminText('indent') }}" data-wb-tooltip="{{ $adminText('indent') }}"><i class="wb-icon wb-icon-chevron-right wb-cms-rich-text-indent-icon" aria-hidden="true"></i></button>
                     </div>
 
                     <span class="wb-toolbar-divider" aria-hidden="true"></span>
@@ -74,6 +75,7 @@
                 id="{{ $surfaceId }}"
                 class="wb-admin-rich-text-surface"
                 contenteditable="true"
+                dir="{{ $contentDirection }}"
                 role="textbox"
                 aria-label="{{ $adminText('rich_text') }}"
                 aria-multiline="true"

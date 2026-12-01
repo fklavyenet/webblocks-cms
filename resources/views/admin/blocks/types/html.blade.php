@@ -16,5 +16,5 @@
     </div>
 
     <label for="content">{{ $adminText('label') }}</label>
-    <textarea id="content" name="content" class="wb-textarea" rows="10" required>{{ old('content', $block->content) }}</textarea>
+    <textarea dir="ltr" id="content" name="content" class="wb-textarea" rows="10" required>{{ old('content', $block->content) }}</textarea>
 </div>

@@ -8,7 +8,7 @@
 @section('content')
     @component('webblocks-cms::admin.partials.page-header', ['title' => $text('catalog_title')])
         @slot('actions')
-            <a class="wb-btn wb-btn-secondary" href="{{ route('admin.system.themes.index') }}"><i class="wb-icon wb-icon-arrow-left" aria-hidden="true"></i> {{ $text('catalog_back') }}</a>
+            <a class="wb-btn wb-btn-secondary" href="{{ route('admin.system.themes.index') }}"><i class="wb-icon wb-icon-arrow-left wb-cms-directional-icon" aria-hidden="true"></i> {{ $text('catalog_back') }}</a>
         @endslot
     @endcomponent
     @include('webblocks-cms::admin.system.themes.feedback')
@@ -63,7 +63,7 @@
                         @slot('actions')
                             <form class="wb-w-full" method="post" action="{{ route('admin.system.themes.catalog.store', $page > 1 ? ['page' => $page] : []) }}">
                                 @csrf
-                                <input type="hidden" name="handle" value="{{ $theme['handle'] }}">
+                                <input dir="ltr" type="hidden" name="handle" value="{{ $theme['handle'] }}">
                                 <input type="hidden" name="version" value="{{ $release['version'] }}">
                                 <button class="wb-btn wb-btn-secondary wb-w-full" type="submit" data-wb-busy
                                     data-wb-busy-label="{{ $text('catalog_installing') }}"

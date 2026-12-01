@@ -6,7 +6,7 @@
                 <span class="wb-text-sm wb-text-muted">{{ $activity->occurredAtLabel() }}</span>
             </div>
 
-            <code class="wb-api-token-activity-request">
+            <code class="wb-api-token-activity-request" dir="ltr">
                 <span class="wb-api-token-activity-method">{{ $activity->method }}</span>
                 <span>{{ $activity->path }}</span>
             </code>
@@ -24,7 +24,7 @@
                         <th scope="row">{{ $activityText('capability') }}</th>
                         <td>
                             @if ($activity->required_capability)
-                                <code>{{ $activity->required_capability }}</code>
+                                <code dir="ltr">{{ $activity->required_capability }}</code>
                             @else
                                 <span class="wb-text-muted">{{ $activityText('none') }}</span>
                             @endif

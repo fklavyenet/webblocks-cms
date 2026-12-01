@@ -19,7 +19,7 @@
     <div class="wb-table-wrap"><table class="wb-table"><tbody>
 
             <tr><th scope="row">{{ $adminText('created') }}</th>
-            <td>{{ $revision->created_at?->format('Y-m-d H:i') }}</td></tr>
+            <td><bdi dir="ltr">{{ $revision->created_at?->format('Y-m-d H:i') }}</bdi></td></tr>
 
 
             <tr><th scope="row">{{ $adminText('event') }}</th>
