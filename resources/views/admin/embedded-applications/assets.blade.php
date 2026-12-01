@@ -10,7 +10,18 @@
     @include('webblocks-cms::admin.partials.flash')
     @if ($errors->any())<div class="wb-alert wb-alert-danger wb-mb-4"><div>{{ $errors->first() }}</div></div>@endif
 
+    <form method="GET" action="{{ route('admin.embedded-applications.assets.index', $application) }}" class="wb-filter-bar wb-filter-bar--fields wb-mb-4">
+        <div class="wb-filter-bar-fields">
+            <div class="wb-field">
+                <label for="application_asset_site">{{ $text('site') }}</label>
+                <select class="wb-select" id="application_asset_site" name="site">@foreach($sites as $option)<option value="{{ $option->id }}" @selected($site?->is($option))>{{ $option->name }}</option>@endforeach</select>
+            </div>
+            <div class="wb-filter-bar-actions"><div class="wb-action-group"><button class="wb-btn wb-btn-secondary" type="submit">{{ $text('select_site') }}</button></div></div>
+        </div>
+    </form>
+
     @if($site)
+        @include('webblocks-cms::admin.embedded-applications.partials.installed-package')
         <div class="wb-card wb-mb-4">
             <div class="wb-card-header"><h2>{{ $text('application_package') }}</h2></div>
             <div class="wb-card-body wb-stack wb-gap-2">
@@ -28,11 +39,7 @@
 
     <div class="wb-card">
         <div class="wb-card-header wb-cluster wb-cluster-between">
-            <div><h2 class="wb-card-title">{{ $text('application_files') }}</h2><p class="wb-card-description">{{ $text('application_files_description') }}</p></div>
-            <form method="GET" action="{{ route('admin.embedded-applications.assets.index', $application) }}" class="wb-stack wb-gap-1">
-                <label for="application_asset_site">{{ $text('site') }}</label>
-                <div class="wb-flex wb-gap-2"><select class="wb-select" id="application_asset_site" name="site">@foreach($sites as $option)<option value="{{ $option->id }}" @selected($site?->is($option))>{{ $option->name }}</option>@endforeach</select><button class="wb-btn wb-btn-secondary" type="submit">{{ $text('select_site') }}</button></div>
-            </form>
+            <div><h2 class="wb-card-title">{{ $text('individual_files') }}</h2><p class="wb-card-description">{{ $text('individual_files_description') }}</p></div>
             @if($site)<button class="wb-btn wb-btn-primary" type="button" data-wb-toggle="modal" data-wb-target="#application-asset-upload"><i class="wb-icon wb-icon-upload" aria-hidden="true"></i> {{ $text('upload_file') }}</button>@endif
         </div>
         <div class="wb-card-body">

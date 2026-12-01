@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.148.5
+
+- Show installed Embedded Application ZIP versions, their current entry and paginated file paths and sizes in the site-scoped file manager.
+- Keep package members read-only, let administrators inspect retained versions and recognize existing installations without reinstalling them.
+- Distinguish individually uploaded files from ZIP package contents, with translated labels and accurate empty states in all six administration languages.
+
 ## 1.148.4
 
 - Show each language pack’s published cover illustration in its catalog card, preserving the language icon when artwork is unavailable.

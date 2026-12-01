@@ -941,6 +941,21 @@ Use `plain` for qualities, principles, benefits, process summaries, and other co
 | API authoring | Writable through content validate/apply and direct block settings patch. Discover handles with `GET /webadmin/api/applications` and schemas with `/applications/{application}/schema`; these reads require `applications.read`. Registry mutation is not exposed. |
 | Render guard | Missing, invalid, or duplicate definitions do not load assets or execute. They render nothing unless the block's translated generic failure state is enabled. |
 
+The system administrator's site-scoped Application files screen lists installed ZIP
+versions and their complete nested file paths/sizes, separately from individually
+uploaded editable CSS/JavaScript/index.html files. The default inspected version
+is the installed release referenced by the registered iframe entry, even when
+the definition's version field has already been edited for a future upload.
+Query parameters on the iframe entry do not change its installed release identity.
+Retained versions can be selected explicitly. File lists use native pagination
+(50 members per page), retaining site/version context. Package members are read-only;
+changing them requires a new immutable package version. Existing releases are
+inspected without migration, reinstallation or persisted metadata changes.
+Only the selected site's registered application's valid release directories are
+inspected; staging folders, symlinked releases and symlinked members are excluded.
+The individual-file empty state explicitly refers to individually uploaded files
+and does not claim that no ZIP package is installed.
+
 ### `navigation-auto` — Navigation Auto
 
 | Contract area | Source-backed behavior |
