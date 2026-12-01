@@ -191,6 +191,21 @@ These composition rules apply to new and revised navbars. They do not assert
 that existing admin or public templates have all been migrated, or require new
 features, plugins or a UI version change.
 
+## Text direction
+
+Use `LocaleDirection::for()` for CMS-owned document roots and selected content
+locales. Do not equate language-pack availability, panel language and public
+content language. Use `dir="auto"` for unknown prose and explicit LTR isolation
+for technical values. Keep physical media coordinates and explicitly named
+left/right layout slots intact; mirror only semantic navigation icons.
+
+The scoped direction assets adapt the current pinned UI's physical geometry.
+Use supported placement attributes and shared overlay/tab APIs; never patch
+vendored runtime files or add a competing focus or keyboard controller. Test
+regional/script locale tags, mixed text, opposite panel/content languages,
+narrow screens and LTR behavior. A dependency limitation must remain explicit
+until a real compatible UI release is pinned and verified.
+
 ## Admin form composition
 
 Admin templates must not use HTML `fieldset` or `legend`. Use WebBlocks UI cards
