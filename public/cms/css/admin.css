@@ -326,6 +326,29 @@ html[data-mode="dark"] .wb-admin-dashboard-page {
     max-inline-size: calc(100vw - 2rem);
 }
 
+/* CMS-specific responsive action placement; shared UI owns every menu. */
+[data-wb-navbar-more-menu] [data-wb-navbar-secondary]:not(a):not(button) {
+    display: block;
+}
+
+.wb-cms-navbar-action-label {
+    flex: 1;
+    text-align: start;
+}
+
+[data-wb-navbar-more-menu] [data-wb-update-indicator] > .wb-btn-dot {
+    display: none;
+}
+
+[data-wb-navbar-more-menu] .wb-language-switcher-code {
+    flex-shrink: 0;
+}
+
+[data-wb-navbar-more-menu] .wb-icon-chevron-down {
+    order: 1;
+    margin-inline-start: auto;
+}
+
 .wb-cms-quick-setting {
     padding: var(--wb-s3);
 }
@@ -920,6 +943,7 @@ input.wb-admin-table-grid-input:focus {
     .wb-admin-navbar {
         padding-inline: var(--wb-s2);
         gap: var(--wb-s1);
+        flex-wrap: wrap;
     }
 
     .wb-admin-navbar .wb-navbar-end,
@@ -928,7 +952,12 @@ input.wb-admin-table-grid-input:focus {
     }
 
     .wb-navbar-identity {
-        display: none;
+        flex: 1;
+    }
+
+    .wb-admin-navbar .wb-navbar-end {
+        flex-basis: 100%;
+        justify-content: flex-end;
     }
 
     .wb-admin-pages-path-row {

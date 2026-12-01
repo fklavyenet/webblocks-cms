@@ -355,6 +355,7 @@ $translations = [
     'updated' => 'Sprache wurde aktualisiert.',
   ],
   'topbar' => [
+    'more_actions' => 'Weitere Aktionen',
     'view_site' => 'Website ansehen',
     'quick_settings' => 'Schnelleinstellungen',
     'system_updates' => 'System-Updates',

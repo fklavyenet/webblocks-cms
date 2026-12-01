@@ -51,6 +51,22 @@
                 </a>
             @endif
 
+            @if ($showModeToggle)
+                @php $modeAutoLabel = $translator->public('theme.mode_auto', $block->renderLocaleCode()); @endphp
+                <button
+                    type="button"
+                    class="wb-btn wb-btn-ghost wb-btn-icon"
+                    data-wb-mode-cycle
+                    data-wb-mode-label-light="{{ $translator->public('theme.mode_light', $block->renderLocaleCode()) }}"
+                    data-wb-mode-label-dark="{{ $translator->public('theme.mode_dark', $block->renderLocaleCode()) }}"
+                    data-wb-mode-label-auto="{{ $modeAutoLabel }}"
+                    aria-label="{{ $modeAutoLabel }}"
+                    title="{{ $modeAutoLabel }}"
+                >
+                    <i class="wb-icon wb-icon-sun-moon" aria-hidden="true"></i>
+                </button>
+            @endif
+
             @if ($localeLinks->count() > 1)
                 <div class="wb-language-switcher wb-language-switcher--code wb-dropdown wb-dropdown-end">
                     <button
@@ -81,21 +97,6 @@
                 </div>
             @endif
 
-            @if ($showModeToggle)
-                @php $modeAutoLabel = $translator->public('theme.mode_auto', $block->renderLocaleCode()); @endphp
-                <button
-                    type="button"
-                    class="wb-btn wb-btn-ghost wb-btn-icon"
-                    data-wb-mode-cycle
-                    data-wb-mode-label-light="{{ $translator->public('theme.mode_light', $block->renderLocaleCode()) }}"
-                    data-wb-mode-label-dark="{{ $translator->public('theme.mode_dark', $block->renderLocaleCode()) }}"
-                    data-wb-mode-label-auto="{{ $modeAutoLabel }}"
-                    aria-label="{{ $modeAutoLabel }}"
-                    title="{{ $modeAutoLabel }}"
-                >
-                    <i class="wb-icon wb-icon-sun-moon" aria-hidden="true"></i>
-                </button>
-            @endif
         </div>
     </div>
 @endif

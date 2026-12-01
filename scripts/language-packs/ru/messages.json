@@ -1201,6 +1201,7 @@
     "locales_form.usage_summary": ["6592375d51a109e3d74aa38df1c8a2bf3df1a6506d5442e451057ea62c718746", "Использование: Задания сайта :sites, переводы страниц :pages, строки перевода блоков :blocks."],
     "locales_form.created": ["8a35c6462f27d4313af8af7d66ff8ab9fd5292f7bdfb68853a4e1b71b0c0913d", "Локальный проект создан успешно."],
     "locales_form.updated": ["25fe4b0097f1117f2815efa124c9181a9f0c8236652090fb62ff1093c237c51b", "Настройки языка обновлены."],
+    "topbar.more_actions": ["f8d46c2570e70736d62beb6e2e8df321d7cb4842a2b894f2025c47b31871d9f1", "Другие действия"],
     "topbar.view_site": ["7317d51be949b31b5161233995cc70d4616ba528d730fb7ab788b2cabed0b2e6", "Открыть сайт"],
     "topbar.quick_settings": ["6bed1f88d2397d68238c271f0aff08d220663d784eaa393035c544facde637f5", "Быстрые настройки"],
     "topbar.system_updates": ["2627f098a2e8809e34468937dcb89081b5f0b1a123905e0a42c3e05080510163", "Обновления системы"],

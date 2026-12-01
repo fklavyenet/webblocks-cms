@@ -97,6 +97,70 @@
         });
     }
 
+    function bindNavbarActions() {
+        var navbar = document.querySelector('[data-wb-admin-navbar-actions]');
+        if (!navbar || !window.matchMedia) return;
+
+        var more = navbar.querySelector('[data-wb-navbar-more]');
+        var menu = navbar.querySelector('[data-wb-navbar-more-menu]');
+        var moreButton = more.querySelector('button');
+        var moreLabel = moreButton.getAttribute('aria-label');
+        var dot = more.querySelector('[data-wb-navbar-update-dot]');
+        var indicator = navbar.querySelector('[data-wb-update-indicator]');
+        var narrow = window.matchMedia('(max-width: 720px)');
+        var compact = false;
+        var records = Array.from(navbar.querySelectorAll('[data-wb-navbar-secondary]')).map(function (element) {
+            var trigger = element.matches('button, a') ? element : element.querySelector('button, a');
+            var placeholder = document.createComment('navbar action');
+            element.before(placeholder);
+            var label = document.createElement('span');
+            label.className = 'wb-cms-navbar-action-label';
+            return { element: element, trigger: trigger, placeholder: placeholder, label: label, classes: trigger.className };
+        });
+
+        function syncLabels() {
+            records.forEach(function (record) { record.label.textContent = record.trigger.getAttribute('data-wb-navbar-label') || record.trigger.getAttribute('aria-label') || ''; });
+            var pending = !!indicator && !indicator.hidden;
+            dot.hidden = !compact || !pending;
+            var label = moreLabel + (pending ? ': ' + indicator.getAttribute('aria-label') : '');
+            moreButton.setAttribute('aria-label', label);
+            moreButton.setAttribute('data-wb-tooltip', label);
+        }
+
+        function arrange() {
+            if (compact === narrow.matches) return;
+            var focused = document.activeElement;
+            var movingFocus = records.some(function (record) { return record.element.contains(focused); });
+            var moreFocused = more.contains(focused);
+            if (window.WBDropdown) window.WBDropdown.closeAll();
+            compact = narrow.matches;
+            more.hidden = !compact;
+            records.forEach(function (record) {
+                if (compact) {
+                    menu.appendChild(record.element);
+                    record.trigger.className = 'wb-dropdown-item';
+                    record.trigger.appendChild(record.label);
+                } else {
+                    record.placeholder.after(record.element);
+                    record.trigger.className = record.classes;
+                    record.label.remove();
+                }
+            });
+            syncLabels();
+            if (compact && movingFocus) moreButton.focus();
+            if (!compact && moreFocused) {
+                var first = records.find(function (record) { return !record.element.hidden; });
+                if (first) first.trigger.focus();
+            }
+        }
+
+        var labels = new MutationObserver(syncLabels);
+        records.forEach(function (record) { labels.observe(record.trigger, { attributes: true, attributeFilter: ['aria-label', 'hidden'] }); });
+        narrow.addEventListener('change', arrange);
+        window.addEventListener('pageshow', arrange);
+        arrange();
+    }
+
     function bindDiagnosticConsent() {
         var form = document.querySelector('[data-wb-diagnostic-form]');
         if (!form) return;
@@ -910,6 +974,7 @@
     bindMailMode();
     bindVerificationEmail();
     bindAdminTransientUiReset();
+    bindNavbarActions();
     bindComponentTooltips();
     bindAdminHistoryModalLinks();
     bindSiteHandleAutosuggest();

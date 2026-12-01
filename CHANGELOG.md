@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.148.1
+
+- Align admin navbar actions with the shared order: site, system updates, notifications, Quick settings, color mode, language and account, omitting unavailable controls.
+- Keep notification, Quick settings, language and account menu chevrons visible. On narrow screens retain notifications and account access, move secondary controls into a labeled More actions menu and preserve pending-update visibility and existing form state.
+- Keep the current breadcrumb visible on narrow screens and render public Header Actions in Search, color mode and language order without changing locale destinations or search behavior.
+
 ## 1.148.0
 
 - Keep sitemap URLs and public language alternatives consistent with shared page indexability and known effective redirects, without changing public routes, canonical addresses or publication state.

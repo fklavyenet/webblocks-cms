@@ -942,8 +942,8 @@ Use `plain` for qualities, principles, benefits, process summaries, and other co
 | Editable content | No copy. |
 | Settings and variants | Booleans `show_search`, `show_mode_toggle`, `show_accent_toggle`, `show_language_switcher`. Public preset/accent controls are currently suppressed by the site-level Public Theme model. |
 | Children/media | None. |
-| HTML | Generic wrapper plus compact `.wb-topbar-actions` icon controls. |
-| Example appearance | Search and light/dark/auto mode actions at the right side of a Navbar. |
+| HTML | Generic wrapper plus `.wb-navbar-end > .wb-cluster` controls in Search → color mode → Language order, omitting disabled or unavailable actions. Search and mode are direct actions; the language menu retains its code and chevron. |
+| Example appearance | Search, light/dark/auto mode and the available-language menu at the right side of a Navbar. Locale destinations and active-language behavior are unchanged. |
 | Avoid | Business CTAs. |
 
 ### `sticky-navbar` — Navbar

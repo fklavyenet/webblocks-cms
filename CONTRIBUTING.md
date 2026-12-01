@@ -145,6 +145,52 @@ localized accessible action name. Sidebar icons stay direct children at
 18 by 18 px with the existing single 18 px child indent. Other controls keep
 native WebBlocks UI dimensions. No new icon runtime or global CSS is needed.
 
+## Navbar action composition
+
+Admin navbar actions follow this left-to-right order in LTR layouts:
+Search → Site/context → System updates → Notifications → Quick settings →
+Color mode → Language → User. Use logical start-to-end order for RTL, keeping
+the user menu at the inline end. Place the first seven controls in the navbar
+action cluster and the avatar + chevron user menu in a separate trailing group.
+Keep breadcrumbs and primary navigation outside this action group.
+
+Omit unsupported, unavailable or unauthorized controls without placeholders;
+keep the remaining relative order. Search needs a working destination or dialog,
+and language selection needs multiple available locales. Notification counts
+do not change positions. On narrow screens retain Search, Notifications, More
+and User in that order when present. More contains Site/context → System
+updates → Quick settings → Color mode → Language, with visible localized labels
+and a pending-update indication when relevant. Retain access, keyboard/focus
+order, readable context and touch targets without horizontal page overflow.
+
+Public navbars use Search → Site/context → Saved items/favorites → Cart →
+Visitor notifications → Visitor quick preferences → Color mode → Language →
+Sign in/User, omitting features the site does not provide. Site-specific visitor
+tools stay after context and before notifications. Keep a supported empty cart
+accessible. Guests get Sign in and authenticated visitors get the user menu,
+never both; sites without visitor accounts omit this entry. Installation updates
+and admin settings do not belong in the public action group. Visitor preferences
+remain separate from admin preferences and site-wide theme policy. On narrow
+screens retain Search, Visitor notifications, More and Sign in/User; keep Cart
+before Notifications when it is a primary task. Secondary More entries retain
+their desktop relative order. Language links use locale routing and available
+destinations, marking the active language. Primary site navigation remains
+separate from these actions.
+
+### Dropdown indicators
+
+Every navbar dropdown trigger shows one visible down chevron at its inline end,
+including icon-only notification, quick-settings, site, language, account and
+More menu triggers. Keep the indicator visible on narrow screens. Reuse the
+shipped component indicator without duplicating it; choose language and user
+menu variants that retain their chevron. Preserve localized accessible names,
+dropdown targets and the shared runtime's expanded-state behavior. Direct
+links, search modal launchers and mode-cycle buttons have no dropdown chevron.
+A site control that becomes a menu gains the chevron only in that menu state.
+These composition rules apply to new and revised navbars. They do not assert
+that existing admin or public templates have all been migrated, or require new
+features, plugins or a UI version change.
+
 ## Admin form composition
 
 Admin templates must not use HTML `fieldset` or `legend`. Use WebBlocks UI cards

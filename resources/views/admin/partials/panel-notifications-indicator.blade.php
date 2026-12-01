@@ -17,13 +17,14 @@
             data-single-label="{{ $notificationLabel('panel_pending_items', 1) }}"
             data-total-label="{{ trans_choice('webblocks-cms::notifications.panel_pending_items', 2, ['count' => '__count__'], $adminLocale ?? null) }}"
         @endif>
-        <button type="button" class="wb-btn wb-btn-ghost wb-btn-icon" data-wb-panel-notifications
+        <button type="button" class="wb-btn wb-btn-ghost wb-user-menu-trigger wb-gap-1" data-wb-panel-notifications
             data-wb-toggle="dropdown" data-wb-target="#admin-panel-notifications" aria-controls="admin-panel-notifications" aria-expanded="false"
             aria-label="{{ $notificationLabel('panel_pending_items', $total) }}" data-wb-tooltip="{{ $notificationLabel('panel_pending_items', $total) }}">
             <i class="wb-icon wb-icon-bell" aria-hidden="true"></i>
             <span class="wb-btn-badge" aria-hidden="true">{{ $total > 99 ? '99+' : $total }}</span>
+            <i class="wb-icon wb-icon-chevron-down" aria-hidden="true"></i>
         </button>
-        <div class="wb-dropdown-menu" id="admin-panel-notifications">
+        <div class="wb-dropdown-menu" id="admin-panel-notifications" popover="manual">
             <div class="wb-dropdown-label">{{ __('webblocks-cms::notifications.panel_title') }}</div>
             @if ($unreadMessages > 0)
                 <a class="wb-dropdown-item" href="{{ route('admin.contact-messages.index', ['status' => 'new']) }}">

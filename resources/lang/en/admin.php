@@ -462,6 +462,7 @@ return [
     'updated' => 'Locale updated successfully.',
   ],
   'topbar' => [
+    'more_actions' => 'More actions',
     'view_site' => 'View site',
     'quick_settings' => 'Quick settings',
     'system_updates' => 'System updates',

@@ -356,6 +356,7 @@ $translations = [
     'updated' => 'Dil güncellendi.',
   ],
   'topbar' => [
+    'more_actions' => 'Diğer işlemler',
     'view_site' => 'Siteyi gör',
     'quick_settings' => 'Hızlı ayarlar',
     'system_updates' => 'Sistem güncellemeleri',

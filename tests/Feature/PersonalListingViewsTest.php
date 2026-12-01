@@ -15,6 +15,7 @@ use WebBlocks\Cms\Models\Page;
 use WebBlocks\Cms\Models\Site;
 use WebBlocks\Cms\Queries\ListingViews\ListingViewQuery;
 use WebBlocks\Cms\Support\ListingViews\ListingViewSchema;
+use WebBlocks\Cms\Support\Plugins\PluginQuickSetting;
 use WebBlocks\Cms\Tests\CmsSqlTestUser;
 use WebBlocks\Cms\Tests\TestCase;
 
@@ -205,6 +206,48 @@ class PersonalListingViewsTest extends TestCase
     $this->assertSame(1, $xpath->query('./i[contains(@class, "wb-icon-globe")]', $link)->length);
     $this->assertSame($this->site->publicHomeUrl(), $link->getAttribute('href'));
     $this->assertSame(0, $xpath->query('./i[contains(@class, "wb-icon-chevron-down")]', $link)->length);
+  }
+
+  #[Test]
+  public function navbar_actions_keep_permission_scoped_order_single_panels_and_visible_menu_chevrons(): void
+  {
+    Site::create(['name' => 'Second studio', 'handle' => 'navbar-second', 'domain' => 'second.example.test']);
+    view()->composer('webblocks-cms::layouts.admin', function ($view) {
+      $view->with('adminQuickSettings', [PluginQuickSetting::make('synthetic.setting')]);
+      $view->with('panelNotifications', ['unread' => 3]);
+    });
+    $html = $this->index(['site' => $this->site->id])->assertOk()->getContent();
+    if ($path = getenv('WEBBLOCKS_NAVBAR_FIXTURE')) {
+      file_put_contents($path, str_replace('http://localhost/', '/', $html));
+    }
+    $dom = new \DOMDocument;
+    @$dom->loadHTML($html, LIBXML_NONET);
+    $xpath = new \DOMXPath($dom);
+    $actions = $xpath->query('//*[@data-wb-navbar-cluster]/*');
+    $targets = [];
+    foreach ($actions as $action) {
+      $trigger = $action->tagName === 'a' || $action->tagName === 'button'
+        ? $action : $xpath->query('.//button', $action)->item(0);
+      if (! $trigger) {
+        continue;
+      }
+      $targets[] = $trigger->hasAttribute('data-wb-update-indicator') ? 'updates'
+        : ($trigger->hasAttribute('data-wb-mode-cycle') ? 'mode' : $trigger->getAttribute('data-wb-target'));
+      if ($trigger->getAttribute('data-wb-toggle') === 'dropdown') {
+        $this->assertSame(1, $xpath->query('./i[contains(@class, "wb-icon-chevron-down")]', $trigger)->length);
+        $this->assertFalse($trigger->hasAttribute('title'));
+      }
+    }
+    $this->assertSame(['#admin-public-sites', 'updates', '#admin-panel-notifications', '#admin-quick-settings', 'mode', '#admin-language-menu', '#admin-navbar-more'], $targets);
+    foreach (['admin-public-sites', 'admin-quick-settings', 'admin-language-menu', 'admin-navbar-more'] as $id) {
+      $this->assertSame(1, $xpath->query('//*[@id="'.$id.'"]')->length);
+    }
+    $this->assertSame(5, $xpath->query('//*[@data-wb-navbar-secondary]')->length);
+    $this->assertSame(1, $xpath->query('//*[@data-wb-navbar-more and @hidden]')->length);
+    $this->assertSame(1, $xpath->query('//*[contains(@class, "wb-user-menu--compact")]')->length);
+
+    $this->actingAs($this->cmsActor($this->user(), [$this->site->id]));
+    $this->index(['site' => $this->site->id])->assertOk()->assertDontSee('data-wb-update-indicator-url', false);
   }
 
   #[Test]

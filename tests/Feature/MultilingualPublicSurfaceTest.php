@@ -99,6 +99,8 @@ class MultilingualPublicSurfaceTest extends TestCase
     $this->assertStringContainsString('href="/about-e"', $html);
     $this->assertStringContainsString('href="/tr/hakkinda-e"', $html);
     $this->assertStringContainsString('aria-current="true"', $html);
+    $this->assertLessThan(strpos($html, 'data-wb-mode-cycle'), strpos($html, 'data-wb-public-search-open'));
+    $this->assertLessThan(strpos($html, 'wb-language-switcher'), strpos($html, 'data-wb-mode-cycle'));
   }
 
   #[Test]
