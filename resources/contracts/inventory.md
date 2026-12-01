@@ -85,6 +85,11 @@ The CMS-scoped direction stylesheet adapts physical geometry in the pinned UI
 for sidebar, forms, tables, dropdowns, modal close controls and pagination.
 The small placement adapter supplies the existing WebBlocks dropdown placement
 attribute; the shared runtime retains all overlay, keyboard and focus ownership.
+Long administration sidebar group names wrap inside their available label
+space in both directions, preserving the icon and disclosure arrow. Trusted
+HTML/CSS/JavaScript source fields retain explicit LTR direction.
+Built-in user-role options use the existing localized role labels while keeping
+their submitted keys and custom role names unchanged.
 Navigation tree pointer/keyboard indentation follows inline direction. Table
 column Left/Right actions follow the rendered table's physical columns.
 

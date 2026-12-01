@@ -110,22 +110,22 @@
             <div class="wb-grid wb-grid-2">
                 <div class="wb-stack wb-gap-1">
                     <label for="page_layout_slot_before_html">{{ $pageLayoutSlotFormText('before_slot_html') }}</label>
-                    <textarea id="page_layout_slot_before_html" name="before_html" class="wb-textarea wb-font-mono" rows="6">{{ old('before_html', $pageLayoutSlot->before_html) }}</textarea>
+                    <textarea dir="ltr" id="page_layout_slot_before_html" name="before_html" class="wb-textarea wb-font-mono" rows="6">{{ old('before_html', $pageLayoutSlot->before_html) }}</textarea>
                 </div>
 
                 <div class="wb-stack wb-gap-1">
                     <label for="page_layout_slot_start_html">{{ $pageLayoutSlotFormText('slot_start_html') }}</label>
-                    <textarea id="page_layout_slot_start_html" name="start_html" class="wb-textarea wb-font-mono" rows="6">{{ old('start_html', $pageLayoutSlot->start_html) }}</textarea>
+                    <textarea dir="ltr" id="page_layout_slot_start_html" name="start_html" class="wb-textarea wb-font-mono" rows="6">{{ old('start_html', $pageLayoutSlot->start_html) }}</textarea>
                 </div>
 
                 <div class="wb-stack wb-gap-1">
                     <label for="page_layout_slot_end_html">{{ $pageLayoutSlotFormText('slot_end_html') }}</label>
-                    <textarea id="page_layout_slot_end_html" name="end_html" class="wb-textarea wb-font-mono" rows="6">{{ old('end_html', $pageLayoutSlot->end_html) }}</textarea>
+                    <textarea dir="ltr" id="page_layout_slot_end_html" name="end_html" class="wb-textarea wb-font-mono" rows="6">{{ old('end_html', $pageLayoutSlot->end_html) }}</textarea>
                 </div>
 
                 <div class="wb-stack wb-gap-1">
                     <label for="page_layout_slot_after_html">{{ $pageLayoutSlotFormText('after_slot_html') }}</label>
-                    <textarea id="page_layout_slot_after_html" name="after_html" class="wb-textarea wb-font-mono" rows="6">{{ old('after_html', $pageLayoutSlot->after_html) }}</textarea>
+                    <textarea dir="ltr" id="page_layout_slot_after_html" name="after_html" class="wb-textarea wb-font-mono" rows="6">{{ old('after_html', $pageLayoutSlot->after_html) }}</textarea>
                 </div>
             </div>
         </div>

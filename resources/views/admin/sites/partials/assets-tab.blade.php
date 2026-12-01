@@ -66,7 +66,7 @@
 
             <div class="wb-stack-2 wb-field">
               <label for="site_asset_{{ $asset['type'] }}_contents">{{ $asset['label'] }} {{ $adminText('contents_suffix') }}</label>
-              <textarea
+              <textarea dir="ltr"
                 id="site_asset_{{ $asset['type'] }}_contents"
                 name="contents"
                 class="wb-input"

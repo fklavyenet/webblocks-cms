@@ -2,6 +2,11 @@
     $adminLocale = app(\WebBlocks\Cms\Support\Translations\AdminLocaleResolver::class)->locale(request()->user());
     $adminTranslator = app(\WebBlocks\Cms\Support\Translations\CmsTranslator::class);
     $adminText = fn (string $key, array $replace = []) => $adminTranslator->get('admin.users.'.$key, $adminLocale, $replace);
+    $builtInRoleLabels = [
+        \App\Models\User::ROLE_SUPER_ADMIN => $adminTranslator->get('acl.event_values.super_admin', $adminLocale),
+        \App\Models\User::ROLE_SITE_ADMIN => $adminTranslator->get('admin-feedback.panel_copy.role_site_admin', $adminLocale),
+        \App\Models\User::ROLE_EDITOR => $adminTranslator->get('admin-feedback.panel_copy.role_editor', $adminLocale),
+    ];
 @endphp
 
 @extends('webblocks-cms::layouts.admin', ['title' => $pageTitle, 'heading' => $pageTitle])
@@ -136,7 +141,7 @@
                                     <label for="user_role">{{ $adminText('role') }}</label>
                                     <select id="user_role" name="role" class="wb-select" data-wb-user-role data-wb-super-admin-role="{{ \App\Models\User::ROLE_SUPER_ADMIN }}">
                                         @foreach (\App\Models\User::roles() as $role)
-                                            <option value="{{ $role }}" @selected(old('role', $managedUser->normalizedRole()) === $role)>{{ str($role)->replace('_', ' ')->title() }}</option>
+                                            <option value="{{ $role }}" @selected(old('role', $managedUser->normalizedRole()) === $role)>{{ $builtInRoleLabels[$role] ?? str($role)->replace('_', ' ')->title() }}</option>
                                         @endforeach
                                     </select>
                                     <div class="wb-text-sm wb-text-muted">{{ $adminText('role_help') }}</div>

@@ -127,6 +127,13 @@
     --wb-cms-status-info: var(--wb-info-dark);
 }
 
+/* Long localized group names must leave room for the icon and disclosure arrow. */
+.wb-admin-dashboard-page .wb-sidebar .wb-nav-group-label {
+    min-inline-size: 0;
+    white-space: normal;
+    overflow-wrap: anywhere;
+}
+
 html[data-mode="dark"] .wb-admin-dashboard-page {
     --wb-cms-status-primary: var(--wb-text);
     --wb-cms-status-success: var(--wb-success-light);

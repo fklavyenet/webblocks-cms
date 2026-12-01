@@ -5,8 +5,10 @@ namespace WebBlocks\Cms\Tests\Feature;
 use App\Models\User;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\Blade;
+use Illuminate\Support\Facades\DB;
 use WebBlocks\Cms\Http\Middleware\EnsureInstalled;
 use WebBlocks\Cms\Models\Block;
+use WebBlocks\Cms\Models\CmsRole;
 use WebBlocks\Cms\Models\Locale;
 use WebBlocks\Cms\Models\Media;
 use WebBlocks\Cms\Models\NavigationItem;
@@ -212,6 +214,81 @@ BLADE, ['activeLocale' => new Locale(['code' => $locale]), 'table' => new Block(
       $this->root($html, 'ar', 'rtl');
       $this->fixture('editors-'.$locale, $html);
     }
+  }
+
+  public function test_technical_code_fields_keep_ltr_order_and_values_in_either_panel_direction(): void
+  {
+    $contentLocale = Locale::create(['code' => 'en', 'name' => 'English', 'is_enabled' => true, 'is_default' => true]);
+    $site = Site::create(['name' => 'Synthetic code fixture', 'handle' => 'code-fixture', 'is_primary' => true]);
+    $site->locales()->syncWithoutDetaching([$contentLocale->id => ['is_enabled' => true]]);
+    $actor = $this->actor('ar');
+    $this->actingAs($actor);
+    $code = '<meta name="qa" content="fixture-123">';
+
+    foreach (['ar' => 'rtl', 'en' => 'ltr'] as $locale => $direction) {
+      $actor->forceFill(['admin_locale' => $locale])->save();
+      $this->withSession(['_old_input' => ['custom_head_html' => $code, 'source_html' => $code]]);
+      foreach ([
+        [route('admin.sites.create'), ['site_custom_head_html']],
+        [route('admin.embedded-applications.create'), ['version', 'entry_url', 'mount_classes', 'css_urls']],
+        [route('admin.pages.converter.index'), ['page_converter_source_html', 'page_converter_page_path']],
+      ] as [$url, $ids]) {
+        $html = $this->get($url)->assertOk()->getContent();
+        $this->root($html, $locale, $direction);
+        $dom = new \DOMDocument;
+        @$dom->loadHTML($html);
+        foreach ($ids as $id) {
+          $field = $dom->getElementById($id);
+          $this->assertNotNull($field, $id);
+          $this->assertSame('ltr', $field->getAttribute('dir'), $id);
+          if (in_array($id, ['site_custom_head_html', 'page_converter_source_html'], true)) {
+            $this->assertSame($code, $field->textContent);
+          }
+        }
+      }
+    }
+  }
+
+  public function test_builtin_user_role_labels_localize_without_changing_role_values_or_custom_names(): void
+  {
+    Locale::create(['code' => 'en', 'name' => 'English', 'is_enabled' => true, 'is_default' => true]);
+    $site = Site::create(['name' => 'Synthetic role fixture', 'handle' => 'role-fixture', 'is_primary' => true]);
+    $customRole = CmsRole::create(['name' => 'News desk – QA', 'handle' => 'custom-news']);
+    $actor = $this->actor('en');
+    $managedUser = $this->cmsActor((new User)->forceFill(['name' => 'Synthetic editor', 'email' => 'editor@example.test', 'role' => 'editor']), [$site->id]);
+    $managedUser = User::findOrFail($managedUser->id);
+    DB::table('wbcms_site_user')->where('user_id', $managedUser->id)->where('site_id', $site->id)->update(['role_id' => $customRole->id]);
+    $this->actingAs($actor);
+
+    foreach (['en', 'de', 'ar'] as $locale) {
+      $actor->forceFill(['admin_locale' => $locale])->save();
+      $expected = [
+        'super_admin' => __('webblocks-cms::acl.event_values.super_admin', [], $locale),
+        'site_admin' => __('webblocks-cms::admin-feedback.panel_copy.role_site_admin', [], $locale),
+        'editor' => __('webblocks-cms::admin-feedback.panel_copy.role_editor', [], $locale),
+      ];
+      foreach ([route('admin.users.create'), route('admin.users.edit', $managedUser)] as $url) {
+        $html = $this->get($url)->assertOk()->getContent();
+        $dom = new \DOMDocument;
+        @$dom->loadHTML('<?xml encoding="UTF-8">'.$html);
+        $xpath = new \DOMXPath($dom);
+        $options = [];
+        foreach ($xpath->query('//*[@id="user_role"]/option') as $option) {
+          $options[$option->getAttribute('value')] = trim($option->textContent);
+        }
+        $this->assertSame($expected, $options);
+        $this->assertSame('editor', $xpath->query('//*[@id="user_role"]/option[@selected]')->item(0)->getAttribute('value'));
+        $this->assertSame($customRole->name, $xpath->query('//select[@name="site_roles['.$site->id.']"]/option[@value="'.$customRole->id.'"]')->item(0)->textContent);
+      }
+    }
+
+    $html = $this->withSession(['_old_input' => ['role' => 'site_admin']])->get(route('admin.users.edit', $managedUser))->assertOk()->getContent();
+    $dom = new \DOMDocument;
+    @$dom->loadHTML('<?xml encoding="UTF-8">'.$html);
+    $this->assertSame('site_admin', (new \DOMXPath($dom))->query('//*[@id="user_role"]/option[@selected]')->item(0)->getAttribute('value'));
+    $this->assertSame('editor', $managedUser->fresh()->role);
+    $this->assertDatabaseHas('wbcms_site_user', ['user_id' => $managedUser->id, 'site_id' => $site->id, 'role_id' => $customRole->id]);
+    $this->assertSame('News desk – QA', $customRole->fresh()->name);
   }
 
   public function test_maintenance_and_localized_mail_roots_have_explicit_direction(): void

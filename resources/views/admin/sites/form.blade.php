@@ -303,7 +303,7 @@
 
                   <div class="wb-stack-2 wb-field">
                     <label for="site_custom_head_html">{{ $adminText('custom_head_html') }}</label>
-                    <textarea id="site_custom_head_html" name="custom_head_html" class="wb-input" rows="10" spellcheck="false" placeholder="{{ $adminText('custom_head_html_placeholder') }}" @disabled($isReadOnly || ! ($canEditCustomHead ?? true))>{{ old('custom_head_html', $site->custom_head_html) }}</textarea>
+                    <textarea dir="ltr" id="site_custom_head_html" name="custom_head_html" class="wb-input" rows="10" spellcheck="false" placeholder="{{ $adminText('custom_head_html_placeholder') }}" @disabled($isReadOnly || ! ($canEditCustomHead ?? true))>{{ old('custom_head_html', $site->custom_head_html) }}</textarea>
                   </div>
                 </div>
               </div>

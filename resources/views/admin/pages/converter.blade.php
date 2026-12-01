@@ -242,7 +242,7 @@
 
                         <div class="wb-field">
                             <label class="wb-label" for="page_converter_page_path">{{ $adminText('page_path_or_slug') }}</label>
-                            <input class="wb-input" id="page_converter_page_path" type="text" name="page_path" value="{{ old('page_path') }}" placeholder="docs/imported-page" required>
+                            <input dir="ltr" class="wb-input" id="page_converter_page_path" type="text" name="page_path" value="{{ old('page_path') }}" placeholder="docs/imported-page" required>
                             @error('page_path')
                                 <div class="wb-field-error">{{ $message }}</div>
                             @enderror
@@ -251,7 +251,7 @@
 
                     <div class="wb-field">
                         <label class="wb-label" for="page_converter_source_html">{{ $adminText('source_html') }}</label>
-                        <textarea class="wb-textarea" id="page_converter_source_html" name="source_html" rows="14" placeholder="<main>...</main>">{{ old('source_html') }}</textarea>
+                        <textarea dir="ltr" class="wb-textarea" id="page_converter_source_html" name="source_html" rows="14" placeholder="<main>...</main>">{{ old('source_html') }}</textarea>
                         @error('source_html')
                             <div class="wb-field-error">{{ $message }}</div>
                         @enderror

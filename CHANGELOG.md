@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.148.3
+
+- Wrap long translated sidebar group names within their available space in both RTL and LTR panels, keeping their icons and disclosure chevrons visible.
+- Keep trusted HTML, CSS and JavaScript editing fields and related technical paths in LTR order without changing their values or save behavior.
+- Translate the three built-in user-role choices with existing CMS role labels while preserving submitted role keys, selected values and user-defined custom role names. Existing language catalogs remain unchanged.
+
 ## 1.148.2
 
 - Support right-to-left interface and content locales across CMS administration, authentication, public pages, previews and system screens, keeping panel and content language directions independent.
