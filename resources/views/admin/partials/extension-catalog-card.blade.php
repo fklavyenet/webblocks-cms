@@ -1,8 +1,12 @@
 <article class="wb-card wb-cms-catalog-card">
-    @if (isset($artworkUrl))
+    @if (isset($artworkUrl, $detailUrl))
         <a href="{{ $detailUrl }}" class="wb-card-media wb-card-media--aspect-wide">
             <img src="{{ $artworkUrl }}" alt="{{ $artworkAlt }}" loading="lazy">
         </a>
+    @elseif (isset($artworkUrl))
+        <div class="wb-card-media wb-card-media--aspect-wide">
+            <img src="{{ $artworkUrl }}" alt="{{ $artworkAlt }}" loading="lazy" referrerpolicy="no-referrer">
+        </div>
     @elseif (isset($coverIcon))
         <div class="wb-card-media wb-card-media--aspect-wide wb-cms-catalog-cover" aria-hidden="true">
             <i class="wb-icon wb-icon-{{ $coverIcon }}" aria-hidden="true"></i>

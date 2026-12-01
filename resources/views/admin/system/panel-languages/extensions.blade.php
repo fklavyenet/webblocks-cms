@@ -36,6 +36,8 @@
                 @component('webblocks-cms::admin.partials.extension-catalog-card', [
                     'name' => $release['name'],
                     'coverIcon' => 'languages',
+                    'artworkUrl' => $release['artwork']['card_url'] ?? null,
+                    'artworkAlt' => $release['artwork']['alt'] ?? $release['name'],
                     'language' => $release['code'],
                     'titleBadge' => strtoupper($release['code']),
                 ])

@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.148.4
+
+- Show each language pack’s published cover illustration in its catalog card, preserving the language icon when artwork is unavailable.
+- Validate optional cover URLs and accessible descriptions without blocking compatible language packs or changing installation behavior.
+- Preserve linked plugin covers and support language covers without a separate detail-page link.
+
 ## 1.148.3
 
 - Wrap long translated sidebar group names within their available space in both RTL and LTR panels, keeping their icons and disclosure chevrons visible.

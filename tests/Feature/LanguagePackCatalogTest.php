@@ -77,6 +77,53 @@ final class LanguagePackCatalogTest extends TestCase
     $this->assertDatabaseCount('wbcms_native_language_packs', 0);
   }
 
+  public function test_catalog_uses_each_language_cover_without_requiring_a_detail_link(): void
+  {
+    $this->actingAs($this->actor());
+    $rows = [];
+    foreach (['ar' => 'العربية', 'pt-br' => 'Português (Brasil)', 'ru' => 'Русский'] as $code => $name) {
+      $rows[] = array_replace($this->release('native', 'test archive'), [
+        'code' => $code, 'name' => $name,
+        'artwork' => ['card_url' => self::CATALOG.'/storage/'.$code.'.webp', 'alt' => $code.' language illustration'],
+      ]);
+    }
+    Http::fake([self::CATALOG.'/api/language-packs?*' => Http::response(['data' => $rows])]);
+    $response = $this->get($this->browseUrl())->assertOk()->assertDontSee('wb-cms-catalog-cover', false);
+    foreach ($rows as $row) {
+      $response->assertSee('src="'.$row['artwork']['card_url'].'"', false)
+        ->assertSee('alt="'.$row['artwork']['alt'].'"', false)
+        ->assertSee('aria-label="Install · '.$row['name'].'"', false);
+    }
+    $this->assertSame(3, substr_count($response->getContent(), 'referrerpolicy="no-referrer"'));
+    Http::assertSentCount(1);
+  }
+
+  public function test_invalid_optional_covers_keep_the_pack_available_and_use_the_icon(): void
+  {
+    $this->actingAs($this->actor());
+    foreach ([null, 'broken', [], ['card_url' => 'javascript:alert(1)'], ['card_url' => '//example.test/a.webp'],
+      ['card_url' => 'http://example.test/a.webp'], ['card_url' => 'https://user:secret@example.test/a.webp'],
+      ['card_url' => "https://example.test/a\n.webp"], ['card_url' => ['invalid']]] as $artwork) {
+      $release = $this->release('native', 'archive') + ['artwork' => $artwork];
+      $this->serve($release, 'archive');
+      $this->get($this->browseUrl())->assertOk()->assertSee('wb-icon-languages', false)
+        ->assertSee('aria-label="Install · Русский"', false)->assertDontSee('<img src=', false);
+    }
+  }
+
+  public function test_cover_alt_defaults_to_the_language_name_and_is_escaped(): void
+  {
+    $this->actingAs($this->actor());
+    foreach ([null, '', '<script>bad</script>', str_repeat('a', 501), []] as $alt) {
+      $release = $this->release('native', 'archive') + ['artwork' => ['card_url' => self::CATALOG.'/ru.webp', 'alt' => $alt]];
+      $this->serve($release, 'archive');
+      $this->get($this->browseUrl())->assertOk()->assertSee('alt="Русский"', false)->assertDontSee('wb-cms-catalog-cover', false);
+    }
+    $release['artwork']['alt'] = 'English & Russian "language" illustration';
+    $this->serve($release, 'archive');
+    $this->get($this->browseUrl())->assertOk()->assertSee('alt="English &amp; Russian &quot;language&quot; illustration"', false);
+  }
+
   public function test_native_archive_installs_and_updates_the_full_locale_from_sql(): void
   {
     $this->actingAs($this->actor());

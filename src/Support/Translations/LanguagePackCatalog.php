@@ -50,6 +50,7 @@ final class LanguagePackCatalog
         $this->invalid('extensions_unavailable');
       }
 
+      $row['artwork'] = $this->artwork($row);
       $code = $row['code'];
       if (! in_array($code, AdminLocaleResolver::SUPPORTED_LOCALES, true)
         && (! isset($releases[$code]) || version_compare($row['version'], $releases[$code]['version'], '>'))) {
@@ -92,6 +93,26 @@ final class LanguagePackCatalog
     } catch (ConnectionException|RuntimeException) {
       $this->invalid('extensions_download_failed');
     }
+  }
+
+  private function artwork(array $row): ?array
+  {
+    $artwork = $row['artwork'] ?? null;
+    $url = is_array($artwork) ? ($artwork['card_url'] ?? null) : null;
+    if (! is_string($url) || strlen($url) > 2048 || preg_match('/[\\x00-\\x20\\x7f]/', $url)
+      || filter_var($url, FILTER_VALIDATE_URL) === false) {
+      return null;
+    }
+
+    $parts = parse_url($url);
+    if (($parts['scheme'] ?? null) !== 'https' || empty($parts['host']) || isset($parts['user']) || isset($parts['pass'])) {
+      return null;
+    }
+
+    $alt = $artwork['alt'] ?? null;
+
+    return ['card_url' => $url, 'alt' => is_string($alt) && trim($alt) !== '' && mb_strlen($alt) <= 500 && $this->source->plainText($alt)
+      ? $alt : $row['name']];
   }
 
   private function validRelease(array $row): bool

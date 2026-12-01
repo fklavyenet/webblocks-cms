@@ -39,6 +39,8 @@ header and choose a ZIP in the dialog. To install from the catalog, select
 Extensions catalog is queried for the running CMS version when opened. From
 CMS 1.144.21, the language pack catalog shows compatible releases in cards
 with their language code, release version, status and installation action.
+From CMS 1.148.4, cards also show the language pack’s published cover when the
+catalog provides a valid HTTPS image URL; missing artwork keeps the language icon.
 CMS rechecks the selected release identity, download size and SHA-256 before
 installing a download.
 
