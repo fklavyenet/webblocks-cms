@@ -356,7 +356,39 @@ requests pause at a step boundary; confirm the saved pause outcome before closin
 A connection error must stop further requests without inventing a successful pause.
 Progress GET requests are passive and authorized independently.
 
-Release push runs the same pre-push gates once for explicitly named branch/tag refs and verifies both remotes. Its Composer alias disables only the outer 300-second Composer timeout; a PHP runner bounds the complete push/verification flow to 900 seconds. Default SSH transport uses keepalive while the full suite runs; explicit operator `GIT_SSH_COMMAND` or `GIT_SSH` settings are preserved. This does not skip checks or change global Composer/SSH configuration.
+### Stable release verification and push
+
+Use one full verification boundary for a stable release:
+
+1. During implementation, run the focused tests for the changed behavior.
+2. Finish the version, changelog, runtime review and documentation snapshot.
+   Commit the approved changes, fetch remote main and integrate locally into
+   main. Add the matching annotated version tag to the release commit.
+3. Run `composer release:push`. Its fresh primary main/tag push runs the normal
+   pre-push gates, including the full test suite, once. Do not schedule another
+   standalone full PHPUnit run immediately before this same release push.
+4. Run `composer release:prepare`, then
+   `composer release:publish-update -- --dry-run` and
+   `composer release:publish-update`.
+
+The push wrapper accepts only local main, a clean tracked working tree and the
+matching annotated tag. It fetches primary main and refuses unintegrated remote
+changes. Both pushes name only main and that release tag, with automatic tag
+following disabled. Before mirroring, it verifies the primary main commit,
+annotated tag object and peeled commit. Backup copies only those verified refs,
+without repeating the primary hook. Both remotes are checked again afterward.
+
+Rerunning the wrapper skips a primary or backup push whose exact refs already
+match. A failed backup can therefore resume after a successful primary push
+without another full test run. This reuses the already-published refs, not an
+unchecked local test-cache flag. A failure before primary publication still
+requires a normal primary push and its checks; changed source or failed tests
+must be checked again. Ordinary direct pushes retain their normal hook.
+
+The Composer alias disables only its outer 300-second timeout; the PHP runner
+bounds the complete flow to 900 seconds. Default SSH transport uses keepalive
+while the suite runs; explicit operator `GIT_SSH_COMMAND` or `GIT_SSH` settings
+are preserved. No global Composer or SSH configuration is changed.
 
 ### Private Publisher candidates
 

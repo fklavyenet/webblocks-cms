@@ -19,9 +19,9 @@ class PackageReleaseToolingTest extends TestCase
   {
     $push = (string) file_get_contents(__DIR__.'/../../scripts/release/push.sh');
 
-    $this->assertSame(1, substr_count($push, 'git push "${PRIMARY_REMOTE}"'));
-    $this->assertSame(1, substr_count($push, 'git push --no-verify "${BACKUP_REMOTE}"'));
-    $this->assertStringContainsString('refs/heads/${BRANCH}:refs/heads/${BRANCH}', $push);
+    $this->assertSame(1, substr_count($push, 'git -c push.followTags=false push "${PRIMARY_REMOTE}"'));
+    $this->assertSame(1, substr_count($push, 'git -c push.followTags=false push --no-verify "${BACKUP_REMOTE}"'));
+    $this->assertStringContainsString('refs/heads/main:refs/heads/main', $push);
     $this->assertStringContainsString('refs/tags/${TAG_NAME}:refs/tags/${TAG_NAME}', $push);
     $this->assertStringContainsString('for remote in "${PRIMARY_REMOTE}" "${BACKUP_REMOTE}"', $push);
     $this->assertStringContainsString('git ls-remote', $push);
