@@ -41,8 +41,19 @@ final class NativeLanguageArchive
       $code = $meta['locale'] ?? null;
       if (($meta['format_version'] ?? null) !== 1 || ! is_string($code) || ! $this->languages->validCode($code)
         || in_array($code, AdminLocaleResolver::SUPPORTED_LOCALES, true) || ($expectedCode !== null && $code !== $expectedCode)
-        || ($meta['source_version'] ?? null) !== WebBlocks::VERSION || ($meta['requires_native_language_packs'] ?? null) !== true
+        || ! is_string($meta['source_version'] ?? null) || strlen($meta['source_version']) > 32
+        || ! preg_match('/\A'.LanguagePackCatalog::VERSION_PATTERN.'\z/', $meta['source_version'])
+        || ($meta['requires_native_language_packs'] ?? null) !== true
         || ! is_string($name) || ! preg_match('/\A[\p{L}\p{N}][\p{L}\p{N}\p{M} ._()\x{2019}\x{0027}-]{0,99}\z/u', $name)) {
+        $this->invalid();
+      }
+      if (array_key_exists('source_catalog_format', $meta) || array_key_exists('source_catalog_sha256', $meta)) {
+        if (($meta['source_catalog_format'] ?? null) !== NativeLanguageSource::CATALOG_FORMAT
+          || ! is_string($meta['source_catalog_sha256'] ?? null) || ! preg_match('/\A[a-f0-9]{64}\z/', $meta['source_catalog_sha256'])
+          || ! hash_equals($this->source->fingerprint(), $meta['source_catalog_sha256'])) {
+          $this->invalid();
+        }
+      } elseif ($meta['source_version'] !== WebBlocks::VERSION) {
         $this->invalid();
       }
       $source = $this->source->groups();
@@ -73,7 +84,7 @@ final class NativeLanguageArchive
         $this->invalid();
       }
 
-      return ['code' => $code, 'name' => $name, 'lines' => $lines];
+      return ['code' => $code, 'name' => $name, 'source_version' => $meta['source_version'], 'lines' => $lines];
     } catch (JsonException|UnexpectedValueException) {
       $this->invalid();
     } finally {

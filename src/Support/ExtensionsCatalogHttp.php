@@ -8,7 +8,7 @@ use RuntimeException;
 
 final class ExtensionsCatalogHttp
 {
-  public function json(string $path, array $query, int $limit): array
+  public function json(string $path, array $query, int $limit, ?array $legacyQuery = null): array
   {
     $response = $this->request()->acceptJson()->withOptions([
       'progress' => static function ($total, $downloaded) use ($limit): void {
@@ -17,6 +17,11 @@ final class ExtensionsCatalogHttp
         }
       },
     ])->get($this->url($path), $query);
+    // Only opt-in callers retry a protocol validation rejection, once. Network,
+    // server and malformed-response failures must not downgrade the request.
+    if ($response->status() === 422 && $legacyQuery !== null) {
+      return $this->json($path, $legacyQuery, $limit);
+    }
     $result = $response->successful() && strlen($response->body()) <= $limit ? $response->json() : null;
     if (! is_array($result)) {
       throw new RuntimeException('Extensions catalog did not return a JSON object.');

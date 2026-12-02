@@ -7,7 +7,6 @@ use WebBlocks\Cms\Support\Theme\PublicThemes;
 use WebBlocks\Cms\Support\Theme\ThemeCatalog;
 use WebBlocks\Cms\Support\Translations\LanguagePackCatalog;
 use WebBlocks\Cms\Support\Translations\NativeLanguagePacks;
-use WebBlocks\Cms\Support\WebBlocks;
 
 final class InstallCatalogExtension
 {
@@ -34,7 +33,7 @@ final class InstallCatalogExtension
   {
     abort_unless($this->languages->enabled(), 503);
     $current = $this->installedLanguages->installed()->get($code);
-    if (($current !== null) !== $update || ($update && $current->source_version === WebBlocks::VERSION
+    if (($current !== null) !== $update || ($update
       && $current->release_version !== '' && version_compare($version, $current->release_version, '<='))) {
       throw new CatalogInstallStateConflict;
     }

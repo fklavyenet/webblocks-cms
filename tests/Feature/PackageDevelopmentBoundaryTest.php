@@ -91,7 +91,7 @@ class PackageDevelopmentBoundaryTest extends TestCase
     // committed tree, not whatever a developer's checkout happens to contain
     // (e.g. a stray storage/ from a local artisan run, coverage/, .DS_Store, or
     // the local-only AGENTS.md and .claude/). Keep this in sync with .gitignore.
-    $ignored = ['.', '..', '.git', 'vendor', 'composer.lock', '.phpunit.cache', '.phpunit.result.cache', 'storage', 'coverage', '.DS_Store', 'AGENTS.md', '.claude'];
+    $ignored = ['.', '..', '.git', 'vendor', 'composer.lock', '.phpunit.cache', '.phpunit.result.cache', 'storage', 'coverage', '.DS_Store', 'AGENTS.md', '.claude', '.local'];
     $actual = array_values(array_filter(scandir($root) ?: [], fn (string $entry): bool => ! in_array($entry, $ignored, true)));
 
     sort($expected);

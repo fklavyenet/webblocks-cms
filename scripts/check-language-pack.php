@@ -78,6 +78,8 @@ if ($zip->open($zipPath, ZipArchive::CREATE | ZipArchive::OVERWRITE) !== true) {
 $meta = [
   'format_version' => 1,
   'source_version' => $version,
+  'source_catalog_format' => NativeLanguageSource::CATALOG_FORMAT,
+  'source_catalog_sha256' => $nativeSource->fingerprint(),
   'locale' => 'ru',
   'name' => 'Русский',
   'requires_native_language_packs' => true,

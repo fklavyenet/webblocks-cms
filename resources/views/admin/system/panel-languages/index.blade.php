@@ -55,8 +55,8 @@
                         <tbody>
                             @foreach ($packages as $pack)
                                 @php
-                                    $current = $pack['source_version'] === \WebBlocks\Cms\Support\WebBlocks::VERSION;
-                                    $status = $text($current ? 'extensions_installed' : 'different_cms');
+                                    $current = $pack['source_compatible'];
+                                    $status = $text($current ? 'extensions_installed' : 'state_translation_update_required');
                                     $detailsId = 'language-pack-details-'.$pack['code'];
                                 @endphp
                                 <tr>

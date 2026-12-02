@@ -6703,7 +6703,7 @@
     "catalog_title": ["b5b01f18f8d64acdd11c627e1ccc7f49a65751d7d4b2fcab34c68bd0cc359aef", "Каталог языковых пакетов"],
     "extensions_browse": ["e9f6bd4b25e4a8ae5d13366b84411eb588e2e77bfae01e65300d7263ed252e8f", "Обзор языковых пакетов"],
     "extensions_for_cms": ["293622319de099a2a026a5891d43de55872844e9e871446d0ea39f9805f587e2", "Языковые пакеты для CMS :version"],
-    "extensions_empty": ["b6769fe216130255da70a190426db1a6da5ca15c4c067dd21ec6ca8dd2ac5f54", "Для этой версии CMS нет совместимых языковых пакетов."],
+    "extensions_empty": ["5178ce98224d5f28ef0a7598c4e9ec2314e5f48fcc91cffefb50adb486ed736f", "В каталоге нет доступных языковых пакетов."],
     "extensions_install": ["569ca49f4aaf7846e952c1d4aeca72febd0b79fa1c4f9db08fd3127551218572", "Установить"],
     "extensions_update": ["c1c1009d3f37ec058070a62e22caf9ac9dae2169d452487c5c271a8bcf57a291", "Обновить"],
     "extensions_installed": ["f8b32f4e92bd84ce1fcd177bec17d43093de3ee8303bb40c1b9ea521ed6a70f6", "Установлен"],
@@ -6715,7 +6715,7 @@
     "extensions_release_conflict": ["37439d20f131af9ea3da3001d98cea99cff76629517aea5763409e8c86de244f", "Уже установлена другая копия этого выпуска или более новая версия."],
     "manual_install": ["116a0fd9993cd2375d559e18bbffd03fb5d9028ccb5694f84dc1b1a892639723", "Ручная установка языкового пакета"],
     "package": ["15ed8a59a5f9d4b176a6b0f2fa37de6a35f30f71df93f85b707df6ccf22c431d", "Языковой пакет"],
-    "package_help": ["3226cb54ee4b4419442c008879a9dd2914f6a077daffaa9963f047a3bc82f163", "Загрузите полный языковой пакет для этой версии CMS. Размер файла ZIP не должен превышать 4 МБ."],
+    "package_help": ["a42761fd4ab120c0368bac205d383e2d5ec7f609de5244476f0529d2cd5ad48f", "Загрузите полный языковой пакет CMS, совместимый с текущими исходными текстами CMS. Размер ZIP-файла — до 4 МБ."],
     "installed_packs": ["54c0c928f4fc306d3e9b9d5f0b1818eadcfe5a8e24733a0b30e668d4cedffa85", "Установленные языковые пакеты"],
     "empty": ["dbac74a7061950cda3bf8125ae513f70f420e608a9bf92bb6ed2e1c86a4f8949", "Языковые пакеты ещё не установлены."],
     "storage_unavailable": ["0c4853eef0c8c996aef4a75afcc6b7324b5fe155f2c6faa983ffd9b96cca494f", "Примените миграции базы данных CMS перед установкой языковых пакетов."],
@@ -6724,7 +6724,9 @@
     "state_install": ["e674447337e83c1346f6122ed69f35bf5526e2a11842b2f2b788f3fb67d714ca", "Доступен"],
     "state_update": ["ff8b555d818f0b25bbdd1bec8b479660bac7fc276acbe993e759bf67fed32c34", "Доступно обновление"],
     "state_installed": ["f8b32f4e92bd84ce1fcd177bec17d43093de3ee8303bb40c1b9ea521ed6a70f6", "Установлен"],
-    "extensions_invalid_package": ["e178b4dce5bd13c553c01ac8b0242473356362ad835b9a4cd0dd7970e9d58522", "Загрузите действительный ZIP-архив с полным языковым пакетом для этой версии CMS."]
+    "extensions_invalid_package": ["f71e840456ad4f179705acdcaf5fbb0ea351f4bed27d63603e9f224f2d542418", "Загрузите корректный ZIP-файл полного языкового пакета CMS, совместимого с текущими исходными текстами CMS."],
+    "state_translation_update_required": ["0beae608a5b9e225f4176515c3bf2b326e420d0cc1f1d4f1fb0fdf0991dbd9fb", "Требуется обновление перевода"],
+    "extensions_translation_update_required": ["bacdcd82a1db076c6811eee8db001f2d70bb62e3dd235b85874a53c44af497dc", "Переводы в этом языковом пакете нужно обновить для текущих исходных текстов CMS."]
   },
   "webblocks-cms::preview": {
     "title": ["f8e84d6100b3a3ecab3f6dd8d2192e35bea701ccb9cef00fe6026cb7143c968f", "Редактирование превью"],

@@ -29,7 +29,7 @@
                     $state = $release['state'];
                     $statusClass = match ($state) {
                         'installed' => 'wb-status-active',
-                        'update' => 'wb-status-pending',
+                        'update', 'translation_update_required' => 'wb-status-pending',
                         default => 'wb-status-info',
                     };
                 @endphp
@@ -45,7 +45,14 @@
                         <span>{{ __('webblocks-cms::admin.plugin_catalog.latest_release', ['version' => $release['version']]) }}</span>
                         <span class="wb-status-pill {{ $statusClass }}">{{ $text('state_'.$state) }}</span>
                     @endslot
-                    @if ($state !== 'installed')
+                    @if ($state === 'translation_update_required')
+                        <p>{{ $text('extensions_translation_update_required') }}</p>
+                        @slot('actions')
+                            <button type="button" class="wb-btn wb-btn-secondary wb-w-full" disabled>
+                                {{ $text($release['installed'] ? 'extensions_update' : 'extensions_install') }}
+                            </button>
+                        @endslot
+                    @elseif ($state !== 'installed')
                         @slot('actions')
                             <form class="wb-w-full" method="POST" action="{{ route('admin.system.panel-languages.extensions.store') }}">
                                 @csrf

@@ -6,7 +6,30 @@ use Illuminate\Support\Arr;
 
 final class NativeLanguageSource
 {
+  public const CATALOG_FORMAT = 'sha256-v1';
+
   public function __construct(private readonly PanelLanguageSource $panel) {}
+
+  public function fingerprint(): string
+  {
+    return self::fingerprintForGroups($this->groups());
+  }
+
+  public static function fingerprintForGroups(array $groups): string
+  {
+    ksort($groups, SORT_STRING);
+    $rows = [];
+    foreach ($groups as $group => $messages) {
+      ksort($messages, SORT_STRING);
+      foreach ($messages as $key => $english) {
+        $rows[] = [$group, (string) $key, $english];
+      }
+    }
+
+    return hash('sha256', "webblocks-native-language-source-v1\n".json_encode(
+      $rows, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR,
+    ));
+  }
 
   public function groups(): array
   {

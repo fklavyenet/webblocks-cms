@@ -35,13 +35,14 @@ final class LanguagePackCatalogController
     foreach ($releases as $code => $release) {
       $current = $installed->get($code);
       $state = match (true) {
+        $release['compatibility']['status'] !== 'compatible' => 'translation_update_required',
         $current === null => 'install',
-        $current->source_version !== $release['cms'] => 'update',
+        $current->release_version !== '' && version_compare($release['version'], $current->release_version, '>') => 'update',
         hash_equals($current->checksum, $release['sha256']) => 'installed',
-        $current->release_version === '', version_compare($release['version'], $current->release_version, '>') => 'update',
+        $current->release_version === '' => 'update',
         default => 'installed',
       };
-      $rows[] = ['state' => $state] + $release;
+      $rows[] = ['state' => $state, 'installed' => $current !== null] + $release;
     }
 
     return view('webblocks-cms::admin.system.panel-languages.extensions', [

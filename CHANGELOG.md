@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.148.6
+
+- Match Full CMS language packs by their English source fingerprint so the same package remains compatible across CMS releases with unchanged source texts. Legacy packages retain exact-version validation.
+- Keep languages that need updated translations visible in the catalog, with disabled installation actions and matching server-side checks. Preserve native names, language-code badges and cover illustrations.
+- Preserve original package source-version metadata, per-message fallback and installed translations; prevent older catalog releases from replacing newer releases across CMS version changes.
+- Support older catalog servers with an exact-version request fallback when the new query is rejected, while retaining archive, coverage, placeholder and download integrity checks.
+
 ## 1.148.5
 
 - Show installed Embedded Application ZIP versions, their current entry and paginated file paths and sizes in the site-scoped file manager.

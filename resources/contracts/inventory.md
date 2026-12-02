@@ -44,7 +44,28 @@ catalog provides a valid HTTPS image URL; missing artwork keeps the language ico
 CMS rechecks the selected release identity, download size and SHA-256 before
 installing a download.
 
-All installation paths require a Full CMS ZIP for the exact CMS version. The
+From CMS 1.148.6, the catalog request includes `cms`, `compatibility=source-v1`
+and the current `source_catalog_sha256`. Native languages whose source differs
+remain visible with **Translation update required** and disabled install/update
+controls. Install POSTs recheck compatibility before downloading. Source-matched
+releases take priority over exact-version legacy releases, then incompatible
+releases; release versions order candidates within each group. Catalog source
+metadata is validated and compatibility is recomputed locally. A legacy server's
+HTTP 422 can trigger one exact-version-only retry; network errors, server errors
+and malformed responses do not trigger this fallback.
+
+Full CMS ZIPs may declare `source_catalog_format: "sha256-v1"` and
+`source_catalog_sha256`. Both must be valid and match the current English source,
+even when the manifest's `source_version` equals the running CMS version. A match
+allows reuse across CMS versions; absent fields retain exact-version validation.
+Null, incomplete or incorrect manifest fingerprint metadata is rejected. The
+canonical fingerprint sorts `NativeLanguageSource::groups()` and each group's
+flattened keys with `SORT_STRING`, serializes ordered `[group, key, English text]`
+rows as compact JSON with unescaped Unicode/slashes, and hashes the real-LF prefix
+`webblocks-native-language-source-v1` followed by that JSON. CMS version numbers
+are excluded; exact keys, group names, text, markup and whitespace are included.
+
+All installation paths require a complete Full CMS ZIP with compatible source. The
 pack covers the CMS interface, public system messages, validation, emails, MCP
 messages, and the Publisher updater. CMS validates completeness against the
 English source and reads the PHP translation arrays as data. The pack and its
@@ -65,6 +86,15 @@ Existing host Laravel translation overrides retain precedence over matching
 installed strings. When a CMS upgrade changes the English source, installed
 strings with matching fingerprints remain usable. New or changed messages use
 normal locale fallback until the corresponding pack is installed.
+
+Installed pack compatibility is derived from the complete SQL message-key and
+`source_hash` set; `source_version` preserves the archive's original provenance
+and does not by itself mark a pack obsolete. Installed-package API rows expose
+`source_compatible`. Reinstalling an identical archive can advance catalog release
+metadata without rewriting translations or replacing the recorded source version.
+Known catalog release versions cannot decrease, including under the installer's
+SQL row lock when the archive's source CMS version changes. No new persistence
+schema or migration is required.
 
 ### Text direction
 

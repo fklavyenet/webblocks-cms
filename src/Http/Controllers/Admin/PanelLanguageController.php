@@ -25,6 +25,7 @@ final class PanelLanguageController
     $packages = $this->packs->installed()->values()->map(fn (object $pack): array => [
       'code' => $pack->code, 'name' => $pack->name, 'source_version' => $pack->source_version,
       'release_version' => $pack->release_version === '' ? null : $pack->release_version,
+      'source_compatible' => $this->packs->sourceMatches($pack->code),
     ]);
 
     if ($this->api($request)) {

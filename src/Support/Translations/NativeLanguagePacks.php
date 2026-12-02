@@ -70,6 +70,29 @@ final class NativeLanguagePacks
     });
   }
 
+  public function sourceMatches(string $code): bool
+  {
+    if (! $this->installed()->has($code)) {
+      return false;
+    }
+
+    return $this->memo->remember('native.languages.source.matches', [$code], function () use ($code): bool {
+      $source = $this->memo->remember('native.languages.source.groups', [], fn (): array => $this->source->groups());
+      $lines = DB::table(self::LINES)->where('language_code', $code)->get(['catalog_group', 'translation_key', 'source_hash']);
+      if ($lines->count() !== array_sum(array_map('count', $source))) {
+        return false;
+      }
+      foreach ($lines as $line) {
+        $english = $source[$line->catalog_group][$line->translation_key] ?? null;
+        if (! is_string($english) || ! hash_equals(hash('sha256', $english), $line->source_hash)) {
+          return false;
+        }
+      }
+
+      return true;
+    });
+  }
+
   public function installArchive(string $path, ?ExtensionOperation $operation = null, ?string $code = null, string $releaseVersion = ''): array
   {
     $operation?->during('translation');
@@ -84,7 +107,7 @@ final class NativeLanguagePacks
     $metadata = [
       'code' => $package['code'],
       'name' => $package['name'],
-      'source_version' => WebBlocks::VERSION,
+      'source_version' => $package['source_version'],
       // Only the catalog supplies an independent release version.
       'release_version' => $releaseVersion,
       'checksum' => $checksum,
@@ -101,9 +124,10 @@ final class NativeLanguagePacks
       $created = DB::table(self::PACKS)->insertOrIgnore($metadata);
       $installed = DB::table(self::PACKS)->where('code', $code)->lockForUpdate()->first();
       if (! $created) {
-        $sourceOrder = version_compare($metadata['source_version'], $installed->source_version);
-        if ($sourceOrder < 0 || ($sourceOrder === 0 && $metadata['release_version'] !== ''
-          && $installed->release_version !== '' && version_compare($metadata['release_version'], $installed->release_version, '<'))) {
+        // Archive validation already proves source compatibility. Catalog
+        // release order remains independent of the CMS version in its manifest.
+        $knownReleases = $metadata['release_version'] !== '' && $installed->release_version !== '';
+        if ($knownReleases && version_compare($metadata['release_version'], $installed->release_version, '<')) {
           throw ValidationException::withMessages(['package' => __('webblocks-cms::panel-languages.extensions_release_conflict')]);
         }
         if (hash_equals($installed->checksum, $metadata['checksum'])) {
@@ -115,8 +139,7 @@ final class NativeLanguagePacks
           return;
         }
 
-        if ($sourceOrder === 0 && $metadata['release_version'] !== ''
-          && $installed->release_version !== '' && version_compare($metadata['release_version'], $installed->release_version, '<=')) {
+        if ($knownReleases && version_compare($metadata['release_version'], $installed->release_version, '<=')) {
           throw ValidationException::withMessages(['package' => __('webblocks-cms::panel-languages.extensions_release_conflict')]);
         }
 

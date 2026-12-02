@@ -1,0 +1,15 @@
+{
+  "format": "sha256-v1",
+  "groups": {
+    "publisher-client::updates": {
+      "z": "Open / close",
+      "a": "Hello :name"
+    },
+    "webblocks-cms::admin": {
+      "z": "",
+      "a": "العربية Português Русский",
+      "m": "<b>:count</b>"
+    }
+  },
+  "sha256": "fdc53d7e1e47dc95b5b8e42e9845c83a0d5505dca2b66377865488376170cdc2"
+}
