@@ -41,7 +41,6 @@
     ])
 
     @include('webblocks-cms::admin.partials.flash')
-    @include('webblocks-cms::admin.pages.partials.system-pages')
     @include('webblocks-cms::admin.partials.listing-views', ['listingColumnLabels' => [
         'view' => $adminText('pages.columns.view'),
         'blocks' => $adminText('pages.columns.blocks'),
@@ -168,7 +167,8 @@
                                         <span class="wb-sr-only">{{ $adminText('pages.select_all_visible') }}</span>
                                     </label>
                                 </th>
-                                @include('webblocks-cms::admin.partials.table-sort-heading', ['key' => 'title', 'label' => $adminText('pages.columns.title_id')])
+                                @include('webblocks-cms::admin.partials.table-sort-heading', ['key' => 'id', 'label' => $adminText('pages.columns.id'), 'headerClass' => 'wb-table-fit'])
+                                @include('webblocks-cms::admin.partials.table-sort-heading', ['key' => 'title', 'label' => $adminText('pages.columns.title')])
                                 @foreach ($detailColumns as $listingColumn)
                                     @include('webblocks-cms::admin.pages.columns.'.$listingColumn, ['columnHeading' => true])
                                 @endforeach
@@ -192,10 +192,11 @@
                                             <span class="wb-sr-only">{{ $adminText('pages.select_page', ['title' => $page->title]) }}</span>
                                         </label>
                                     </td>
+                                    <td class="wb-table-fit" dir="ltr">{{ $page->id }}</td>
                                     <td class="wb-admin-pages-table-cell wb-admin-pages-page-cell">
                                         <div class="wb-admin-pages-page-meta">
                                             <div class="wb-admin-pages-title-row wb-cluster wb-cluster-2 wb-flex-wrap">
-                                                <strong><a href="{{ route('admin.pages.index', array_merge($detailsBaseQuery, ['details' => $page->id])) }}" class="wb-link" aria-haspopup="dialog" aria-controls="pageDetailsModal-{{ $page->id }}">{{ $adminText('pages.title_with_id', ['id' => $page->id, 'title' => $page->title]) }}</a></strong>
+                                                <strong><a href="{{ $editUrl }}" class="wb-link">{{ $page->title }}</a></strong>
                                                 @if ($page->isSystemPage())<span class="wb-badge">{{ __('webblocks-cms::system_pages.badge') }}</span>@endif
                                                 @if ($showAllSites)
                                                     <span class="wb-status-pill {{ $page->site?->is_primary ? 'wb-status-info' : 'wb-status-pending' }}">{{ $page->site?->name }}</span>

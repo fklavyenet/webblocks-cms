@@ -203,7 +203,7 @@ final class CmsResourcePolicy
       str_starts_with($name, 'consent.') => 'consent',
       str_starts_with($name, 'profile.api-tokens.') => 'personal-tokens',
       str_starts_with($name, 'pages.') && (str_contains($name, 'versions') || str_contains($name, 'revision') || str_contains($name, 'candidate')) => 'revisions',
-      str_starts_with($name, 'pages.'), str_starts_with($name, 'blocks.'), str_starts_with($name, 'content.') => 'pages',
+      str_starts_with($name, 'pages.'), str_starts_with($name, 'system-pages.'), str_starts_with($name, 'blocks.'), str_starts_with($name, 'content.') => 'pages',
       str_starts_with($name, 'media.') => 'media',
       str_starts_with($name, 'navigation.') || str_starts_with($name, 'navigation-menus.') => 'navigation',
       str_starts_with($name, 'shared-slots.') => 'shared-slots',

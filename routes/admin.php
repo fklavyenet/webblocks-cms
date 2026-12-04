@@ -479,6 +479,7 @@ Route::middleware(['web', 'install.required', UseCmsAuthenticationRedirect::clas
     Route::put('/pages/{page}/translations/{translation}', [PageTranslationController::class, 'update'])->name('pages.translations.update');
     Route::get('/pages/{page}/seo-check/freshness', PageSeoFreshnessController::class)->name('pages.seo-check.freshness');
     Route::get('/pages/{page}/seo-check', PageSeoCheckController::class)->name('pages.seo-check');
+    Route::get('/system-pages', [SystemPageController::class, 'index'])->name('system-pages.index');
     Route::post('/pages/system', [SystemPageController::class, 'store'])->name('pages.system.store');
     Route::resource('pages', PageController::class)->except([]);
     Route::resource('shared-slots', SharedSlotController::class)->parameters(['shared-slots' => 'shared_slot'])->except(['show'])->missing($missingSharedSlot);

@@ -296,6 +296,11 @@ retain their selected fields and filters; their displayed columns follow the
 canonical presentation order. The optional Pages View control remains available
 in the final action group rather than a leading column.
 
+System page designs are listed under Structure and design → System pages with
+an explicit authorized site selector. Keep normal page read/create/workflow
+permissions and the existing editor; do not require system access for this menu.
+Keep installation-wide maintenance scope beside the maintenance screen.
+
 Put a list explanation immediately below its title inside `wb-card-header`,
 using `wb-card-description`, including when results are empty. Keep page context,
 field help, warnings and action results in their own contexts. Text buttons on
@@ -306,8 +311,10 @@ Link the first meaningful record name to its existing read-only inspection actio
 otherwise use its existing edit action with the same authorization, URL, modal,
 query context and target window. Use native links or buttons. Never make the whole
 row clickable or make a name download, delete, restore, start, cancel or mutate a
-record. Pages and Sites names open record details; their public-view actions
-remain separate. Media names open the existing preview in list and grid views.
+record. Pages use separate fixed ID and Title columns, each independently
+sortable. Page titles open the existing editor with the list return context;
+Page details stays in the row action group. Sites names open record details;
+public-view actions remain separate. Media names open the existing preview in list and grid views.
 
 Chronological revision, access audit, import/export and restore histories may keep
 their event-first structure. Update history keeps its source/target version pair

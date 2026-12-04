@@ -4,6 +4,7 @@ namespace WebBlocks\Cms\Support\Admin;
 
 use WebBlocks\Cms\Policies\CmsNavigationPolicy;
 use WebBlocks\Cms\Policies\JobPolicy;
+use WebBlocks\Cms\Policies\SystemPagePolicy;
 use WebBlocks\Cms\Support\Plugins\PluginSidebarGroups;
 use WebBlocks\Cms\Support\Theme\PublicThemes;
 use WebBlocks\Cms\Support\Translations\CmsTranslator;
@@ -156,6 +157,9 @@ final class AdminNavigation
       }
     }
     unset($group);
+    if (app(SystemPagePolicy::class)->viewAny($user)) {
+      $structure[] = ['label' => $adminTranslator->get('system_pages.title', $adminLocale), 'route' => 'admin.system-pages.index', 'active' => ['admin.system-pages.*'], 'icon' => 'wb-icon-file-text'];
+    }
     if ($structure) {
     $sidebarGroups[] = ['key' => 'structure', 'label' => $adminTranslator->get('jobs.structure', $adminLocale), 'icon' => 'wb-icon-layout', 'items' => $structure];
     }

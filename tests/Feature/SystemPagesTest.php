@@ -7,6 +7,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\View;
 use PHPUnit\Framework\Attributes\Test;
+use WebBlocks\Cms\Actions\Access\WriteCmsAccess;
 use WebBlocks\Cms\Actions\SystemPages\PrepareSystemPage;
 use WebBlocks\Cms\Http\Middleware\EnsureInstalled;
 use WebBlocks\Cms\Models\Block;
@@ -18,8 +19,10 @@ use WebBlocks\Cms\Models\Site;
 use WebBlocks\Cms\Models\SiteImport;
 use WebBlocks\Cms\Models\SlotType;
 use WebBlocks\Cms\Models\SystemPage;
+use WebBlocks\Cms\Support\Admin\AdminNavigation;
 use WebBlocks\Cms\Support\Blocks\CoreBlockTypeCatalogSyncer;
 use WebBlocks\Cms\Support\Catalog\CoreLayoutCatalogSyncer;
+use WebBlocks\Cms\Support\Pages\PageIndexState;
 use WebBlocks\Cms\Support\Plugins\PluginDefinition;
 use WebBlocks\Cms\Support\Plugins\PluginRegistry;
 use WebBlocks\Cms\Support\Search\SearchablePageResolver;
@@ -84,7 +87,8 @@ class SystemPagesTest extends TestCase
   #[Test]
   public function preparing_is_explicit_idempotent_scoped_and_does_not_publish(): void
   {
-    $this->get('/webadmin/pages?site='.$this->site->id)->assertOk()->assertSee('System pages');
+    $this->get(route('admin.system-pages.index', ['site' => $this->site->id]))->assertOk()->assertSee('System pages');
+    $this->get('/webadmin/pages?site='.$this->site->id)->assertOk()->assertDontSee('Prepare draft')->assertDontSee('system-pages-trigger');
     $this->assertSame(0, SystemPage::count());
     $this->post(route('admin.pages.system.store'), ['site_id' => $this->site->id, 'key' => 'core:error-404'])->assertRedirect();
     $page = SystemPage::firstOrFail()->page;
@@ -92,10 +96,66 @@ class SystemPagesTest extends TestCase
     $this->assertSame(Page::STATUS_DRAFT, $page->status);
     $this->assertSame($page->id, $this->prepare('core:error-404')->id);
     $this->assertNull($page->publicPath());
-    $this->get('/webadmin/pages?site='.$this->site->id.'&type=system')->assertOk()->assertSee($page->title)->assertSee('Edit design');
+    $this->get('/webadmin/pages?site='.$this->site->id.'&type=system')->assertOk()->assertSee($page->title);
+    $this->get(route('admin.system-pages.index', ['site' => $this->site->id]))->assertOk()->assertSee('Edit design');
     $this->get('/webadmin/pages/'.$page->id.'/edit')->assertOk()->assertSee('This is a system page');
     $this->get('/missing-before-publish')->assertNotFound()->assertSee('wb-error-shell', false);
     $this->post(route('admin.pages.system.store'), ['site_id' => $this->site->id, 'key' => 'unknown:screen'])->assertSessionHasErrors('key');
+  }
+
+  #[Test]
+  public function the_system_catalogue_has_site_context_and_preserves_its_editor_return_path(): void
+  {
+    $page = $this->prepare('core:error-404');
+    $other = Site::create(['name' => 'Second system site', 'handle' => 'second-system']);
+    $url = route('admin.system-pages.index', ['site' => $this->site->id]);
+    $edit = route('admin.pages.edit', ['page' => $page, 'return_url' => $url]);
+    $this->get($url)->assertOk()->assertSee($edit, false)->assertSee('Maintenance (503)');
+    $this->get($edit)->assertOk()->assertViewHas('pageReturnUrl', $url);
+    $this->get(route('admin.system-pages.index', ['site' => $other->id]))->assertOk()
+      ->assertViewHas('activeSite', fn ($site) => $site->id === $other->id)
+      ->assertViewHas('systemPageBindings', fn ($bindings) => $bindings->isEmpty());
+    $this->get(route('admin.system-pages.index'))->assertOk()->assertViewHas('activeSite', fn ($site) => $site->id === $other->id);
+    $this->assertSame(1, SystemPage::count());
+    $groups = app(AdminNavigation::class)->build(auth()->user(), 'en')['sidebarGroups'];
+    $structure = collect($groups)->firstWhere('key', 'structure');
+    $this->assertContains('admin.system-pages.index', array_column($structure['items'], 'route'));
+    $state = app(PageIndexState::class);
+    $this->assertSame($url, $state->sanitizeReturnUrl($url.'&ignored=value'));
+    $this->assertNull($state->sanitizeReturnUrl('https://outside.example.test/webadmin/system-pages?site='.$this->site->id));
+    $this->assertNull($state->sanitizeReturnUrl('/webadmin/system-pages/unknown'));
+  }
+
+  #[Test]
+  public function the_system_catalogue_rechecks_site_and_action_permissions(): void
+  {
+    $page = $this->prepare('core:error-404');
+    $other = Site::create(['name' => 'Private system site', 'handle' => 'private-system']);
+    $root = auth()->user();
+    $role = app(WriteCmsAccess::class)->role($root, ['name' => 'System design reader', 'permissions' => ['cms.panel.access', 'cms.pages.read']]);
+    $reader = User::forceCreate(['name' => 'System reader', 'email' => 'system-reader@example.test', 'password' => 'unused', 'role' => 'editor', 'is_active' => true]);
+    $reader->sites()->attach($this->site->id, ['role_id' => $role->id]);
+    $this->actingAs($reader);
+    $this->get(route('admin.system-pages.index'))->assertOk()
+      ->assertViewHas('sites', fn ($sites) => $sites->modelKeys() === [$this->site->id])
+      ->assertDontSee('Edit design')->assertDontSee('Prepare draft');
+    $this->get(route('admin.system-pages.index', ['site' => $other->id]))->assertForbidden();
+    $this->post(route('admin.pages.system.store'), ['site_id' => $this->site->id, 'key' => 'core:error-503'])->assertForbidden();
+    $this->get(route('admin.pages.edit', $page))->assertOk()->assertViewHas('canEditContent', false);
+    $groups = app(AdminNavigation::class)->build($reader, 'en')['sidebarGroups'];
+    $this->assertContains('admin.system-pages.index', array_column(collect($groups)->firstWhere('key', 'structure')['items'], 'route'));
+    $reader->sites()->detach();
+    $this->get(route('admin.system-pages.index'))->assertForbidden();
+  }
+
+  #[Test]
+  public function the_system_catalogue_handles_empty_installations_and_invalid_site_input(): void
+  {
+    $this->getJson(route('admin.system-pages.index', ['site' => ['unexpected']]))->assertUnprocessable();
+    $this->getJson(route('admin.system-pages.index', ['site' => 999999]))->assertUnprocessable();
+    $this->site->delete();
+    $this->get(route('admin.system-pages.index'))->assertOk()->assertSee('No accessible sites');
+    $this->assertSame(0, SystemPage::count());
   }
 
   #[Test]

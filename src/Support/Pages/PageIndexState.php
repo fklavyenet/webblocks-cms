@@ -124,7 +124,9 @@ class PageIndexState
     $expectedPath = rtrim(route('admin.pages.index', [], false), '/');
     $path = rtrim((string) ($parsed['path'] ?? ''), '/');
 
-    if ($path !== $expectedPath) {
+    $systemPagesPath = rtrim(route('admin.system-pages.index', [], false), '/');
+
+    if ($path !== $expectedPath && $path !== $systemPagesPath) {
       return null;
     }
 
@@ -132,6 +134,12 @@ class PageIndexState
 
     if (! is_array($query)) {
       return null;
+    }
+
+    if ($path === $systemPagesPath) {
+      $site = $query['site'] ?? null;
+
+      return route('admin.system-pages.index', is_scalar($site) && ctype_digit((string) $site) && (int) $site > 0 ? ['site' => (string) $site] : []);
     }
 
     return route('admin.pages.index', $this->normalizeQuery($query));

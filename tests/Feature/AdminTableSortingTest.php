@@ -124,7 +124,7 @@ class AdminTableSortingTest extends TestCase
       $header = $xpath->query('//table[@data-wb-sort-param="'.$sort->sortParam().'"]//th[@data-wb-sort="'.$key.'"]')->item(0);
       $this->assertNotNull($header);
       $expectedHeadings = [
-        'pages' => ['title', 'status', 'blocks_count', 'updated_at'],
+        'pages' => ['id', 'title', 'status', 'blocks_count', 'updated_at'],
         'media' => ['title', 'folder', 'usage', 'updated_at'],
         'sites' => ['name', 'is_primary', 'handle', 'pages_count'],
         'shared-slots' => ['name', 'handle', 'slot_name', 'public_shell', 'updated_at'],
@@ -173,7 +173,7 @@ class AdminTableSortingTest extends TestCase
   }
 
   #[Test]
-  public function record_names_use_the_existing_read_target_instead_of_mutating_or_editing(): void
+  public function record_names_use_the_approved_read_or_edit_target_without_mutating(): void
   {
     foreach ([
       ['admin.pages.index', 'wb-admin-pages-table', 'pageDetailsModal-'],
@@ -189,9 +189,11 @@ class AdminTableSortingTest extends TestCase
       $row = $table.'/tbody/tr[1]';
       $name = $xpath->query($row.'/td//strong/a')->item(0);
       $this->assertNotNull($name, $route);
-      $target = $controls
+      $target = $route === 'admin.pages.index'
+        ? $xpath->query($row.'//a[contains(@class, "wb-action-btn-edit")]')->item(0)
+        : ($controls
         ? $xpath->query($row.'//a[contains(@class, "wb-action-btn") and starts-with(@aria-controls, "'.$controls.'")]')->item(0)
-        : $xpath->query($row.'//a[contains(@class, "wb-action-btn-view")]')->item(0);
+        : $xpath->query($row.'//a[contains(@class, "wb-action-btn-view")]')->item(0));
       $this->assertNotNull($target, $route);
       $this->assertSame($target->getAttribute('href'), $name->getAttribute('href'), $route);
       $this->assertSame($target->getAttribute('target'), $name->getAttribute('target'), $route);
@@ -341,11 +343,8 @@ class AdminTableSortingTest extends TestCase
         $xpath = new DOMXPath($dom);
         $this->assertSame($key, $xpath->query('//select[@id="pages_sort"]/option[@selected]')->item(0)->getAttribute('value'));
         $headings = $xpath->query('//th[@data-wb-sort="'.$key.'"]');
-        if ($key === 'id') {
-          $this->assertSame(0, $headings->length);
-        } else {
-          $this->assertSame($direction === 'asc' ? 'ascending' : 'descending', $headings->item(0)->getAttribute('aria-sort'));
-        }
+        $this->assertSame(1, $headings->length);
+        $this->assertSame($direction === 'asc' ? 'ascending' : 'descending', $headings->item(0)->getAttribute('aria-sort'));
       }
     }
     foreach (['en', 'tr', 'de', 'fr', 'es', 'it'] as $locale) {
@@ -354,7 +353,7 @@ class AdminTableSortingTest extends TestCase
       $dom = new DOMDocument;
       @$dom->loadHTML($response->getContent());
       $xpath = new DOMXPath($dom);
-      foreach (['blocks_count', 'status', 'updated_at'] as $key) {
+      foreach (['id', 'title', 'blocks_count', 'status', 'updated_at'] as $key) {
         $heading = trim($xpath->query('//th[@data-wb-sort="'.$key.'"]/a')->item(0)->textContent);
         $this->assertSame($heading, trim($xpath->query('//select[@id="pages_sort"]/option[@value="'.$key.'"]')->item(0)->textContent));
       }

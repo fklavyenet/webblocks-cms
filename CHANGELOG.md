@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.148.8
+
+- Move System pages into a dedicated site-scoped screen under Structure and design, keeping existing page permissions and the normal page editor.
+- Show ID and Title as separate sortable columns in the Pages list, preserving personal views and list context.
+- Open Edit page from page titles; keep Page details available through its row action.
+
 ## 1.148.7
 
 - Reject invalid ordering values across native site import packages before creating site content or copying transferred files, including when a bad record appears at the end of a package.

@@ -2406,9 +2406,11 @@ dropped to broaden the query. Renaming preserves the saved configuration;
 updating explicitly replaces it from the currently applied configuration.
 
 Page optional columns are View (public/preview link), Blocks, status and last
-edited. Bulk selection occupies the first column. View follows it when shown.
-The fixed Title – ID links to the same editor and return URL as the edit icon. Older saved
-views with a standalone ID column use the combined identity.
+edited. Bulk selection occupies the first column, followed by separate fixed ID and
+Title columns. Title links to the same editor and return URL as the edit icon;
+Page details remains available through its row action. View is shown in the
+final action group. Older saved views with an optional ID column remain usable;
+the fixed ID column is always displayed once.
 Media optional columns are preview, folder/kind, usage and updated time.
 Optional columns may be hidden or selected once. The other optional columns
 follow the chosen order. Selection, row identity and permitted actions remain
@@ -2421,9 +2423,9 @@ retain their existing site-context rules. Pagination, list/grid/folder links,
 details and safe return URLs preserve the current view and column context.
 
 Personal view management uses the native WebBlocks UI accordion, compact name
-and action rows, and responsive column controls. Title – ID sorts by title.
-Blocks, status and last edited also support server-side heading sorting. ID,
-created time and slug are available in Sort by. A personal view can retain any
+and action rows, and responsive column controls. ID and Title have independent
+server-side heading sorting. Blocks, status and last edited also support heading
+sorting. Created time and slug are available in Sort by. A personal view can retain any
 of these sort choices. Selection, View and actions are not sortable.
 
 The Webadmin top bar opens the active site's public home in a new tab. Without
@@ -3153,11 +3155,11 @@ indicator/operation polling neither consumes it nor creates a result.
 
 ## System page designs
 
-System Pages are regular editable page records with `page_type=system`, bound by a unique relational site/screen identity. They belong in Pages, with a System badge and Content/System type filter; there is no second content editor under System. Pages offers a compact System pages catalogue for the selected site, in a native WebBlocks UI accordion with a visible rotating chevron and labelled, keyboard-operable trigger/panel. Reads never provision records. Preparing a design is an explicit, authorized POST requiring `cms.pages.create` for that site; it is idempotent and creates the page, normal layout slots, native draft editorial blocks, enabled-locale translation rows and complete initial revision in one transaction. Successful preparation opens a page whose content is already stored and editable through Main → Edit Blocks; no content-fill step is required. Default content is persisted only as ordinary CMS blocks and typed SQL settings, not JSON templates or a parallel content store. Existing saved Pages views default to all types.
+System Pages are regular editable page records with `page_type=system`, bound by a unique relational site/screen identity. Prepared records remain in Pages, with a System badge and Content/System type filter. Structure and design → System pages opens a dedicated catalogue at `/webadmin/system-pages` with an explicit authorized site selector and the normal page editor. The catalogue requires `cms.pages.read`, preserves the selected site independently of Pages filters and offers preparation only with `cms.pages.create`; edit links require the existing workflow edit permission. Read-only roles can inspect design states without mutation controls. The primary-site maintenance scope is explained beside Maintenance (503). Editor links and successful preparation retain a safe return URL to the selected catalogue site. The System menu continues to hold operational configuration. Reads never provision records. Preparing a design is an explicit, authorized POST requiring `cms.pages.create` for that site; it is idempotent and creates the page, normal layout slots, native draft editorial blocks, enabled-locale translation rows and complete initial revision in one transaction. Successful preparation opens a page whose content is already stored and editable through Main → Edit Blocks; no content-fill step is required. Default content is persisted only as ordinary CMS blocks and typed SQL settings, not JSON templates or a parallel content store. Existing saved Pages views default to all types.
 
 Core definitions are `core:error-404` and `core:error-503`. Enabled plugins may declare their own definitions with `PluginDefinition::systemPages`, keyed by a local handle and containing a translated `label` key, public route-name suffixes and optional `blocks` creation recipes declared in PHP. Each recipe uses `type` (`hero`, `header`, `plain_text`, `button_link`), namespaced translation keys in `translations` (`title`, `subtitle`, `eyebrow`, `content`), native `settings` and `variant`, and optional `children` accepted by its native parent. These trusted-code recipes are never a persistent page authority: they create ordinary editable rows once. Older declarations without recipes receive a generic translated Hero starter; plugin acceptance requires meaningful screen-specific defaults. Core prefixes these routes and keys with the owning plugin; disabled plugins cannot supply an active definition. There is one design per site/screen, never a page per token, customer or order. No host-specific registrations belong in core.
 
-The existing page editor manages layout, Shared Slot bindings, authored blocks, translations, preview, revisions and workflow. Its Screen summary shows the registered screen name in the panel language, falling back to the saved page title when the definition is unavailable. The technical binding key is retained only in a collapsed, labelled native Technical details accordion with a visible chevron. Its Translations table uses the plural Actions heading and compact SEO, edit and add icon links, named by localized action and language; existing route, locale and workflow authorization behavior is retained. Normal content and Shared Slot capabilities continue to apply. Saving retains the system type and site; generic duplication and cross-site moves are refused. System records have no ordinary public path and never appear as public navigation, page-list, sitemap, search-index or site SEO-audit entries. The page/slot/block API can edit a prepared design using its existing capabilities; preparing the screen binding currently belongs to the Pages panel.
+The existing page editor manages layout, Shared Slot bindings, authored blocks, translations, preview, revisions and workflow. Its Screen summary shows the registered screen name in the panel language, falling back to the saved page title when the definition is unavailable. The technical binding key is retained only in a collapsed, labelled native Technical details accordion with a visible chevron. Its Translations table uses the plural Actions heading and compact SEO, edit and add icon links, named by localized action and language; existing route, locale and workflow authorization behavior is retained. Normal content and Shared Slot capabilities continue to apply. Saving retains the system type and site; generic duplication and cross-site moves are refused. System records have no ordinary public path and never appear as public navigation, page-list, sitemap, search-index or site SEO-audit entries. The page/slot/block API can edit a prepared design using its existing capabilities; preparing the screen binding belongs to Structure and design → System pages.
 
 Only a published design replaces the built-in screen. A plugin controller keeps its route parameters, authorization, signed URLs, transaction logic, forms, status and response headers; the CMS public layout surrounds the existing content with the selected design. Feature-provided title/metadata remain in effect. Authored Main content precedes required plugin runtime content. The four first-party integrations omit their repeated static heading when Main supplies editorial content; record-dependent product titles, order/payment states and secure forms remain runtime-owned. Error screens use authored Main blocks as their content rather than appending a second immutable default message. Removing/disabling Main cannot remove the functional form/result: a Main region is supplied before Footer if missing. Core error previews show saved native editorial blocks, with no unrelated form placeholder. Plugin previews show saved blocks plus a clearly identified functional placeholder without executing customer transactions. Preview never fabricates unsaved editorial blocks or writes content. Ordinary editor forms open with saved text prefilled and save through the native block update route. Removing or editing blocks is reflected in preview. Public error designs require published Main blocks; until then the built-in public error screen remains available. There is no separate default-content fill endpoint or editor action. Shared Slot site, layout, slot and publication compatibility checks remain unchanged. Unconfigured, draft, archived and unavailable-plugin designs leave the built-in feature appearance in place.
 
@@ -3240,7 +3242,9 @@ row icons keep their compact `wb-action-group`.
 
 Record names reuse the existing safe inspection target, or the existing edit target
 when no inspection exists, with matching permission, query context and window.
-Pages and Sites names open their record detail modal; public viewing stays separate.
+Page titles open the existing editor with their list return URL; Page details
+remains a separate row action. Sites names open their record detail modal;
+public viewing stays separate.
 Media names open the existing preview in both table and grid views. Names never
 initiate downloads, deletion, restores, job execution or state changes. Notes retain
 the permitted edit target because their separate read action marks them as read.
