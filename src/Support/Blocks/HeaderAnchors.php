@@ -11,8 +11,13 @@ final class HeaderAnchors
 {
   public function forBlock(Block $block): ?string
   {
+    $instance = $block->getAttribute('content_source_instance');
+    $itemAnchor = is_string($instance) && $instance !== ''
+      ? 'wb-heading-'.hash('sha256', serialize([$block->getKey(), $instance]))
+      : null;
+
     if (! $block->exists) {
-      return $block->explicitHeaderAnchor();
+      return $itemAnchor ?? $block->explicitHeaderAnchor();
     }
 
     $anchors = app(RequestMemo::class)->remember('header-anchors', [$block->page_id], function () use ($block): array {
@@ -23,6 +28,15 @@ final class HeaderAnchors
 
       return $this->allocate($blocks);
     });
+
+    if ($itemAnchor !== null) {
+      $base = $itemAnchor;
+      for ($suffix = 2; in_array($itemAnchor, $anchors, true); $suffix++) {
+        $itemAnchor = $base.'-'.$suffix;
+      }
+
+      return $itemAnchor;
+    }
 
     return $anchors[$block->id] ?? $block->explicitHeaderAnchor() ?? 'wb-heading-'.$block->id;
   }

@@ -1,10 +1,16 @@
 # Changelog
 
-## 1.149.1
+## 1.149.3
 
 - Keep update and uninstall icons visible in installed theme and language pack lists, with keyboard-accessible explanations when an action is unavailable. Use the existing Plugins icons and shared confirmation flow.
 - Add confirmed removal of unused native language packs. Recheck the installed version and checksum; preserve panel and user language preferences, enabled content languages, page content and other packages.
 - Keep retained theme versions protected and direct older rows to the latest installed version for updates.
+
+## 1.149.2
+
+- Give repeated Header blocks distinct, stable link targets across nested and separate content loops, preserving saved template and editorial anchors.
+- Keep table-of-contents links aligned with the actual headings in the current collection result window, including filtering and pagination.
+- Show collection pagination labels, page counts and accessible names in the rendered page language across public pages, page previews, Dynamic Content previews and Automatic Pages, preserving the administrator's interface language and existing navigation behavior.
 
 ## 1.149.0
 
