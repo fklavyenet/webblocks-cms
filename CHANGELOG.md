@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.149.2
+
+- Give repeated Header blocks distinct, stable link targets across nested and separate content loops, preserving saved template and editorial anchors.
+- Keep table-of-contents links aligned with the actual headings in the current collection result window, including filtering and pagination.
+- Show collection pagination labels, page counts and accessible names in the rendered page language across public pages, page previews, Dynamic Content previews and Automatic Pages, preserving the administrator's interface language and existing navigation behavior.
+
 ## 1.149.0
 
 - Check for compatible theme and language pack updates directly from their installed lists, with the latest version, a shared update icon and the last successful check time.
