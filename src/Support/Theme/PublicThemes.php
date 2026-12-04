@@ -83,9 +83,9 @@ final class PublicThemes
     });
   }
 
-  public function installedCatalogChecksums(array $handles): array
+  public function installedCatalogChecksums(?array $handles = null): array
   {
-    return DB::table(self::VERSIONS)->whereIn('handle', $handles)->get(['handle', 'version', 'checksum'])
+    return DB::table(self::VERSIONS)->when($handles !== null, fn ($query) => $query->whereIn('handle', $handles))->get(['handle', 'version', 'checksum'])
       ->groupBy('handle')->map(fn ($versions) => $versions->pluck('checksum', 'version')->all())->all();
   }
 

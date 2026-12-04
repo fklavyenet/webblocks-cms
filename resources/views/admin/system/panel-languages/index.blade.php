@@ -1,4 +1,6 @@
 @php
+    $catalogRoute = 'admin.system.panel-languages';
+    $searchQuery = $search === '' ? [] : ['search' => $search];
     $text = static fn (string $key) => __('webblocks-cms::panel-languages.'.$key);
     $uploadError = $errors->has('package');
 @endphp
@@ -32,11 +34,10 @@
                 <h2 id="installed-language-packs-title" class="wb-card-title">{{ $text('installed_packs') }}</h2>
                 <p class="wb-card-description">{{ __('webblocks-cms::admin_lists.languages') }}</p>
             </div>
-            @if ($manualInstallAvailable)
-                @include('webblocks-cms::admin.partials.extension-upload-button', ['target' => 'panel-language-install'])
-            @endif
+            @include('webblocks-cms::admin.partials.extension-catalog-check', ['uploadAvailable' => $manualInstallAvailable, 'uploadTarget' => 'panel-language-install'])
         </div>
         <div class="wb-card-body">
+            @include('webblocks-cms::admin.partials.extension-catalog-feedback')
             @if ($packages->isEmpty())
                 <div class="wb-empty">
                     <p class="wb-empty-title">{{ $search === '' ? $text('empty') : __('webblocks-cms::admin.extensions_ui.no_matches') }}</p>
@@ -50,11 +51,13 @@
                                 <th scope="col">{{ $text('status') }}</th>
                                 <th scope="col">{{ __('webblocks-cms::admin.system_plugins_index.version') }}</th>
                                 <th scope="col">{{ $text('source_version') }}</th>
+                                <th scope="col" class="wb-table-actions">{{ __('webblocks-cms::admin.system_plugins_index.actions') }}</th>
                             </tr>
                         </thead>
                         <tbody>
                             @foreach ($packages as $pack)
                                 @php
+                                    $update = $catalogUpdateStatus['updates'][$pack['code']] ?? null;
                                     $current = $pack['source_compatible'];
                                     $status = $text($current ? 'extensions_installed' : 'state_translation_update_required');
                                     $detailsId = 'language-pack-details-'.$pack['code'];
@@ -69,8 +72,18 @@
                                         ])
                                     </td>
                                     <td><span class="wb-status-pill {{ $current ? 'wb-status-active' : 'wb-status-pending' }}">{{ $status }}</span></td>
-                                    <td>{{ $pack['release_version'] ?? '—' }}</td>
+                                    <td>
+                                        {{ $pack['release_version'] ?? '—' }}
+                                        @if ($update)
+                                            <div class="wb-text-sm wb-text-muted">{{ __('webblocks-cms::admin.system_plugins_index.update_available', ['version' => $update['version']]) }}</div>
+                                        @endif
+                                    </td>
                                     <td>{{ $pack['source_version'] }}</td>
+                                    <td class="wb-table-actions">
+                                        <div class="wb-action-group">
+                                            @include('webblocks-cms::admin.partials.package-update-action', ['packageType' => 'language_pack', 'identifier' => $pack['code'], 'packageName' => $pack['name'], 'currentVersion' => $pack['release_version']])
+                                        </div>
+                                    </td>
                                 </tr>
                                 @push('overlays')
                                     @include('webblocks-cms::admin.partials.extension-details-modal', [

@@ -73,6 +73,35 @@ final class ThemeCatalog
     return ['themes' => array_values($themes), 'hasMore' => ($result['next_page'] ?? null) === $page + 1];
   }
 
+  public function installedReleases(array $handles): array
+  {
+    $paths = [];
+    foreach ($handles as $handle) {
+      if (! $this->token($handle, self::HANDLE_PATTERN, 63)) {
+        $this->invalid('catalog_unavailable');
+      }
+      $paths[$handle] = '/api/themes/'.$handle.'/latest';
+    }
+    $responses = $this->http->jsonBatch($paths, [
+      'cms' => WebBlocks::VERSION, 'ui' => ltrim(WebBlocks::UI_VERSION, 'v'),
+    ], 524288);
+    $releases = [];
+    foreach ($responses as $handle => $response) {
+      $release = $response['data'] ?? null;
+      if (! is_array($release) || ! $this->validRelease($release, $handle)
+        || ! is_string($release['cms'] ?? null) || strlen($release['cms']) > 100
+        || ! is_string($release['ui'] ?? null) || strlen($release['ui']) > 100
+        || (isset($release['notes']) && (! is_string($release['notes']) || mb_strlen($release['notes']) > 20000))) {
+        $this->invalid('catalog_unavailable');
+      }
+      if (ThemePackage::compatible((object) $release)) {
+        $releases[$handle] = $release;
+      }
+    }
+
+    return $releases;
+  }
+
   public function install(string $handle, string $version, ?ExtensionOperation $operation = null, ?string $expectedChecksum = null): void
   {
     if ($operation !== null) {

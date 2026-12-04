@@ -2,6 +2,7 @@
     $text = static fn (string $key, array $replace = []) => __('webblocks-cms::themes.'.$key, $replace);
     $indexUrl = route('admin.system.themes.index');
     $searchQuery = $search === '' ? [] : ['search' => $search];
+    $catalogRoute = 'admin.system.themes';
     $uploadError = $errors->has('package') && old('theme_operation') === 'upload';
 @endphp
 
@@ -31,9 +32,10 @@
                 <h2 id="installed-themes-title" class="wb-card-title">{{ $text('installed_themes') }}</h2>
                 <p class="wb-card-description">{{ __('webblocks-cms::admin_lists.themes') }}</p>
             </div>
-            @include('webblocks-cms::admin.partials.extension-upload-button', ['target' => 'theme-install'])
+            @include('webblocks-cms::admin.partials.extension-catalog-check', ['uploadAvailable' => true, 'uploadTarget' => 'theme-install'])
         </div>
         <div class="wb-card-body">
+            @include('webblocks-cms::admin.partials.extension-catalog-feedback')
             @if ($versions->isEmpty())
                 <div class="wb-empty">
                     <p class="wb-empty-title">{{ $search === '' ? $text('empty') : __('webblocks-cms::admin.extensions_ui.no_matches') }}</p>
@@ -54,6 +56,7 @@
                         <tbody>
                             @foreach ($versions as $version)
                                 @php
+                                    $update = ($catalogUpdateStatus['current'][$version->handle] ?? null) === $version->version ? ($catalogUpdateStatus['updates'][$version->handle] ?? null) : null;
                                     $uploaded = \Illuminate\Support\Carbon::parse($version->created_at);
                                     $detailsId = 'theme-details-'.$version->id;
                                     $deleteLabel = $text('delete_named', ['name' => $version->name, 'version' => $version->version]);
@@ -74,15 +77,21 @@
                                             <p class="wb-text-sm wb-text-muted wb-m-0">{{ $text('incompatible') }}</p>
                                         @endunless
                                     </td>
-                                    <td>{{ $version->version }}</td>
+                                    <td>
+                                        {{ $version->version }}
+                                        @if ($update)
+                                            <div class="wb-text-sm wb-text-muted">{{ __('webblocks-cms::admin.system_plugins_index.update_available', ['version' => $update['version']]) }}</div>
+                                        @endif
+                                    </td>
                                     <td>{{ implode(', ', $version->layouts) }}</td>
                                     <td><time datetime="{{ $uploaded->toIso8601String() }}"><bdi dir="ltr">{{ $uploaded->format('Y-m-d H:i') }}</bdi></time></td>
                                     <td class="wb-table-actions">
                                         <div class="wb-action-group">
+                                            @include('webblocks-cms::admin.partials.package-update-action', ['packageType' => 'theme', 'identifier' => $version->handle, 'packageName' => $version->name, 'currentVersion' => $version->version])
                                             @if ($version->uses)
                                                 <span class="wb-text-sm wb-text-muted">{{ $text('retained') }}</span>
                                             @else
-                                                <button type="button" class="wb-action-btn wb-action-btn-delete" data-wb-toggle="modal" data-wb-target="#delete-theme-{{ $version->id }}" data-wb-tooltip="{{ $deleteLabel }}" aria-label="{{ $deleteLabel }}" aria-haspopup="dialog">
+                                                <button type="button" class="wb-action-icon wb-action-btn-delete wb-cursor-pointer" data-wb-toggle="modal" data-wb-target="#delete-theme-{{ $version->id }}" data-wb-tooltip="{{ $deleteLabel }}" aria-label="{{ $deleteLabel }}" aria-haspopup="dialog">
                                                     <i class="wb-icon wb-icon-trash" aria-hidden="true"></i>
                                                 </button>
                                             @endif

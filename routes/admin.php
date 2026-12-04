@@ -29,6 +29,7 @@ use WebBlocks\Cms\Http\Controllers\Admin\MediaController;
 use WebBlocks\Cms\Http\Controllers\Admin\NavigationItemController;
 use WebBlocks\Cms\Http\Controllers\Admin\NoteController;
 use WebBlocks\Cms\Http\Controllers\Admin\PackageAdminStatusController;
+use WebBlocks\Cms\Http\Controllers\Admin\PackageCatalogUpdateController;
 use WebBlocks\Cms\Http\Controllers\Admin\PageAssetController;
 use WebBlocks\Cms\Http\Controllers\Admin\PageController;
 use WebBlocks\Cms\Http\Controllers\Admin\PageConverterController;
@@ -331,6 +332,12 @@ Route::middleware(['web', 'install.required', UseCmsAuthenticationRedirect::clas
   ->name('admin.')
   ->group(function () use ($themePackageRoutes, $siteThemeRoutes) {
     Route::prefix('system/themes')->name('system.themes.')->middleware('can:manage-public-themes')->group($themePackageRoutes);
+    foreach (['themes' => ['theme', 'manage-public-themes'], 'panel-languages' => ['language_pack', 'manage-panel-languages']] as $path => [$type, $ability]) {
+      Route::prefix('system/'.$path)->name('system.'.$path.'.')->middleware($type === 'language_pack' ? ['can:access-system', 'can:'.$ability] : ['can:'.$ability])->group(function () use ($type): void {
+        Route::post('/check-catalog-updates', [PackageCatalogUpdateController::class, 'check'])->defaults('packageType', $type)->middleware('throttle:20,1')->name('check-catalog-updates');
+        Route::post('/update-from-catalog', [PackageCatalogUpdateController::class, 'update'])->defaults('packageType', $type)->middleware('throttle:6,1')->name('update-from-catalog');
+      });
+    }
     Route::prefix('system/themes/catalog')->name('system.themes.catalog.')->middleware('can:manage-public-themes')->group(function (): void {
       Route::get('/', [ThemeCatalogController::class, 'index'])->name('index');
       Route::post('/', [ThemeCatalogController::class, 'store'])->name('store');

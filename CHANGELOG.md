@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.149.0
+
+- Check for compatible theme and language pack updates directly from their installed lists, with the latest version, a shared update icon and the last successful check time.
+- Use the same confirmation dialog as Plugins, including release notes and a fresh version, checksum and compatibility check before installation. Keep failed-check warnings visible and preserve the last successful results.
+- Install updated themes alongside retained versions without changing active site selections. Update source-compatible language packs while preserving the selected panel language.
+
 ## 1.148.11
 
 - Display validated theme cover images from the Extensions catalog in native theme cards, preserving fallback icons and installation behavior.

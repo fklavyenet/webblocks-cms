@@ -11,6 +11,7 @@ use WebBlocks\Cms\Http\Requests\Admin\LanguagePackUploadRequest;
 use WebBlocks\Cms\Http\Requests\Admin\PanelLanguageDefaultRequest;
 use WebBlocks\Cms\Queries\ExtensionListSearch;
 use WebBlocks\Cms\Support\Extensions\ExtensionOperation;
+use WebBlocks\Cms\Support\Extensions\PackageCatalogUpdates;
 use WebBlocks\Cms\Support\System\SystemSettings;
 use WebBlocks\Cms\Support\Translations\AdminLocaleResolver;
 use WebBlocks\Cms\Support\Translations\LanguagePackCatalog;
@@ -43,6 +44,7 @@ final class PanelLanguageController
         $search, $pack['name'], $pack['code'], $pack['source_version'], $pack['release_version'] ?? '',
       )),
       'search' => $search,
+      'catalogUpdateStatus' => app(PackageCatalogUpdates::class)->refreshIfDue('language_pack'),
       'extensionsAvailable' => app(LanguagePackCatalog::class)->enabled(),
       'manualInstallAvailable' => $this->packs->ready(),
     ]);

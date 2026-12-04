@@ -10,6 +10,7 @@ use WebBlocks\Cms\Http\Requests\Admin\ThemePackageRequest;
 use WebBlocks\Cms\Queries\ExtensionListSearch;
 use WebBlocks\Cms\Support\Admin\AdminPagination;
 use WebBlocks\Cms\Support\Extensions\ExtensionOperation;
+use WebBlocks\Cms\Support\Extensions\PackageCatalogUpdates;
 use WebBlocks\Cms\Support\Theme\PublicThemes;
 
 final class ThemePackageController
@@ -27,7 +28,9 @@ final class ThemePackageController
     }
     AdminPagination::redirectOutOfRange($versions, $request);
 
-    return view('webblocks-cms::admin.system.themes.index', compact('versions', 'search'));
+    $catalogUpdateStatus = app(PackageCatalogUpdates::class)->refreshIfDue('theme');
+
+    return view('webblocks-cms::admin.system.themes.index', compact('versions', 'search', 'catalogUpdateStatus'));
   }
 
   public function store(ThemePackageRequest $request): RedirectResponse|JsonResponse

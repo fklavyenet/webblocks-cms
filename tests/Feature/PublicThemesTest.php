@@ -77,7 +77,7 @@ final class PublicThemesTest extends TestCase
       ->assertSee('Current appearance')->assertSee('Candidate appearance')->assertSee('Activate on this site');
     $this->get($packages.'?search=1.0.0')->assertOk()->assertSee('data-wb-target="#theme-details-'.$version.'"', false)
       ->assertSee('aria-labelledby="theme-details-'.$version.'-title"', false)
-      ->assertSee('<td>1.0.0</td>', false)->assertSee('Installed at')->assertSee('Reset')
+      ->assertSee('1.0.0')->assertSee('Installed at')->assertSee('Reset')
       ->assertSee('wb-icon-trash')->assertSee('aria-label="Delete Editorial 1.0.0"', false)->assertDontSee('<details class="wb-collapse-panel"', false);
     $this->get($packages.'?search=unmatched')->assertOk()->assertSee('No installed items match your search.')
       ->assertDontSee('Editorial · 1.0.0');

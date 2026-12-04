@@ -3320,6 +3320,32 @@ reported as a conflict and cannot be replaced in place. A newer catalog version
 can be installed separately. Layouts advertised by the catalog are checked
 against the downloaded manifest. Unused versions are deleted through the row
 action and confirmation dialog. Versions referenced by site history are retained.
+Installed theme and language-pack lists also provide the Plugins-style update
+check and confirmation flow. Checks run when due (hourly) or explicitly from
+Check for updates, with the last successful check time, a refresh lock and a
+five-minute retry backoff. Failed checks retain known results with a warning;
+they do not claim that installed packages are current. Theme metadata lookups
+use unique installed handles with at most five concurrent requests. Cached
+metadata is derived, expires, and is scoped to the catalog origin, CMS/UI runtime
+and, for language packs, the translation-source fingerprint.
+
+A compatible newer release appears beside the installed version, with the
+shared download/update icon in Actions. Only the highest installed theme
+version offers the action; older retained rows do not repeatedly offer a version
+already installed. Plugins, themes and language packs share the native
+confirmation modal and release-note presentation. Package confirmation pins the
+selected version and checksum; submission rechecks uncached catalog metadata
+and uses the native verified installer. An unavailable, changed, incompatible,
+already installed or older selection cannot become an unapproved install.
+Theme installation preserves site selections and history; activation remains a
+separate site preview/confirmation operation. Language updates require matching
+source compatibility and preserve the selected panel language. A newer language
+release can advance its recorded version even when the archive bytes are
+unchanged. Existing package management policies protect both checking and
+updating; language list actions also retain the parent system-access gate.
+These web list actions do not replace or broaden the installation-token API
+contracts below.
+
 API package management requires the explicit `themes.manage` capability on an
 installation-wide system token owned by an active Super admin. Packages contain
 a format-1 `webblocks-theme.json` manifest, root `theme.css` and optional

@@ -783,6 +783,16 @@
     "backup_log.site_files_added": ["09d1d8b5e43827d6a78919c676454f809662a6a5ace76607f22fb9f6b13cb177", "Добавлен публичный файл (файлы) сайта :count с публичного/сайта."]
   },
   "webblocks-cms::admin": {
+    "extensions_ui.catalog_check_checked": ["02666866902c59f33d89d1689d4a89806f3792c15f354ec41c6862301a2f98ee", "Проверка обновлений пакетов завершена."],
+    "extensions_ui.catalog_check_in_progress": ["05bd3774fed6230241001104cafaa40b1771e06dfcde3ad9674d5bef72c4f9f1", "Проверка обновлений пакетов уже выполняется."],
+    "extensions_ui.catalog_check_no_packages": ["cd2f4d641cb2f81b698ff3c3757f382a840481407d24e4ae8c349424c07422f0", "Нет установленных пакетов для проверки."],
+    "extensions_ui.catalog_check_unavailable": ["1e6a493656e88250641823d4c6d2b4750512a1c659a90b981fd189b919afd745", "Не удалось проверить каталог. Показаны обновления, найденные при последней успешной проверке."],
+    "extensions_ui.catalog_selection_changed": ["a8f56ade21248336c39c98ed3b7ae126611d1832532089fdda1274aca6aeef13", "Выбранное обновление больше недоступно или изменилось. Проверьте обновления и повторно просмотрите выбор."],
+    "extensions_ui.catalog_theme_update_body": ["9845b131f290d0dd21c53e726df3d370600aa78fb7cdf0b920d55c364805a46f", "Установленная версия: :current. Установить :label :version, сохранив существующие версии?"],
+    "extensions_ui.catalog_language_pack_update_body": ["5a2a48884da67c13f2eaf955a53157b68932cd49e64d25ef5cc2bb7cebb94690", "Обновить :label с версии :current до :version?"],
+    "extensions_ui.catalog_theme_update_help": ["a809dc7d3348c774b5c98bd5501f87a886d2a034f1aa47b05cdad6529154a6d4", "Просмотрите и активируйте новую версию темы отдельно для каждого сайта. Существующие версии и выбранные для сайтов темы сохраняются."],
+    "extensions_ui.catalog_language_pack_update_help": ["f90d9d08dda5aeb2caa47dcf8d794d57837ea4d5979f4f9d3560db3f0260bc2d", "Пакет должен соответствовать исходным строкам перевода этой CMS. Выбранный язык панели сохраняется."],
+    "extensions_ui.catalog_updated": ["cef4267417ef55612b238da5aa2cacbac9cbf7ec2d1936e5908cfe96124f5e1b", "Обновление пакета установлено."],
     "record_tables.full_value": ["fa1c9a54534b44c1377465be810df06e2664f94175f1bdf7a1d6823e368d499e", "Показать полное значение"],
     "record_tables.type": ["baaddf70fb5d432b8bd948ef91d6f910124a6d138edae4d5f000c4610ddc8eae", "Тип"],
     "record_tables.context": ["a6e600a10fede40f648be37a700467776215ed2da3c271e9d02fa2987190a0a0", "Контекст"],

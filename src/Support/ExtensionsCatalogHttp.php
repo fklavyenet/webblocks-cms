@@ -3,6 +3,8 @@
 namespace WebBlocks\Cms\Support;
 
 use Illuminate\Http\Client\PendingRequest;
+use Illuminate\Http\Client\Pool;
+use Illuminate\Http\Client\Response;
 use Illuminate\Support\Facades\Http;
 use RuntimeException;
 
@@ -28,6 +30,35 @@ final class ExtensionsCatalogHttp
     }
 
     return $result;
+  }
+
+  /** Metadata only; a missing catalog identity is not an update-check failure. */
+  public function jsonBatch(array $paths, array $query, int $limit): array
+  {
+    $responses = Http::pool(function (Pool $pool) use ($paths, $query, $limit): void {
+      foreach ($paths as $key => $path) {
+        $this->request($pool->as($key))->acceptJson()->withOptions([
+          'progress' => static function ($total, $downloaded) use ($limit): void {
+            if ($total > $limit || $downloaded > $limit) {
+              throw new RuntimeException('Extensions catalog response exceeded its size limit.');
+            }
+          },
+        ])->get($this->url($path), $query);
+      }
+    }, concurrency: 5);
+    $results = [];
+    foreach ($responses as $key => $response) {
+      if ($response instanceof Response && $response->notFound()) {
+        continue;
+      }
+      if (! $response instanceof Response || ! $response->successful() || strlen($response->body()) > $limit
+        || ! is_array($json = $response->json())) {
+        throw new RuntimeException('Extensions catalog did not return valid metadata.');
+      }
+      $results[$key] = $json;
+    }
+
+    return $results;
   }
 
   public function download(string $path, mixed $file, int $size, string $checksum): void
@@ -59,9 +90,9 @@ final class ExtensionsCatalogHttp
     }
   }
 
-  private function request(): PendingRequest
+  private function request(?PendingRequest $request = null): PendingRequest
   {
-    return Http::connectTimeout(3)->timeout(15)->withoutRedirecting()->withHeaders(['Accept-Encoding' => 'identity']);
+    return ($request ?? Http::withOptions([]))->connectTimeout(3)->timeout(15)->withoutRedirecting()->withHeaders(['Accept-Encoding' => 'identity']);
   }
 
   private function url(string $path): string
