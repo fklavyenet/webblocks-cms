@@ -38,6 +38,8 @@
                 @endphp
                 @component('webblocks-cms::admin.partials.extension-catalog-card', [
                     'name' => $theme['name'],
+                    'artworkUrl' => $theme['artwork']['card_url'] ?? null,
+                    'artworkAlt' => $theme['artwork']['alt'] ?? $theme['name'],
                     'coverIcon' => 'palette',
                 ])
                     @if (! empty($theme['description']))

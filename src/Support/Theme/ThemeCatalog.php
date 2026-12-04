@@ -52,6 +52,7 @@ final class ThemeCatalog
       if ($release !== null && (! is_array($release) || ! $this->validRelease($release, $theme['handle']))) {
         $this->invalid('catalog_unavailable');
       }
+      $theme['artwork'] = $this->artwork($theme);
       $themes[$theme['handle']] = ['release' => $release] + $theme;
     }
 
@@ -139,6 +140,24 @@ final class ThemeCatalog
     } catch (ConnectionException|RuntimeException) {
       $this->invalid('catalog_unavailable');
     }
+  }
+
+  private function artwork(array $theme): ?array
+  {
+    $artwork = $theme['artwork'] ?? null;
+    $url = is_array($artwork) ? ($artwork['card_url'] ?? null) : null;
+    if (! is_string($url) || strlen($url) > 2048 || preg_match('/[\x00-\x20\x7f]/', $url)
+      || filter_var($url, FILTER_VALIDATE_URL) === false) {
+      return null;
+    }
+    $parts = parse_url($url);
+    if (($parts['scheme'] ?? null) !== 'https' || empty($parts['host']) || isset($parts['user']) || isset($parts['pass'])) {
+      return null;
+    }
+    $alt = $artwork['alt'] ?? null;
+
+    return ['card_url' => $url, 'alt' => is_string($alt) && trim($alt) !== '' && mb_strlen($alt) <= 500
+      && ! preg_match('/[\x00-\x1f\x7f<>]/u', $alt) ? $alt : $theme['name']];
   }
 
   private function validRelease(array $release, string $handle): bool

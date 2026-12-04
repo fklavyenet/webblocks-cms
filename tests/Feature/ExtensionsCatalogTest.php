@@ -176,6 +176,55 @@ final class ExtensionsCatalogTest extends TestCase
     Http::assertSentCount(6);
   }
 
+  public function test_theme_cards_use_validated_cover_artwork_without_changing_install_actions(): void
+  {
+    $catalog = 'https://catalog.example.test';
+    $cover = $catalog.'/storage/catalog-media/themes/prism/cover.webp';
+    config(['webblocks-plugins.catalog.extensions_base_url' => $catalog]);
+    Http::preventStrayRequests();
+    Http::fake([$catalog.'/api/themes?*' => Http::response(['data' => [[
+      'handle' => 'prism', 'name' => 'Prism', 'description' => 'A geometric theme.',
+      'artwork' => ['card_url' => $cover, 'alt' => 'Prism homepage'],
+      'release' => ['handle' => 'prism', 'version' => '1.0.0', 'sha256' => str_repeat('a', 64), 'size' => 100, 'layouts' => ['default']],
+    ]]])]);
+    $this->withoutMiddleware();
+    view()->share('errors', new ViewErrorBag);
+    $this->get(route('admin.system.themes.catalog.index'))->assertOk()
+      ->assertSee('src="'.$cover.'"', false)->assertSee('alt="Prism homepage"', false)
+      ->assertSee('referrerpolicy="no-referrer"', false)
+      ->assertSee('name="handle" value="prism"', false)
+      ->assertDontSee('wb-icon-palette', false);
+  }
+
+  public function test_invalid_or_missing_theme_artwork_keeps_catalog_browsing_available(): void
+  {
+    $catalog = 'https://catalog.example.test';
+    config(['webblocks-plugins.catalog.extensions_base_url' => $catalog]);
+    foreach ([null, ['card_url' => 'javascript:alert(1)'], ['card_url' => 'data:image/png;base64,abc'],
+      ['card_url' => 'http://example.test/cover.webp'], ['card_url' => 'https://user:secret@example.test/cover.webp'],
+      ['card_url' => "https://example.test/a\n.webp"], ['card_url' => ['bad']]] as $artwork) {
+      Http::fake([$catalog.'/api/themes?*' => Http::response(['data' => [[
+        'handle' => 'prism', 'name' => 'Prism', 'release' => null, 'artwork' => $artwork,
+      ]]])]);
+      $theme = app(ThemeCatalog::class)->browse(1)['themes'][0];
+      $this->assertNull($theme['artwork']);
+      $this->assertSame('incompatible', $theme['state']);
+    }
+  }
+
+  public function test_theme_artwork_uses_the_theme_name_when_alt_text_is_missing_or_invalid(): void
+  {
+    $catalog = 'https://catalog.example.test';
+    config(['webblocks-plugins.catalog.extensions_base_url' => $catalog]);
+    foreach ([null, '', [], str_repeat('a', 501), '<b>Prism</b>', "Prism\npreview"] as $alt) {
+      Http::fake([$catalog.'/api/themes?*' => Http::response(['data' => [[
+        'handle' => 'prism', 'name' => 'Prism', 'release' => null,
+        'artwork' => ['card_url' => $catalog.'/cover.webp', 'alt' => $alt],
+      ]]])]);
+      $this->assertSame('Prism', app(ThemeCatalog::class)->browse(1)['themes'][0]['artwork']['alt']);
+    }
+  }
+
   public static function catalogAddresses(): array
   {
     $default = 'https://extensions.webblocksui.com';

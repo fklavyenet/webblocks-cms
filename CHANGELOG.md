@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.148.11 - 2026-12-04
+
+- Display validated theme cover images from the Extensions catalog in native theme cards, preserving fallback icons and installation behavior.
+
 ## 1.148.10
 
 - End update maintenance safely after a failed pre-update backup when a fresh process verifies the unchanged installation checkpoint. Keep the failed step and its logs instead of leaving a stopped update indefinitely in maintenance.
