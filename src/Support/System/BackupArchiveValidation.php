@@ -67,9 +67,23 @@ class BackupArchiveValidation
     $digest = null;
     try {
       if (! $alreadyInspected) {
-        app(BackupRestoreArchiveInspector::class)->inspect($path);
+        $inspectionStartedAt = $output !== null ? hrtime(true) : null;
+        try {
+          app(BackupRestoreArchiveInspector::class)->inspect($path);
+        } finally {
+          if ($inspectionStartedAt !== null) {
+            BackupTiming::record($output, 'archive_contents_validation_timing', $inspectionStartedAt);
+          }
+        }
       }
-      $digest = hash_file('sha256', $path);
+      $hashStartedAt = $output !== null ? hrtime(true) : null;
+      try {
+        $digest = hash_file('sha256', $path);
+      } finally {
+        if ($hashStartedAt !== null) {
+          BackupTiming::record($output, 'archive_sha256_timing', $hashStartedAt);
+        }
+      }
       if ($digest === false || $signature !== $this->signature($path)) {
         throw new RuntimeException(__('webblocks-cms::admin-feedback.backup_archive.archive_changed'));
       }

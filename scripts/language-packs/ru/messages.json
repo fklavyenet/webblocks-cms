@@ -777,6 +777,8 @@
     "backup_log.sql_validation_timing": ["e28f7eb70c5f7e0b2357ffc2f8554343f2c37b7f51d659aa10a4ce18c91a411d", "Проверка Raw SQL: :elapsed ms"],
     "backup_log.scan_timing": ["de2d6a99ba9bbaa619e9b986330aae199e9172bc851c7e172af349ca70c28aa7", "Сканирование файлов и регистрация входа в ZIP: :elapsed ms"],
     "backup_log.zip_timing": ["6490056b923a94fd80bf0cbdf84c522bd45d2707d3daa732aac9d5e17de9a3ec", "ZIP написание: :elapsed ms"],
+    "backup_log.archive_contents_validation_timing": ["1b2441c81c45c7d93bde3cb76883fcb810deec19039842b8b6c7457602d1ebc6", "Проверка содержимого архива и данных SQL: :elapsed мс"],
+    "backup_log.archive_sha256_timing": ["c901ba60ba5a9ed6588b9e6957e4c369d1d074ecc5d3a6d57fb31811b0121da1", "Вычисление SHA-256 архива: :elapsed мс"],
     "backup_log.final_validation_timing": ["92df040eb1015335e02ace9f66b8d9507ab1804650099f780ba086a80c14c312", "Окончательная проверка архива: :elapsed ms"],
     "backup_log.archive_created": ["5328c5812f0aaac78271371d5b427d30c811413bdd2966a66f4a2afea6a1be94", "Архив создан как :file."],
     "backup_log.uploads_added": ["1246c7aa647504fa9d70b14dfa323c6887fb7fc722c0ccea06a410e2fe864ee9", "Добавлен файл (файлы) :count для загрузки из хранилища/приложения/публики."],

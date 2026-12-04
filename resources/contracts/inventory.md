@@ -2711,8 +2711,14 @@ paths and restore contract.
 The operational log on Backup Details records elapsed milliseconds for MySQL or
 MariaDB dump execution, raw SQL validation, file scanning and ZIP entry
 registration, ZIP writing, and final archive validation when that check runs.
-SQLite records its SQL export time. The log includes measured stages reached
-during a failed backup. A new backup stays running until the ZIP has passed
+From CMS 1.149.5, final validation also logs separate durations for archive
+contents and SQL validation (including manifest and entry checks) and the whole
+ZIP SHA-256 calculation. The final validation total remains inclusive of these
+substages and provenance recording; do not add it to the substage durations. A
+previously inspected archive does not repeat or log that inspection. Unreached
+stages are not logged, and failure timings remain available. No additional SQL
+read or hash pass is introduced. SQLite records its SQL export time. The log
+includes measured stages reached during a failed backup. A new backup stays running until the ZIP has passed
 final validation. Its saved duration includes validation. Restoring such an
 archive completes its matching source record in the restored database after
 inspection. Existing archives retain their original logs and remain restorable.

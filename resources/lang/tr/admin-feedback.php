@@ -636,6 +636,8 @@ return [
     'sql_validation_timing' => 'Ham SQL doğrulaması: :elapsed ms',
     'scan_timing' => 'Dosya taraması ve ZIP girdilerinin kaydı: :elapsed ms',
     'zip_timing' => 'ZIP dosyasına yazma: :elapsed ms',
+    'archive_contents_validation_timing' => 'Arşiv içeriği ve SQL doğrulaması: :elapsed ms',
+    'archive_sha256_timing' => 'Arşiv SHA-256 hesabı: :elapsed ms',
     'final_validation_timing' => 'Son arşiv doğrulaması: :elapsed ms',
     'archive_created' => 'Arşiv oluşturuldu (:file).',
     'uploads_added' => 'storage/app/public dizininden eklenen yükleme dosyası: :count.',

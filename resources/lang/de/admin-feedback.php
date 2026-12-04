@@ -636,6 +636,8 @@ return [
     'sql_validation_timing' => 'Prüfung des SQL-Exports: :elapsed ms',
     'scan_timing' => 'Dateisuche und Erfassung der ZIP-Einträge: :elapsed ms',
     'zip_timing' => 'ZIP-Schreibvorgang: :elapsed ms',
+    'archive_contents_validation_timing' => 'Prüfung des Archivinhalts und der SQL-Daten: :elapsed ms',
+    'archive_sha256_timing' => 'SHA-256-Berechnung des Archivs: :elapsed ms',
     'final_validation_timing' => 'Abschließende Archivprüfung: :elapsed ms',
     'archive_created' => 'Archiv erstellt (:file).',
     'uploads_added' => 'Upload-Dateien aus storage/app/public hinzugefügt (:count).',

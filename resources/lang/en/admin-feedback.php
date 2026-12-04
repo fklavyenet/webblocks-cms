@@ -636,6 +636,8 @@ return [
     'sql_validation_timing' => 'Raw SQL validation: :elapsed ms',
     'scan_timing' => 'File scan and ZIP entry registration: :elapsed ms',
     'zip_timing' => 'ZIP writing: :elapsed ms',
+    'archive_contents_validation_timing' => 'Archive contents and SQL validation: :elapsed ms',
+    'archive_sha256_timing' => 'Archive SHA-256: :elapsed ms',
     'final_validation_timing' => 'Final archive validation: :elapsed ms',
     'archive_created' => 'Archive created as :file.',
     'uploads_added' => 'Added :count upload file(s) from storage/app/public.',

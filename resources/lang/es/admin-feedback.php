@@ -636,6 +636,8 @@ return [
     'sql_validation_timing' => 'Validación de SQL sin procesar: :elapsed ms',
     'scan_timing' => 'Exploración de archivos y registro de entradas ZIP: :elapsed ms',
     'zip_timing' => 'Escritura del ZIP: :elapsed ms',
+    'archive_contents_validation_timing' => 'Validación del contenido del archivo y de los datos SQL: :elapsed ms',
+    'archive_sha256_timing' => 'Cálculo SHA-256 del archivo: :elapsed ms',
     'final_validation_timing' => 'Validación final del archivo: :elapsed ms',
     'archive_created' => 'Se creó el archivo :file.',
     'uploads_added' => 'Archivos subidos añadidos desde storage/app/public: :count.',

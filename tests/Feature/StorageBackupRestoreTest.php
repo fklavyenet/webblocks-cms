@@ -113,7 +113,7 @@ class StorageBackupRestoreTest extends TestCase
     $databaseStages = DB::connection()->getDriverName() === 'sqlite'
       ? ['SQLite SQL export']
       : ['MySQL dump', 'Raw SQL validation'];
-    foreach ([...$databaseStages, 'File scan and ZIP entry registration', 'ZIP writing', 'Final archive validation'] as $stage) {
+    foreach ([...$databaseStages, 'File scan and ZIP entry registration', 'ZIP writing', 'Archive contents and SQL validation', 'Archive SHA-256', 'Final archive validation'] as $stage) {
       $this->assertMatchesRegularExpression('/^'.preg_quote($stage, '/').': [0-9]+ ms$/m', $backup->output);
     }
     $source = Storage::disk('backups')->path($backup->archive_path);
@@ -197,9 +197,59 @@ class StorageBackupRestoreTest extends TestCase
     $backup = SystemBackup::query()->sole();
     $this->assertSame(SystemBackup::STATUS_FAILED, $backup->status);
     $this->assertMatchesRegularExpression('/^ZIP writing: [0-9]+ ms$/m', $backup->output);
+    $this->assertMatchesRegularExpression('/^Archive contents and SQL validation: [0-9]+ ms$/m', $backup->output);
+    $this->assertStringNotContainsString('Archive SHA-256:', $backup->output);
     $this->assertMatchesRegularExpression('/^Final archive validation: [0-9]+ ms$/m', $backup->output);
     $this->assertStringContainsString('Backup failed: Synthetic validation failure.', $backup->output);
     Storage::disk('backups')->assertMissing($backup->archive_path);
+  }
+
+  #[Test]
+  public function preinspected_archives_record_only_hash_and_total_validation_timings(): void
+  {
+    $backup = app(SystemBackupManager::class)->createManualBackup();
+    $path = Storage::disk('backups')->path($backup->archive_path);
+    $this->mock(BackupRestoreArchiveInspector::class)->shouldNotReceive('inspect');
+    $output = [];
+
+    app(BackupArchiveValidation::class)->validate($backup, alreadyInspected: true, output: $output);
+
+    $this->assertCount(2, $output);
+    $this->assertMatchesRegularExpression('/^Archive SHA-256: [0-9]+ ms$/', $output[0]);
+    $this->assertMatchesRegularExpression('/^Final archive validation: [0-9]+ ms$/', $output[1]);
+    $record = app(BackupArchiveValidation::class)->records([$backup->id])->get($backup->id);
+    $this->assertSame('valid', $record->status);
+    $this->assertSame(hash_file('sha256', $path), $record->sha256);
+  }
+
+  #[Test]
+  public function changed_archives_retain_substage_timings_and_invalid_provenance(): void
+  {
+    $backup = app(SystemBackupManager::class)->createManualBackup();
+    $inspector = app(BackupRestoreArchiveInspector::class);
+    $this->mock(BackupRestoreArchiveInspector::class)->shouldReceive('inspect')->once()
+      ->andReturnUsing(function (string $path) use ($inspector) {
+        $inspection = $inspector->inspect($path);
+        file_put_contents($path, 'Synthetic concurrent change.', FILE_APPEND);
+
+        return $inspection;
+      });
+    $output = [];
+
+    try {
+      app(BackupArchiveValidation::class)->validate($backup, output: $output);
+      $this->fail('Concurrent archive changes must still fail validation.');
+    } catch (\RuntimeException $exception) {
+      $this->assertSame(__('webblocks-cms::admin-feedback.backup_archive.archive_changed'), $exception->getMessage());
+    }
+
+    $this->assertCount(3, $output);
+    foreach (['Archive contents and SQL validation', 'Archive SHA-256', 'Final archive validation'] as $index => $stage) {
+      $this->assertMatchesRegularExpression('/^'.preg_quote($stage, '/').': [0-9]+ ms$/', $output[$index]);
+    }
+    $record = app(BackupArchiveValidation::class)->records([$backup->id])->get($backup->id);
+    $this->assertSame('invalid', $record->status);
+    $this->assertNull($record->sha256);
   }
 
   #[Test]

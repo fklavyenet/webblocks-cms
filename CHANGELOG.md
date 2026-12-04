@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.149.5
+
+- Record separate elapsed times for archive contents and SQL validation and for the complete ZIP SHA-256 calculation in backup logs. Retain the final validation total and timings from failed stages, without repeating an inspection that already ran.
+- Preserve archive change detection, validation provenance, backup completion checks and existing restore compatibility.
+
 ## 1.149.4
 
 - Enable the configured captions for the current page language by default in hosted Video blocks, using native player controls and browser track selection. Viewers can turn captions off; videos still wait for playback to be started.
