@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.148.11 - 2026-12-04
+## 1.148.11
 
 - Display validated theme cover images from the Extensions catalog in native theme cards, preserving fallback icons and installation behavior.
 
