@@ -137,7 +137,8 @@ class PersonalListingViewsTest extends TestCase
     $this->assertSame('ID', trim($xpath->evaluate('string('.$table.'/thead/tr/th[2])')));
     $this->assertSame('Title', trim($xpath->evaluate('string('.$table.'/thead/tr/th[3])')));
     $this->assertSame((string) $page->id, trim($xpath->evaluate('string('.$row.'/td[2])')));
-    $this->assertSame(route('admin.pages.preview', $page), $xpath->evaluate('string('.$row.'/td[last()]//a[@target="_blank"]/@href)'));
+    $this->assertSame(route('admin.pages.preview', $page), $xpath->evaluate('string('.$row.'/td[2]//a[@target="_blank"]/@href)'));
+    $this->assertSame(0, $xpath->query($row.'/td[last()]//a[contains(@class, "wb-action-btn-view")]')->length);
     $this->assertSame('Title', trim($xpath->evaluate('string('.$table.'/thead//th[@data-wb-sort="title"]/a)')));
     $this->assertSame('Blocks', trim($xpath->evaluate('string('.$table.'/thead//th[@data-wb-sort="blocks_count"]/a)')));
     $this->assertSame(1, $xpath->query($table.'/thead//th[@data-wb-sort="id"]')->length);
@@ -166,6 +167,68 @@ class PersonalListingViewsTest extends TestCase
       $this->index(['site' => $this->site->id, 'sort' => $sort, 'direction' => $direction])->assertOk()
         ->assertViewHas('pages', fn ($pages) => $pages->modelKeys() === $ids);
     }
+  }
+
+  #[Test]
+  public function personal_view_management_lives_in_a_closed_native_modal_on_both_lists(): void
+  {
+    foreach (['pages', 'media'] as $listing) {
+      $response = $this->index([], $listing)->assertOk();
+      $dom = new \DOMDocument;
+      @$dom->loadHTML($response->getContent(), LIBXML_NONET);
+      $xpath = new \DOMXPath($dom);
+      $modal = '//dialog[@id="personal-views-modal"]';
+      $this->assertSame(1, $xpath->query('//*[@id="wb-overlay-root"]'.$modal)->length);
+      $this->assertSame(1, $xpath->query($modal.'[@data-wb-listing-views and not(@open) and not(@data-wb-admin-autoload-overlay)]')->length);
+      $this->assertSame(1, $xpath->query('//div[contains(@class, "wb-card-header")]//button[@data-wb-target="#personal-views-modal" and @aria-haspopup="dialog"]')->length);
+      $this->assertSame(0, $xpath->query('//*[@data-wb-listing-views and not(self::dialog)]')->length);
+      $this->assertSame(1, $xpath->query($modal.'//input[@id="listing_view_new_name"]')->length);
+      $this->assertSame(4, $xpath->query($modal.'//select[starts-with(@id, "listing_column_")]')->length);
+    }
+  }
+
+  #[Test]
+  public function saving_and_validation_reopen_the_modal_without_losing_the_submitted_name(): void
+  {
+    $url = route('admin.pages.index', ['site' => $this->site->id]);
+    $payload = [...$this->payload(), '_listing_view_modal' => 'pages', '_listing_view_form' => 'create'];
+    $saved = $this->from($url)->post(route('admin.listing-views.store', ['listing' => 'pages']), $payload)->assertRedirect();
+    $this->get($saved->headers->get('Location'))->assertOk()
+      ->assertSee('data-wb-admin-autoload-overlay', false)->assertSee('View saved.');
+    $this->from($url)->post(route('admin.listing-views.store', ['listing' => 'pages']), $payload)
+      ->assertRedirect($url)->assertSessionHasErrors('name');
+    $response = $this->get($url)->assertOk();
+    $dom = new \DOMDocument;
+    @$dom->loadHTML($response->getContent(), LIBXML_NONET);
+    $xpath = new \DOMXPath($dom);
+    $this->assertSame(1, $xpath->query('//dialog[@id="personal-views-modal" and @data-wb-admin-autoload-overlay]')->length);
+    $this->assertSame('My view', $xpath->evaluate('string(//input[@id="listing_view_new_name"]/@value)'));
+    $this->assertSame(1, $xpath->query('//dialog[@id="personal-views-modal"]//*[@role="alert"]')->length);
+    $this->assertDatabaseCount('wbcms_listing_views', 1);
+  }
+
+  #[Test]
+  public function public_and_preview_links_precede_ids_and_respect_the_view_visibility_choice(): void
+  {
+    $draft = Page::create(['site_id' => $this->site->id, 'title' => 'Draft', 'slug' => 'draft', 'status' => 'draft']);
+    $published = Page::create(['site_id' => $this->site->id, 'title' => 'Published', 'slug' => 'published', 'status' => 'published']);
+    $response = $this->index(['site' => $this->site->id, 'columns' => 'view', 'sort' => 'id', 'direction' => 'asc'])->assertOk();
+    $dom = new \DOMDocument;
+    @$dom->loadHTML($response->getContent(), LIBXML_NONET);
+    $xpath = new \DOMXPath($dom);
+    $table = '//table[contains(@class, "wb-admin-pages-table")]';
+    foreach ([[1, $draft, 'eye', route('admin.pages.preview', $draft)], [2, $published, 'globe', $published->publicUrl()]] as [$index, $page, $icon, $url]) {
+      $cell = $table.'/tbody/tr['.$index.']/td[2]';
+      $this->assertSame($url, $xpath->evaluate('string('.$cell.'//a/@href)'));
+      $this->assertSame(1, $xpath->query($cell.'//a[@target="_blank" and @rel="noopener noreferrer"]//i[contains(@class, "wb-icon-'.$icon.'")]')->length);
+      $this->assertSame(1, $xpath->query($cell.'//a/following-sibling::bdi')->length);
+      $this->assertSame((string) $page->id, $xpath->evaluate('string('.$cell.'//bdi)'));
+    }
+    $this->assertSame(0, $xpath->query($table.'/tbody/tr/td[last()]//a[contains(@class, "wb-action-btn-view")]')->length);
+    $response = $this->index(['site' => $this->site->id, 'columns' => 'none'])->assertOk();
+    @$dom->loadHTML($response->getContent(), LIBXML_NONET);
+    $xpath = new \DOMXPath($dom);
+    $this->assertSame(0, $xpath->query($table.'//a[contains(@class, "wb-action-btn-view")]')->length);
   }
 
   #[Test]

@@ -42,7 +42,6 @@
     ])
 
     @include('webblocks-cms::admin.partials.flash')
-    @include('webblocks-cms::admin.partials.listing-views')
 
     <div class="wb-card wb-card-muted">
         <div class="wb-card-body">
@@ -143,6 +142,7 @@
                 <a href="{{ route('admin.media.index', array_merge($baseQuery, ['modal' => 'upload-asset'])) }}" class="wb-btn wb-btn-primary">{{ $adminText('upload_media') }}</a>
                 <a href="{{ route('admin.media.index', array_merge($baseQuery, ['modal' => 'fetch-media'])) }}" class="wb-btn wb-btn-secondary">{{ $adminText('fetch_url') }}</a>
                 <a href="{{ route('admin.media.index', array_merge($baseQuery, ['modal' => 'new-folder'])) }}" class="wb-btn wb-btn-secondary">{{ $adminText('new_folder') }}</a>
+                @include('webblocks-cms::admin.partials.listing-views')
             </div>
         </div>
 

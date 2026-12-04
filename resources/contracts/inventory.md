@@ -2408,8 +2408,10 @@ updating explicitly replaces it from the currently applied configuration.
 Page optional columns are View (public/preview link), Blocks, status and last
 edited. Bulk selection occupies the first column, followed by separate fixed ID and
 Title columns. Title links to the same editor and return URL as the edit icon;
-Page details remains available through its row action. View is shown in the
-final action group. Older saved views with an optional ID column remain usable;
+Page details remains available through its row action. The optional public/preview
+View link appears immediately before the numeric ID inside the ID cell, with its
+existing new-tab target, accessible label and visibility preference. ID digits
+remain isolated in LTR without reversing the surrounding RTL action order. Older saved views with an optional ID column remain usable;
 the fixed ID column is always displayed once.
 Media optional columns are preview, folder/kind, usage and updated time.
 Optional columns may be hidden or selected once. The other optional columns
@@ -2422,8 +2424,14 @@ Filters and Standard view clear the view selection and custom columns; Pages
 retain their existing site-context rules. Pagination, list/grid/folder links,
 details and safe return URLs preserve the current view and column context.
 
-Personal view management uses the native WebBlocks UI accordion, compact name
-and action rows, and responsive column controls. ID and Title have independent
+Pages and Media expose Personal views through a compact button in the list card
+header. The shared native WebBlocks UI modal owns saved view selection, Standard
+view, private view creation/rename/update/delete and responsive column controls;
+there is no persistent Personal views card above the filters. The modal is closed
+by default and reopens for blocked views, saved feedback and form validation
+errors. Validation keeps the submitted name in the originating form. Delete uses
+the shared native confirmation dialog. Pending filter/column edits still disable
+saving unapplied configurations. ID and Title have independent
 server-side heading sorting. Blocks, status and last edited also support heading
 sorting. Created time and slug are available in Sort by. A personal view can retain any
 of these sort choices. Selection, View and actions are not sortable.
@@ -3235,7 +3243,7 @@ Admin resource lists place optional selection before record identity, status,
 context, measurements, explicit dates and final Actions. Visual column order does
 not change query ordering, filters, pagination, permissions or block order. Saved
 Pages and Media views retain column visibility and filters; selected columns use
-the canonical display order. Pages public View remains an optional final action.
+the canonical display order. Pages public View remains optional and precedes the numeric ID within its cell.
 List explanations use `wb-card-description` below the owning card title, including
 empty results. Header text actions use the native default wrapping `wb-cluster`;
 row icons keep their compact `wb-action-group`.

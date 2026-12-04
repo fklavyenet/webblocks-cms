@@ -41,12 +41,6 @@
     ])
 
     @include('webblocks-cms::admin.partials.flash')
-    @include('webblocks-cms::admin.partials.listing-views', ['listingColumnLabels' => [
-        'view' => $adminText('pages.columns.view'),
-        'blocks' => $adminText('pages.columns.blocks'),
-        'status' => $adminText('common.status'),
-        'updated' => $adminText('pages.last_edited'),
-    ]])
 
     <div class="wb-card wb-card-muted wb-admin-pages-index-filters">
         <div class="wb-card-body">
@@ -121,13 +115,19 @@
                 <div class="wb-cluster wb-cluster-2"><h2 class="wb-card-title">{{ $adminText('pages.list_heading', ['site' => $siteContext]) }}</h2><span class="wb-status-pill wb-status-info" data-admin-list-count>{{ $filteredCount }}</span></div>
                 <p class="wb-card-description">{{ __('webblocks-cms::admin_lists.pages') }}</p>
             </div>
-            @if ($canCreatePage)
-                <div class="wb-cluster">
-                <a href="{{ $newPageUrl }}" class="wb-btn wb-btn-primary">{{ $adminText('pages.new_page') }}</a>
-                <a href="{{ $pageConverterUrl }}" class="wb-btn wb-btn-secondary">{{ $adminText('pages.page_converter') }}</a>
-                <a href="{{ $importPageUrl }}" class="wb-btn wb-btn-secondary" aria-haspopup="dialog">{{ $adminText('pages.import_page') }}</a>
+            <div class="wb-cluster">
+                @if ($canCreatePage)
+                    <a href="{{ $newPageUrl }}" class="wb-btn wb-btn-primary">{{ $adminText('pages.new_page') }}</a>
+                    <a href="{{ $pageConverterUrl }}" class="wb-btn wb-btn-secondary">{{ $adminText('pages.page_converter') }}</a>
+                    <a href="{{ $importPageUrl }}" class="wb-btn wb-btn-secondary" aria-haspopup="dialog">{{ $adminText('pages.import_page') }}</a>
+                @endif
+                @include('webblocks-cms::admin.partials.listing-views', ['listingColumnLabels' => [
+                    'view' => $adminText('pages.columns.view'),
+                    'blocks' => $adminText('pages.columns.blocks'),
+                    'status' => $adminText('common.status'),
+                    'updated' => $adminText('pages.last_edited'),
+                ]])
             </div>
-            @endif
         </div>
 
         @if ($pages->isEmpty())
@@ -192,7 +192,14 @@
                                             <span class="wb-sr-only">{{ $adminText('pages.select_page', ['title' => $page->title]) }}</span>
                                         </label>
                                     </td>
-                                    <td class="wb-table-fit" dir="ltr">{{ $page->id }}</td>
+                                    <td class="wb-table-fit">
+                                        <div class="wb-cluster wb-cluster-2 wb-flex-nowrap">
+                                            @if ($showViewColumn)
+                                                @include('webblocks-cms::admin.pages.columns.view')
+                                            @endif
+                                            <bdi dir="ltr">{{ $page->id }}</bdi>
+                                        </div>
+                                    </td>
                                     <td class="wb-admin-pages-table-cell wb-admin-pages-page-cell">
                                         <div class="wb-admin-pages-page-meta">
                                             <div class="wb-admin-pages-title-row wb-cluster wb-cluster-2 wb-flex-wrap">
@@ -245,9 +252,6 @@
                                     @endforeach
                                     <td class="wb-admin-pages-table-cell wb-admin-pages-actions-cell">
                                         <div class="wb-action-group">
-                                                @if ($showViewColumn)
-                                                    @include('webblocks-cms::admin.pages.columns.view')
-                                                @endif
                                             <a
                                                 href="{{ route('admin.pages.index', array_merge($detailsBaseQuery, ['details' => $page->id])) }}"
                                                 class="wb-action-btn"

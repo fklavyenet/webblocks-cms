@@ -293,8 +293,15 @@ record identity, status, context, measurements, explicitly named dates, then
 Actions. Omit absent columns. Column placement never changes default row sorting,
 filters, pagination, block ordering or authorization. Saved Pages and Media views
 retain their selected fields and filters; their displayed columns follow the
-canonical presentation order. The optional Pages View control remains available
-in the final action group rather than a leading column.
+canonical presentation order. The optional Pages View control appears before the
+numeric ID inside the ID cell, retaining its new-tab behavior and visibility
+choice. Keep the action and ID together with native no-wrap composition; isolate
+only the digits for LTR reading in RTL panels.
+
+Pages and Media open Personal views from a compact button in the list card
+header. Keep management in the shared native WebBlocks UI modal, closed by
+default, with saved feedback and validation recovery inside. Do not restore a
+permanent Personal views card above the list filters.
 
 System page designs are listed under Structure and design → System pages with
 an explicit authorized site selector. Keep normal page read/create/workflow

@@ -18,14 +18,14 @@ final class ListingViewController extends Controller
   {
     $id = app(WriteListingView::class)->save($request->user(), $listing, $request->validated());
 
-    return $this->applied($request, $listing, $id)->with('status', __('webblocks-cms::listing_views.saved'));
+    return $this->applied($request, $listing, $id)->with('status', __('webblocks-cms::listing_views.saved'))->with('listing_view_modal', $listing);
   }
 
   public function update(ListingViewRequest $request, string $listing, int $listingView): RedirectResponse
   {
     app(WriteListingView::class)->save($request->user(), $listing, $request->validated(), $listingView);
 
-    return $this->applied($request, $listing, $listingView)->with('status', __('webblocks-cms::listing_views.saved'));
+    return $this->applied($request, $listing, $listingView)->with('status', __('webblocks-cms::listing_views.saved'))->with('listing_view_modal', $listing);
   }
 
   public function apply(Request $request, string $listing, int $listingView): RedirectResponse

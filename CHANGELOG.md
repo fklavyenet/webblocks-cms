@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.148.9
+
+- Open Personal views from a compact button in the Pages and Media list headers instead of a permanent card above the filters. Keep saved views, column choices and view management in a native modal, with saved feedback and validation recovery.
+- Move each page’s public-view or preview icon before its numeric ID, preserving optional visibility, localized labels and new-tab behavior. Keep the remaining record actions together in Actions.
+
 ## 1.148.8
 
 - Move System pages into a dedicated site-scoped screen under Structure and design, keeping existing page permissions and the normal page editor.
