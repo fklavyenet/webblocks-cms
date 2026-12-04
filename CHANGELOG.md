@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.149.1
+
+- Keep update and uninstall icons visible in installed theme and language pack lists, with keyboard-accessible explanations when an action is unavailable. Use the existing Plugins icons and shared confirmation flow.
+- Add confirmed removal of unused native language packs. Recheck the installed version and checksum; preserve panel and user language preferences, enabled content languages, page content and other packages.
+- Keep retained theme versions protected and direct older rows to the latest installed version for updates.
+
 ## 1.149.0
 
 - Check for compatible theme and language pack updates directly from their installed lists, with the latest version, a shared update icon and the last successful check time.

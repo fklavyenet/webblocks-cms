@@ -82,10 +82,39 @@
                                     <td class="wb-table-actions">
                                         <div class="wb-action-group">
                                             @include('webblocks-cms::admin.partials.package-update-action', ['packageType' => 'language_pack', 'identifier' => $pack['code'], 'packageName' => $pack['name'], 'currentVersion' => $pack['release_version']])
+                                            @php($removeLabel = __('webblocks-cms::admin.system_plugins_index.uninstall_title', ['label' => $pack['name']]))
+                                            @if ($pack['removal_blocked'])
+                                                <span class="wb-action-icon wb-opacity-50 wb-cursor-not-allowed wb-text-muted" role="button" tabindex="0" aria-disabled="true" aria-label="{{ $removeLabel }} · {{ __('webblocks-cms::admin.extensions_ui.language_pack_remove_blocked') }}" data-wb-tooltip="{{ $removeLabel }} · {{ __('webblocks-cms::admin.extensions_ui.language_pack_remove_blocked') }}" data-wb-tooltip-wrap>
+                                                    <i class="wb-icon wb-icon-trash" aria-hidden="true"></i>
+                                                </span>
+                                            @else
+                                                <button type="button" class="wb-action-icon wb-action-btn-delete wb-cursor-pointer" data-wb-tooltip="{{ $removeLabel }}" aria-label="{{ $removeLabel }}" aria-haspopup="dialog" data-wb-toggle="modal" data-wb-target="#remove-language-{{ $pack['code'] }}">
+                                                    <i class="wb-icon wb-icon-trash" aria-hidden="true"></i>
+                                                </button>
+                                            @endif
                                         </div>
                                     </td>
                                 </tr>
                                 @push('overlays')
+                                    @unless ($pack['removal_blocked'])
+                                        @component('webblocks-cms::admin.partials.destructive-confirmation-modal', [
+                                            'id' => 'remove-language-'.$pack['code'],
+                                            'title' => $removeLabel,
+                                            'description' => __('webblocks-cms::admin.extensions_ui.language_pack_remove_description'),
+                                            'action' => route('admin.system.panel-languages.destroy', ['code' => $pack['code']]),
+                                            'method' => 'DELETE',
+                                            'submitLabel' => __('webblocks-cms::admin.common.delete'),
+                                            'pendingOperation' => 'uninstalling',
+                                            'nativeDialog' => true,
+                                        ])
+                                            <p>{{ $pack['name'] }} · {{ $pack['release_version'] ?? '—' }}</p>
+                                            <input type="hidden" name="release_version" value="{{ $pack['release_version'] ?? '' }}">
+                                            <input type="hidden" name="checksum" value="{{ $pack['checksum'] }}">
+                                            @if ($search !== '')
+                                                <input type="hidden" name="search" value="{{ $search }}">
+                                            @endif
+                                        @endcomponent
+                                    @endunless
                                     @include('webblocks-cms::admin.partials.extension-details-modal', [
                                         'id' => $detailsId,
                                         'name' => $pack['name'],

@@ -3346,6 +3346,26 @@ updating; language list actions also retain the parent system-access gate.
 These web list actions do not replace or broaden the installation-token API
 contracts below.
 
+Installed theme and language rows always retain the download/update icon in
+Actions. Without an eligible update, a focusable `aria-disabled` icon explains
+that no compatible newer release is available, that the check is unavailable,
+or that an older theme row must be updated through the latest installed version.
+Disabled icons use shipped muted/opacity and not-allowed-cursor utilities; active
+icons retain the shared native confirmation, release pin and pointer cursor.
+Theme deletion remains blocked for retained site history, with a disabled trash
+icon and its reason instead of an empty action slot.
+
+Installed native language packs have a trash action using the shared native
+confirmation. Submission rechecks both the installed checksum and independent
+release version, including version-only updates with unchanged ZIP bytes.
+Uninstall is blocked for bundled languages, the panel default, any saved user
+panel preference or an enabled content language. It removes only that pack's SQL
+translation rows and metadata; site/content language definitions, page content,
+other packs and preferences are preserved. A removed compatible pack can be
+installed again from the catalog. Existing system-access and language-management
+gates protect the web DELETE endpoint; installation-token API response fields
+and operations remain unchanged.
+
 API package management requires the explicit `themes.manage` capability on an
 installation-wide system token owned by an active Super admin. Packages contain
 a format-1 `webblocks-theme.json` manifest, root `theme.css` and optional

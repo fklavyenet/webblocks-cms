@@ -89,7 +89,9 @@
                                         <div class="wb-action-group">
                                             @include('webblocks-cms::admin.partials.package-update-action', ['packageType' => 'theme', 'identifier' => $version->handle, 'packageName' => $version->name, 'currentVersion' => $version->version])
                                             @if ($version->uses)
-                                                <span class="wb-text-sm wb-text-muted">{{ $text('retained') }}</span>
+                                                <span class="wb-action-icon wb-opacity-50 wb-cursor-not-allowed wb-text-muted" role="button" tabindex="0" aria-disabled="true" aria-label="{{ $deleteLabel }} · {{ $text('retained') }}" data-wb-tooltip="{{ $deleteLabel }} · {{ $text('retained') }}" data-wb-tooltip-wrap>
+                                                    <i class="wb-icon wb-icon-trash" aria-hidden="true"></i>
+                                                </span>
                                             @else
                                                 <button type="button" class="wb-action-icon wb-action-btn-delete wb-cursor-pointer" data-wb-toggle="modal" data-wb-target="#delete-theme-{{ $version->id }}" data-wb-tooltip="{{ $deleteLabel }}" aria-label="{{ $deleteLabel }}" aria-haspopup="dialog">
                                                     <i class="wb-icon wb-icon-trash" aria-hidden="true"></i>

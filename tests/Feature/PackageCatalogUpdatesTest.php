@@ -19,6 +19,7 @@ use WebBlocks\Cms\Models\Site;
 use WebBlocks\Cms\Support\Extensions\PackageCatalogUpdates;
 use WebBlocks\Cms\Support\System\SystemSettings;
 use WebBlocks\Cms\Support\Theme\PublicThemes;
+use WebBlocks\Cms\Support\Translations\AdminLocaleResolver;
 use WebBlocks\Cms\Support\Translations\NativeLanguagePacks;
 use WebBlocks\Cms\Support\Translations\NativeLanguageSource;
 use WebBlocks\Cms\Support\WebBlocks;
@@ -323,6 +324,106 @@ final class PackageCatalogUpdatesTest extends TestCase
     $this->assertStringContainsString('Synthetic fixes', $markup);
     $this->assertStringContainsString('Retain the installed configuration.', $markup);
     $this->assertStringContainsString(route('admin.system.plugins.update-from-catalog', 'synthetic'), $markup);
+  }
+
+  public function test_current_theme_rows_keep_update_and_removal_icons_including_retained_versions(): void
+  {
+    $old = $this->theme('1.0.0');
+    $this->theme('1.1.0');
+    $site = Site::query()->create(['name' => 'Northstar Studio', 'handle' => 'northstar', 'public_theme_preset' => 'atlas']);
+    Page::query()->create(['site_id' => $site->id, 'title' => 'Home', 'slug' => 'home']);
+    $themes = app(PublicThemes::class);
+    $themes->activate($site, $themes->confirmation($site, $themes->describe($themes->version($old)), 'default', 0));
+    $this->serveTheme($this->themeRelease($this->archive('1.1.0')));
+    $response = $this->get(route('admin.system.themes.index'))->assertOk()
+      ->assertSee('No compatible newer release is available.')->assertSee('Kept for site history');
+    $xpath = $this->document($response->getContent());
+    $this->assertSame(2, $xpath->query('//td[contains(@class,"wb-table-actions")]//span[@aria-disabled="true"][i[contains(@class,"wb-icon-download")]]')->length);
+    $this->assertSame(1, $xpath->query('//td[contains(@class,"wb-table-actions")]//span[@aria-disabled="true"][i[contains(@class,"wb-icon-trash")]]')->length);
+    $this->assertSame(1, $xpath->query('//td[contains(@class,"wb-table-actions")]//button[i[contains(@class,"wb-icon-trash")]]')->length);
+    $this->export('WEBBLOCKS_THEME_ACTIONS_FIXTURE', $response->getContent());
+  }
+
+  public function test_current_language_pack_has_a_disabled_update_icon_and_a_native_remove_confirmation(): void
+  {
+    $this->withLanguage(function (string $zip): void {
+      $packs = app(NativeLanguagePacks::class);
+      $packs->installArchive($zip, code: 'ru', releaseVersion: '1.1.0');
+      $release = $this->languageRelease(file_get_contents($zip));
+      Http::fake([self::CATALOG.'/api/language-packs?*' => Http::response(['data' => [$release]])]);
+      $response = $this->get(route('admin.system.panel-languages.index'))->assertOk()
+        ->assertSee('No compatible newer release is available.')->assertSee('data-wb-target="#remove-language-ru"', false);
+      $xpath = $this->document($response->getContent());
+      $this->assertSame(1, $xpath->query('//td[contains(@class,"wb-table-actions")]//span[@aria-disabled="true"][i[contains(@class,"wb-icon-download")]]')->length);
+      $this->assertSame(1, $xpath->query('//*[@id="wb-overlay-root"]/dialog[@id="remove-language-ru"]')->length);
+      $this->assertSame(1, $xpath->query('//dialog[@id="remove-language-ru"]//input[@name="checksum"]')->length);
+      $this->export('WEBBLOCKS_LANGUAGE_ACTIONS_FIXTURE', $response->getContent());
+    });
+  }
+
+  public function test_language_removal_rechecks_the_checksum_preserves_other_data_and_can_be_reinstalled(): void
+  {
+    $this->withLanguage(function (string $zip): void {
+      $packs = app(NativeLanguagePacks::class);
+      $packs->installArchive($zip, code: 'ru', releaseVersion: '1.1.0');
+      $checksum = $packs->installed()->get('ru')->checksum;
+      DB::table('wbcms_native_language_packs')->insert(['code' => 'pt-br', 'name' => 'Português (Brasil)', 'source_version' => WebBlocks::VERSION, 'release_version' => '1.0.0', 'checksum' => str_repeat('a', 64)]);
+      $otherLine = (array) DB::table('wbcms_native_language_lines')->first();
+      unset($otherLine['id']);
+      $otherLine['language_code'] = 'pt-br';
+      DB::table('wbcms_native_language_lines')->insert($otherLine);
+      $count = DB::table('wbcms_native_language_lines')->count();
+      $this->delete(route('admin.system.panel-languages.destroy', ['code' => 'ru']), ['release_version' => '1.1.0', 'checksum' => str_repeat('0', 64)])
+        ->assertRedirect(route('admin.system.panel-languages.index'))->assertSessionHasErrors('package_remove');
+      $this->assertSame($count, DB::table('wbcms_native_language_lines')->count());
+      $packs->installArchive($zip, code: 'ru', releaseVersion: '1.2.0');
+      $this->delete(route('admin.system.panel-languages.destroy', ['code' => 'ru']), ['release_version' => '1.1.0', 'checksum' => $checksum])->assertSessionHasErrors('package_remove');
+      $this->assertSame('1.2.0', $packs->installed()->get('ru')->release_version);
+      $this->delete(route('admin.system.panel-languages.destroy', ['code' => 'ru']), ['release_version' => '1.2.0', 'checksum' => $checksum, 'search' => 'Russian'])
+        ->assertRedirect(route('admin.system.panel-languages.index', ['search' => 'Russian']))->assertSessionHas('package_catalog_removed', true);
+      $this->assertFalse($packs->installed()->has('ru'));
+      $this->assertSame(1, DB::table('wbcms_native_language_lines')->count());
+      $this->assertTrue($packs->installed()->has('pt-br'));
+      $this->assertTrue(Locale::query()->where('code', 'en')->exists());
+      $this->assertSame('en', app(AdminLocaleResolver::class)->defaultLocale());
+      $packs->installArchive($zip, code: 'ru', releaseVersion: '1.1.0');
+      $this->assertSame($count, DB::table('wbcms_native_language_lines')->count());
+    });
+  }
+
+  public function test_language_removal_blocks_defaults_user_preferences_and_enabled_content_languages(): void
+  {
+    $this->withLanguage(function (string $zip): void {
+      $packs = app(NativeLanguagePacks::class);
+      $packs->installArchive($zip, code: 'ru', releaseVersion: '1.1.0');
+      $checksum = $packs->installed()->get('ru')->checksum;
+      $this->get(route('admin.system.panel-languages.index'))->assertOk()->assertSee('data-wb-target="#remove-language-ru"', false);
+      $settings = app(SystemSettings::class);
+      $settings->save([SystemSettings::ADMIN_LOCALE => 'ru']);
+      $this->delete(route('admin.system.panel-languages.destroy', ['code' => 'ru']), ['release_version' => '1.1.0', 'checksum' => $checksum])->assertSessionHasErrors('package_remove');
+      $settings->save([SystemSettings::ADMIN_LOCALE => 'en']);
+      $actor = auth()->user();
+      $actor->forceFill(['admin_locale' => 'ru'])->save();
+      $this->delete(route('admin.system.panel-languages.destroy', ['code' => 'ru']), ['release_version' => '1.1.0', 'checksum' => $checksum])->assertSessionHasErrors('package_remove');
+      $actor->forceFill(['admin_locale' => 'en'])->save();
+      Locale::query()->create(['code' => 'ru', 'name' => 'Русский', 'is_enabled' => true, 'is_default' => false]);
+      $this->delete(route('admin.system.panel-languages.destroy', ['code' => 'ru']), ['release_version' => '1.1.0', 'checksum' => $checksum])->assertSessionHasErrors('package_remove');
+      $this->assertSame($checksum, $packs->installed()->get('ru')->checksum);
+      $response = $this->get(route('admin.system.panel-languages.index'))->assertOk()->assertDontSee('data-wb-target="#remove-language-ru"', false);
+      $xpath = $this->document($response->getContent());
+      $this->assertSame(1, $xpath->query('//td[contains(@class,"wb-table-actions")]//span[@aria-disabled="true"][i[contains(@class,"wb-icon-trash")]]')->length);
+    });
+  }
+
+  public function test_language_removal_is_denied_without_the_existing_management_and_system_gates(): void
+  {
+    $url = route('admin.system.panel-languages.destroy', ['code' => 'ru']);
+    $this->actingAs($this->actor('editor'));
+    $this->delete($url, ['release_version' => '1.1.0', 'checksum' => str_repeat('a', 64)])->assertForbidden();
+    $this->actingAs($this->actor());
+    Gate::define('access-system', fn () => false);
+    $this->delete($url, ['release_version' => '1.1.0', 'checksum' => str_repeat('a', 64)])->assertForbidden();
+    Http::assertNothingSent();
   }
 
   private function actor(string $role = 'super_admin'): User

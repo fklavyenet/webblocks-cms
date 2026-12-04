@@ -1,3 +1,6 @@
+@if (session('package_catalog_removed'))
+    <div class="wb-alert wb-alert-success wb-mb-4" role="status">{{ __('webblocks-cms::admin.extensions_ui.language_pack_removed') }}</div>
+@endif
 @php($checkResult = session('package_catalog_check_result'))
 @if (session('package_catalog_updated'))
     <div class="wb-alert wb-alert-success wb-mb-4" role="status">{{ __('webblocks-cms::admin.extensions_ui.catalog_updated') }}</div>

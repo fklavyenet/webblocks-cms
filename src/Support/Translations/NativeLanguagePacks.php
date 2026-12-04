@@ -8,6 +8,7 @@ use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Validation\ValidationException;
+use WebBlocks\Cms\Models\Locale;
 use WebBlocks\Cms\Support\Extensions\ExtensionOperation;
 use WebBlocks\Cms\Support\PublicRendering\RequestMemo;
 use WebBlocks\Cms\Support\WebBlocks;
@@ -44,6 +45,34 @@ final class NativeLanguagePacks
         return collect();
       }
     });
+  }
+
+  public function removalBlocked(string $code): bool
+  {
+    if (in_array($code, AdminLocaleResolver::SUPPORTED_LOCALES, true)
+      || $code === app(AdminLocaleResolver::class)->defaultLocale()
+      || Locale::query()->where('code', $code)->where('is_enabled', true)->exists()) {
+      return true;
+    }
+
+    return app(AdminLocaleResolver::class)->userPreferencesAvailable()
+      && DB::table('users')->whereRaw("LOWER(REPLACE(admin_locale, '_', '-')) = ?", [$code])->exists();
+  }
+
+  public function remove(string $code, string $checksum, string $releaseVersion): void
+  {
+    DB::transaction(function () use ($code, $checksum, $releaseVersion): void {
+      $pack = DB::table(self::PACKS)->where('code', $code)->lockForUpdate()->first();
+      if ($pack === null || $pack->release_version !== $releaseVersion || ! hash_equals($pack->checksum, $checksum)) {
+        throw ValidationException::withMessages(['package_remove' => __('webblocks-cms::admin.extensions_ui.package_selection_changed')]);
+      }
+      if ($this->removalBlocked($code)) {
+        throw ValidationException::withMessages(['package_remove' => __('webblocks-cms::admin.extensions_ui.language_pack_remove_blocked')]);
+      }
+      DB::table(self::LINES)->where('language_code', $code)->delete();
+      DB::table(self::PACKS)->where('code', $code)->delete();
+    });
+    $this->memo->clear();
   }
 
   public function lines(string $locale, string $group): array

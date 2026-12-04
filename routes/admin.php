@@ -110,6 +110,7 @@ use WebBlocks\Cms\Http\Middleware\CoalesceSearchIndexing;
 use WebBlocks\Cms\Http\Middleware\UseAdminLocale;
 use WebBlocks\Cms\Http\Middleware\UseCmsAuthenticationRedirect;
 use WebBlocks\Cms\Support\SharedSlots\SharedSlotSchema;
+use WebBlocks\Cms\Support\Translations\PanelLanguageSource;
 
 $internalApiCsrfMiddleware = [
   'App\\Http\\Middleware\\VerifyCsrfToken',
@@ -611,6 +612,7 @@ Route::middleware(['web', 'install.required', UseCmsAuthenticationRedirect::clas
       Route::post('system/cleanup/{category}', [MaintenanceCleanupController::class, 'run'])->name('system.cleanup.run');
       Route::prefix('system/panel-languages')->name('system.panel-languages.')->middleware('can:manage-panel-languages')->group(function () {
         Route::get('/', [PanelLanguageController::class, 'index'])->name('index');
+        Route::delete('/packages/{code}', [PanelLanguageController::class, 'destroy'])->where('code', PanelLanguageSource::CODE_PATTERN)->name('destroy');
         Route::get('/extensions', [LanguagePackCatalogController::class, 'index'])->middleware('throttle:20,1')->name('extensions.index');
         Route::post('/extensions', [LanguagePackCatalogController::class, 'store'])->middleware('throttle:6,1')->name('extensions.store');
         Route::post('/packages', [PanelLanguageController::class, 'store'])->name('store');
