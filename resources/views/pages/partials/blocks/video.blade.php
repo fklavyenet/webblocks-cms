@@ -29,7 +29,7 @@
         <video controls preload="metadata">
           <source src="{{ $videoSource }}">
           @if ($captionPath)
-            <track kind="captions" src="{{ $captionPath }}" srclang="{{ $captionLocale }}">
+            <track kind="captions" src="{{ $captionPath }}" srclang="{{ $captionLocale }}" default>
           @endif
         </video>
       @elseif ($embedUrl)

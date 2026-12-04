@@ -46,6 +46,7 @@ class VideoBlockRenderTest extends TestCase
     $this->assertStringContainsString('<video controls preload="metadata">', $html);
     $this->assertStringContainsString('media/clip.mp4', $html);
     $this->assertStringNotContainsString('Open video', $html);
+    $this->assertStringNotContainsString('<track ', $html);
   }
 
   #[Test]
@@ -84,7 +85,7 @@ class VideoBlockRenderTest extends TestCase
   }
 
   #[Test]
-  public function a_hosted_video_renders_only_the_track_for_the_requested_language(): void
+  public function a_hosted_video_defaults_only_the_track_for_the_requested_language(): void
   {
     $media = Media::query()->create([
       'disk' => 'public', 'path' => 'media/clip.mp4', 'filename' => 'clip.mp4',
@@ -95,17 +96,49 @@ class VideoBlockRenderTest extends TestCase
       'settings' => ['caption_tracks' => [
         'en' => '/storage/media/documents/clip-en.vtt',
         'tr' => '/storage/media/documents/clip-tr.vtt',
+        'de' => '/storage/media/documents/clip-de.vtt',
       ]],
     ];
 
-    foreach (['en', 'tr'] as $locale) {
+    foreach (['en', 'tr', 'de'] as $locale) {
       $html = $this->renderVideo($attributes, $locale);
       $this->assertStringContainsString('media/clip.mp4', $html);
       $this->assertSame(1, substr_count($html, '<track '));
-      $this->assertStringContainsString('<track kind="captions" src="/storage/media/documents/clip-'.$locale.'.vtt" srclang="'.$locale.'">', $html);
-      $this->assertStringNotContainsString(' default', $html);
+      $this->assertStringContainsString('<track kind="captions" src="/storage/media/documents/clip-'.$locale.'.vtt" srclang="'.$locale.'" default>', $html);
     }
-    $this->assertStringNotContainsString('<track ', $this->renderVideo($attributes, 'de'));
+    foreach (['fr', 'tr-tr', null] as $locale) {
+      $this->assertStringNotContainsString('<track ', $this->renderVideo($attributes, $locale));
+    }
+  }
+
+  #[Test]
+  public function provider_embeds_and_external_links_do_not_receive_hosted_video_captions(): void
+  {
+    foreach (['https://www.youtube.com/watch?v=dQw4w9WgXcQ', 'https://vimeo.com/76979871', 'https://example.com/watch/some-clip'] as $url) {
+      $html = $this->renderVideo([
+        'url' => $url,
+        'settings' => ['caption_tracks' => ['tr' => '/storage/media/documents/clip-tr.vtt']],
+      ], 'tr');
+
+      $this->assertStringNotContainsString('<track ', $html);
+    }
+  }
+
+  #[Test]
+  public function an_unsafe_caption_path_is_not_rendered_even_for_the_requested_language(): void
+  {
+    $media = Media::query()->create([
+      'disk' => 'public', 'path' => 'media/clip.mp4', 'filename' => 'clip.mp4',
+      'mime_type' => 'video/mp4', 'kind' => Media::KIND_VIDEO, 'visibility' => 'public',
+    ]);
+
+    $html = $this->renderVideo([
+      'media_id' => $media->id,
+      'settings' => ['caption_tracks' => ['tr' => '//example.com/clip.vtt']],
+    ], 'tr');
+
+    $this->assertStringContainsString('<video controls preload="metadata">', $html);
+    $this->assertStringNotContainsString('<track ', $html);
   }
 
   #[Test]
@@ -127,8 +160,12 @@ class VideoBlockRenderTest extends TestCase
     ]);
     $block->setAttribute('requested_locale_code', $locale);
 
-    return view('webblocks-cms::pages.partials.blocks.video', [
+    $html = view('webblocks-cms::pages.partials.blocks.video', [
       'block' => $block,
     ])->render();
+
+    $this->assertDoesNotMatchRegularExpression('/<video\\b[^>]*\\bautoplay\\b/i', $html);
+
+    return $html;
   }
 }

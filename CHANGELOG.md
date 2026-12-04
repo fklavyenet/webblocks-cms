@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.149.4
+
+- Enable the configured captions for the current page language by default in hosted Video blocks, using native player controls and browser track selection. Viewers can turn captions off; videos still wait for playback to be started.
+- Preserve existing caption files and block settings. Pages without a matching caption language, provider embeds and external video links retain their existing behavior.
+
 ## 1.149.3
 
 - Keep update and uninstall icons visible in installed theme and language pack lists, with keyboard-accessible explanations when an action is unavailable. Use the existing Plugins icons and shared confirmation flow.

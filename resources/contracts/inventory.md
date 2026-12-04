@@ -842,7 +842,7 @@ Use `plain` for qualities, principles, benefits, process summaries, and other co
 | Editable content | `translations.title`, `translations.content`; shared safe URL fallback. |
 | Settings and variants | Source determines native video, YouTube/Vimeo iframe, or open-video button. For hosted video, set `caption_tracks` to a map from content language code to the same-origin path of an uploaded WebVTT document. The editor changes the file for its selected language. The API replaces the map when it is provided. |
 | Children/media | Direct video `media_id`; no children. |
-| HTML | Root-owning muted Card containing `<video>`, an allowlisted provider `<iframe>`, or a safe link. Native video emits only the `<track kind="captions">` for the current page language, when configured. The browser controls toggle it. |
+| HTML | Root-owning muted Card containing `<video>`, an allowlisted provider `<iframe>`, or a safe link. Native video emits only the `<track kind="captions" default>` whose configured language code exactly matches the current page language. There is no caption-language fallback. Native browser selection applies the default and user preferences; viewers can turn captions off in the player controls. The CMS does not force the track mode or store a separate viewer preference; preference persistence across reloads or videos depends on the browser. Existing configured blocks gain this default without resaving. Video playback is never automatic. |
 | Example appearance | Uploaded demo video with editable title and description. |
 | Avoid | Arbitrary iframe HTML. |
 
