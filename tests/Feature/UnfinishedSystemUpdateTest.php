@@ -18,12 +18,16 @@ use WebBlocks\Cms\Models\CmsApiToken;
 use WebBlocks\Cms\Models\SystemUpdateRequest;
 use WebBlocks\Cms\Models\SystemUpdateRun;
 use WebBlocks\Cms\Models\UpdateChainStep;
+use WebBlocks\Cms\Support\System\BackupOperationException;
+use WebBlocks\Cms\Support\System\BackupOperations;
+use WebBlocks\Cms\Support\System\SystemBackupArchiveResolver;
 use WebBlocks\Cms\Support\System\SystemUpdateInspector;
 use WebBlocks\Cms\Support\System\Updates\CmsChainAdmission;
 use WebBlocks\Cms\Support\System\Updates\CmsComposerState;
 use WebBlocks\Cms\Support\System\Updates\CmsPublisherClientConfigurator;
 use WebBlocks\Cms\Support\System\Updates\CmsUpdateAdmissionContext;
 use WebBlocks\Cms\Support\System\Updates\CmsUpdateProgress;
+use WebBlocks\Cms\Support\System\Updates\RunCmsUpdateChain;
 use WebBlocks\Cms\Support\System\Updates\SystemUpdateApiPresenter;
 use WebBlocks\Cms\Support\System\Updates\SystemUpdateAttention;
 use WebBlocks\Cms\Support\System\Updates\SystemUpdateDetailRetention;
@@ -130,6 +134,203 @@ class UnfinishedSystemUpdateTest extends TestCase
     $this->assertDatabaseCount('wbcms_update_reconciliations', 2);
     $this->assertFalse(app(CmsChainAdmission::class)->blocked());
     $this->assertSame('system_update_interrupted_before_apply', $receipt->fresh()->code);
+  }
+
+  private function failedBackupChain(): array
+  {
+    $run = $this->backupPhaseRun();
+    $run->update(['status' => 'failed', 'finished_at' => now()->subMinutes(20), 'duration_ms' => 120000]);
+    DB::table('wbcms_system_update_run_steps')->where('system_update_run_id', $run->id)
+      ->update(['state' => 'failed', 'finished_at' => $run->finished_at]);
+    $operation = $this->operation(['chain_protocol' => 1, 'status' => 'interrupted', 'recovery_required' => true,
+      'maintenance_owned' => true, 'from_version' => $run->from_version, 'target_version' => $run->to_version,
+      'last_verified_version' => $run->from_version, 'system_update_run_id' => $run->id]);
+    $step = UpdateChainStep::create(['operation_id' => $operation->id, 'position' => 1,
+      'from_version' => $run->from_version, 'version' => $run->to_version, 'status' => 'failed',
+      'system_update_run_id' => $run->id, 'worker_pid' => $run->worker_pid,
+      'started_at' => $run->started_at, 'finished_at' => $run->finished_at,
+      'checksum_sha256' => str_repeat('a', 64), 'signature' => 'fixture', 'artifact_url' => 'https://fixture.example.test/update.zip']);
+
+    return [$operation, $run, $step];
+  }
+
+  public function test_failed_backup_chain_can_be_resolved_through_the_authorized_panel_action(): void
+  {
+    $this->deadWorkers();
+    [$operation, $run, $step] = $this->failedBackupChain();
+    $finished = $run->finished_at;
+    $this->mock(CmsComposerState::class)->shouldReceive('assertCurrent')->once();
+    $this->mock(UpdateInstaller::class)->shouldReceive('verifyAppliedVersion')->with($run->from_version, \Mockery::type('array'))->once();
+    $this->assertTrue(app(SystemUpdateAttention::class)->rows()->sole()['can_resolve_pre_apply']);
+    $this->get(route('admin.system.updates.index'))->assertOk()
+      ->assertSee('data-wb-target="#reconcile-operation-'.$operation->id.'"', false);
+    $this->post(route('admin.system.updates.resolve-pre-apply'), $this->input('operation', $operation))->assertRedirect();
+    $this->assertSame('failed', $operation->fresh()->status);
+    $this->assertFalse($operation->fresh()->recovery_required);
+    $this->assertFalse($operation->fresh()->maintenance_owned);
+    $this->assertSame('failed', $run->fresh()->status);
+    $this->assertEquals($finished, $run->fresh()->finished_at);
+    $this->assertSame(120000, $run->fresh()->duration_ms);
+    $this->assertStringContainsString('Original log', $run->fresh()->output);
+    $this->assertStringContainsString('Original summary', $run->fresh()->output);
+    $this->assertSame('failed', $step->fresh()->status);
+    $this->assertSame('failed', DB::table('wbcms_system_update_run_steps')->where('system_update_run_id', $run->id)->value('state'));
+    $this->assertDatabaseCount('wbcms_update_reconciliations', 2);
+    $this->assertFalse(app(CmsChainAdmission::class)->blocked());
+    $this->assertCount(0, app(SystemUpdateAttention::class)->rows());
+  }
+
+  public function test_resolution_after_a_later_backup_failure_preserves_successful_steps_and_does_not_run_pending_steps(): void
+  {
+    $this->deadWorkers();
+    [$operation, $run, $step] = $this->failedBackupChain();
+    $step->update(['position' => 2]);
+    $operation->update(['from_version' => '0.9.0', 'target_version' => '99.0.0']);
+    $previous = $this->makeRun(['from_version' => '0.9.0', 'to_version' => WebBlocks::version(),
+      'status' => 'success', 'finished_at' => now()->subHour()]);
+    $priorStep = UpdateChainStep::create(array_merge($step->only(['operation_id', 'checksum_sha256', 'signature', 'artifact_url']), [
+      'position' => 1, 'from_version' => '0.9.0', 'version' => WebBlocks::version(), 'status' => 'success',
+      'system_update_run_id' => $previous->id, 'finished_at' => $previous->finished_at]));
+    $pending = UpdateChainStep::create(array_merge($step->only(['operation_id', 'checksum_sha256', 'signature', 'artifact_url']), [
+      'position' => 3, 'from_version' => $step->version, 'version' => '99.0.0', 'status' => 'queued']));
+    $previousAttributes = $previous->fresh()->getAttributes();
+    $this->mock(CmsComposerState::class)->shouldReceive('assertCurrent')->once();
+    $this->mock(UpdateInstaller::class)->shouldReceive('verifyAppliedVersion')->once();
+    $this->assertSame(2, app(ResolvePreApplySystemUpdate::class)
+      ->execute('operation', $operation->id, auth()->id(), 'Verified synthetic failed second-step backup.'));
+    $this->assertSame($previousAttributes, $previous->fresh()->getAttributes());
+    $this->assertSame('success', $priorStep->fresh()->status);
+    $this->assertSame('queued', $pending->fresh()->status);
+    $this->assertNull($pending->fresh()->system_update_run_id);
+    $this->assertFalse(app(CmsChainAdmission::class)->blocked());
+    $this->assertFalse(app(RunCmsUpdateChain::class)->run($operation->fresh()));
+    $this->assertSame('queued', $pending->fresh()->status);
+  }
+
+  public static function unsafeFailedBackupChainEvidence(): array
+  {
+    return array_map(fn ($case) => [$case], ['alive_parent', 'alive_child', 'unknown_child', 'fresh_heartbeat',
+      'changed_version', 'wrong_checkpoint', 'mixed_pid', 'missing_worker', 'running_run', 'run_recovery',
+      'apply_stage', 'download_stage', 'missing_stage', 'unfinished_backup', 'successful_backup',
+      'running_step', 'wrong_target', 'next_step_started', 'held_lock', 'maintenance', 'rendered_maintenance',
+      'recovery_copy', 'backup_lease', 'child_lock', 'composer', 'runtime']);
+  }
+
+  public function test_failed_backup_chain_resolution_rolls_back_the_whole_group_if_a_receipt_write_fails(): void
+  {
+    $this->deadWorkers();
+    [$operation, $run] = $this->failedBackupChain();
+    $before = $operation->fresh()->getAttributes();
+    $this->mock(CmsComposerState::class)->shouldReceive('assertCurrent')->once();
+    $this->mock(UpdateInstaller::class)->shouldReceive('verifyAppliedVersion')->once();
+    DB::unprepared("CREATE TRIGGER reject_chain_resolution BEFORE UPDATE ON wbcms_system_update_runs BEGIN SELECT RAISE(ABORT, 'Synthetic receipt failure'); END");
+    try {
+      app(ResolvePreApplySystemUpdate::class)->execute('operation', $operation->id, auth()->id(), 'Synthetic atomic chain recovery.');
+      $this->fail('A failed receipt write must roll back the whole group.');
+    } catch (QueryException) {
+      $this->assertSame($before, $operation->fresh()->getAttributes());
+      $this->assertStringNotContainsString('checkpoint was verified', $run->fresh()->summary);
+      $this->assertDatabaseCount('wbcms_update_reconciliations', 0);
+      $this->assertTrue(app(CmsChainAdmission::class)->blocked());
+      $lock = Cache::lock('system-updates:run', 1);
+      $this->assertTrue($lock->get());
+      $lock->release();
+    }
+  }
+
+  #[DataProvider('unsafeFailedBackupChainEvidence')]
+  public function test_failed_backup_chain_recovery_refuses_unsafe_or_inconsistent_evidence(string $case): void
+  {
+    [$operation, $run, $step] = $this->failedBackupChain();
+    $this->mock(UpdateWorkerProcess::class)->shouldReceive('state')->andReturnUsing(
+      fn ($pid) => $case === 'alive_parent' && $pid === $operation->worker_pid ? 'alive'
+        : (in_array($case, ['alive_child', 'unknown_child'], true) && $pid === $run->worker_pid
+          ? ($case === 'alive_child' ? 'alive' : 'unknown') : 'dead'));
+    if ($case === 'fresh_heartbeat') {
+      $operation->update(['heartbeat_at' => now()]);
+    } elseif ($case === 'changed_version') {
+      $run->update(['from_version' => '0.0.1']);
+    } elseif ($case === 'wrong_checkpoint') {
+      $operation->update(['last_verified_version' => '0.0.1']);
+    } elseif ($case === 'mixed_pid') {
+      $step->update(['worker_pid' => 54321]);
+    } elseif ($case === 'missing_worker') {
+      $run->update(['worker_pid' => null, 'worker_host' => null]);
+    } elseif ($case === 'running_run') {
+      $run->update(['status' => 'running']);
+    } elseif ($case === 'run_recovery') {
+      $run->update(['recovery_required' => true]);
+    } elseif (in_array($case, ['apply_stage', 'download_stage'], true)) {
+      DB::table('wbcms_system_update_run_steps')->insert(['system_update_run_id' => $run->id,
+        'stage' => $case === 'apply_stage' ? 'apply' : 'download', 'started_at' => now()]);
+    } elseif ($case === 'missing_stage') {
+      DB::table('wbcms_system_update_run_steps')->where('system_update_run_id', $run->id)->delete();
+    } elseif ($case === 'unfinished_backup') {
+      DB::table('wbcms_system_update_run_steps')->where('system_update_run_id', $run->id)->update(['finished_at' => null]);
+    } elseif ($case === 'successful_backup') {
+      DB::table('wbcms_system_update_run_steps')->where('system_update_run_id', $run->id)->update(['state' => 'completed']);
+    } elseif ($case === 'running_step') {
+      $step->update(['status' => 'running']);
+    } elseif ($case === 'wrong_target') {
+      $operation->update(['target_version' => '99.0.0']);
+    } elseif ($case === 'next_step_started') {
+      $operation->update(['target_version' => '99.0.0']);
+      UpdateChainStep::create(array_merge($step->only(['operation_id', 'checksum_sha256', 'signature', 'artifact_url']), [
+        'position' => 2, 'from_version' => $step->version, 'version' => '99.0.0', 'status' => 'running', 'worker_pid' => 99]));
+    }
+    $before = $operation->fresh()->getAttributes();
+    $composer = $this->mock(CmsComposerState::class);
+    $installer = $this->mock(UpdateInstaller::class);
+    if ($case === 'composer') {
+      $composer->shouldReceive('assertCurrent')->once()->andThrow(new UpdateException('Synthetic lock mismatch'));
+    } elseif ($case === 'runtime') {
+      $composer->shouldReceive('assertCurrent')->once();
+      $installer->shouldReceive('verifyAppliedVersion')->once()->andThrow(new UpdateException('Synthetic runtime mismatch'));
+    } else {
+      $composer->shouldNotReceive('assertCurrent');
+    }
+    $lock = $case === 'held_lock' ? Cache::lock('system-updates:run', 60) : null;
+    if ($case === 'child_lock') {
+      $lock = Cache::lock('system-updates:run:chain:'.$operation->id.':1', 60);
+    }
+    $lock?->get();
+    if ($case === 'maintenance') {
+      touch(storage_path('framework/down'));
+    } elseif ($case === 'rendered_maintenance') {
+      touch(storage_path('framework/maintenance.php'));
+    } elseif ($case === 'recovery_copy') {
+      mkdir(base_path('.publisher-recovery-test-checkpoint'));
+    }
+    $backupLease = null;
+    if ($case === 'backup_lease') {
+      $root = app(SystemBackupArchiveResolver::class)->archiveDisk()->path('');
+      if (! is_dir($root)) {
+        mkdir($root, 0777, true);
+      }
+      $backupLease = fopen($root.'/'.BackupOperations::LOCK_FILE, 'c');
+      $this->assertTrue(flock($backupLease, LOCK_EX | LOCK_NB));
+    }
+    try {
+      $resolve = fn () => app(ResolvePreApplySystemUpdate::class)->execute('operation', $operation->id, auth()->id(), 'Synthetic unsafe chain recovery.');
+      $resolve();
+      $this->fail('Unsafe chain checkpoint must be refused.');
+    } catch (UpdateException|BackupOperationException) {
+      $this->assertSame($before, $operation->fresh()->getAttributes());
+      $this->assertDatabaseCount('wbcms_update_reconciliations', 0);
+      $this->assertTrue(app(CmsChainAdmission::class)->blocked());
+    } finally {
+      $lock?->release();
+      if ($backupLease) {
+        fclose($backupLease);
+      }
+      if ($case === 'maintenance') {
+        unlink(storage_path('framework/down'));
+      } elseif ($case === 'rendered_maintenance') {
+        unlink(storage_path('framework/maintenance.php'));
+      } elseif ($case === 'recovery_copy') {
+        rmdir(base_path('.publisher-recovery-test-checkpoint'));
+      }
+    }
   }
 
   public function test_pre_apply_resolution_refuses_later_phases_and_held_locks(): void

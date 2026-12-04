@@ -9,6 +9,7 @@ return [
   'resolve_reason' => 'Uygulama öncesinde durmuş güncelleme için açık operatör incelemesi.',
   'resolved' => 'Durmuş güncelleme uygulama öncesinde sonuçlandırıldı. Güncellemeleri yeniden kontrol edebilirsiniz.',
   'resolve_refused' => 'Kesinti güvenle sonuçlandırılamadı. Çalışan süreç, kilit, değişmiş kurulum veya sonraki bir aşama elle incelenmeli.',
+  'chain_resolved_note' => 'Başarısız zincir adımı yedekleme sırasında durdu; mevcut kurulumun kontrol noktası doğrulandı. Bu adımda güncelleme uygulanmadı.',
   'resolved_note' => 'Yedekleme sırasında kesildi; değişmemiş önceki kurulum doğrulandı. Güncelleme uygulanmadı.',
   'step' => 'Adım',
   'queued' => 'Sırada',

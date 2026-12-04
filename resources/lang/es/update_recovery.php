@@ -9,6 +9,7 @@ return [
   'resolve_reason' => 'Revisión explícita del operador de una operación detenida antes de aplicar cambios.',
   'resolved' => 'La operación detenida se resolvió antes de aplicar cambios. Puede buscar actualizaciones de nuevo.',
   'resolve_refused' => 'La interrupción no se pudo resolver de forma segura. Un proceso, bloqueo, instalación modificada o fase posterior requiere revisión manual.',
+  'chain_resolved_note' => 'El paso fallido de la cadena se detuvo durante la copia de seguridad; se verificó el estado actual de la instalación. Este paso no aplicó ninguna actualización.',
   'resolved_note' => 'Interrumpida durante la copia de seguridad; se verificó la instalación anterior sin cambios. No se aplicó ninguna actualización.',
   'step' => 'Paso',
   'queued' => 'En cola',

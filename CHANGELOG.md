@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.148.10
+
+- End update maintenance safely after a failed pre-update backup when a fresh process verifies the unchanged installation checkpoint. Keep the failed step and its logs instead of leaving a stopped update indefinitely in maintenance.
+- Allow administrators to resolve previously interrupted chains whose current step demonstrably failed during backup. Recheck worker identity, ordinary locks, the backup lease, journal, Composer metadata and installed files; preserve earlier successful steps, original timings and review audits without replaying an update.
+- Increase the default direct MySQL dump timeout from 120 to 600 seconds. Preserve explicit `CMS_BACKUP_DUMP_TIMEOUT_SECONDS` settings and retain recovery requirements for uncertain workers, later update phases or inconsistent checkpoints.
+
 ## 1.148.9
 
 - Open Personal views from a compact button in the Pages and Media list headers instead of a permanent card above the filters. Keep saved views, column choices and view management in a native modal, with saved feedback and validation recovery.

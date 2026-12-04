@@ -3407,12 +3407,21 @@ native modal, keeping the Actions column compact; resolution requires a bounded
 operator review note in its own native dialog. Its explicit **Check and resolve interruption** action and
 `POST /system/updates/operations/{operation}/resolve-pre-apply` require existing
 system authority and a review note; the API also requires `confirmed: true`.
-Only a non-chain backup-only journal, stopped same-host workers, ordinary
-acquired admission/run/worker/backup locks, matching previous runtime and
-Composer metadata, ready chain schema, and absence of maintenance/recovery
-copies permit resolution. No forced unlock, database restore or update occurs.
-Related receipts become failed with a relational review audit; unknown original
-exit times and partial backup archives remain intact. Later phases, unknown or
+A non-chain backup-only interruption, or a chain whose current step has a
+finished failed backup-only journal, may qualify. From CMS 1.148.10, chain review
+also requires a contiguous plan, matching run/step worker identity, unchanged
+current checkpoint, completed successful earlier steps and untouched queued
+later steps. Stopped same-host workers, ordinary acquired admission/run/worker/
+backup locks, matching runtime and Composer metadata, ready chain schema, and
+absence of maintenance/recovery copies remain mandatory. No forced unlock, database restore or update occurs.
+The current failed step and its parent/related receipts retain failed status
+with a relational review audit; earlier successful steps, original exit times,
+logs and partial backup evidence remain intact. Queued steps are not executed.
+A newly failing chain can leave its own maintenance automatically only after
+fresh-process verification of the same proven backup-only checkpoint. Uncertain
+checkpoint verification retains maintenance and blocks another update. The
+default direct MySQL dump timeout is 600 seconds; an explicit
+`CMS_BACKUP_DUMP_TIMEOUT_SECONDS` value remains authoritative. Later phases, unknown or
 live workers, held locks and changed installations require manual recovery.
 
 

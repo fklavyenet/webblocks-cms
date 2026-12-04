@@ -13,11 +13,14 @@ use WebBlocks\Cms\Models\SystemUpdateRun;
 use WebBlocks\Cms\Models\UpdateChainStep;
 use WebBlocks\Cms\Support\System\Updates\CmsChainAdmission;
 use WebBlocks\Cms\Support\System\Updates\CmsChainStepExecutor;
+use WebBlocks\Cms\Support\System\Updates\CmsComposerState;
 use WebBlocks\Cms\Support\System\Updates\CmsUpdateProgress;
 use WebBlocks\Cms\Support\System\Updates\RunCmsUpdateChain;
 use WebBlocks\Cms\Support\System\Updates\UpdateChainSchema;
 use WebBlocks\Cms\Support\System\Updates\UpdateCommandRunner;
 use WebBlocks\Cms\Support\System\Updates\UpdateException;
+use WebBlocks\Cms\Support\System\Updates\UpdateInstaller;
+use WebBlocks\Cms\Support\System\Updates\UpdateWorkerProcess;
 use WebBlocks\Cms\Support\Updates\Client\Updates\SystemUpdater;
 use WebBlocks\Cms\Support\WebBlocks;
 use WebBlocks\Cms\Tests\TestCase;
@@ -241,6 +244,92 @@ class AutomaticUpdateChainTest extends TestCase
     $this->assertTrue($operation->fresh()->recovery_required);
     $this->assertTrue(app(CmsChainAdmission::class)->blocked());
     $this->assertFalse(app(RunCmsUpdateChain::class)->run($operation->fresh()));
+  }
+
+  private function recordFailedBackup(AdminUpdateOperation $operation): void
+  {
+    $step = UpdateChainStep::where('operation_id', $operation->id)->orderBy('position')->firstOrFail();
+    $run = SystemUpdateRun::create(['from_version' => $step->from_version, 'to_version' => $step->version,
+      'status' => 'failed', 'started_at' => now()->subMinutes(3), 'finished_at' => now(),
+      'worker_pid' => 99999, 'worker_host' => str_repeat('a', 64)]);
+    DB::table('wbcms_system_update_run_steps')->insert(['system_update_run_id' => $run->id,
+      'stage' => 'backup', 'state' => 'failed', 'started_at' => $run->started_at, 'finished_at' => $run->finished_at]);
+    $step->update(['status' => 'failed', 'system_update_run_id' => $run->id, 'worker_pid' => 99999,
+      'started_at' => $run->started_at, 'finished_at' => $run->finished_at]);
+    $operation->update(['system_update_run_id' => $run->id]);
+  }
+
+  public function test_backup_timeout_stops_the_chain_and_leaves_maintenance_only_after_fresh_checkpoint_verification(): void
+  {
+    $operation = $this->admit();
+    $this->mock(UpdateWorkerProcess::class)->makePartial()->shouldReceive('state')->andReturn('dead');
+    $commands = [];
+    $runner = $this->mock(UpdateCommandRunner::class)->makePartial();
+    $runner->shouldReceive('run')->andReturnUsing(function (array $command) use (&$commands): void {
+      $commands[] = implode(' ', $command);
+    });
+    $executor = Mockery::mock(CmsChainStepExecutor::class);
+    $executor->expects('execute')->once()->andReturnUsing(function () use ($operation): void {
+      $this->recordFailedBackup($operation);
+      throw new UpdateException('Synthetic mysqldump timeout before apply.');
+    });
+    $this->app->bind(CmsChainStepExecutor::class, fn () => $executor);
+    $this->assertFalse(app(RunCmsUpdateChain::class)->run($operation));
+    $this->assertSame('failed', $operation->fresh()->status);
+    $this->assertFalse($operation->fresh()->recovery_required);
+    $this->assertFalse($operation->fresh()->maintenance_owned);
+    $this->assertStringContainsString('webblocks:updates:chain-verify '.$operation->id.' 1 --checkpoint', $commands[1]);
+    $this->assertStringEndsWith(' up', $commands[2]);
+    $this->assertCount(3, $commands);
+    $this->assertSame('queued', UpdateChainStep::where('operation_id', $operation->id)->where('position', 2)->value('status'));
+    $this->assertFalse(app(CmsChainAdmission::class)->blocked());
+    $this->assertSame(600, config('cms.backup.dump_timeout_seconds'));
+  }
+
+  public function test_failed_fresh_checkpoint_verification_retains_maintenance_and_blocks_another_update(): void
+  {
+    $operation = $this->admit(withBridge: false);
+    $this->mock(UpdateWorkerProcess::class)->makePartial()->shouldReceive('state')->andReturn('dead');
+    $commands = [];
+    $runner = $this->mock(UpdateCommandRunner::class)->makePartial();
+    $runner->shouldReceive('run')->andReturnUsing(function (array $command) use (&$commands): void {
+      $commands[] = implode(' ', $command);
+      if (in_array('webblocks:updates:chain-verify', $command, true)) {
+        throw new UpdateException('Synthetic fresh-process checkpoint mismatch.');
+      }
+    });
+    $executor = Mockery::mock(CmsChainStepExecutor::class);
+    $executor->expects('execute')->once()->andReturnUsing(function () use ($operation): void {
+      $this->recordFailedBackup($operation);
+      throw new UpdateException('Synthetic backup failure.');
+    });
+    $this->app->bind(CmsChainStepExecutor::class, fn () => $executor);
+    $this->assertFalse(app(RunCmsUpdateChain::class)->run($operation));
+    $this->assertSame('interrupted', $operation->fresh()->status);
+    $this->assertTrue($operation->fresh()->maintenance_owned);
+    $this->assertTrue($operation->fresh()->recovery_required);
+    $this->assertTrue(app(CmsChainAdmission::class)->blocked());
+    $this->assertStringNotContainsString(' up', implode("\n", $commands));
+  }
+
+  public function test_checkpoint_command_checks_canonical_files_and_refuses_a_later_journal_stage(): void
+  {
+    $operation = $this->admit(withBridge: false);
+    $operation->update(['status' => 'running']);
+    $this->recordFailedBackup($operation);
+    $this->mock(UpdateWorkerProcess::class)->makePartial()->shouldReceive('state')->andReturn('dead');
+    $this->mock(CmsComposerState::class)->shouldReceive('assertCurrent')->twice();
+    $this->mock(UpdateInstaller::class)->shouldReceive('verifyAppliedVersion')->with(WebBlocks::version(), Mockery::type('array'))->once();
+    touch(storage_path('framework/maintenance.php'));
+    try {
+      $arguments = ['operation' => $operation->id, 'position' => '1', '--checkpoint' => true];
+      $this->artisan('webblocks:updates:chain-verify', $arguments)->assertSuccessful();
+      DB::table('wbcms_system_update_run_steps')->insert(['system_update_run_id' => $operation->fresh()->system_update_run_id,
+        'stage' => 'apply', 'started_at' => now()]);
+      $this->artisan('webblocks:updates:chain-verify', $arguments)->assertFailed();
+    } finally {
+      unlink(storage_path('framework/maintenance.php'));
+    }
   }
 
   public function test_migration_profiles_are_idempotent_and_keep_recovery_receipts(): void

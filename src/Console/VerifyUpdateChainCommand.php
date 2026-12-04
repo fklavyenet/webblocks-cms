@@ -7,8 +7,10 @@ use Illuminate\Support\Str;
 use WebBlocks\Cms\Models\AdminUpdateOperation;
 use WebBlocks\Cms\Models\UpdateChainStep;
 use WebBlocks\Cms\Support\System\Updates\CmsComposerState;
+use WebBlocks\Cms\Support\System\Updates\FailedBackupUpdateChain;
 use WebBlocks\Cms\Support\System\Updates\UpdateChainSchema;
 use WebBlocks\Cms\Support\System\Updates\UpdateChainSchemaException;
+use WebBlocks\Cms\Support\System\Updates\UpdateInstaller;
 use WebBlocks\Cms\Support\Updates\CmsUpdateMaintenance;
 use WebBlocks\Cms\Support\WebBlocks;
 
@@ -34,6 +36,12 @@ class VerifyUpdateChainCommand extends Command
         return self::FAILURE;
       }
       app(CmsComposerState::class)->assertCurrent();
+      if ($this->option('checkpoint') && $step->system_update_run_id && $step->status === 'failed'
+        && app(FailedBackupUpdateChain::class)->step($operation)?->id !== $step->id) {
+        return self::FAILURE;
+      }
+      $output = [];
+      app(UpdateInstaller::class)->verifyAppliedVersion($expected, $output);
 
       return self::SUCCESS;
     } catch (UpdateChainSchemaException $exception) {

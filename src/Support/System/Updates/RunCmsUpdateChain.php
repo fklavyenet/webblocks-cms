@@ -52,6 +52,7 @@ class RunCmsUpdateChain
       $this->leaveMaintenance($operation);
       $warnings = UpdateChainStep::where('operation_id', $operation->id)->where('status', 'success_with_warnings')->exists();
       $operation->update(['status' => $warnings ? 'success_with_warnings' : 'success',
+        'maintenance_owned' => false,
         'summary' => __('webblocks-cms::admin.update_chain.complete', ['version' => $plan->targetVersion]),
         'finished_at' => now(), 'heartbeat_at' => now()]);
 
@@ -59,7 +60,8 @@ class RunCmsUpdateChain
     } catch (\Throwable $exception) {
       $operation->refresh();
       $step = UpdateChainStep::where('operation_id', $operation->id)->where('status', '!=', 'queued')->orderByDesc('position')->first();
-      $safe = $step && ($step->status === 'restored' || ($step->status === 'failed' && ! $step->system_update_run_id));
+      $safe = $step && ($step->status === 'restored' || ($step->status === 'failed' && ! $step->system_update_run_id)
+        || app(FailedBackupUpdateChain::class)->step($operation)?->id === $step->id);
       // A fresh process verifies the checkpoint after rollback, before maintenance can end.
       if ($safe) {
         try {
@@ -82,6 +84,7 @@ class RunCmsUpdateChain
       }
       try {
         $operation->update(['status' => $safe ? ($step->status === 'restored' ? 'restored' : 'failed') : 'interrupted',
+          'maintenance_owned' => $safe ? false : $operation->maintenance_owned,
           'recovery_required' => ! $safe, 'finished_at' => now(), 'heartbeat_at' => now(),
           'summary' => __('webblocks-cms::admin.update_chain.'.($safe ? 'stopped' : 'interrupted'), ['version' => $operation->last_verified_version])]);
       } catch (\Throwable $receiptFailure) {

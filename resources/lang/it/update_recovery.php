@@ -9,6 +9,7 @@ return [
   'resolve_reason' => 'Revisione esplicita dell’operatore di un’operazione arrestata prima dell’applicazione.',
   'resolved' => 'L’operazione arrestata è stata risolta prima dell’applicazione. È possibile cercare nuovamente gli aggiornamenti.',
   'resolve_refused' => 'Impossibile risolvere l’interruzione in sicurezza. Un processo, un blocco, un’installazione modificata o una fase successiva richiede una verifica manuale.',
+  'chain_resolved_note' => 'Il passaggio non riuscito della catena si è arrestato durante il backup; lo stato attuale dell’installazione è stato verificato. Questo passaggio non ha applicato alcun aggiornamento.',
   'resolved_note' => 'Interruzione durante il backup; verificata l’installazione precedente invariata. Nessun aggiornamento applicato.',
   'step' => 'Passo',
   'queued' => 'In coda',

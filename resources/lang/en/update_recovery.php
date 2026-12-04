@@ -9,6 +9,7 @@ return [
   'resolve_reason' => 'Explicit operator review of a stopped pre-apply update.',
   'resolved' => 'The stopped update was resolved before application. You can check for updates again.',
   'resolve_refused' => 'The interruption could not be safely resolved. A worker, lock, changed installation or later update phase needs manual review.',
+  'chain_resolved_note' => 'The failed chain step stopped during backup; the current installation checkpoint was verified. No update was applied by that step.',
   'resolved_note' => 'Interrupted during backup; the unchanged previous installation was verified. No update was applied.',
   'step' => 'Step',
   'queued' => 'Queued',

@@ -36,7 +36,7 @@ return [
     ],
     'backup' => [
         'execution' => env('CMS_BACKUP_EXECUTION', 'auto'),
-        'dump_timeout_seconds' => env('CMS_BACKUP_DUMP_TIMEOUT_SECONDS', 120),
+        'dump_timeout_seconds' => env('CMS_BACKUP_DUMP_TIMEOUT_SECONDS', 600),
         'restore_timeout_seconds' => env('CMS_BACKUP_RESTORE_TIMEOUT_SECONDS', 300),
         'stale_after_minutes' => env('CMS_BACKUP_STALE_AFTER_MINUTES', 10),
     ],

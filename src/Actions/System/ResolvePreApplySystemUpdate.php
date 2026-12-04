@@ -9,14 +9,17 @@ use WebBlocks\Cms\Models\AdminUpdateOperation;
 use WebBlocks\Cms\Models\SystemBackup;
 use WebBlocks\Cms\Models\SystemUpdateRequest;
 use WebBlocks\Cms\Models\SystemUpdateRun;
+use WebBlocks\Cms\Models\UpdateChainStep;
 use WebBlocks\Cms\Queries\System\UnfinishedSystemUpdates;
 use WebBlocks\Cms\Support\System\BackupOperations;
 use WebBlocks\Cms\Support\System\Updates\CmsComposerState;
 use WebBlocks\Cms\Support\System\Updates\CmsPublisherClientConfigurator;
+use WebBlocks\Cms\Support\System\Updates\FailedBackupUpdateChain;
 use WebBlocks\Cms\Support\System\Updates\SystemUpdateLiveness;
 use WebBlocks\Cms\Support\System\Updates\UpdateChainSchema;
 use WebBlocks\Cms\Support\System\Updates\UpdateException;
 use WebBlocks\Cms\Support\System\Updates\UpdateInstaller;
+use WebBlocks\Cms\Support\System\Updates\UpdateWorkerProcess;
 use WebBlocks\Cms\Support\WebBlocks;
 
 /** Resolve only proven stopped work that never left its pre-apply backup phase. */
@@ -46,7 +49,7 @@ class ResolvePreApplySystemUpdate
             $row->newQuery()->whereKey($row->getKey())->lockForUpdate()->firstOrFail();
             if ($row instanceof AdminUpdateOperation) {
               if ($row->chain_protocol === 1) {
-                throw new UpdateException(__('webblocks-cms::update_recovery.resolve_refused'));
+                UpdateChainStep::where('operation_id', $row->id)->orderBy('position')->lockForUpdate()->get();
               }
               $acquire('system-updates:worker:'.$row->id);
             }
@@ -62,13 +65,30 @@ class ResolvePreApplySystemUpdate
             || array_diff($evidence['reasons'], ['worker_dead', 'recovery_required']) !== []) {
             throw new UpdateException(__('webblocks-cms::update_recovery.resolve_refused'));
           }
+          $chains = $related->whereInstanceOf(AdminUpdateOperation::class)->where('chain_protocol', 1);
+          $chain = $chains->first();
+          $chainStep = null;
+          if ($chain) {
+            if ($chains->count() !== 1 || $related->whereInstanceOf(AdminUpdateOperation::class)->count() !== 1) {
+              throw new UpdateException(__('webblocks-cms::update_recovery.resolve_refused'));
+            }
+            foreach ($related->whereInstanceOf(SystemUpdateRun::class) as $relatedRun) {
+              DB::table('wbcms_system_update_run_steps')->where('system_update_run_id', $relatedRun->id)->lockForUpdate()->get();
+            }
+            $chainStep = app(FailedBackupUpdateChain::class)->step($chain);
+            if (! $chainStep) {
+              throw new UpdateException(__('webblocks-cms::update_recovery.resolve_refused'));
+            }
+            $acquire(config('publisher-client.lock.name').':chain:'.$chain->id.':'.$chainStep->position);
+          }
           $runs = $related->whereInstanceOf(SystemUpdateRun::class);
-          $run = $runs->sole();
+          $run = $chainStep ? $runs->where('id', $chainStep->system_update_run_id)->sole() : $runs->sole();
           $steps = DB::table('wbcms_system_update_run_steps')->where('system_update_run_id', $run->id)->lockForUpdate()->get();
           if ($run->from_version !== WebBlocks::version()
-            || $steps->count() !== 1 || $steps->first()->stage !== 'backup' || $steps->first()->finished_at !== null
-            || ! in_array($run->status, ['running', 'interrupted'], true)
-            || is_file(storage_path('framework/down')) || (glob(base_path('.publisher-recovery-*')) ?: []) !== []) {
+            || $steps->count() !== 1 || $steps->first()->stage !== 'backup'
+            || (! $chainStep && ($steps->first()->finished_at !== null || ! in_array($run->status, ['running', 'interrupted'], true)))
+            || is_file(storage_path('framework/down')) || is_file(storage_path('framework/maintenance.php'))
+            || (glob(base_path('.publisher-recovery-*')) ?: []) !== []) {
             throw new UpdateException(__('webblocks-cms::update_recovery.resolve_refused'));
           }
           app(CmsComposerState::class)->assertCurrent();
@@ -76,9 +96,20 @@ class ResolvePreApplySystemUpdate
           app(UpdateInstaller::class)->verifyAppliedVersion($run->from_version, $output);
           app(UpdateChainSchema::class)->assertReady();
           $this->assertOwned($locks);
-          $note = __('webblocks-cms::update_recovery.resolved_note', [], 'en');
+          $note = __('webblocks-cms::update_recovery.'.($chainStep ? 'chain_resolved_note' : 'resolved_note'), [], 'en');
+          $changed = 0;
           foreach ($related as $row) {
-            if (! in_array($row->status, ['running', 'interrupted'], true) || ($row->worker_pid ?? null) === null || ! $row->worker_host) {
+            if ($chainStep && $row->getKey() !== $chain->getKey() && ! $row->is($run)
+              && ! ($row instanceof SystemUpdateRequest && (int) $row->system_update_run_id === (int) $run->id)) {
+              if (! in_array($row->status, ['success', 'success_with_warnings'], true) || $row->recovery_required) {
+                throw new UpdateException(__('webblocks-cms::update_recovery.resolve_refused'));
+              }
+
+              continue; // Earlier verified steps remain successful, with their original evidence.
+            }
+            if (! in_array($row->status, $chainStep ? ['running', 'interrupted', 'failed'] : ['running', 'interrupted'], true)
+              || ($row->worker_pid ?? null) === null || ! $row->worker_host
+              || app(UpdateWorkerProcess::class)->state($row->worker_pid, $row->worker_host) !== 'dead') {
               throw new UpdateException(__('webblocks-cms::update_recovery.resolve_refused'));
             }
             $type = array_search(get_class($row), UnfinishedSystemUpdates::MODELS, true);
@@ -97,18 +128,24 @@ class ResolvePreApplySystemUpdate
               $row->code = 'system_update_interrupted_before_apply';
             } else {
               $row->summary = $note;
+              if ($chainStep) {
+                $row->maintenance_owned = false;
+              }
             }
             // The exact process death time is unknown: retain original timestamps and duration.
             $row->save();
+            $changed++;
           }
-          DB::table('wbcms_system_update_run_steps')->where('id', $steps->first()->id)->update(['state' => 'interrupted']);
+          if (! $chainStep) {
+            DB::table('wbcms_system_update_run_steps')->where('id', $steps->first()->id)->update(['state' => 'interrupted']);
+          }
           // Keep the partial archive as evidence. Do not delete or turn it into a successful backup.
           SystemBackup::where('status', 'running')->where('type', 'pre_update')->where('started_at', $run->started_at)
             ->where('label', 'Pre-update backup before '.$run->from_version.' -> '.$run->to_version)
             ->update(['status' => 'failed', 'summary' => $note, 'error_message' => $note]);
           $this->assertOwned($locks);
 
-          return $related->count();
+          return $changed;
         });
       });
     } finally {

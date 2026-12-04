@@ -47,13 +47,15 @@ class SystemUpdateAttention
 
       $run = $relatedRecords->whereInstanceOf(SystemUpdateRun::class)->first();
       $stages = $run && Schema::hasTable('wbcms_system_update_run_steps') ? DB::table('wbcms_system_update_run_steps')->where('system_update_run_id', $run->id)->get() : collect();
-      $item['can_resolve_pre_apply'] = $run && $run->from_version === WebBlocks::version()
+      $legacyPreApply = $run && $run->from_version === WebBlocks::version()
         && $stages->count() === 1 && $stages->first()->stage === 'backup' && $stages->first()->finished_at === null
         && ! ($operation?->chain_protocol === 1)
+        && $item['chain_steps']->isEmpty();
+      $chainPreApply = $operation && app(FailedBackupUpdateChain::class)->step($operation) !== null;
+      $item['can_resolve_pre_apply'] = ($legacyPreApply || $chainPreApply)
         && in_array($item['liveness']['state'], ['stopped', 'recovery'], true)
         && in_array('worker_dead', $item['liveness']['reasons'], true)
-        && array_diff($item['liveness']['reasons'], ['worker_dead', 'recovery_required']) === []
-        && $item['chain_steps']->isEmpty();
+        && array_diff($item['liveness']['reasons'], ['worker_dead', 'recovery_required']) === [];
       $needsReview = $row->status === 'running' || (in_array($row->status, ['pending', 'queued'], true)
         && (! $row->created_at || $row->created_at->lt(now()->subSeconds(60))));
       $item['display_status'] = $needsReview && $item['liveness']['state'] !== 'active' ? 'attention' : $row->status;

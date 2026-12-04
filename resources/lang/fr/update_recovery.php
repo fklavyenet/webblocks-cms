@@ -9,6 +9,7 @@ return [
   'resolve_reason' => 'Examen explicite par l’opérateur d’une opération arrêtée avant application.',
   'resolved' => 'L’opération arrêtée a été résolue avant application. Vous pouvez rechercher à nouveau les mises à jour.',
   'resolve_refused' => 'L’interruption ne peut pas être résolue en toute sécurité. Un processus, un verrou, une installation modifiée ou une étape ultérieure nécessite un examen manuel.',
+  'chain_resolved_note' => 'L’étape en échec de la chaîne de mises à jour s’est arrêtée pendant la sauvegarde ; l’état actuel de l’installation a été vérifié. Cette étape n’a appliqué aucune mise à jour.',
   'resolved_note' => 'Interruption pendant la sauvegarde ; l’installation précédente inchangée a été vérifiée. Aucune mise à jour appliquée.',
   'step' => 'Étape',
   'queued' => 'En attente',

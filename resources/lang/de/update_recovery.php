@@ -9,6 +9,7 @@ return [
   'resolve_reason' => 'Ausdrückliche Prüfung eines vor der Anwendung gestoppten Vorgangs.',
   'resolved' => 'Der gestoppte Vorgang wurde vor der Anwendung abgeschlossen. Sie können erneut nach Aktualisierungen suchen.',
   'resolve_refused' => 'Die Unterbrechung konnte nicht sicher abgeschlossen werden. Prozess, Sperre, geänderte Installation oder spätere Phase müssen manuell geprüft werden.',
+  'chain_resolved_note' => 'Der fehlgeschlagene Schritt der Aktualisierungskette wurde während der Sicherung beendet; der aktuelle Installationsstand wurde geprüft. In diesem Schritt wurde keine Aktualisierung angewendet.',
   'resolved_note' => 'Während der Sicherung unterbrochen; die unveränderte bisherige Installation wurde geprüft. Es wurde keine Aktualisierung angewendet.',
   'step' => 'Schritt',
   'queued' => 'Eingereiht',

@@ -127,7 +127,7 @@ class DatabaseDumpWriter
     try {
       $command = $this->buildDirectMysqlDumpCommand($destinationPath, $defaultsFile, $config);
       $process = $this->makeDumpProcess($command);
-      $process->setTimeout((int) config('cms.backup.dump_timeout_seconds', 120));
+      $process->setTimeout((int) config('cms.backup.dump_timeout_seconds', 600));
       BackupTiming::measure($output, 'mysql_dump_timing', function () use ($process): void {
         $process->run();
 
