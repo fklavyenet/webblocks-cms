@@ -23,6 +23,7 @@ use WebBlocks\Cms\Support\Blocks\CardMedia;
 use WebBlocks\Cms\Support\Blocks\HeaderAnchors;
 use WebBlocks\Cms\Support\Blocks\MobileBlockMedia;
 use WebBlocks\Cms\Support\ContentSources\ContentBindingResolver;
+use WebBlocks\Cms\Support\ContentSources\ContentCollectionRenderer;
 use WebBlocks\Cms\Support\Locales\LocaleResolver;
 use WebBlocks\Cms\Support\Media\GalleryLayout;
 use WebBlocks\Cms\Support\Navigation\PublicNavigationActiveState;
@@ -492,13 +493,22 @@ class Block extends CmsModel
 
     $childrenByParent = $translatedBlocks->groupBy(fn (Block $block) => $block->parent_id ?? 0);
     $sortKey = fn (Block $block) => sprintf('%010d-%010d', (int) $block->sort_order, (int) $block->id);
+    $tree = function (?int $parentId, ?Block $parent = null) use (&$tree, $childrenByParent, $sortKey, $page): Collection {
+      return ($childrenByParent->get($parentId ?? 0) ?? collect())->sortBy($sortKey)->values()
+        ->map(function (Block $child) use (&$tree, $parent, $page): Block {
+          $child->setRelation('renderPage', $page);
+          $child->setRelation('parent', $parent);
+          $child->setAttribute('render_preview', (bool) $this->getAttribute('render_preview'));
+          $child->setRelation('children', $tree($child->id, $child));
+
+          return $child;
+        });
+    };
 
     $headings = collect();
     $sectionId = null;
 
-    $walk = function (?int $parentId) use (&$walk, $childrenByParent, $sortKey, &$headings, &$sectionId): void {
-      $children = ($childrenByParent->get($parentId ?? 0) ?? collect())->sortBy($sortKey)->values();
-
+    $walk = function (Collection $children) use (&$walk, &$headings, &$sectionId): void {
       foreach ($children as $child) {
         if ($child->typeSlug() === 'header' && in_array($child->headerLevel(), ['h1', 'h2'], true)) {
           $sectionId = null;
@@ -517,11 +527,11 @@ class Block extends CmsModel
           $headings->push($child);
         }
 
-        $walk($child->id);
+        $walk(app(ContentCollectionRenderer::class)->children($child));
       }
     };
 
-    $walk(null);
+    $walk($tree(null));
 
     return $headings->values();
   }

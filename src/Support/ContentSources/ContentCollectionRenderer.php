@@ -76,13 +76,34 @@ class ContentCollectionRenderer
       return $children;
     }
 
-    return $children->flatMap(function (Block $child) use ($template, $records, $container): array {
+    $keyField = $this->sources->find((string) ($configuration['source'] ?? ''))?->contract()['record_key'] ?? 'id';
+
+    return $children->flatMap(function (Block $child) use ($template, $records, $container, $configuration, $keyField): array {
       if ((int) $child->id !== (int) $template->id) {
         return [$child];
       }
 
+      $occurrences = [];
+
       return $records
-        ->map(fn (array $record): Block => $this->cloneTreeForItem($template, $record, $container))
+        ->map(function (array $record, int $index) use ($template, $container, $configuration, $keyField, &$occurrences): Block {
+          $key = data_get($record, $keyField);
+          // Legacy providers need no new field. Without an identity, only the
+          // current result window/position can identify their rendered items.
+          $identity = (is_string($key) && $key !== '') || is_int($key)
+            ? ['key', $key]
+            : ['position', $container->getAttribute('content_source_pagination')['current_page'] ?? 1, $index];
+          $recordIdentity = hash('sha256', serialize($identity));
+          $occurrence = $occurrences[$recordIdentity] ?? 0;
+          $occurrences[$recordIdentity] = $occurrence + 1;
+          $instance = hash('sha256', serialize([
+            $container->getAttribute('content_source_instance'),
+            $container->page_id, $container->getKey(), $template->getKey(),
+            $configuration['source'] ?? '', $recordIdentity, $occurrence,
+          ]));
+
+          return $this->cloneTreeForItem($template, $record, $instance, $container);
+        })
         ->all();
     })->values();
   }
@@ -99,10 +120,11 @@ class ContentCollectionRenderer
     ]);
   }
 
-  private function cloneTreeForItem(Block $block, array $record, ?Block $parent = null): Block
+  private function cloneTreeForItem(Block $block, array $record, string $instance, ?Block $parent = null): Block
   {
     $clone = clone $block;
     $clone->setAttribute('content_source_item', $record);
+    $clone->setAttribute('content_source_instance', $instance);
 
     if ($parent instanceof Block) {
       $clone->setRelation('parent', $parent);
@@ -110,7 +132,7 @@ class ContentCollectionRenderer
 
     $children = $block->relationLoaded('children') ? $block->getRelation('children') : collect();
     $clone->setRelation('children', $children
-      ->map(fn (Block $child): Block => $this->cloneTreeForItem($child, $record, $clone))
+      ->map(fn (Block $child): Block => $this->cloneTreeForItem($child, $record, $instance, $clone))
       ->values());
 
     return $clone;
