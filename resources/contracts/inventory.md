@@ -1779,6 +1779,19 @@ to SQL authority. Full revision snapshot and remaining legacy content/runtime
 storage are outside this phase.
 
 
+Native site import validates every imported ordering value before content or
+transferred files are written, including each resumed step. `sort_order` on
+page slots, page assets, blocks and site variables, and `position` on block media
+and navigation items, accept integers or decimal digit strings from 0 through
+4294967295 (MySQL UNSIGNED INT). The legacy `block_assets.json` alias receives
+the same check. Errors identify the archive entry, array index, field and source
+record. Missing/null fields retain their existing zero defaults. Page JSON import
+also preflights slot, block and page-asset `sort_order`; its missing/null fields
+retain their array-index defaults. Invalid values are rejected rather than
+clamped. Failed preflight preserves committed content, copied files and the
+resume cursor; import tracking records and the uploaded archive are separate
+from imported content.
+
 CMS 1.98.7 prepares the remaining persistence in SQL: page/slot/layout settings,
 block and translated metadata, full page/shared-slot snapshots, import/export
 summaries and manifests, import continuation maps, backup-restore data, update

@@ -554,6 +554,7 @@ return [
     'plugin_catalog_english_required' => 'Eklenti paketinde resources/lang/en altında İngilizce çeviri katalogları bulunmalıdır.',
     'plugin_catalog_missing' => 'Eklenti paketinde :file dosyasının :locale dilindeki çeviri kataloğu eksik.',
     'import_archive_open_failed' => 'İçe aktarma paketi açılamadı.',
+    'import_order_invalid' => ':path[:index].:field alanında geçersiz sıralama değeri (kaynak kayıt :record). 0 ile 4294967295 arasında bir tam sayı bekleniyor.',
     'import_entry_empty' => ':path boş.',
     'import_archive_size' => 'İçe aktarma arşivi :max KB sınırını aşmamalıdır.',
     'import_site_name_required' => 'Site adını girin.',

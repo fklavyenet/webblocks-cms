@@ -11,6 +11,7 @@ use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use InvalidArgumentException;
 use JsonException;
+use RuntimeException;
 use WebBlocks\Cms\Models\Block;
 use WebBlocks\Cms\Models\BlockButtonTranslation;
 use WebBlocks\Cms\Models\BlockContactFormTranslation;
@@ -27,6 +28,7 @@ use WebBlocks\Cms\Models\Site;
 use WebBlocks\Cms\Models\SlotType;
 use WebBlocks\Cms\Support\Audit\CurrentActorResolver;
 use WebBlocks\Cms\Support\Blocks\BlockTranslationRegistry;
+use WebBlocks\Cms\Support\Sites\ExportImport\ImportOrderValidator;
 
 class PageJsonImporter
 {
@@ -38,6 +40,7 @@ class PageJsonImporter
     private readonly PageAssetSyncService $pageAssetSyncService,
     private readonly PageRevisionManager $pageRevisionManager,
     private readonly BlockTranslationRegistry $blockTranslationRegistry,
+    private readonly ImportOrderValidator $orderValidator,
   ) {}
 
   public function import(int $targetSiteId, UploadedFile $file, User $actor): Page
@@ -47,6 +50,15 @@ class PageJsonImporter
       ->findOrFail($targetSiteId);
 
     $payload = $this->decodePayload($file);
+    try {
+      foreach (['slots', 'blocks', 'page_assets'] as $key) {
+        if (is_array($payload[$key] ?? null)) {
+          $this->orderValidator->validateRows($payload[$key], $key);
+        }
+      }
+    } catch (RuntimeException $exception) {
+      throw ValidationException::withMessages(['json_file' => [$exception->getMessage()]]);
+    }
     $normalized = $this->normalizePayload($payload, $site);
     $actorMeta = $this->currentActorResolver->resolve($actor, 'admin/page_import');
 
@@ -388,7 +400,7 @@ class PageJsonImporter
           'slot_slug' => $slotSlug,
           'source_type' => $sourceType,
           'shared_slot_id' => $sharedSlotId,
-          'sort_order' => isset($slot['sort_order']) ? max((int) $slot['sort_order'], 0) : $index,
+          'sort_order' => isset($slot['sort_order']) ? (int) $slot['sort_order'] : $index,
           'settings' => PageSlot::sanitizeSettings($slot['settings'] ?? null),
         ];
       })
@@ -465,7 +477,7 @@ class PageJsonImporter
           'type' => $typeSlug,
           'block_type_id' => $blockType->id,
           'source_type' => $blockType->source_type ?: 'static',
-          'sort_order' => isset($block['sort_order']) ? max((int) $block['sort_order'], 0) : $index,
+          'sort_order' => isset($block['sort_order']) ? (int) $block['sort_order'] : $index,
           'status' => $status,
           'url' => $this->nullableString($block['url'] ?? null),
           'variant' => $this->nullableString($block['variant'] ?? null),
@@ -595,7 +607,7 @@ class PageJsonImporter
         return [
           'type' => $type,
           'path' => $path,
-          'sort_order' => isset($asset['sort_order']) ? max((int) $asset['sort_order'], 0) : $index,
+          'sort_order' => isset($asset['sort_order']) ? (int) $asset['sort_order'] : $index,
           'is_enabled' => (bool) ($asset['is_enabled'] ?? true),
           'is_defer' => $type === 'js' ? (bool) ($asset['is_defer'] ?? true) : false,
           'is_async' => $type === 'js' ? (bool) ($asset['is_async'] ?? false) : false,

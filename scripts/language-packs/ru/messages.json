@@ -703,6 +703,7 @@
     "panel_validation.plugin_catalog_english_required": ["2956d09e92d7f7b62b5d97ad45affbeb5e02d5e143e4797f62fb94097763724e", "Пакет плагинов должен предоставлять каталоги переводов на английский язык в разделе «Ресурсы/Lang/en»."],
     "panel_validation.plugin_catalog_missing": ["b585ba83d295c33464aa587bc4b6de3a50b4041fcfd9bfbc99b4a4a35a054f35", "В пакете плагинов отсутствует каталог перевода :locale для :file."],
     "panel_validation.import_archive_open_failed": ["5546fc5dcdd38904d6b74b6e7f42016da94d3b3804ee34b4b46763e95d96e874", "Импортный пакет открыть не удалось."],
+    "panel_validation.import_order_invalid": ["a25312fcd383e9e4dc32966c2c52bc88b31925e90149f667e637d4fe345f1ddc", "Недопустимое значение порядка в :path[:index].:field (исходная запись :record). Ожидается целое число от 0 до 4294967295."],
     "panel_validation.import_entry_empty": ["251ed514620bac7832e2662d1f4f244f57936d10677a4860c2b2d6010b85da7a", ":path пустой."],
     "panel_validation.import_archive_size": ["54901ca8716bf7d9b3c9cdb131681cea7099f3842e1393ab0e363c3d9c8e0145", "Архив импорта не должен превышать :max KB."],
     "panel_validation.import_site_name_required": ["a9411ee2f010d0307f15e9e3b9bf7471c1bcc4eafd1c1ec08d676849f90ce23f", "Требуется поле имени сайта."],

@@ -9,6 +9,7 @@ class ImportArchiveInspector
 {
   public function __construct(
     private readonly SiteTransferPathGuard $pathGuard,
+    private readonly ImportOrderValidator $orderValidator,
   ) {}
 
   public function inspect(string $archivePath): SiteImportInspection
@@ -55,6 +56,12 @@ class ImportArchiveInspector
         $this->decodeJsonFile($archive, $file);
       }
 
+      foreach (SiteTransferPackage::OPTIONAL_DATA_FILES as $file) {
+        if ($this->resolveJsonPath($archive, $file) !== null) {
+          $this->decodeJsonFile($archive, $file);
+        }
+      }
+
       $includesMedia = (bool) ($manifest['includes_media'] ?? false);
 
       return new SiteImportInspection(
@@ -85,6 +92,8 @@ class ImportArchiveInspector
     if (! is_array($decoded)) {
       throw new RuntimeException(__('webblocks-cms::admin-feedback.panel_copy.site_import_entry_invalid_json', ['path' => $resolvedPath]));
     }
+
+    $this->orderValidator->validateEntry($resolvedPath, $decoded);
 
     return $decoded;
   }

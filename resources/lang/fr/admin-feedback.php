@@ -554,6 +554,7 @@ return [
     'plugin_catalog_english_required' => 'Le paquet d’extension doit fournir des catalogues de traduction anglais dans resources/lang/en.',
     'plugin_catalog_missing' => 'Le catalogue de traduction de :file pour la langue :locale est absent du paquet d’extension.',
     'import_archive_open_failed' => 'Impossible d’ouvrir le paquet d’importation.',
+    'import_order_invalid' => 'Valeur de tri incorrecte dans :path[:index].:field (enregistrement source :record). Un entier compris entre 0 et 4294967295 est attendu.',
     'import_entry_empty' => ':path est vide.',
     'import_archive_size' => 'L’archive d’importation ne doit pas dépasser :max Ko.',
     'import_site_name_required' => 'Saisissez le nom du site.',

@@ -61,6 +61,7 @@ class ImportDataMapper
     private readonly LegacyAssetPayloadNormalizer $legacyAssetPayloadNormalizer,
     private readonly CoreBlockTypeCatalogSyncer $coreBlockTypeCatalogSyncer,
     private readonly CoreLayoutCatalogSyncer $coreLayoutCatalogSyncer,
+    private readonly ImportOrderValidator $orderValidator,
   ) {}
 
   /**
@@ -114,6 +115,9 @@ class ImportDataMapper
     $deadline = microtime(true) + max(0.5, $budgetSeconds);
 
     try {
+      // Validate the entire payload before any slice, including on resume.
+      $this->orderValidator->validatePayload($payload);
+
       // Indexing stays deferred for the content phases; the search_index phase
       // calls rebuild(), which is never deferred, and produces the same index
       // for a fraction of the work.
@@ -736,7 +740,7 @@ class ImportDataMapper
           'key' => str((string) ($siteVariable['key'] ?? ''))->trim()->snake()->replace('-', '_')->lower()->toString(),
           'label' => $siteVariable['label'] ?? null,
           'value' => $siteVariable['value'] ?? null,
-          'sort_order' => max(0, (int) ($siteVariable['sort_order'] ?? 0)),
+          'sort_order' => (int) ($siteVariable['sort_order'] ?? 0),
           'is_enabled' => (bool) ($siteVariable['is_enabled'] ?? true),
           'created_at' => now(),
           'updated_at' => now(),

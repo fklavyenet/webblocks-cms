@@ -554,6 +554,7 @@ return [
     'plugin_catalog_english_required' => 'El paquete del complemento debe incluir catálogos de traducción en inglés en resources/lang/en.',
     'plugin_catalog_missing' => 'Al paquete del complemento le falta el catálogo de traducción de :file para el idioma :locale.',
     'import_archive_open_failed' => 'No se pudo abrir el paquete de importación.',
+    'import_order_invalid' => 'Valor de orden no válido en :path[:index].:field (registro de origen :record). Se espera un número entero entre 0 y 4294967295.',
     'import_entry_empty' => ':path está vacío.',
     'import_archive_size' => 'El archivo de importación no debe superar los :max KB.',
     'import_site_name_required' => 'Introduce el nombre del sitio.',

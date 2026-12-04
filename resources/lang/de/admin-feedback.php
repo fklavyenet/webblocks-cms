@@ -554,6 +554,7 @@ return [
     'plugin_catalog_english_required' => 'Das Plugin-Paket muss englische Übersetzungskataloge unter resources/lang/en bereitstellen.',
     'plugin_catalog_missing' => 'Im Plugin-Paket fehlt der Übersetzungskatalog für :file in der Sprache :locale.',
     'import_archive_open_failed' => 'Das Importpaket konnte nicht geöffnet werden.',
+    'import_order_invalid' => 'Ungültiger Sortierwert in :path[:index].:field (Quelldatensatz :record). Erwartet wird eine ganze Zahl von 0 bis 4294967295.',
     'import_entry_empty' => ':path ist leer.',
     'import_archive_size' => 'Das Importarchiv darf höchstens :max KB groß sein.',
     'import_site_name_required' => 'Geben Sie einen Namen für die Website ein.',

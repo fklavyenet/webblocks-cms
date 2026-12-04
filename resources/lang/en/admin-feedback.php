@@ -554,6 +554,7 @@ return [
     'plugin_catalog_english_required' => 'The plugin package must provide English translation catalogues under resources/lang/en.',
     'plugin_catalog_missing' => 'The plugin package is missing the :locale translation catalogue for :file.',
     'import_archive_open_failed' => 'Import package could not be opened.',
+    'import_order_invalid' => 'Invalid ordering at :path[:index].:field (source record :record). Expected an integer from 0 to 4294967295.',
     'import_entry_empty' => ':path is empty.',
     'import_archive_size' => 'The import archive must not exceed :max KB.',
     'import_site_name_required' => 'The site name field is required.',

@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.148.7
+
+- Reject invalid ordering values across native site import packages before creating site content or copying transferred files, including when a bad record appears at the end of a package.
+- Validate page-slot, page-asset, block and site-variable sort orders and block-media and navigation positions against their unsigned integer bounds. Identify the package entry, field, array index and source record in localized errors, including legacy media aliases and page JSON imports.
+- Preserve supported missing-field defaults and committed import progress. Recheck the whole package before resuming so invalid packages cannot add content or alter existing imported records and files.
+
 ## 1.148.6
 
 - Match Full CMS language packs by their English source fingerprint so the same package remains compatible across CMS releases with unchanged source texts. Legacy packages retain exact-version validation.
