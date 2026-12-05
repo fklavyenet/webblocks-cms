@@ -40,6 +40,10 @@
 @extends('webblocks-cms::layouts.admin', ['title' => $screenTitle, 'heading' => $screenTitle])
 
 @section('content')
+    @if ($catalog->privateAvailable === false)
+        <div class="wb-alert wb-alert-warning wb-mb-4" role="status">{{ __('webblocks-cms::catalog-connection.unavailable') }}</div>
+    @endif
+
     @if (! $catalog->available || $plugin === null)
         @include('webblocks-cms::admin.partials.page-header', [
             'title' => $adminText('title'),

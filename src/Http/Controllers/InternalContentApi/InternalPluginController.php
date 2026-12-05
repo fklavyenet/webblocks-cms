@@ -88,6 +88,8 @@ class InternalPluginController extends Controller
     return $this->ok([
       'plugins' => array_map($this->publicCatalogPlugin(...), $result->plugins),
       'cms_version' => $result->cmsVersion,
+      'sources' => ['public_available' => $result->publicAvailable ?? $result->available, 'private_available' => $result->privateAvailable],
+      'source_warnings' => $result->privateAvailable === false ? ['private_catalog_unavailable'] : [],
       '_links' => ['self' => '/webadmin/api/plugins/catalog'],
     ]);
   }
@@ -108,6 +110,8 @@ class InternalPluginController extends Controller
 
     return $this->ok([
       'plugin' => $this->publicCatalogPlugin($result->plugin),
+      'sources' => ['private_available' => $result->privateAvailable],
+      'source_warnings' => $result->privateAvailable === false ? ['private_catalog_unavailable'] : [],
     ]);
   }
 

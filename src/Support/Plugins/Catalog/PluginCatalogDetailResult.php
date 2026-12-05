@@ -10,5 +10,6 @@ class PluginCatalogDetailResult
     public readonly string $baseUrl,
     public readonly string $cmsVersion,
     public readonly ?string $message = null,
+    public readonly ?bool $privateAvailable = null,
   ) {}
 }

@@ -16,11 +16,75 @@ use WebBlocks\Cms\Support\WebBlocks;
 
 class PluginCatalogClient
 {
+  public function installedReleases(array $handles): ?array
+  {
+    $public = $this->publicInstalledReleases($handles);
+    if (! app(PrivateCatalogConnection::class)->configured()) {
+      return $public;
+    }
+    $private = [];
+    try {
+      foreach (app(PrivatePluginCatalog::class)->browse() as $plugin) {
+        if (in_array($plugin->handle, $handles, true) && $plugin->latestCompatibleRelease !== null) {
+          $private[$plugin->handle] = $plugin->latestCompatibleRelease;
+        }
+      }
+    } catch (PrivateCatalogException) {
+      // Private availability never prevents public updates.
+    }
+
+    return $public === null ? ($private === [] ? null : $private) : array_replace($public, $private);
+  }
+
+  public function browse(): PluginCatalogResult
+  {
+    $public = $this->browsePublic();
+    $privateAvailable = null;
+    $plugins = $public->plugins;
+    if (app(PrivateCatalogConnection::class)->configured()) {
+      try {
+        $private = app(PrivatePluginCatalog::class)->browse();
+        $byHandle = [];
+        foreach ([...$plugins, ...$private] as $plugin) {
+          $byHandle[$plugin->handle] = $plugin;
+        }
+        $plugins = array_values($byHandle);
+        $privateAvailable = true;
+      } catch (PrivateCatalogException) {
+        $privateAvailable = false;
+      }
+    }
+
+    return new PluginCatalogResult($public->available || $privateAvailable === true, $plugins, $public->baseUrl, $public->cmsVersion, $public->message, $privateAvailable, $public->available);
+  }
+
+  public function show(string $handle): PluginCatalogDetailResult
+  {
+    $privateAvailable = null;
+    if (app(PrivateCatalogConnection::class)->configured()) {
+      try {
+        $plugin = app(PrivatePluginCatalog::class)->show($handle);
+        if ($plugin !== null) {
+          return new PluginCatalogDetailResult(true, $plugin, PrivateCatalogHttp::origin(), $this->cmsVersion(), privateAvailable: true);
+        }
+        $privateAvailable = true;
+      } catch (PrivateCatalogException) {
+        // Public metadata and installations remain usable independently.
+        $privateAvailable = false;
+      }
+    }
+
+    $public = $this->showPublic($handle);
+
+    return new PluginCatalogDetailResult($public->available, $public->plugin, $public->baseUrl, $public->cmsVersion,
+      ! $public->available && $privateAvailable === false ? __('webblocks-cms::catalog-connection.unavailable') : $public->message, $privateAvailable);
+  }
+
   /**
    * @param  list<string>  $handles
    * @return array<string, CatalogRelease>|null
    */
-  public function installedReleases(array $handles): ?array
+  private function publicInstalledReleases(array $handles): ?array
   {
     $baseUrl = ExtensionsCatalog::pluginBaseUrl();
     $cmsVersion = $this->cmsVersion();
@@ -45,7 +109,7 @@ class PluginCatalogClient
     return $releases;
   }
 
-  public function browse(): PluginCatalogResult
+  private function browsePublic(): PluginCatalogResult
   {
     $baseUrl = ExtensionsCatalog::pluginBaseUrl();
     $cmsVersion = $this->cmsVersion();
@@ -95,7 +159,7 @@ class PluginCatalogClient
     return new PluginCatalogResult(true, $plugins, $baseUrl, $cmsVersion);
   }
 
-  public function show(string $handle): PluginCatalogDetailResult
+  private function showPublic(string $handle): PluginCatalogDetailResult
   {
     $baseUrl = ExtensionsCatalog::pluginBaseUrl();
     $cmsVersion = $this->cmsVersion();

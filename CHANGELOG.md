@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.150.0
+
+- Add a built-in private Extensions catalog connection with a persistent installation ID, single-use pairing, encrypted SQL credentials, manual checks and disconnect.
+- Merge entitled private plugins into native catalog browsing, installation and updates while keeping public operations available during private-source failures.
+- Expose connection operations through the existing installation-wide system-token API; preserve disabled first installs, update activation state and rollback behavior.
+- Add connection UI translations for all six native languages and refresh the full Russian language pack source.
+
 ## 1.149.5
 
 - Record separate elapsed times for archive contents and SQL validation and for the complete ZIP SHA-256 calculation in backup logs. Retain the final validation total and timings from failed stages, without repeating an inspection that already ran.

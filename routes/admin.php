@@ -46,6 +46,7 @@ use WebBlocks\Cms\Http\Controllers\Admin\PageTranslationController;
 use WebBlocks\Cms\Http\Controllers\Admin\PanelLanguageController;
 use WebBlocks\Cms\Http\Controllers\Admin\PersonalApiTokenController;
 use WebBlocks\Cms\Http\Controllers\Admin\PluginCatalogController;
+use WebBlocks\Cms\Http\Controllers\Admin\PrivateCatalogController;
 use WebBlocks\Cms\Http\Controllers\Admin\ProfileController;
 use WebBlocks\Cms\Http\Controllers\Admin\RequestSecuritySettingsController;
 use WebBlocks\Cms\Http\Controllers\Admin\SharedSlotController;
@@ -232,6 +233,10 @@ Route::middleware(['web', 'install.required', 'throttle:internal-content-api', '
     }
     Route::get('/plugins', [InternalPluginController::class, 'index'])->middleware('internal-api.capability:plugins.read')->name('plugins.index');
     Route::post('/plugins/install', [InternalPluginController::class, 'install'])->middleware('internal-api.capability:plugins.install')->name('plugins.install');
+    Route::get('/plugins/catalog-connection', [PrivateCatalogController::class, 'show'])->defaults('api', true)->middleware('internal-api.capability:plugins.manage')->name('plugins.connection.show');
+    foreach (['pair', 'check', 'disconnect'] as $operation) {
+      Route::post('/plugins/catalog-connection/'.$operation, [PrivateCatalogController::class, 'update'])->defaults('api', true)->defaults('operation', $operation)->middleware(['internal-api.capability:plugins.manage', 'throttle:6,1'])->name('plugins.connection.'.$operation);
+    }
     Route::get('/plugins/catalog', [InternalPluginController::class, 'catalog'])->middleware('internal-api.capability:plugins.read')->name('plugins.catalog.index');
     Route::get('/plugins/catalog/{plugin}', [InternalPluginController::class, 'catalogShow'])->middleware('internal-api.capability:plugins.read')->name('plugins.catalog.show');
     Route::post('/plugins/catalog/{plugin}/install', [InternalPluginController::class, 'catalogInstall'])->middleware('internal-api.capability:plugins.install')->name('plugins.catalog.install');
@@ -636,6 +641,10 @@ Route::middleware(['web', 'install.required', UseCmsAuthenticationRedirect::clas
       Route::post('system/api-tokens/{token}/revoke', [CmsApiTokenController::class, 'revoke'])->name('system.api-tokens.revoke');
       Route::put('system/api-tokens/{token}', [CmsApiTokenController::class, 'update'])->name('system.api-tokens.update');
       Route::delete('system/api-tokens/{token}', [CmsApiTokenController::class, 'destroy'])->name('system.api-tokens.destroy');
+      Route::get('plugins/catalog-connection', [PrivateCatalogController::class, 'show'])->name('plugins.connection.show');
+      foreach (['pair', 'check', 'disconnect'] as $operation) {
+        Route::post('plugins/catalog-connection/'.$operation, [PrivateCatalogController::class, 'update'])->defaults('operation', $operation)->middleware('throttle:6,1')->name('plugins.connection.'.$operation);
+      }
       Route::get('plugins/catalog', [PluginCatalogController::class, 'index'])->name('plugins.catalog.index');
       Route::get('plugins/catalog/{handle}', [PluginCatalogController::class, 'show'])->name('plugins.catalog.show');
       Route::post('plugins/catalog/{handle}/install', [PluginCatalogController::class, 'install'])->name('plugins.catalog.install');

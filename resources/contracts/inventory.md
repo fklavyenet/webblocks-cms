@@ -3506,3 +3506,40 @@ unchanged unless an image placement is explicitly enabled. Linked cards never
 receive nested interactive media. API/MCP authoring, revisions and import/export
 use the same core type and typed settings declarations. Layout styling uses the WebBlocks UI card-media frame API and remains owned
 by the shared UI runtime.
+
+## Installation private catalog connection
+
+Super admins manage a single official Extensions private catalog connection at
+`/webadmin/plugins/catalog-connection`, also linked from Plugins and its catalog.
+The screen shows a durable SQL installation UUID and canonical application URL,
+connection state, expiry and last check. Register the UUID/URL and assign unlisted
+plugins in Extensions before entering its five-minute, single-use pairing code.
+Pairing requires no installed plugin. Successful pairing replaces the encrypted
+SQL credential; failed pairing retains the existing credential. No stored token
+or signed artifact URL is exposed through connection or catalog API responses.
+
+`GET /webadmin/api/plugins/catalog-connection` reads safe status. POST the same
+path with `/pair` (`code`), `/check` or `/disconnect` to manage the connection.
+All four endpoints require `plugins.manage` on an installation-wide system token
+owned by an active Super admin. Personal and site-scoped tokens cannot use them.
+The web and API transports share the policy and action. Reads do not pair,
+check the remote server, install a package or change activation state.
+
+The client merges entitled unlisted packages into normal catalog list/detail
+and installed-update metadata. Requests evaluate consumer CMS, PHP and Laravel
+versions and send installation credentials only to the official Extensions
+origin over HTTPS, without redirects. A loopback-only origin override is honored
+only in local/testing environments. Public catalog configuration and legacy
+endpoints retain their existing contract. Private failures have explicit source
+availability and persistent feedback; they never become successful empty private
+results or prevent public catalog operations. A valid connection with no assigned
+packages is an available empty private source.
+
+Private packages use the native checksum-verifying ZIP installer, compatibility
+and migration checks. First installs remain disabled; updates preserve the enabled
+state and existing rollback behavior. Disconnect removes the local encrypted
+credential and attempts remote revocation. An unconfirmed remote revocation keeps
+a visible warning directing the operator to Extensions. Installation UUID survives
+disconnect. Revoked catalog access never disables or deletes installed plugins.
+Connection scalar records reuse the existing SQL system settings table outside
+its readable/exported settings allowlist; no schema migration is required.

@@ -2196,3 +2196,11 @@ input.wb-admin-table-grid-input:focus {
 [data-wb-rich-text-editor][data-wb-content-direction="rtl"] .wb-cms-rich-text-indent-icon {
     transform: scaleX(-1);
 }
+
+/* The single catalog connection uses the existing dashboard content width. */
+.wb-settings-shell.wb-cms-catalog-connection {
+  max-width: none;
+  margin: 0;
+  padding: 0;
+  min-height: 0;
+}

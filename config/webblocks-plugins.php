@@ -2,6 +2,7 @@
 
 return [
     'catalog' => [
+        'private_development_origin' => env('WEBBLOCKS_PRIVATE_CATALOG_DEVELOPMENT_ORIGIN'),
         'base_url' => env('WEBBLOCKS_PLUGIN_CATALOG_BASE_URL'),
         'extensions_base_url' => env('WEBBLOCKS_EXTENSIONS_CATALOG_BASE_URL'),
         'timeout_seconds' => env('WEBBLOCKS_PLUGIN_CATALOG_TIMEOUT_SECONDS', 5),

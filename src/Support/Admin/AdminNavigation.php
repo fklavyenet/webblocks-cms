@@ -104,7 +104,7 @@ final class AdminNavigation
                     'label' => $adminText('navigation.extensions'),
                     'icon' => 'wb-icon-plug',
                     'items' => [
-                        ['label' => $adminText('navigation.plugins'), 'route' => 'admin.system.plugins.index', 'active' => ['admin.system.plugins.*', 'admin.plugins.catalog.*'], 'icon' => 'wb-icon-plug'],
+                        ['label' => $adminText('navigation.plugins'), 'route' => 'admin.system.plugins.index', 'active' => ['admin.system.plugins.*', 'admin.plugins.catalog.*', 'admin.plugins.connection.*'], 'icon' => 'wb-icon-plug'],
                         ...($user->can('manage-public-themes') && app(PublicThemes::class)->ready() ? [[
                             'label' => $adminTranslator->get('themes.title', $adminLocale), 'route' => 'admin.system.themes.index',
                             'active' => ['admin.system.themes.*'], 'icon' => 'wb-icon-palette',

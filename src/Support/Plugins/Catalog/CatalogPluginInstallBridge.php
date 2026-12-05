@@ -74,7 +74,7 @@ class CatalogPluginInstallBridge
     $lease = null;
 
     try {
-      $tempPath = $this->download($downloadUrl, $filename);
+      $tempPath = $this->download($downloadUrl, $filename, $plugin->status === 'unlisted');
       // Maintenance may remove abandoned downloads, but never this live artifact.
       $lease = fopen($tempPath, 'r');
       if ($lease === false || ! flock($lease, LOCK_SH)) {
@@ -96,11 +96,12 @@ class CatalogPluginInstallBridge
     }
   }
 
-  private function download(string $url, string $filename): string
+  private function download(string $url, string $filename, bool $private = false): string
   {
     try {
       $response = Http::timeout((int) config('webblocks-plugins.catalog.timeout_seconds', 5))
         ->connectTimeout((int) config('webblocks-plugins.catalog.connect_timeout_seconds', 3))
+        ->withOptions($private ? ['allow_redirects' => false] : [])
         ->withHeaders([
           'Accept' => 'application/zip, application/octet-stream',
           'User-Agent' => 'WebBlocks-CMS-Plugin-Catalog-Installer',

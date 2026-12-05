@@ -20,6 +20,12 @@
         'actions' => '<a href="'.e(route('admin.plugins.catalog.index')).'" class="wb-btn wb-btn-secondary"><i class="wb-icon wb-icon-search" aria-hidden="true"></i> '.e($systemPluginsIndexText('browse_plugin_catalog')).'</a>',
     ])
 
+    @if ($canInstallPlugins)
+        <div class="wb-cluster wb-mb-4"><a class="wb-btn wb-btn-secondary" href="{{ route('admin.plugins.connection.show') }}">{{ __('webblocks-cms::catalog-connection.title') }}</a></div>
+    @endif
+    @if (($pluginCatalogUpdateStatus['private_available'] ?? null) === false)
+        <div class="wb-alert wb-alert-warning wb-mb-4" role="status">{{ __('webblocks-cms::catalog-connection.unavailable') }}</div>
+    @endif
     @include('webblocks-cms::admin.partials.flash', ['flashInlineErrors' => $uploadError ? ['plugin_zip'] : []])
     @include('webblocks-cms::admin.partials.extension-list-filter', [
         'id' => 'plugin-search',

@@ -13,13 +13,19 @@
         'context' => '<span class="wb-text-sm wb-text-muted">'.e($pluginCatalogText('context')).'</span>',
     ])
 
-    @if (! $catalog->available)
+    <div class="wb-cluster wb-mb-4">
+        <a class="wb-btn wb-btn-secondary" href="{{ route('admin.plugins.connection.show') }}">{{ __('webblocks-cms::catalog-connection.title') }}</a>
+    </div>
+    @if ($catalog->privateAvailable === false)
+        <div class="wb-alert wb-alert-warning wb-mb-4" role="status">{{ __('webblocks-cms::catalog-connection.unavailable') }}</div>
+    @endif
+    @if (! ($catalog->publicAvailable ?? $catalog->available))
         <div class="wb-alert wb-alert-danger wb-mb-4">
             {{ $catalog->message ?? $pluginCatalogText('unavailable') }}
         </div>
     @endif
 
-    @if (count($catalog->plugins) === 0)
+    @if (count($catalog->plugins) === 0 && $catalog->privateAvailable !== false && ($catalog->publicAvailable ?? $catalog->available))
         <div class="wb-card">
             <div class="wb-card-body">
                 <div class="wb-empty">

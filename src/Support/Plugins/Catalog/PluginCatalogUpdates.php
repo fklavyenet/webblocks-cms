@@ -32,6 +32,8 @@ final class PluginCatalogUpdates
       'checked_at' => $checkedAt,
       'due' => $due,
       'retry_pending' => $due && Cache::has($this->cacheKey().':retry'),
+      'private_available' => app(PrivateCatalogConnection::class)->configured()
+        ? app(PrivateCatalogConnection::class)->value('status') === 'connected' : null,
     ];
   }
 
@@ -78,6 +80,9 @@ final class PluginCatalogUpdates
       } catch (Throwable) {
         $releases = null;
       }
+
+      // A private check can change source availability during this request.
+      $key = $this->cacheKey();
 
       if ($releases === null) {
         Cache::put($key.':retry', true, now()->addMinutes(5));
@@ -129,6 +134,9 @@ final class PluginCatalogUpdates
 
   private function cacheKey(): string
   {
-    return 'webblocks-cms:plugin-catalog-updates:'.hash('sha256', ExtensionsCatalog::pluginBaseUrl());
+    $connection = app(PrivateCatalogConnection::class);
+    $source = ExtensionsCatalog::pluginBaseUrl().($connection->configured() ? '|'.$connection->fingerprint() : '');
+
+    return 'webblocks-cms:plugin-catalog-updates:'.hash('sha256', $source);
   }
 }
