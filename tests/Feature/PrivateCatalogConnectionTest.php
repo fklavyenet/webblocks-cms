@@ -48,7 +48,7 @@ final class PrivateCatalogConnectionTest extends TestCase
     $this->withoutMiddleware();
     view()->share('errors', new ViewErrorBag);
     Http::preventStrayRequests();
-    $this->actingAs(MaintenanceTestUser::query()->forceCreate([
+    $this->actingAs(User::query()->forceCreate([
       'name' => 'Synthetic operator', 'email' => 'catalog@example.test', 'password' => 'unused', 'role' => 'super_admin', 'is_active' => true,
     ]));
   }
