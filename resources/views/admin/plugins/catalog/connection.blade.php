@@ -61,7 +61,7 @@
                         <div class="wb-field">
                             <label class="wb-label" for="catalog-pairing-code">{{ $connectionText('code') }}</label>
                             <input class="wb-input" id="catalog-pairing-code" name="code" type="password" required maxlength="71" autocomplete="off" spellcheck="false" aria-describedby="catalog-pairing-help">
-                            <p class="wb-help" id="catalog-pairing-help">{{ $connectionText('code_help') }}</p>
+                            <p class="wb-field-hint" id="catalog-pairing-help">{{ $connectionText('code_help') }}</p>
                         </div>
                     </div>
                     <div class="wb-card-footer"><button type="submit" class="wb-btn wb-btn-primary">{{ $connectionText('pair') }}</button></div>

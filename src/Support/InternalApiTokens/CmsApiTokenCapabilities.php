@@ -283,7 +283,7 @@ class CmsApiTokenCapabilities
     self::APPLICATIONS_READ => 'Read Embedded Application definitions',
     self::APPLICATIONS_WRITE => 'Create and update Embedded Application definitions',
     self::APPLICATIONS_DELETE => 'Delete unused Embedded Application definitions',
-    self::PLUGINS_MANAGE => 'Enable or disable installed plugins',
+    self::PLUGINS_MANAGE => 'Enable or disable installed plugins and manage the private catalog connection',
     self::PLUGINS_SETUP => 'Run plugin setup migrations',
     self::PLUGINS_UNINSTALL => 'Uninstall disabled manually uploaded plugins',
     self::MEDIA_WRITE => 'Write safe Media Library metadata',

@@ -2765,7 +2765,7 @@
     "api_tokens.capabilities.labels.engagement_moderate": ["80484c34b58d039f3cc2df01249fb714f397b3f88604be016da3775d07fd3952", "Умеренные публичные комментарии"],
     "api_tokens.capabilities.labels.plugins_read": ["c05b3b69aa5ee96fc21371ea5bf77c23e727ea165202131f901d4da2318153d2", "Прочитайте установленный статус плагина"],
     "api_tokens.capabilities.labels.plugins_install": ["78c0fb5b3cd7209e87a11ac1d1f6456486febb0b2b31a2c09bacced52787fd94", "Установите вручную загруженный плагин ZIP артефакты"],
-    "api_tokens.capabilities.labels.plugins_manage": ["ade15bebe79339eb72d5f8bc257c38e8647428e5aac4c16cde3c7b41a1451b06", "Включить или отключить установленные плагины"],
+    "api_tokens.capabilities.labels.plugins_manage": ["d9a1dd35c8cec08aa4f721b660cdd81181bfd245090430102c49d32851b1a1e9", "Включать или отключать установленные плагины и управлять подключением к закрытому каталогу"],
     "api_tokens.capabilities.labels.plugins_setup": ["4a1dadf3fa2393cdd061f3b80332997dbbf253efe909fb95220c6cd08ebd6abc", "Запуск миграции настроек плагинов"],
     "api_tokens.capabilities.labels.plugins_uninstall": ["d59c7315f55436d288ba16d9626af82e3e1e9569b16ca6e0c32e6731273d5120", "Uninstall отключены вручную загруженные плагины"],
     "api_tokens.capabilities.labels.applications_read": ["89aa3e9265e0cad47114f70c8bedbb33d80473e6dc6e4cd48d6484f306e14066", "Читать определения встроенных приложений"],

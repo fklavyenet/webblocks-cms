@@ -2062,7 +2062,7 @@ return [
         'engagement_moderate' => 'Moderate public comments',
         'plugins_read' => 'Read installed plugin status',
         'plugins_install' => 'Install manually uploaded plugin ZIP artifacts',
-        'plugins_manage' => 'Enable or disable installed plugins',
+        'plugins_manage' => 'Enable or disable installed plugins and manage the private catalog connection',
         'plugins_setup' => 'Run plugin setup migrations',
         'plugins_uninstall' => 'Uninstall disabled manually uploaded plugins',
         'applications_read' => 'Read embedded application definitions',
