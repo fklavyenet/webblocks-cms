@@ -191,6 +191,20 @@ final class PrivateCatalogConnectionTest extends TestCase
     $this->postJson('/webadmin/api/plugins/catalog-connection/disconnect')->assertOk()->assertJsonPath('result', 'disconnect_unconfirmed')->assertJsonPath('data.configured', false);
     $this->assertNull($this->connection()->value('credential'));
     $this->assertSame($id, $this->connection()->installationId());
+    $this->postJson('/webadmin/api/plugins/catalog-connection/disconnect')->assertOk()
+      ->assertJsonPath('result', 'disconnect_unconfirmed')->assertJsonPath('data.remote_disconnect_pending', true);
+    Http::assertSentCount(1);
+  }
+
+  public function test_repeated_disconnect_retains_only_a_previously_confirmed_remote_result(): void
+  {
+    $this->seedCredential();
+    Http::fake([self::ORIGIN.'/*' => Http::response(['data' => ['disconnected' => true]])]);
+    foreach ([1, 2] as $attempt) {
+      $this->postJson('/webadmin/api/plugins/catalog-connection/disconnect')->assertOk()
+        ->assertJsonPath('result', 'disconnect_succeeded')->assertJsonPath('data.remote_disconnect_confirmed', true);
+    }
+    Http::assertSentCount(1);
   }
 
   public function test_redirect_is_not_followed_and_existing_credential_survives(): void

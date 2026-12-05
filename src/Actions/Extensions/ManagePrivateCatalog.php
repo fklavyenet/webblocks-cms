@@ -75,9 +75,10 @@ final class ManagePrivateCatalog
 
   private function disconnect(): void
   {
-    $confirmed = ! $this->connection->configured();
+    $configured = $this->connection->configured();
+    $confirmed = ! $configured && $this->connection->value('remote_disconnect_confirmed') === '1';
     try {
-      if (! $confirmed) {
+      if ($configured) {
         $data = $this->http->request('POST', 'disconnect', token: $this->connection->token(), installation: $this->connection->installationId());
         $confirmed = ($data['disconnected'] ?? null) === true;
       }
