@@ -42,7 +42,7 @@
                         <button type="button" class="wb-btn wb-btn-ghost wb-btn-sm wb-btn-icon" data-wb-copy data-wb-target="#created_cms_api_token" data-wb-copy-status="#created_cms_api_token_copy_status" data-wb-copy-success="{{ $adminText('copied') }}" data-wb-copy-error="{{ $adminText('copy_failed') }}" aria-label="{{ $adminText('copy_full_token') }}" data-wb-tooltip="{{ $adminText('copy_full_token') }}">
                             <i class="wb-icon wb-icon-copy" aria-hidden="true"></i>
                         </button>
-                        <span id="created_cms_api_token_copy_status" class="wb-text-sm" role="status" aria-live="polite" aria-atomic="true"></span>
+                        <span id="created_cms_api_token_copy_status" class="wb-alert wb-cms-action-result" role="status" aria-live="polite" aria-atomic="true"></span>
                     </div>
                     <textarea id="created_cms_api_token" class="wb-textarea" rows="2" readonly>{{ $createdToken }}</textarea>
                 </div>
@@ -53,7 +53,7 @@
                         <button type="button" class="wb-btn wb-btn-ghost wb-btn-sm wb-btn-icon" data-wb-copy data-wb-target="#created_cms_api_token_env" data-wb-copy-status="#created_cms_api_token_env_copy_status" data-wb-copy-success="{{ $adminText('copied') }}" data-wb-copy-error="{{ $adminText('copy_failed') }}" aria-label="{{ $adminText('copy_env_example') }}" data-wb-tooltip="{{ $adminText('copy_env_example') }}">
                             <i class="wb-icon wb-icon-copy" aria-hidden="true"></i>
                         </button>
-                        <span id="created_cms_api_token_env_copy_status" class="wb-text-sm" role="status" aria-live="polite" aria-atomic="true"></span>
+                        <span id="created_cms_api_token_env_copy_status" class="wb-alert wb-cms-action-result" role="status" aria-live="polite" aria-atomic="true"></span>
                     </div>
                     <textarea id="created_cms_api_token_env" class="wb-textarea" rows="3" readonly>WEBBLOCKS_CMS_API_URL={{ $apiBaseUrl }}
 WEBBLOCKS_CMS_API_TOKEN={{ $createdToken }}</textarea>

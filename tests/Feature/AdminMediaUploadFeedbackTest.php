@@ -2,6 +2,7 @@
 
 namespace WebBlocks\Cms\Tests\Feature;
 
+use App\Models\User;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 use WebBlocks\Cms\Models\Media;
@@ -54,5 +55,26 @@ class AdminMediaUploadFeedbackTest extends TestCase
     $this->assertStringStartsWith('media/documents/', $media->path);
     $this->assertStringEndsWith('.vtt', $media->path);
     $disk->assertExists($media->path);
+  }
+
+  public function test_file_details_copy_result_is_inside_the_active_modal(): void
+  {
+    if (! class_exists(User::class)) {
+      class_alias(MaintenanceTestUser::class, User::class);
+    }
+    $this->actingAs($this->cmsActor(new User(['role' => 'super_admin'])));
+    Storage::fake('public');
+    $this->post(route('admin.media.store'), ['file' => UploadedFile::fake()->image('synthetic.png')], ['Accept' => 'application/json'])->assertCreated();
+    $media = Media::query()->sole();
+    $html = $this->get(route('admin.media.edit', ['media' => $media, 'modal' => 'file-details']))->assertOk()->getContent();
+    $document = new \DOMDocument;
+    @$document->loadHTML('<?xml encoding="UTF-8">'.$html);
+    $xpath = new \DOMXPath($document);
+    $modal = '//*[@id="media-file-details-modal-'.$media->id.'"]';
+
+    $this->assertSame(1, $xpath->query($modal.'//*[@id="media-public-url-copy-status"][@role="status"]')->length);
+    $this->assertSame(1, $xpath->query($modal.'//*[@data-wb-copy][@data-wb-target="#media-public-url"][@data-wb-copy-status="#media-public-url-copy-status"]')->length);
+    $this->assertSame(1, $xpath->query($modal.'//*[@id="media-public-url"]')->length);
+    $this->assertStringNotContainsString('cms/js/admin/media-copy.js', $html);
   }
 }

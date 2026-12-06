@@ -140,8 +140,8 @@
 
             status.textContent = text || '';
             status.hidden = !text;
-            status.className = 'wb-text-sm';
-            status.classList.add(tone === 'error' ? 'wb-text-danger' : (tone === 'success' ? 'wb-text-success' : 'wb-text-muted'));
+            status.className = 'wb-alert';
+            status.classList.add(tone === 'error' ? 'wb-alert-danger' : (tone === 'success' ? 'wb-alert-success' : 'wb-alert-info'));
         }
 
         function buildPayload() {

@@ -92,7 +92,7 @@
                                         <i class="wb-icon wb-icon-eye" aria-hidden="true"></i>
                                     </button>
                                 </div>
-                                <div id="managed_user_password_status" class="wb-text-sm wb-text-muted" role="status" aria-live="polite" aria-atomic="true"></div>
+                                <div id="managed_user_password_status" class="wb-alert wb-cms-action-result" role="status" aria-live="polite" aria-atomic="true"></div>
 
                                 @error('password')
                                     <div class="wb-text-sm wb-text-danger">{{ $message }}</div>

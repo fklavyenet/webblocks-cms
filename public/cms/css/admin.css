@@ -1290,10 +1290,6 @@ input.wb-admin-table-grid-input:focus {
     justify-content: space-between;
 }
 
-.wb-media-copy-feedback {
-    min-height: 1.25rem;
-}
-
 .wb-media-variant-card {
     min-width: 0;
 }
@@ -1854,9 +1850,9 @@ input.wb-admin-table-grid-input:focus {
 .wb-editor-preview-viewport iframe { display: block; border: 0; width: 1024px; height: 720px; background: #fff; }
 .wb-editor-preview-viewport[data-width="phone"] iframe { width: 390px; height: 720px; }
 .wb-editor-preview-panel[data-preview-state="pending"] [data-preview-status],
-.wb-editor-preview-panel[data-preview-state="source_failed"] [data-preview-status] { color: var(--wb-warning, #855800); }
+.wb-editor-preview-panel[data-preview-state="source_failed"] [data-preview-status] { color: var(--wb-cms-feedback-warning); }
 .wb-editor-preview-panel[data-preview-state="failed"] [data-preview-status],
-.wb-editor-preview-panel[data-preview-state="auth_failed"] [data-preview-status] { color: var(--wb-danger, #b42318); }
+.wb-editor-preview-panel[data-preview-state="auth_failed"] [data-preview-status] { color: var(--wb-cms-feedback-danger); }
 .wb-editor-preview-modal .wb-modal-dialog { width: min(96vw, 1600px); max-width: 1600px; }
 @media (max-width: 1099px) {
     .wb-editor-preview-toggle { display: none; }

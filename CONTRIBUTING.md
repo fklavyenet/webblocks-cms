@@ -352,7 +352,12 @@ CMS admin, recovery and guest layouts load `feedback.css` after the pinned UI.
 Persistent alerts use the main text color, existing semantic backgrounds and a
 logical colored start border. Light, dark and automatic mode retain readable
 text; success results use `role="status"` and blocking errors use `role="alert"`.
-Keep this adapter scoped to CMS chrome and preserve native alert geometry.
+Keep this adapter scoped to CMS chrome and preserve native alert geometry. Field errors,
+semantic status text and editor preview warnings use the same theme-aware
+colors. Copy, password generation, verification delivery and navigation save
+results use persistent native alerts. Empty action-result live regions keep
+`wb-cms-action-result` so they reserve no empty box. Media URL copying uses
+the shared clipboard hook and shows its result inside the file-details modal.
 
 The shared `component-tooltips.js` adapter mirrors UI-owned accessible labels
 for password visibility, color mode and update indicators in admin and guest

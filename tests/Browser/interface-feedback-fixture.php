@@ -14,6 +14,7 @@ $root = dirname(__DIR__, 2);
 $version = WebBlocks::UI_VERSION;
 $path = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH);
 $assets = [
+  '/cms/css/admin.css' => $root.'/public/cms/css/admin.css',
   '/cms/css/feedback.css' => $root.'/public/cms/css/feedback.css',
   '/fixture.js' => $root.'/tests/Browser/interface-feedback-fixture.js',
   '/cms/js/component-tooltips.js' => $root.'/public/cms/js/component-tooltips.js',
@@ -36,6 +37,7 @@ if ($path !== '/' || ! in_array($_SERVER['REQUEST_METHOD'], ['GET', 'HEAD'], tru
 <title>CMS interface feedback acceptance</title>
 <link rel="stylesheet" href="/cms/webblocks-ui/<?= $version ?>/webblocks-ui.css">
 <link rel="stylesheet" href="/cms/webblocks-ui/<?= $version ?>/webblocks-icons.css">
+<link rel="stylesheet" href="/cms/css/admin.css">
 <link rel="stylesheet" href="/cms/css/feedback.css">
 <script src="/cms/webblocks-ui/<?= $version ?>/webblocks-ui.js" defer></script>
 <script src="/cms/js/component-tooltips.js" defer></script>
@@ -58,4 +60,23 @@ if ($path !== '/' || ! in_array($_SERVER['REQUEST_METHOD'], ['GET', 'HEAD'], tru
 <div class="wb-alert wb-alert-warning" role="status"><div class="wb-alert-title">Warning</div><div>Keep this tab open until the operation finishes.</div></div>
 <div class="wb-alert wb-alert-info" role="status"><div class="wb-alert-title">Information</div><div>This synthetic message remains visible until navigation or another action.</div></div>
 </div></section>
+<section class="wb-card wb-p-4" aria-label="Other screen messages" id="other-messages">
+<p class="wb-field-error" data-contrast>Field validation failed.</p>
+<p class="wb-form-error" data-contrast>Form validation failed.</p>
+<div class="wb-form-error-summary" data-contrast>Review the form errors.</div>
+<p class="wb-text-danger" data-contrast>Saved revision cannot be restored.</p>
+<p class="wb-text-success" data-contrast>Navigation order saved.</p>
+<p class="wb-text-warning" data-contrast>The preview needs a refresh.</p>
+<div class="wb-editor-preview-panel" data-preview-state="pending"><span data-preview-status data-contrast>Preview pending.</span></div>
+<div class="wb-editor-preview-panel" data-preview-state="failed"><span data-preview-status data-contrast>Preview failed.</span></div>
+<div class="wb-alert wb-cms-action-result" data-contrast>Token copied.</div>
+<div class="wb-alert wb-cms-action-result" id="empty-result" role="status"></div>
+</section>
+<button type="button" class="wb-btn wb-btn-secondary" data-wb-toggle="modal" data-wb-target="#copy-modal">Open synthetic file details</button>
+<div id="wb-overlay-root" class="wb-overlay-root">
+<div id="copy-modal" class="wb-modal" role="dialog" aria-modal="true" aria-labelledby="copy-modal-title"><div class="wb-modal-dialog">
+<div class="wb-modal-header"><h2 id="copy-modal-title" class="wb-modal-title">Synthetic file details</h2><button type="button" class="wb-modal-close" data-wb-dismiss="modal" aria-label="Close file details">×</button></div>
+<div class="wb-modal-body"><code id="copy-value">https://example.test/synthetic.png</code>
+<button id="copy-button" type="button" class="wb-btn" data-wb-copy data-wb-target="#copy-value" data-wb-copy-status="#copy-result" data-wb-copy-success="Synthetic URL copied." data-wb-copy-error="Synthetic copy failed.">Copy synthetic URL</button>
+<div id="copy-result" class="wb-alert wb-cms-action-result" role="status" aria-live="polite" aria-atomic="true"></div></div></div></div></div>
 </main></body></html>

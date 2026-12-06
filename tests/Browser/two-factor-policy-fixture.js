@@ -70,7 +70,7 @@
         button.click();
         assert(!button.disabled && WBActionFeedback.isPending(button) && button.getAttribute('aria-disabled') === 'true' && button.getAttribute('aria-busy') === 'true', 'Missing shared pending state');
         await delivered();
-        assert(calls === 1 && status.textContent === 'Synthetic sent' && !status.classList.contains('wb-field-error'), 'Delivery success or duplicate suppression');
+        assert(calls === 1 && status.textContent === 'Synthetic sent' && !status.classList.contains('wb-alert-danger'), 'Delivery success or duplicate suppression');
         assert(document.activeElement === code && button.disabled, 'Code focus or resend lock');
         preserved();
         await unlocked();
@@ -79,7 +79,7 @@
             mode = next;
             button.click();
             await delivered();
-            assert(status.classList.contains('wb-field-error') && !button.hasAttribute('aria-busy'), 'Missing delivery error');
+            assert(status.classList.contains('wb-alert-danger') && !button.hasAttribute('aria-busy'), 'Missing delivery error');
             preserved();
             if (next === 'send_throttled') {
                 assert(button.disabled, 'Server throttle did not disable resend');
@@ -91,7 +91,7 @@
         button.click();
         await delivered();
         preserved();
-        assert(!status.classList.contains('wb-field-error') && calls === 6, 'Recovery after delivery failure');
+        assert(!status.classList.contains('wb-alert-danger') && calls === 6, 'Recovery after delivery failure');
         output.textContent = 'PASS: responsive 5/7 cards, independent forms, no overflow, async delivery, minimal request, retained password/code/roles, no navigation, duplicate suppression, countdown, offline/HTML/mail/throttle failures and retry.';
         output.dataset.result = 'pass';
     }()).catch(function (error) {

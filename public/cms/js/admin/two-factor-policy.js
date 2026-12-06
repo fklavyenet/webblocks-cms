@@ -18,8 +18,8 @@
 
         function showStatus(message, failed) {
             status.textContent = message;
-            status.classList.toggle('wb-field-error', failed);
-            status.classList.toggle('wb-text-muted', !failed);
+            status.classList.toggle('wb-alert-danger', failed);
+            status.classList.toggle('wb-alert-info', !failed);
         }
 
         button.addEventListener('click', async function () {

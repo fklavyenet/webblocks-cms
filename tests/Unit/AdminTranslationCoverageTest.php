@@ -28,7 +28,7 @@ class AdminTranslationCoverageTest extends TestCase
   public function test_dynamic_admin_javascript_does_not_embed_english_ui_fallbacks(): void
   {
     $root = dirname(__DIR__, 2).'/public/cms/js/admin';
-    $files = ['media-copy.js', 'inline-block-builder.js', 'slot-block-tree.js', 'builder-items.js', 'asset-picker.js', 'gallery-items.js'];
+    $files = ['inline-block-builder.js', 'slot-block-tree.js', 'builder-items.js', 'asset-picker.js', 'gallery-items.js'];
     $forbidden = ['Public URL copied.', 'Copy failed.', 'New Block', 'No blocks yet', 'Collapse child blocks', 'No items yet', 'New Item', 'Collapse item', 'Selected asset', 'Choose a file before uploading.', 'No overlay title', 'Selected image'];
 
     foreach ($files as $file) {

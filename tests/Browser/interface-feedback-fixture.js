@@ -1,6 +1,11 @@
 document.addEventListener('DOMContentLoaded', function () {
     'use strict';
     var output = document.getElementById('test-status');
+    var copyFails = false;
+    // Synthetic transport: never writes to the operator's clipboard.
+    Object.defineProperty(navigator, 'clipboard', { configurable: true, value: {
+        writeText: function () { return copyFails ? Promise.reject(new Error('Synthetic failure')) : Promise.resolve(); }
+    }});
     document.getElementById('display-mode').addEventListener('change', function (event) {
         document.documentElement.dataset.mode = event.target.value;
     });
@@ -74,6 +79,15 @@ document.addEventListener('DOMContentLoaded', function () {
                     document.documentElement.dataset.preset = preset;
                     for (var mode of ['light', 'dark', 'auto']) {
                         document.documentElement.dataset.mode = mode;
+                        for (var message of document.querySelectorAll('#other-messages [data-contrast]')) {
+                            var messageStyle = getComputedStyle(message);
+                            var messageBg = background(message);
+                            var textLuminance = luminance(blend(rgba(messageStyle.color), messageBg));
+                            var bgLuminance = luminance(messageBg);
+                            var messageRatio = (Math.max(textLuminance, bgLuminance) + 0.05) / (Math.min(textLuminance, bgLuminance) + 0.05);
+                            minimum = Math.min(minimum, messageRatio);
+                            check(messageRatio >= 4.5, scope + '/' + preset + '/' + mode + ': ' + message.textContent + ' contrast ' + messageRatio.toFixed(2));
+                        }
                         for (var alert of alerts) {
                             var style = getComputedStyle(alert);
                             var bg = background(alert);
@@ -96,6 +110,21 @@ document.addEventListener('DOMContentLoaded', function () {
             check(document.documentElement.scrollWidth <= window.innerWidth, 'Messages fit the current viewport without page overflow');
             check(alerts.every(function (alert) { return alert.isConnected && !alert.hidden; }), 'Terminal messages remain visible after interactions');
             checks.push('Minimum text contrast: ' + minimum.toFixed(2) + ':1; auto system: ' + (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'));
+            check(document.getElementById('empty-result').getBoundingClientRect().height === 0, 'Empty action results reserve no visible alert box');
+            WBModal.open(document.getElementById('copy-modal'));
+            var copyButton = document.getElementById('copy-button');
+            var copyResult = document.getElementById('copy-result');
+            copyButton.click();
+            await settle();
+            check(copyResult.textContent === 'Synthetic URL copied.' && copyResult.closest('#copy-modal') && copyResult.getBoundingClientRect().height > 0, 'Media copy result is visible inside the active file details modal');
+            await new Promise(function (resolve) { setTimeout(resolve, 1800); });
+            check(copyResult.textContent === 'Synthetic URL copied.', 'Copy success persists beyond the old auto-hide timeout');
+            copyFails = true;
+            copyButton.click();
+            await settle();
+            check(copyResult.textContent === 'Synthetic copy failed.', 'A failed copy replaces only its own result');
+            copyFails = false;
+            WBModal.close(document.getElementById('copy-modal'));
             output.textContent = 'PASS: ' + checks.length + ' checks; minimum contrast ' + minimum.toFixed(2) + ':1';
             document.getElementById('test-details').textContent = checks.join('\n');
         } catch (error) {

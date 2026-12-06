@@ -23,7 +23,7 @@
         <p class="wb-text-sm wb-text-muted" id="{{ $fieldPrefix }}-factor-help">{{ __('webblocks-cms::two-factor.factor_help') }}</p>
         @if ($inlineSend ?? false)
             <p class="wb-text-sm wb-text-muted">{{ __('webblocks-cms::two-factor.policy_code_help') }}</p>
-            <p class="wb-text-sm wb-text-muted" data-wb-policy-delivery-status role="status" aria-live="polite" aria-atomic="true"></p>
+            <p class="wb-alert wb-cms-action-result" data-wb-policy-delivery-status role="status" aria-live="polite" aria-atomic="true"></p>
         @endif
     </div>
 @endif

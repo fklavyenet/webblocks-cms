@@ -201,8 +201,6 @@
             </section>
         @endif
     </div>
-
-    <div class="wb-text-sm wb-text-muted wb-media-copy-feedback" data-wb-copy-feedback data-wb-copy-success="{{ $adminText('public_url_copied') }}" data-wb-copy-failed="{{ $adminText('copy_failed') }}" aria-live="polite"></div>
 @endsection
 
 @push('overlays')
@@ -254,17 +252,21 @@
                                             <tr>
                                                 <th scope="row">{{ $adminText('public_url') }}</th>
                                                 <td>
-                                                    <code class="wb-admin-code-wrap" dir="ltr">{{ $publicUrl ?: '-' }}</code>
+                                                    <code id="media-public-url" class="wb-admin-code-wrap" dir="ltr">{{ $publicUrl ?: '-' }}</code>
                                                     @if ($publicUrl)
                                                         <button
                                                             type="button"
                                                             class="wb-btn wb-btn-ghost wb-btn-sm wb-btn-icon"
-                                                            data-wb-copy-url="{{ $publicUrl }}"
+                                                            data-wb-copy data-wb-target="#media-public-url"
+                                                            data-wb-copy-status="#media-public-url-copy-status"
+                                                            data-wb-copy-success="{{ $adminText('public_url_copied') }}"
+                                                            data-wb-copy-error="{{ $adminText('copy_failed') }}"
                                                             aria-label="{{ $adminText('copy_public_url') }}"
                                                             data-wb-tooltip="{{ $adminText('copy_public_url') }}"
                                                         >
                                                             <i class="wb-icon wb-icon-copy" aria-hidden="true"></i>
                                                         </button>
+                                                        <div id="media-public-url-copy-status" class="wb-alert wb-cms-action-result" role="status" aria-live="polite" aria-atomic="true"></div>
                                                     @endif
                                                 </td>
                                             </tr>
@@ -331,6 +333,5 @@
 @endpush
 
 @push('admin-scripts')
-    @include('webblocks-cms::admin.partials.admin-script', ['path' => 'cms/js/admin/media-copy.js'])
     @include('webblocks-cms::admin.partials.admin-script', ['path' => 'cms/js/admin/media-focal-point.js'])
 @endpush

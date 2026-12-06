@@ -23,7 +23,7 @@
                         data-wb-copy-status="#settings-mcp-copy-status" data-wb-copy-success="{{ __('webblocks-cms::mcp.copied') }}"
                         data-wb-copy-error="{{ __('webblocks-cms::mcp.copy_failed') }}">{{ __('webblocks-cms::mcp.copy') }}</button>
                 </div>
-                <span id="settings-mcp-copy-status" class="wb-text-sm" role="status" aria-live="polite"></span>
+                <span id="settings-mcp-copy-status" class="wb-alert wb-cms-action-result" role="status" aria-live="polite"></span>
             </div>
         @endif
         <div class="wb-stack-3" role="group" aria-labelledby="mcp-allowed-scopes">

@@ -83,6 +83,7 @@ final class BrowserFixtureServer
       "/cms/webblocks-ui/{$version}/webblocks-icons.css",
       "/cms/webblocks-ui/{$version}/webblocks-ui.js",
       '/cms/css/admin.css',
+      '/cms/css/feedback.css',
       '/cms/css/public.css',
     ];
     $script = match ($scenario) {
@@ -169,7 +170,7 @@ final class BrowserFixtureServer
     }
     $version = WebBlocks::UI_VERSION;
     $head = '<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>CMS browser fixture</title>';
-    foreach (["/cms/webblocks-ui/{$version}/webblocks-ui.css", "/cms/webblocks-ui/{$version}/webblocks-icons.css", '/cms/css/admin.css', '/fixture.css'] as $css) {
+    foreach (["/cms/webblocks-ui/{$version}/webblocks-ui.css", "/cms/webblocks-ui/{$version}/webblocks-icons.css", '/cms/css/admin.css', '/cms/css/feedback.css', '/fixture.css'] as $css) {
       $head .= '<link rel="stylesheet" href="'.$css.'">';
     }
     $head .= '<script src="/cms/webblocks-ui/'.$version.'/webblocks-ui.js" defer></script>';

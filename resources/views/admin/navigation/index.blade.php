@@ -105,7 +105,7 @@
       <div class="wb-row wb-row-middle wb-justify-between wb-gap-2">
 
         <div class="wb-cluster wb-cluster-2">
-          <span class="wb-text-sm wb-text-muted" data-navigation-save-status aria-live="polite" hidden></span>
+          <div class="wb-alert" data-navigation-save-status role="status" aria-live="polite" aria-atomic="true" hidden></div>
         </div>
       </div>
 
