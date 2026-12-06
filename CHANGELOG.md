@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.151.2
+
+- Keep password visibility tooltips current and make CMS feedback readable in light, dark and automatic mode.
+- Improve field validation, revision and preview warning contrast. Present password generation, token copying, verification delivery and navigation saves as persistent in-page alerts.
+- Show media URL copy results beside the URL inside the file-details dialog, using the shared clipboard behavior without timed message removal.
+
 ## 1.151.1
 
 - Return the current check's validated Publisher plugin-inventory acknowledgement through the existing system-update check API, with its sequence and acceptance timestamp.
