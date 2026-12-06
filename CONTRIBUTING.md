@@ -348,6 +348,11 @@ localized accessible name. Omit `title` on these triggers to avoid a second
 browser tooltip. Use a WebBlocks UI popover with a button when users need to
 open the help by pressing a key or tapping the icon.
 
+The shared `component-tooltips.js` adapter mirrors UI-owned accessible labels
+for password visibility, color mode and update indicators in admin and guest
+layouts. It refreshes an already open tooltip after a label change, including
+dynamically inserted controls; WebBlocks UI still owns visibility and overlays.
+
 Use `data-wb-tooltip` for the localized labels of icon-only actions in lists,
 the editor and the top bar. Active actions retain the pointer cursor when
 they have a tooltip. Drag handles retain grab and grabbing cursors, and

@@ -79,24 +79,6 @@
         });
     }
 
-    function bindComponentTooltips() {
-        // These WebBlocks UI controls own their changing labels and can write a native title.
-        function syncTooltip(control) {
-            control.setAttribute('data-wb-tooltip', control.getAttribute('aria-label'));
-            if (control.hasAttribute('title')) control.removeAttribute('title');
-        }
-
-        var observer = new MutationObserver(function (changes) {
-            changes.forEach(function (change) {
-                syncTooltip(change.target);
-            });
-        });
-        document.querySelectorAll('[data-wb-tooltip]:is([data-wb-mode-cycle], [data-wb-password-toggle], [data-wb-update-indicator])').forEach(function (control) {
-            syncTooltip(control);
-            observer.observe(control, { attributeFilter: ['aria-label', 'title'] });
-        });
-    }
-
     function bindNavbarActions() {
         var navbar = document.querySelector('[data-wb-admin-navbar-actions]');
         if (!navbar || !window.matchMedia) return;
@@ -975,7 +957,6 @@
     bindVerificationEmail();
     bindAdminTransientUiReset();
     bindNavbarActions();
-    bindComponentTooltips();
     bindAdminHistoryModalLinks();
     bindSiteHandleAutosuggest();
     bootstrapAdminAutoloadOverlays();

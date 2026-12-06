@@ -69,6 +69,7 @@
                                         data-wb-target="#password"
                                         data-wb-password-label-show="{{ $authText('auth.show_password') }}"
                                         data-wb-password-label-hide="{{ $authText('auth.hide_password') }}"
+                                        data-wb-tooltip="{{ $authText('auth.show_password') }}"
                                         aria-label="{{ $authText('auth.show_password') }}"
                                         aria-pressed="false">
                                     <i class="wb-icon wb-icon-eye" aria-hidden="true"></i>

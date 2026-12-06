@@ -39,5 +39,6 @@
         </main>
 
         <script src="{{ WebBlocks::uiJsUrl() }}" defer></script>
+        @include('webblocks-cms::partials.component-tooltip-assets')
     </body>
 </html>

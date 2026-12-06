@@ -88,5 +88,6 @@
         </div>
         <div id="wb-overlay-root" class="wb-overlay-root">@stack('overlays')</div>
         <script src="{{ WebBlocks::uiJsUrl() }}" defer></script>
+        @include('webblocks-cms::partials.component-tooltip-assets')
     </body>
 </html>
