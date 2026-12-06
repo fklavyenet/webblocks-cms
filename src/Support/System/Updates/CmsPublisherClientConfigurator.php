@@ -24,7 +24,7 @@ final class CmsPublisherClientConfigurator
     $this->app->bind(ComposerPackageApplyStrategy::class, CmsPublisherPackageApplyStrategy::class);
     $this->app->bind(UpdateRequestAuthorizer::class, CmsPublisherTestAccess::class);
     $this->app->bind(TelemetryProvider::class, InstallationTelemetry::class);
-    $this->app->bind(UpdateServerClient::class, InventoryReportingUpdateClient::class);
+    $this->app->bindIf(UpdateServerClient::class, InventoryReportingUpdateClient::class);
     $config = $this->app['config'];
     $runtimeRoot = dirname(__DIR__, 4);
 
