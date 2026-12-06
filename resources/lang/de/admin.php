@@ -771,7 +771,7 @@ $translations = [
     'no_text_preview' => 'Keine Textvorschau',
   ],
   'page_slot_blocks' => [
-    'title' => 'Slot bearbeiten: :slot (:page)',
+    'title' => 'Slot bearbeiten: :slot',
     'fallback_slot' => 'Slot',
     'fallback_site' => 'Site',
     'breadcrumb' => 'Breadcrumb',

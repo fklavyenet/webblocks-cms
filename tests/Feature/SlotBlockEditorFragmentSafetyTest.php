@@ -93,8 +93,8 @@ use WebBlocks\Cms\Tests\TestCase;
     }
 
     #[Test]
-    #[DataProvider('slotTitleCases')]
-    public function page_slot_title_identifies_the_page_when_the_default_translation_is_missing(bool $english, bool $german, string $locale, string $pageName): void
+    #[DataProvider('slotPageNameCases')]
+    public function page_slot_breadcrumb_identifies_the_page_with_a_concise_heading(bool $english, bool $german, string $locale, string $pageName): void
     {
       [$page, $slot] = $this->seedPageBlockContext();
       $de = Locale::query()->create([
@@ -113,13 +113,16 @@ use WebBlocks\Cms\Tests\TestCase;
         'page' => $page, 'slot' => $slot, 'locale' => $locale,
       ]))->assertOk();
       $xpath = $this->formXPath($response);
-      $title = 'Edit slot: Main ('.$pageName.')';
+      $title = 'Edit slot: Main';
       $this->assertSame($title, trim($xpath->evaluate('string(//h1)')));
-      $this->assertSame($title, trim($xpath->evaluate('string(//header//span[@aria-current="page"])')));
+      $this->assertSame('Main', trim($xpath->evaluate('string(//header//span[@aria-current="page"])')));
+      $pageLink = $xpath->query('//header//nav[contains(@class, "wb-breadcrumb")]//a')->item(2);
+      $this->assertSame($pageName, trim($pageLink->textContent));
+      $this->assertSame(route('admin.pages.edit', ['page' => $page, 'return_url' => route('admin.pages.index', ['site' => $page->site_id])]), $pageLink->getAttribute('href'));
       $this->assertSame($title.' - WebBlocks CMS', $xpath->evaluate('string(//title)'));
     }
 
-    public static function slotTitleCases(): array
+    public static function slotPageNameCases(): array
     {
       return [
         'selected translation' => [true, true, 'de', 'Deutsche Seite'],

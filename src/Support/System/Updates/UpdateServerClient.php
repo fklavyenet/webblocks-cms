@@ -19,6 +19,14 @@ class UpdateServerClient
 
   public function check(): UpdateCheckResult
   {
+    $result = $this->checkVersion();
+    app(PluginInventoryTelemetry::class)->afterCheck($result);
+
+    return $result;
+  }
+
+  private function checkVersion(): UpdateCheckResult
+  {
     $serverUrl = ReleaseDefaults::SERVER_URL;
     $latestPath = ReleaseDefaults::LATEST_PATH;
     $product = ReleaseDefaults::PRODUCT_KEY;

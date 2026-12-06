@@ -769,7 +769,7 @@ $translations = [
     'no_text_preview' => 'Nessuna anteprima testuale',
   ],
   'page_slot_blocks' => [
-    'title' => 'Modifica slot: :slot (:page)',
+    'title' => 'Modifica slot: :slot',
     'fallback_slot' => 'Slot',
     'fallback_site' => 'Sito',
     'breadcrumb' => 'Breadcrumb',

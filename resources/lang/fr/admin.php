@@ -770,7 +770,7 @@ $translations = [
     'no_text_preview' => 'Aucun aperçu textuel',
   ],
   'page_slot_blocks' => [
-    'title' => 'Modifier l\'emplacement : :slot (:page)',
+    'title' => 'Modifier l\'emplacement : :slot',
     'fallback_slot' => 'Emplacement',
     'fallback_site' => 'Site',
     'breadcrumb' => 'Fil d\'Ariane',

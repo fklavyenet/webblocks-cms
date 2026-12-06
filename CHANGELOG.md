@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.151.0
+
+- Report a complete, bounded installed-plugin inventory after production CMS update checks, using the existing product-scoped installation identity and telemetry opt-outs. Keep multisite installations, downloads and enabled plugin counts distinct.
+- Preserve update delivery when inventory cannot be read or reported. Serialize SQL snapshot sequences, recover from restored counters on a later fresh check, and distinguish disabled plugins from removed packages without sending partial inventories.
+- Show the owning page in the slot editor's shared breadcrumb and keep the slot heading concise across all six bundled languages.
+
 ## 1.150.0
 
 - Add a built-in private Extensions catalog connection with a persistent installation ID, single-use pairing, encrypted SQL credentials, manual checks and disconnect.

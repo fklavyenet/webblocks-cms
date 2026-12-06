@@ -770,7 +770,7 @@ $translations = [
     'no_text_preview' => 'Metin önizlemesi yok',
   ],
   'page_slot_blocks' => [
-    'title' => 'Slotu düzenle: :slot (:page)',
+    'title' => 'Slotu düzenle: :slot',
     'fallback_slot' => 'Slot',
     'fallback_site' => 'Site',
     'breadcrumb' => 'Breadcrumb',

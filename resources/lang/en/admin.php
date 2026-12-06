@@ -899,7 +899,7 @@ return [
     'no_text_preview' => 'No text preview',
   ],
   'page_slot_blocks' => [
-    'title' => 'Edit slot: :slot (:page)',
+    'title' => 'Edit slot: :slot',
     'fallback_slot' => 'Slot',
     'fallback_site' => 'Site',
     'breadcrumb' => 'Breadcrumb',

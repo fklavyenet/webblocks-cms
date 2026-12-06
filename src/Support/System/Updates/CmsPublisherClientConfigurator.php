@@ -9,6 +9,7 @@ use WebBlocks\Cms\Support\Updates\Client\Apply\PackageApplyStrategy;
 use WebBlocks\Cms\Support\Updates\Client\Contracts\TelemetryProvider;
 use WebBlocks\Cms\Support\Updates\Client\Contracts\UpdateRequestAuthorizer;
 use WebBlocks\Cms\Support\Updates\Client\Support\Version\ConfigVersionResolver;
+use WebBlocks\Cms\Support\Updates\Client\Updates\UpdateServerClient;
 use WebBlocks\Cms\Support\WebBlocks;
 use WebBlocks\Cms\WebBlocksCmsServiceProvider;
 
@@ -23,6 +24,7 @@ final class CmsPublisherClientConfigurator
     $this->app->bind(ComposerPackageApplyStrategy::class, CmsPublisherPackageApplyStrategy::class);
     $this->app->bind(UpdateRequestAuthorizer::class, CmsPublisherTestAccess::class);
     $this->app->bind(TelemetryProvider::class, InstallationTelemetry::class);
+    $this->app->bind(UpdateServerClient::class, InventoryReportingUpdateClient::class);
     $config = $this->app['config'];
     $runtimeRoot = dirname(__DIR__, 4);
 

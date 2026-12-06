@@ -1652,7 +1652,7 @@
     "shared_slots.preview": ["324b134f57c70c729ae3dc4d298bb451656717d70523e942c1ce667b8024ea07", "Предпросмотр"],
     "shared_slots.order": ["6be090825c9971035aee21d9ac0fc9c32f279b921e956026460e4cc1eb611dd6", "Порядок"],
     "shared_slots.no_text_preview": ["4009bbd8716db6597d4e42c1f0780b7a647b17de99f7bd248aad2958ef6ac6ec", "Нет текстового предварительного просмотра"],
-    "page_slot_blocks.title": ["0e3dc6955bd4b6cf7dc79ab025a50ab5dd3980483eacbd05c718a901572371e7", "Слот для редактирования: :slot (:page)"],
+    "page_slot_blocks.title": ["7eb98d509d030cf4c0d43d6ae83d959c728d172d6ac239578b8af662df3c5e5e", "Редактирование слота: :slot"],
     "page_slot_blocks.fallback_slot": ["79689782061dec13dc61a80c224f96c6443d61cdd6e50f7c8cace113ba74f761", "Слот"],
     "page_slot_blocks.fallback_site": ["fa7955814e32aed3a240ee46fcd053dd48f320d4e6e18d2b2774e491c5f75834", "Сайт"],
     "page_slot_blocks.breadcrumb": ["2bd873d6c734e63ea80e163a6a643f75bf87a3d24e3164987d176a2e3e5c567e", "Навигационная цепочка"],
