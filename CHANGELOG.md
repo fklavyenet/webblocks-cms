@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.151.1
+
+- Return the current check's validated Publisher plugin-inventory acknowledgement through the existing system-update check API, with its sequence and acceptance timestamp.
+- Keep skipped reports, unavailable responses and malformed acknowledgements distinct from acceptance, without exposing installation identities or plugin inventories. Preserve update checks, telemetry preferences and existing API authorization.
+
 ## 1.151.0
 
 - Report a complete, bounded installed-plugin inventory after production CMS update checks, using the existing product-scoped installation identity and telemetry opt-outs. Keep multisite installations, downloads and enabled plugin counts distinct.

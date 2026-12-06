@@ -530,7 +530,8 @@ class InternalApiDiscoveryController extends Controller
         'summary' => 'Check the offered system update without applying it',
         'x-required-capability' => 'system-updates.read',
         'x-scope' => 'Installation-wide system token with an active system administrator creator',
-        'responses' => ['200' => ['description' => 'Current version, offered target and checksum, compatibility and lock state', 'content' => $json], '403' => ['description' => 'Missing capability or installation authority', 'content' => $json]],
+        'x-plugin-inventory' => 'This check only: plugin_inventory state accepted or duplicate includes Publisher sequence and accepted_at. not_sent, unconfirmed or not_available never confirms acceptance. No identity, handle, payload or historical receipt is exposed.',
+        'responses' => ['200' => ['description' => 'Current version, offered target and checksum, compatibility, lock state and safe plugin inventory acknowledgement for this call', 'content' => $json], '403' => ['description' => 'Missing capability or installation authority', 'content' => $json]],
       ]],
       '/system/updates' => ['post' => [
         'summary' => 'Run an explicitly approved system update; prefer execution=background',

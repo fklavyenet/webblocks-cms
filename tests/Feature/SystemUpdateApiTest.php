@@ -6,6 +6,8 @@ use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\File;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Validator;
@@ -39,6 +41,42 @@ use WebBlocks\Cms\Tests\TestCase;
 class SystemUpdateApiTest extends TestCase
 {
   private int $executions = 0;
+
+  #[Test]
+  public function normal_check_exposes_only_its_current_safe_inventory_acknowledgement(): void
+  {
+    $this->authenticate($this->token(['capabilities' => [CmsApiTokenCapabilities::SYSTEM_UPDATES_READ]]));
+    $this->app['env'] = 'production';
+    $workspace = 'app/inventory-api-'.bin2hex(random_bytes(6));
+    $root = storage_path($workspace.'/plugins');
+    File::ensureDirectoryExists($root);
+    config([
+      'app.key' => 'base64:'.base64_encode(random_bytes(32)),
+      'webblocks-updates.enabled' => true, 'publisher-client.enabled' => true,
+      'webblocks-updates.telemetry.enabled' => true, 'publisher-client.telemetry.enabled' => true,
+      'webblocks-updates.installer.workspace_root' => $workspace,
+      'webblocks-plugins.install.root' => $root,
+    ]);
+    Http::fake(fn ($request) => $request->method() === 'POST'
+      ? Http::response(['status' => 'ok', 'data' => ['schema_version' => 1, 'result' => 'accepted',
+        'sequence' => $request['sequence'], 'accepted_at' => '2026-12-06T14:00:00Z',
+        'installation_id' => 'must-not-be-exposed', 'plugins' => ['private-example']]])
+      : Http::response(['status' => 'ok', 'data' => ['product' => 'webblocks-cms', 'channel' => 'stable',
+        'version' => WebBlocks::version(), 'artifact_url' => 'https://publisher.example.test/cms.zip']]));
+    try {
+      $response = $this->getJson('/webadmin/api/system/updates/check')->assertOk()
+        ->assertJsonPath('plugin_inventory.state', 'accepted')->assertJsonPath('plugin_inventory.sequence', 1);
+      $this->assertSame(['state' => 'accepted', 'sequence' => 1, 'accepted_at' => '2026-12-06T14:00:00Z'], $response->json('plugin_inventory'));
+      $this->assertStringNotContainsString('must-not-be-exposed', $response->getContent());
+      $this->assertStringNotContainsString('private-example', $response->getContent());
+      config(['webblocks-updates.telemetry.enabled' => false]);
+      $response = $this->getJson('/webadmin/api/system/updates/check')->assertOk()
+        ->assertJsonPath('plugin_inventory.state', 'not_sent');
+      $this->assertArrayNotHasKey('accepted_at', $response->json('plugin_inventory'));
+    } finally {
+      File::deleteDirectory(storage_path($workspace));
+    }
+  }
 
   protected function defineEnvironment($app): void
   {

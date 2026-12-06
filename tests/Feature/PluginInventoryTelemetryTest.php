@@ -236,6 +236,53 @@ class PluginInventoryTelemetryTest extends TestCase
     $this->assertSame([], $this->bodies());
   }
 
+  public function test_acknowledgement_is_exactly_the_validated_publisher_receipt(): void
+  {
+    foreach (['accepted', 'duplicate'] as $state) {
+      $this->fake(fn ($request) => Http::response(['status' => 'ok', 'data' => [
+        'schema_version' => 1, 'result' => $state, 'sequence' => $request['sequence'],
+        'accepted_at' => '2026-12-06T14:00:00Z', 'installation_id' => 'must-not-be-exposed',
+        'plugins' => [['handle' => 'private-example']],
+      ]]));
+      $client = app(EmbeddedClient::class);
+      $client->check();
+      $this->assertSame(['state' => $state, 'sequence' => (int) $this->counter(), 'accepted_at' => '2026-12-06T14:00:00Z'], $client->inventoryReport());
+    }
+  }
+
+  public function test_invalid_acknowledgements_never_confirm_acceptance(): void
+  {
+    foreach ([
+      ['schema_version' => '1'], ['result' => 'unknown'], ['sequence' => -1],
+      ['accepted_at' => '2026-02-31T14:00:00Z'], ['accepted_at' => '2026-12-06 14:00:00'],
+      ['accepted_at' => null],
+    ] as $invalid) {
+      $this->fake(fn ($request) => Http::response(['status' => 'ok', 'data' => array_merge([
+        'schema_version' => 1, 'result' => 'accepted', 'sequence' => $request['sequence'], 'accepted_at' => '2026-12-06T14:00:00Z',
+      ], $invalid)]));
+      $client = app(EmbeddedClient::class);
+      $client->check();
+      $this->assertSame(['state' => 'unconfirmed', 'http_status' => 200, 'reason' => 'invalid_acknowledgement'], $client->inventoryReport());
+    }
+  }
+
+  public function test_receipt_cannot_survive_a_later_skipped_or_failed_check_on_the_same_client(): void
+  {
+    $this->fake(fn ($request) => Http::response(['status' => 'ok', 'data' => [
+      'schema_version' => 1, 'result' => 'accepted', 'sequence' => $request['sequence'], 'accepted_at' => '2026-12-06T14:00:00Z',
+    ]]));
+    $client = app(EmbeddedClient::class);
+    $client->check();
+    $this->assertSame('accepted', $client->inventoryReport()['state']);
+    config(['webblocks-updates.telemetry.enabled' => false]);
+    $client->check();
+    $this->assertSame(['state' => 'not_sent', 'reason' => 'check_not_eligible'], $client->inventoryReport());
+    config(['webblocks-updates.telemetry.enabled' => true]);
+    $this->fake(fn () => throw new ConnectionException('Synthetic timeout'));
+    $this->assertSame('local_newer', $client->check()->state);
+    $this->assertSame(['state' => 'unconfirmed', 'reason' => 'report_unavailable'], $client->inventoryReport());
+  }
+
   private function fake(?callable $post = null): void
   {
     Http::swap(new Factory);
@@ -247,7 +294,7 @@ class PluginInventoryTelemetryTest extends TestCase
         $this->assertFalse($request->hasHeader('Authorization'));
         $this->assertSame(2, $options['timeout']);
 
-        return $post ? $post() : Http::response(['status' => 'ok'], 200);
+        return $post ? $post($request) : Http::response(['status' => 'ok'], 200);
       }
 
       return Http::response(['status' => 'ok', 'data' => ['product' => 'webblocks-cms', 'channel' => 'stable', 'version' => '1.0.0', 'artifact_url' => 'https://publisher.example.test/cms.zip']]);

@@ -10,6 +10,7 @@ use WebBlocks\Cms\Http\Requests\InternalContentApi\ResolveSystemUpdateApiRequest
 use WebBlocks\Cms\Http\Requests\InternalContentApi\RunSystemUpdateApiRequest;
 use WebBlocks\Cms\Models\SystemUpdateRequest;
 use WebBlocks\Cms\Support\System\Updates\CmsPublisherClientConfigurator;
+use WebBlocks\Cms\Support\System\Updates\InventoryReportingUpdateClient;
 use WebBlocks\Cms\Support\System\Updates\SystemUpdateApiPresenter;
 use WebBlocks\Cms\Support\Updates\Client\Updates\SystemUpdater;
 use WebBlocks\Cms\Support\Updates\Client\Updates\UpdateServerClient;
@@ -19,7 +20,8 @@ class InternalSystemUpdateController extends Controller
   public function check(): JsonResponse
   {
     app(CmsPublisherClientConfigurator::class)->configure();
-    $check = app(UpdateServerClient::class)->check();
+    $client = app(UpdateServerClient::class);
+    $check = $client->check();
 
     // Expose approval fields, never server credentials, download URLs or raw diagnostics.
     return response()->json([
@@ -37,6 +39,8 @@ class InternalSystemUpdateController extends Controller
       'locked' => app(SystemUpdater::class)->isLocked(),
       'error_code' => $check->errorCode,
       'checked_at' => $check->checkedAt->toIso8601String(),
+      'plugin_inventory' => $client instanceof InventoryReportingUpdateClient
+        ? $client->inventoryReport() : ['state' => 'not_available', 'reason' => 'custom_update_client'],
     ]);
   }
 
