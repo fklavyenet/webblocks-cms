@@ -1479,7 +1479,7 @@ when only one site is available. With multiple sites, the globe and chevron
 open a menu of named public home links. The control retains an accessible
 label and each public home opens in a new tab.
 
-Across administration pages, the shared navbar breadcrumb is hidden at
+Across standard and plugin recovery administration pages, the navbar breadcrumb is hidden at
 720 CSS px and below. Navbar actions remain beside the navigation toggle
 without a forced second row; wider screens retain the breadcrumb. The toggle
 retains its localized accessible name and uses the shared tooltip's bottom
