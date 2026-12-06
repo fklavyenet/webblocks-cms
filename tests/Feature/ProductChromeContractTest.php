@@ -8,6 +8,7 @@ use DOMXPath;
 use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Route;
+use Illuminate\Support\MessageBag;
 use Illuminate\Support\ViewErrorBag;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
@@ -140,6 +141,29 @@ class ProductChromeContractTest extends TestCase
   }
 
   #[Test]
+  public function authentication_and_admin_feedback_preserves_messages_and_semantic_regions(): void
+  {
+    $this->app->usePublicPath(dirname(__DIR__, 2).'/public');
+    session()->put('status', 'Synthetic operation completed.');
+    $errors = new ViewErrorBag;
+    $errors->put('default', new MessageBag(['email' => 'Synthetic validation error.']));
+    view()->share('errors', $errors);
+
+    foreach (['auth.login', 'auth.forgot-password', 'admin.partials.flash'] as $view) {
+      $html = view('webblocks-cms::'.$view)->render();
+      $xpath = $this->document($html);
+      $this->assertStringContainsString('Synthetic operation completed.', $xpath->evaluate('string(//*[@role="status"])'));
+      $this->assertStringContainsString('Synthetic validation error.', $xpath->evaluate('string(//*[@role="alert"])'));
+      $this->assertSame(0, $xpath->query('//*[@data-wb-dismiss="alert"]')->length);
+      if (str_starts_with($view, 'auth.')) {
+        $this->assertStringContainsString('cms/css/feedback.css', $html);
+        $this->assertStringContainsString('cms/js/component-tooltips.js', $html);
+        $this->assertSame('wb-cms-guest-page', $xpath->evaluate('string(//body/@class)'));
+      }
+    }
+  }
+
+  #[Test]
   public function package_asset_sync_delivers_the_ico_without_replacing_the_host_favicon(): void
   {
     $target = sys_get_temp_dir().'/cms-chrome-assets-'.bin2hex(random_bytes(6));
@@ -152,6 +176,11 @@ class ProductChromeContractTest extends TestCase
       $this->assertSame(hash_file('sha256', dirname(__DIR__, 2).'/public/cms/brand/favicon.ico'), hash_file('sha256', $target.'/public/cms/brand/favicon.ico'));
       $this->assertContains('cms/brand/favicon.ico', WebBlocksCmsServiceProvider::PACKAGE_PUBLIC_ASSET_FILES);
       $this->assertContains('cms/brand/favicon.ico', WebBlocksCmsServiceProvider::ROOT_PUBLIC_ASSET_COMPATIBILITY_FILES);
+      foreach (['cms/css/feedback.css', 'cms/js/component-tooltips.js'] as $asset) {
+        $this->assertSame(hash_file('sha256', dirname(__DIR__, 2).'/public/'.$asset), hash_file('sha256', $target.'/public/'.$asset));
+        $this->assertContains($asset, WebBlocksCmsServiceProvider::PACKAGE_PUBLIC_ASSET_FILES);
+        $this->assertContains($asset, WebBlocksCmsServiceProvider::ROOT_PUBLIC_ASSET_COMPATIBILITY_FILES);
+      }
     } finally {
       File::deleteDirectory($target);
     }

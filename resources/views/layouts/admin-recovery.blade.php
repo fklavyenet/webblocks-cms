@@ -21,6 +21,7 @@
         @if (is_file($adminCssPath))
             <link rel="stylesheet" href="{{ asset('cms/css/admin.css') }}?v={{ filemtime($adminCssPath) }}">
         @endif
+        @include('webblocks-cms::partials.feedback-styles')
     </head>
     <body class="wb-admin-dashboard-page" data-wb-action-feedback data-wb-action-label="{{ $translator->get('modal-submit.processing', $adminLocale) }}">
         {{-- Use CMS-owned chrome here. The normal admin layout resolves extension and site features. --}}

@@ -37,13 +37,13 @@
 
                 <div class="wb-auth-body wb-stack-4">
                     @if (session('status'))
-                        <div class="wb-alert wb-alert-success">
+                        <div class="wb-alert wb-alert-success" role="status">
                             <div>{{ session('status') }}</div>
                         </div>
                     @endif
 
                     @if ($errors->any())
-                        <div class="wb-alert wb-alert-danger">
+                        <div class="wb-alert wb-alert-danger" role="alert">
                             <div>{{ $errors->first() }}</div>
                         </div>
                     @endif

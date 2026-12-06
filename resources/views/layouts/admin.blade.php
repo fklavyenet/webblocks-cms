@@ -48,6 +48,7 @@
             <link rel="stylesheet" href="{{ asset('cms/css/public.css') }}?v={{ filemtime($publicCssPath) }}">
         @endif
         @stack('styles')
+        @include('webblocks-cms::partials.feedback-styles')
     </head>
         <body data-wb-action-feedback data-wb-action-label="{{ $adminTranslator->get('modal-submit.processing', $adminLocale) }}" class="wb-admin-dashboard-page" data-wb-admin-login-url="{{ route('webblocks.auth.login') }}">
         @php

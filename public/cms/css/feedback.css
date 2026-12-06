@@ -1,0 +1,45 @@
+/* CMS-owned feedback contrast for the pinned UI, including automatic dark mode.
+   Keep native alert layout and persistent messages; public sites are untouched. */
+:is(.wb-admin-dashboard-page, .wb-cms-guest-page) {
+    --wb-cms-feedback-success: var(--wb-success-dark);
+    --wb-cms-feedback-danger: var(--wb-danger-dark);
+    --wb-cms-feedback-warning: var(--wb-warning-dark);
+    --wb-cms-feedback-info: var(--wb-info-dark);
+}
+
+html[data-mode="dark"] :is(.wb-admin-dashboard-page, .wb-cms-guest-page) {
+    --wb-cms-feedback-success: var(--wb-success-light);
+    --wb-cms-feedback-danger: var(--wb-danger-light);
+    --wb-cms-feedback-warning: var(--wb-warning-light);
+    --wb-cms-feedback-info: var(--wb-info-light);
+}
+
+@media (prefers-color-scheme: dark) {
+    html[data-mode="auto"] :is(.wb-admin-dashboard-page, .wb-cms-guest-page) {
+        --wb-cms-feedback-success: var(--wb-success-light);
+        --wb-cms-feedback-danger: var(--wb-danger-light);
+        --wb-cms-feedback-warning: var(--wb-warning-light);
+        --wb-cms-feedback-info: var(--wb-info-light);
+    }
+}
+
+html body:is(.wb-admin-dashboard-page, .wb-cms-guest-page)
+    .wb-alert:is(.wb-alert-success, .wb-alert-danger, .wb-alert-warning, .wb-alert-info) {
+    color: var(--wb-text);
+    border-color: var(--wb-border);
+    border-inline-start: 0.25rem solid var(--wb-cms-feedback-accent);
+    overflow-wrap: anywhere;
+}
+
+:is(.wb-admin-dashboard-page, .wb-cms-guest-page) .wb-alert-success {
+    --wb-cms-feedback-accent: var(--wb-cms-feedback-success);
+}
+:is(.wb-admin-dashboard-page, .wb-cms-guest-page) .wb-alert-danger {
+    --wb-cms-feedback-accent: var(--wb-cms-feedback-danger);
+}
+:is(.wb-admin-dashboard-page, .wb-cms-guest-page) .wb-alert-warning {
+    --wb-cms-feedback-accent: var(--wb-cms-feedback-warning);
+}
+:is(.wb-admin-dashboard-page, .wb-cms-guest-page) .wb-alert-info {
+    --wb-cms-feedback-accent: var(--wb-cms-feedback-info);
+}

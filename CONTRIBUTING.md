@@ -348,6 +348,12 @@ localized accessible name. Omit `title` on these triggers to avoid a second
 browser tooltip. Use a WebBlocks UI popover with a button when users need to
 open the help by pressing a key or tapping the icon.
 
+CMS admin, recovery and guest layouts load `feedback.css` after the pinned UI.
+Persistent alerts use the main text color, existing semantic backgrounds and a
+logical colored start border. Light, dark and automatic mode retain readable
+text; success results use `role="status"` and blocking errors use `role="alert"`.
+Keep this adapter scoped to CMS chrome and preserve native alert geometry.
+
 The shared `component-tooltips.js` adapter mirrors UI-owned accessible labels
 for password visibility, color mode and update indicators in admin and guest
 layouts. It refreshes an already open tooltip after a label change, including

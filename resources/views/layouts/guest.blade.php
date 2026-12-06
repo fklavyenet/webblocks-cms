@@ -32,8 +32,9 @@
         @if (is_file($guestCssPath))
             <link rel="stylesheet" href="{{ asset('cms/css/guest.css') }}?v={{ filemtime($guestCssPath) }}">
         @endif
+        @include('webblocks-cms::partials.feedback-styles')
     </head>
-    <body data-wb-action-feedback data-wb-action-label="{{ $guestTranslator->get('modal-submit.processing', $guestLocaleCode) }}">
+    <body class="wb-cms-guest-page" data-wb-action-feedback data-wb-action-label="{{ $guestTranslator->get('modal-submit.processing', $guestLocaleCode) }}">
         <main>
             @yield('content')
         </main>
