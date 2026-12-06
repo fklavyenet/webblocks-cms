@@ -162,6 +162,11 @@ and User in that order when present. More contains Site/context → System
 updates → Quick settings → Color mode → Language, with visible localized labels
 and a pending-update indication when relevant. Retain access, keyboard/focus
 order, readable context and touch targets without horizontal page overflow.
+At 720 CSS px and below, hide the shared admin navbar breadcrumb and keep
+navbar actions beside the navigation toggle without a forced second row.
+Wider screens retain the breadcrumb; public breadcrumb blocks are unaffected.
+Place the navigation toggle tooltip below its button using the shipped
+`data-wb-tooltip-placement="bottom"` option, retaining its localized accessible name.
 
 Public navbars use Search → Site/context → Saved items/favorites → Cart →
 Visitor notifications → Visitor quick preferences → Color mode → Language →

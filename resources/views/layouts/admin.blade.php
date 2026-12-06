@@ -226,7 +226,7 @@
                         data-wb-target="#admin-sidebar"
                         aria-expanded="false"
                         aria-controls="admin-sidebar"
-                        data-wb-tooltip="{{ $adminText('navigation.toggle') }}" aria-label="{{ $adminText('navigation.toggle') }}"
+                        data-wb-tooltip="{{ $adminText('navigation.toggle') }}" data-wb-tooltip-placement="bottom" aria-label="{{ $adminText('navigation.toggle') }}"
                     >
                         <i class="wb-icon wb-icon-menu wb-icon-lg" aria-hidden="true"></i>
                     </button>

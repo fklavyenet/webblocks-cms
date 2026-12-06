@@ -962,13 +962,8 @@ input.wb-admin-table-grid-input:focus {
         gap: var(--wb-s1);
     }
 
-    .wb-navbar-identity {
-        flex: 1;
-    }
-
-    .wb-admin-navbar .wb-navbar-end {
-        flex-basis: 100%;
-        justify-content: flex-end;
+    .wb-admin-navbar .wb-navbar-identity {
+        display: none;
     }
 
     .wb-admin-pages-path-row {

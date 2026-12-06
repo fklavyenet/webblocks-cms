@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.151.3
+
+- Hide the shared admin breadcrumb at 720 CSS px and below across all administration pages, keeping navbar actions beside the navigation toggle. Preserve the breadcrumb on wider screens and public pages.
+- Place the navigation toggle tooltip below its button so it stays clear of the control at the top of the viewport.
+
 ## 1.151.2
 
 - Keep password visibility tooltips current and make CMS feedback readable in light, dark and automatic mode.
