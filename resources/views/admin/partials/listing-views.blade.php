@@ -55,7 +55,7 @@
                         <input id="listing_view_new_name" class="wb-input" name="name" value="{{ old('_listing_view_modal') === $listing && old('_listing_view_form') === 'create' ? old('name') : '' }}" maxlength="80" required>
                     </div>
                     <div class="wb-cluster wb-cluster-2">
-                        <button class="wb-btn wb-btn-primary" type="submit" data-wb-listing-view-save>{{ $viewText('create') }}</button>
+                        <button class="wb-btn wb-btn-primary" type="submit" data-wb-action-label="{{ __('webblocks-cms::modal-submit.creating') }}" data-wb-listing-view-save>{{ $viewText('create') }}</button>
                     </div>
                 </form>
                 @if ($selectedView)
@@ -73,8 +73,8 @@
                             <input id="listing_view_name" class="wb-input" name="name" value="{{ old('_listing_view_modal') === $listing && old('_listing_view_form') === 'update' ? old('name') : $selectedView->name }}" maxlength="80" required>
                         </div>
                         <div class="wb-cluster wb-flex-wrap wb-gap-2">
-                            <button class="wb-btn wb-btn-secondary" type="submit" name="operation" value="rename">{{ $viewText('rename') }}</button>
-                            <button class="wb-btn wb-btn-primary" type="submit" name="operation" value="save" data-wb-listing-view-save @disabled($listingView['blocked'] && ! request()->boolean('correct_view'))>{{ $viewText('update') }}</button>
+                            <button class="wb-btn wb-btn-secondary" type="submit" data-wb-action-label="{{ __('webblocks-cms::modal-submit.renaming') }}" name="operation" value="rename">{{ $viewText('rename') }}</button>
+                            <button class="wb-btn wb-btn-primary" type="submit" data-wb-action-label="{{ __('webblocks-cms::modal-submit.saving') }}" name="operation" value="save" data-wb-listing-view-save @disabled($listingView['blocked'] && ! request()->boolean('correct_view'))>{{ $viewText('update') }}</button>
                             <button class="wb-btn wb-btn-danger" type="button" data-wb-toggle="modal" data-wb-target="#delete-listing-view-modal" aria-haspopup="dialog">{{ $viewText('delete') }}</button>
                         </div>
                     </form>
@@ -107,7 +107,7 @@
                         </div>
                     </section>
                     <div class="wb-cluster wb-cluster-2">
-                        <button class="wb-btn wb-btn-secondary" type="submit">{{ $viewText('apply_columns') }}</button>
+                        <button class="wb-btn wb-btn-secondary" type="submit" data-wb-action-label="{{ __('webblocks-cms::modal-submit.applying') }}">{{ $viewText('apply_columns') }}</button>
                     </div>
                 </form>
             </div>

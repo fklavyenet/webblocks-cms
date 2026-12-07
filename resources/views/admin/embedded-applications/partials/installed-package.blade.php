@@ -12,7 +12,7 @@
                                 <option value="{{ $release['version'] }}" @selected($release['version'] === $package['version'])>{{ $release['version'] }}{{ $release['active'] ? ' · '.$text('package_active') : '' }}</option>
                             @endforeach
                         </select>
-                        <button class="wb-btn wb-btn-secondary" type="submit">{{ $text('select_version') }}</button>
+                        <button class="wb-btn wb-btn-secondary" type="submit" data-wb-action-label="{{ __('webblocks-cms::modal-submit.loading') }}">{{ $text('select_version') }}</button>
                     </div>
                 </form>
             @endif

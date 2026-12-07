@@ -100,7 +100,7 @@
                     ])
             </form>
 
-            <x-webblocks-cms::admin.form-actions
+            <x-webblocks-cms::admin.form-actions pending-operation="saving"
                 cancel-type="button"
                 :cancel-attributes="['data-wb-dismiss' => 'modal']"
                 :submit-label="$isCreateMode ? $blockFormText('save_new_block') : $blockFormText('save_block')"

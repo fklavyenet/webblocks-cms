@@ -49,7 +49,7 @@
             </div>
         @endif
 
-        <form data-wb-action-feedback data-wb-action-label="{{ $translator->get('modal-submit.processing', $resolvedLocaleCode) }}" method="POST" action="{{ route('contact-messages.store') }}" class="wb-stack wb-gap-3">
+        <form data-wb-action-progress="false" data-wb-action-feedback data-wb-action-label="{{ $translator->get('modal-submit.processing', $resolvedLocaleCode) }}" method="POST" action="{{ route('contact-messages.store') }}" class="wb-stack wb-gap-3">
             @csrf
             <input type="hidden" name="block_id" value="{{ $block->id }}">
             <input type="hidden" name="page_id" value="{{ $page->id ?? $block->renderPageId() ?? $block->page_id }}">
@@ -130,7 +130,7 @@
 
             <div class="wb-cluster wb-cluster-between wb-cluster-2">
                 <span class="wb-text-sm wb-text-muted">{{ $contactFormCopy['storage'] }}</span>
-                <button type="submit" class="wb-btn wb-btn-primary" @disabled($consentUnavailable)>{{ $submitLabel }}</button>
+                <button type="submit" class="wb-btn wb-btn-primary" data-wb-action-label="{{ __('webblocks-cms::modal-submit.sending_message') }}" @disabled($consentUnavailable)>{{ $submitLabel }}</button>
             </div>
 
             @if ($successMessage !== null)

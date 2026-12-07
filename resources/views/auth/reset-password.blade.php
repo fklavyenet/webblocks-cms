@@ -97,7 +97,7 @@
                             @enderror
                         </div>
 
-                        <button type="submit" class="wb-btn wb-btn-primary wb-w-full">{{ $authText('auth.update_password') }}</button>
+                        <button type="submit" class="wb-btn wb-btn-primary wb-w-full" data-wb-action-label="{{ __('webblocks-cms::modal-submit.resetting') }}">{{ $authText('auth.update_password') }}</button>
                     </form>
                 </div>
 

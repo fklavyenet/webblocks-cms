@@ -24,7 +24,7 @@
             <form method="POST" action="{{ route('admin.pages.layout-slots.sync', $page) }}">
                 @csrf
                 <input type="hidden" name="return_url" value="{{ $pageReturnUrl }}">
-                <button type="submit" class="wb-btn wb-btn-primary wb-btn-sm">{{ $layoutSlotSummaryText('add_missing_layout_slots') }}</button>
+                <button type="submit" class="wb-btn wb-btn-primary wb-btn-sm" data-wb-action-label="{{ __('webblocks-cms::modal-submit.creating') }}">{{ $layoutSlotSummaryText('add_missing_layout_slots') }}</button>
             </form>
         @endif
     </div>

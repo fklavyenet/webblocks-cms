@@ -177,13 +177,13 @@
                 return;
             }
 
-            var finish = window.WBActionFeedback?.begin(root, null, {
-                label: root.getAttribute('data-saving-text'), lockClose: false
+            var finish = window.WBActionFeedback?.begin(tree, null, {
+                label: root.getAttribute('data-saving-text'), lockClose: false, progress: false, inline: 'compact', feedbackTarget: root.querySelector('[data-navigation-pending]')
             });
             if (!finish) return;
             saveInFlight = true;
             savePending = false;
-            setStatus(root.getAttribute('data-saving-text'), 'muted');
+            if (status) status.hidden = true;
             root.querySelectorAll('.wb-navigation-row').forEach(function (row) {
                 row.classList.add('is-saving');
             });
@@ -316,6 +316,7 @@
         root.addEventListener('pointerdown', function (event) {
             var handle = event.target.closest(handleSelector);
 
+            if (saveInFlight && handle) { event.preventDefault(); return; }
             if (handle && root.contains(handle)) {
                 startPointer(event, handle);
             }
@@ -331,6 +332,7 @@
                 return;
             }
 
+            if (saveInFlight) { event.preventDefault(); return; }
             var item = handle.closest(itemSelector);
             var moved = false;
 

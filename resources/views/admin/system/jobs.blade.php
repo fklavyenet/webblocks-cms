@@ -34,7 +34,7 @@
                             @elseif ($definition->effects)
                                 <button type="button" class="wb-btn wb-btn-secondary" data-wb-toggle="modal" data-wb-target="#job-request-{{ $loop->index }}">{{ $j('enqueue') }}</button>
                             @else
-                                <form method="POST" action="{{ route('admin.jobs.store') }}">@csrf<input type="hidden" name="job_key" value="{{ $definition->key }}"><button class="wb-btn wb-btn-secondary" type="submit">{{ $j('enqueue') }}</button></form>
+                                <form method="POST" action="{{ route('admin.jobs.store') }}">@csrf<input type="hidden" name="job_key" value="{{ $definition->key }}"><button class="wb-btn wb-btn-secondary" type="submit" data-wb-action-label="{{ __('webblocks-cms::modal-submit.preparing') }}">{{ $j('enqueue') }}</button></form>
                             @endif
                             @if ($definition->destination)<a class="wb-link" href="{{ route($definition->destination) }}">{{ $j('open_feature') }}</a>@endif
                         </td></tr>

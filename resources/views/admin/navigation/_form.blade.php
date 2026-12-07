@@ -133,7 +133,7 @@
     @endpush
 
     @if ($formActionsContainerClass)
-        <x-webblocks-cms::admin.form-actions
+        <x-webblocks-cms::admin.form-actions :pending-operation="$item->exists ? 'saving' : 'creating'"
             :cancel-url="$cancelUrl"
             :cancel-type="$cancelType"
             :submit-label="$submitLabel"

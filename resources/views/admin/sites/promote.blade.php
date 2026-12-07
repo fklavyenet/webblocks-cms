@@ -74,7 +74,7 @@
                     </div>
 
                     <div class="wb-flex wb-items-center wb-gap-2 wb-flex-wrap">
-                        <button type="submit" class="wb-btn wb-btn-primary">{{ $adminText('run_dry_run') }}</button>
+                        <button type="submit" class="wb-btn wb-btn-primary" data-wb-action-label="{{ __('webblocks-cms::modal-submit.checking') }}">{{ $adminText('run_dry_run') }}</button>
                         <a data-wb-action-dismiss href="{{ route('admin.sites.index') }}" class="wb-btn wb-btn-secondary">{{ $adminText('cancel') }}</a>
                     </div>
                 </form>
@@ -228,7 +228,7 @@
                     @csrf
                     <input type="hidden" name="plan_token" value="{{ $plan?->token }}">
                     <div class="wb-flex wb-items-center wb-gap-2 wb-flex-wrap">
-                        <button type="submit" class="wb-btn wb-btn-primary" @disabled(! $plan?->canApply())>{{ $adminText('apply_promotion') }}</button>
+                        <button type="submit" class="wb-btn wb-btn-primary" data-wb-action-label="{{ __('webblocks-cms::modal-submit.applying') }}" @disabled(! $plan?->canApply())>{{ $adminText('apply_promotion') }}</button>
                         <a data-wb-action-dismiss href="{{ route('admin.sites.index') }}" class="wb-btn wb-btn-secondary">{{ $adminText('cancel') }}</a>
                     </div>
                 </form>

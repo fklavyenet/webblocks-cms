@@ -8,10 +8,10 @@
     $cancelLabel = $cancelLabel ?? $adminTranslator->admin('common.cancel', $adminLocale);
     $formAttributes = $formAttributes ?? [];
     if (isset($pendingOperation)) {
-        $formAttributes['data-wb-action-progress'] = 'true';
+        $formAttributes['data-wb-action-progress'] = 'false';
         $formAttributes['data-wb-action-label'] = $adminTranslator->get('modal-submit.'.$pendingOperation, $adminLocale);
     }
-    $formAttributes['data-wb-action-label'] ??= $adminTranslator->get('modal-submit.'.(strtoupper($method) === 'DELETE' ? 'deleting' : 'processing'), $adminLocale);
+    $formAttributes['data-wb-action-label'] ??= $adminTranslator->get('modal-submit.'.(strtoupper($method) === 'DELETE' ? 'deleting' : 'applying'), $adminLocale);
     $submitAttributes = $submitAttributes ?? [];
 
     $formAttributeString = collect($formAttributes)

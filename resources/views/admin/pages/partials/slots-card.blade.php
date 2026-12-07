@@ -57,7 +57,7 @@
                             @csrf
                             <input type="hidden" name="slot_type_id" value="{{ $slotType->id }}">
                             <input type="hidden" name="return_url" value="{{ $pageReturnUrl }}">
-                            <button type="submit" class="wb-dropdown-item">{{ $slotType->name }}</button>
+                            <button type="submit" class="wb-dropdown-item" data-wb-action-label="{{ __('webblocks-cms::modal-submit.creating') }}">{{ $slotType->name }}</button>
                         </form>
                     @empty
                         <span class="wb-dropdown-item" aria-disabled="true">{{ $adminText('no_slots_available') }}</span>
@@ -76,7 +76,7 @@
                 <form method="POST" action="{{ route('admin.pages.slots.store', $page) }}">
                     @csrf
                     <input type="hidden" name="slot_type_id" value="{{ $missingMain->id }}">
-                    <button type="submit" class="wb-btn wb-btn-primary wb-btn-sm">{{ $layoutText('add_main') }}</button>
+                    <button type="submit" class="wb-btn wb-btn-primary wb-btn-sm" data-wb-action-label="{{ __('webblocks-cms::modal-submit.creating') }}">{{ $layoutText('add_main') }}</button>
                 </form>
             </div>
         @endif
@@ -386,7 +386,7 @@
 
                             <div class="wb-modal-footer wb-flex wb-items-center wb-justify-between wb-gap-3 wb-flex-wrap">
                                 <div class="wb-flex wb-items-center wb-gap-3 wb-flex-wrap">
-                                    <button type="submit" class="wb-btn wb-btn-primary">{{ $adminText('save_source') }}</button>
+                                    <button type="submit" class="wb-btn wb-btn-primary" data-wb-action-label="{{ __('webblocks-cms::modal-submit.saving') }}">{{ $adminText('save_source') }}</button>
                                     <button type="button" class="wb-btn wb-btn-secondary" data-wb-dismiss="modal" data-wb-page-slot-source-modal-close>{{ $adminText('cancel') }}</button>
                                 </div>
                                 <span class="wb-text-sm wb-text-muted">{{ $adminText('slot_key') }} <code dir="ltr">{{ $pageSlot->slotSlug() }}</code></span>
@@ -462,7 +462,7 @@
 
                         <div class="wb-modal-footer wb-flex wb-items-center wb-justify-between wb-gap-3 wb-flex-wrap">
                             <div class="wb-flex wb-items-center wb-gap-3 wb-flex-wrap">
-                                <button type="submit" class="wb-btn wb-btn-danger" @disabled($deleteSlotBlockCount > 0)>{{ $adminText('delete_slot') }}</button>
+                                <button type="submit" class="wb-btn wb-btn-danger" data-wb-action-label="{{ __('webblocks-cms::modal-submit.deleting') }}" @disabled($deleteSlotBlockCount > 0)>{{ $adminText('delete_slot') }}</button>
                                 <a data-wb-action-dismiss href="{{ $deleteSlotCloseUrl }}" class="wb-btn wb-btn-secondary">{{ $adminText('cancel') }}</a>
                             </div>
                         </div>

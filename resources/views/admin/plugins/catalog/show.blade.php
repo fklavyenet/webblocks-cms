@@ -106,7 +106,7 @@
                         @elseif ($canInstallFromCatalog)
                             <form method="POST" action="{{ route('admin.plugins.catalog.install', $plugin->handle) }}">
                                 @csrf
-                                <button type="submit" class="wb-btn wb-btn-primary wb-btn-sm" aria-describedby="plugin-catalog-install-help">
+                                <button type="submit" class="wb-btn wb-btn-primary wb-btn-sm" data-wb-action-label="{{ __('webblocks-cms::modal-submit.installing') }}" aria-describedby="plugin-catalog-install-help">
                                     <i class="wb-icon wb-icon-package" aria-hidden="true"></i>{{ $adminText('install_from_catalog') }}
                                 </button>
                             </form>

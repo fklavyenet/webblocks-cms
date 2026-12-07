@@ -62,7 +62,7 @@
                         @enderror
                     </div>
 
-                    <x-webblocks-cms::admin.form-actions
+                    <x-webblocks-cms::admin.form-actions pending-operation="moving"
                         :cancel-url="$backUrl"
                         :submit-label="$pageMoveSiteText('move_submit')"
                     />

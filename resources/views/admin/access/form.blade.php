@@ -47,7 +47,7 @@
         </div>
         <div class="wb-card-footer">
             <div class="wb-action-group">
-                @if (! $role->is_protected)<button class="wb-btn wb-btn-primary" type="submit">{{ __('webblocks-cms::acl.save') }}</button>@endif
+                @if (! $role->is_protected)<button class="wb-btn wb-btn-primary" type="submit" data-wb-action-label="{{ __('webblocks-cms::modal-submit.saving') }}">{{ __('webblocks-cms::acl.save') }}</button>@endif
                 <a data-wb-action-dismiss class="wb-btn wb-btn-secondary" href="{{ route('admin.access.roles.index') }}">{{ __('webblocks-cms::acl.cancel') }}</a>
             </div>
         </div>
@@ -86,7 +86,7 @@
                         <div class="wb-modal-body"><p>{{ __('webblocks-cms::acl.delete_help') }}</p></div>
                         <div class="wb-modal-footer">
                             <button type="button" class="wb-btn wb-btn-secondary" data-wb-dismiss="modal">{{ __('webblocks-cms::acl.cancel') }}</button>
-                            <form method="POST" action="{{ route('admin.access.roles.destroy', $role) }}">@csrf @method('DELETE')<input type="hidden" name="version" value="{{ $role->version }}"><button type="submit" class="wb-btn wb-btn-danger">{{ __('webblocks-cms::acl.delete') }}</button></form>
+                            <form method="POST" action="{{ route('admin.access.roles.destroy', $role) }}">@csrf @method('DELETE')<input type="hidden" name="version" value="{{ $role->version }}"><button type="submit" class="wb-btn wb-btn-danger" data-wb-action-label="{{ __('webblocks-cms::modal-submit.deleting') }}">{{ __('webblocks-cms::acl.delete') }}</button></form>
                         </div>
                     </div>
                 </div>

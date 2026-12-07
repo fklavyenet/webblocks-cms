@@ -29,7 +29,7 @@
         var form = toggle.closest('[data-wb-block-status-form]');
         var published = toggle.checked;
         var message = form.querySelector('[data-wb-block-status-message]');
-        var finish = window.WBActionFeedback?.begin(form, null, { inline: true });
+        var finish = window.WBActionFeedback?.begin(form, null, { inline: 'compact', progress: false, feedbackTarget: form.parentElement.querySelector('[data-wb-block-pending]') });
         if (!finish) { toggle.checked = !published; return; }
         if (message) message.hidden = true;
         var wasDisabled = toggle.disabled;

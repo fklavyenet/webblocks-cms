@@ -53,6 +53,6 @@
     </div>
 </div>
 @if ($service['handle'] && $canWrite)
-<div class="wb-modal" id="consentDeleteModal" role="dialog" aria-modal="true" aria-labelledby="consent-delete-title" hidden><div class="wb-modal-dialog"><div class="wb-modal-header"><h2 id="consent-delete-title" class="wb-modal-title">{{ $t('delete') }}</h2></div><div class="wb-modal-body">{{ $t('delete_confirm') }}</div><form method="POST" action="{{ route('admin.consent.services.destroy', ['site' => $site->id, 'service' => $service['handle']]) }}" class="wb-modal-footer">@csrf @method('DELETE')<button type="button" class="wb-btn wb-btn-secondary" data-wb-dismiss="modal">{{ $t('close_editor') }}</button><button class="wb-btn wb-btn-danger" type="submit">{{ $t('delete') }}</button></form></div></div>
+<div class="wb-modal" id="consentDeleteModal" role="dialog" aria-modal="true" aria-labelledby="consent-delete-title" hidden><div class="wb-modal-dialog"><div class="wb-modal-header"><h2 id="consent-delete-title" class="wb-modal-title">{{ $t('delete') }}</h2></div><div class="wb-modal-body">{{ $t('delete_confirm') }}</div><form method="POST" action="{{ route('admin.consent.services.destroy', ['site' => $site->id, 'service' => $service['handle']]) }}" class="wb-modal-footer">@csrf @method('DELETE')<button type="button" class="wb-btn wb-btn-secondary" data-wb-dismiss="modal">{{ $t('close_editor') }}</button><button class="wb-btn wb-btn-danger" type="submit" data-wb-action-label="{{ __('webblocks-cms::modal-submit.deleting') }}">{{ $t('delete') }}</button></form></div></div>
 @endif
 @endif

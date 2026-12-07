@@ -74,7 +74,7 @@
                 </div>
             @endif
 
-            <form data-wb-action-feedback data-wb-action-label="{{ $translator->get('modal-submit.processing', $localeCode) }}" method="POST" action="{{ route('comment-entries.store') }}" class="wb-stack wb-stack-3 wb-public-comments__form" aria-labelledby="comments-form-title-{{ $block->id }}">
+            <form data-wb-action-progress="false" data-wb-action-feedback data-wb-action-label="{{ $translator->get('modal-submit.processing', $localeCode) }}" method="POST" action="{{ route('comment-entries.store') }}" class="wb-stack wb-stack-3 wb-public-comments__form" aria-labelledby="comments-form-title-{{ $block->id }}">
                 @csrf
                 <input type="hidden" name="block_id" value="{{ $block->id }}">
                 <input type="hidden" name="page_id" value="{{ $page->id ?? $block->renderPageId() ?? $block->page_id }}">
@@ -99,7 +99,7 @@
 
                 <div class="wb-cluster wb-cluster-between wb-cluster-2">
                     <span class="wb-text-sm wb-text-muted">{{ $translator->get('blocks.comments.helper', $localeCode) }}</span>
-                    <button type="submit" class="wb-btn wb-btn-primary">{{ $translator->get('blocks.comments.submit', $localeCode) }}</button>
+                    <button type="submit" class="wb-btn wb-btn-primary" data-wb-action-label="{{ __('webblocks-cms::modal-submit.sending_message') }}">{{ $translator->get('blocks.comments.submit', $localeCode) }}</button>
                 </div>
             </form>
         </section>

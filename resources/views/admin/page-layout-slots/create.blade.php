@@ -26,7 +26,7 @@
             </div>
 
             <div class="wb-card-footer">
-                <x-webblocks-cms::admin.form-actions :cancel-url="$pageLayoutUrl" :submit-label="$pageLayoutsText('create_slot')" />
+                <x-webblocks-cms::admin.form-actions pending-operation="creating" :cancel-url="$pageLayoutUrl" :submit-label="$pageLayoutsText('create_slot')" />
             </div>
         </form>
     </div>

@@ -34,7 +34,7 @@
         @endif
         @include('webblocks-cms::partials.feedback-styles')
     </head>
-    <body class="wb-cms-guest-page" data-wb-action-feedback data-wb-action-label="{{ $guestTranslator->get('modal-submit.processing', $guestLocaleCode) }}">
+    <body data-wb-action-progress="false" class="wb-cms-guest-page" data-wb-action-feedback data-wb-action-label="{{ $guestTranslator->get('modal-submit.processing', $guestLocaleCode) }}">
         <main>
             @yield('content')
         </main>

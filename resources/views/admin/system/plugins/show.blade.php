@@ -35,7 +35,7 @@
         @if ($plugin['can_enable'])
             <form method="POST" action="{{ route('admin.system.plugins.enable', $plugin['handle']) }}">
                 @csrf
-                <button type="submit" class="wb-btn wb-btn-primary">
+                <button type="submit" class="wb-btn wb-btn-primary" data-wb-action-label="{{ __('webblocks-cms::modal-submit.'.($plugin['database_setup_failed'] ? 'updating' : 'enabling')) }}">
                     <i class="wb-icon wb-icon-play" aria-hidden="true"></i>
                     {{ $plugin['database_setup_failed'] ? $adminText('retry_database_update') : $adminText('enable_plugin') }}
                 </button>
@@ -45,7 +45,7 @@
         @if ($plugin['can_setup'] && $plugin['migrations_pending'])
             <form method="POST" action="{{ route('admin.system.plugins.setup', $plugin['handle']) }}">
                 @csrf
-                <button id="plugin-database-update" type="submit" class="wb-btn wb-btn-primary">
+                <button id="plugin-database-update" type="submit" class="wb-btn wb-btn-primary" data-wb-action-label="{{ __('webblocks-cms::modal-submit.updating') }}">
                     <i class="wb-icon wb-icon-settings" aria-hidden="true"></i>
                     {{ $adminText('run_plugin_migrations') }}
                 </button>
@@ -210,7 +210,7 @@
                                         <p class="wb-m-0">{{ $adminText('disable_help') }}</p>
                                         <form method="POST" action="{{ route('admin.system.plugins.disable', $plugin['handle']) }}">
                                             @csrf
-                                            <button type="submit" class="wb-btn wb-btn-secondary">
+                                            <button type="submit" class="wb-btn wb-btn-secondary" data-wb-action-label="{{ __('webblocks-cms::modal-submit.disabling') }}">
                                                 <i class="wb-icon wb-icon-pause" aria-hidden="true"></i>
                                                 {{ $adminText('disable_plugin') }}
                                             </button>

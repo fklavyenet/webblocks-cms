@@ -382,7 +382,13 @@ Use the pinned WebBlocks UI `WBActionFeedback` registry for CMS-owned action
 feedback. Opt in owning admin/auth/recovery shells and individual public CMS
 forms with localized `data-wb-action-feedback` / `data-wb-action-label` hooks;
 do not enable unrelated host forms. Existing `WBBusySubmit` hooks share the same
-registry. Keep semantic labels on forms/actions, including external submitters.
+registry. Single-request CMS scopes declare `data-wb-action-progress="false"`,
+including modal forms. The invoked button owns the localized pending label
+(Save → Saving, Delete → Deleting); do not infer it from arbitrary authored
+text or replace it with a shell-wide generic message. Keep specialized job
+progress inside its planned modal body. Buttonless writes use the shared
+compact spinner/status option in an adjacent control or list-header slot
+outside the busy subtree; never append a general bar below the dialog. Keep semantic labels on forms/actions, including external submitters.
 Do not add a project feedback Map, automatic submit binder or generic Blade
 feedback template. Async handlers call `begin` after validation/approval and
 release its callback at their real lifecycle boundary; retain domain checkpoint,

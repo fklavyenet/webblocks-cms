@@ -34,7 +34,7 @@
                             <option value="phone">{{ __('webblocks-cms::preview.phone') }}</option>
                         </select>
                     </label>
-                    <button type="button" class="wb-btn wb-btn-primary" data-preview-refresh>{{ __('webblocks-cms::preview.refresh') }}</button>
+                    <button type="button" class="wb-btn wb-btn-primary" data-preview-refresh data-wb-action-label="{{ __('webblocks-cms::modal-submit.preparing') }}">{{ __('webblocks-cms::preview.refresh') }}</button>
                 </div>
                 <span class="wb-text-sm" data-preview-status role="status" aria-live="polite">{{ __('webblocks-cms::preview.ready') }}</span>
                 <span class="wb-text-sm wb-text-muted" data-preview-time></span>

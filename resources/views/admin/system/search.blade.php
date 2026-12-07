@@ -14,7 +14,7 @@
     @include('webblocks-cms::admin.partials.page-header', [
         'title' => $localizedPageTitle,
         'description' => $adminText('description'),
-        'actions' => '<form method="POST" action="'.route('admin.system.search.rebuild').'">'.csrf_field().'<button type="submit" class="wb-btn wb-btn-primary">'.e($adminText('rebuild')).'</button></form>',
+        'actions' => '<form method="POST" action="'.route('admin.system.search.rebuild').'">'.csrf_field().'<button type="submit" class="wb-btn wb-btn-primary" data-wb-action-label="'.e(__('webblocks-cms::modal-submit.rebuilding')).'">'.e($adminText('rebuild')).'</button></form>',
     ])
 
     @include('webblocks-cms::admin.partials.flash')

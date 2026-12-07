@@ -83,7 +83,7 @@
                                             <form method="POST" action="{{ route('admin.page-layouts.slots.destroy', [$pageLayout, $layoutSlot]) }}">
                                                 @csrf
                                                 @method('DELETE')
-                                                <button type="submit" class="wb-action-btn wb-action-btn-delete" data-wb-tooltip="{{ $pageLayoutsText('delete_slot') }}" aria-label="{{ $pageLayoutsText('delete_slot') }}">
+                                                <button type="submit" class="wb-action-btn wb-action-btn-delete" data-wb-action-label="{{ __('webblocks-cms::modal-submit.deleting') }}" data-wb-tooltip="{{ $pageLayoutsText('delete_slot') }}" aria-label="{{ $pageLayoutsText('delete_slot') }}">
                                                     <i class="wb-icon wb-icon-trash" aria-hidden="true"></i>
                                                 </button>
                                             </form>

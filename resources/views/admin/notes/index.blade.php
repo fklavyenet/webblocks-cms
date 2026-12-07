@@ -63,8 +63,8 @@
                             <form id="bulk-note-read-state" method="POST" action="{{ route('admin.notes.bulk-read-state', $filters) }}" class="wb-cluster wb-cluster-2 wb-flex-wrap">
                                 @csrf
                                 @method('PATCH')
-                                <button type="submit" name="read" value="1" class="wb-btn wb-btn-secondary" data-wb-admin-bulk-requires-status="unread" disabled>{{ $text('mark_read_selected') }}</button>
-                                <button type="submit" name="read" value="0" class="wb-btn wb-btn-secondary" data-wb-admin-bulk-requires-status="read" disabled>{{ $text('mark_unread_selected') }}</button>
+                                <button type="submit" data-wb-action-label="{{ __('webblocks-cms::modal-submit.marking_read') }}" name="read" value="1" class="wb-btn wb-btn-secondary" data-wb-admin-bulk-requires-status="unread" disabled>{{ $text('mark_read_selected') }}</button>
+                                <button type="submit" data-wb-action-label="{{ __('webblocks-cms::modal-submit.marking_unread') }}" name="read" value="0" class="wb-btn wb-btn-secondary" data-wb-admin-bulk-requires-status="read" disabled>{{ $text('mark_unread_selected') }}</button>
                             </form>
                         @endslot
                     @endcomponent
@@ -127,7 +127,7 @@
                                             @if ($permissions[$note->id]['view'])
                                                 <form method="POST" action="{{ route('admin.notes.open', $row) }}">
                                                     @csrf
-                                                    <button type="submit" id="notes-read-trigger-{{ $note->id }}" class="wb-action-btn wb-action-btn-view" aria-haspopup="dialog" data-wb-tooltip="{{ $text('read_note') }}" aria-label="{{ $text('read_note') }} — {{ $label }}">
+                                                    <button type="submit" data-wb-action-label="{{ __('webblocks-cms::modal-submit.marking_read') }}" id="notes-read-trigger-{{ $note->id }}" class="wb-action-btn wb-action-btn-view" aria-haspopup="dialog" data-wb-tooltip="{{ $text('read_note') }}" aria-label="{{ $text('read_note') }} — {{ $label }}">
                                                         <i class="wb-icon wb-icon-eye" aria-hidden="true"></i>
                                                     </button>
                                                 </form>

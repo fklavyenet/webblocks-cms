@@ -104,7 +104,7 @@
 
             <div class="wb-card-footer">
                 <div class="wb-action-group">
-                    <button type="submit" class="wb-btn wb-btn-primary" form="profile-information-form">{{ $adminText('save_changes') }}</button>
+                    <button type="submit" class="wb-btn wb-btn-primary" data-wb-action-label="{{ __('webblocks-cms::modal-submit.saving') }}" form="profile-information-form">{{ $adminText('save_changes') }}</button>
                 </div>
             </div>
         </div>
@@ -212,7 +212,7 @@
 
             <div class="wb-card-footer">
                 <div class="wb-action-group">
-                    <button type="submit" class="wb-btn wb-btn-primary" form="profile-password-form">{{ $adminText('save_changes') }}</button>
+                    <button type="submit" class="wb-btn wb-btn-primary" data-wb-action-label="{{ __('webblocks-cms::modal-submit.saving') }}" form="profile-password-form">{{ $adminText('save_changes') }}</button>
                 </div>
             </div>
         </div>

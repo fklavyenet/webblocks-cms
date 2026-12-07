@@ -31,7 +31,7 @@
                       @csrf
                       <input type="hidden" name="record_type" value="{{ $item['kind'] }}">
                       <input type="hidden" name="record_id" value="{{ $item['record']->getKey() }}">
-                      <button type="submit" class="wb-action-btn wb-action-btn-delete" data-wb-tooltip="{{ __('webblocks-cms::update_recovery.dismiss') }}" aria-label="{{ __('webblocks-cms::update_recovery.dismiss') }}"><i class="wb-icon wb-icon-trash" aria-hidden="true"></i></button>
+                      <button type="submit" class="wb-action-btn wb-action-btn-delete" data-wb-action-label="{{ __('webblocks-cms::modal-submit.reviewing') }}" data-wb-tooltip="{{ __('webblocks-cms::update_recovery.dismiss') }}" aria-label="{{ __('webblocks-cms::update_recovery.dismiss') }}"><i class="wb-icon wb-icon-trash" aria-hidden="true"></i></button>
                     </form>
                   @endif
                   @if (($item['can_resolve_pre_apply'] || $item['liveness']['can_reconcile']) && ($canReconcileUpdates ?? false))
@@ -89,7 +89,7 @@
               <label class="wb-label" for="reconcile-reason-{{ $item['kind'] }}-{{ $item['record']->getKey() }}">{{ __('webblocks-cms::update_recovery.reason') }}</label>
               <textarea class="wb-textarea" id="reconcile-reason-{{ $item['kind'] }}-{{ $item['record']->getKey() }}" name="reason" required minlength="10" maxlength="500">{{ old('record_type') === $item['kind'] && old('record_id') === (string) $item['record']->getKey() ? old('reason') : '' }}</textarea>
             </div>
-            <div class="wb-modal-footer"><button type="submit" class="wb-btn wb-btn-primary">{{ __('webblocks-cms::update_recovery.'.($item['can_resolve_pre_apply'] ? 'resolve' : 'reconcile')) }}</button></div>
+            <div class="wb-modal-footer"><button type="submit" class="wb-btn wb-btn-primary" data-wb-action-label="{{ __('webblocks-cms::modal-submit.reviewing') }}">{{ __('webblocks-cms::update_recovery.'.($item['can_resolve_pre_apply'] ? 'resolve' : 'reconcile')) }}</button></div>
           </form>
         </div>
       </div>

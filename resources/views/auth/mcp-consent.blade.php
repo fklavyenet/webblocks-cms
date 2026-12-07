@@ -60,8 +60,8 @@
                     </section>
 
                     <div class="wb-cluster wb-gap-2">
-                        <button class="wb-btn wb-btn-primary" type="submit" name="decision" value="allow">{{ __('webblocks-cms::mcp.allow') }}</button>
-                        <button class="wb-btn wb-btn-secondary" type="submit" name="decision" value="deny" formnovalidate>{{ __('webblocks-cms::mcp.deny') }}</button>
+                        <button class="wb-btn wb-btn-primary" type="submit" data-wb-action-label="{{ __('webblocks-cms::modal-submit.authorizing') }}" name="decision" value="allow">{{ __('webblocks-cms::mcp.allow') }}</button>
+                        <button class="wb-btn wb-btn-secondary" type="submit" data-wb-action-label="{{ __('webblocks-cms::modal-submit.rejecting') }}" name="decision" value="deny" formnovalidate>{{ __('webblocks-cms::mcp.deny') }}</button>
                     </div>
                 </div>
             </form>

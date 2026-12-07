@@ -113,7 +113,7 @@
                             @csrf
                             <input type="hidden" name="action" value="{{ $workflowAction['value'] }}">
                             <input type="hidden" name="return_url" value="{{ $pageReturnUrl }}">
-                            <button type="submit" class="{{ $workflowAction['class'] }}">{{ $workflowAction['label'] }}</button>
+                            <button type="submit" class="{{ $workflowAction['class'] }}" data-wb-action-label="{{ __('webblocks-cms::modal-submit.' . ['publish' => 'publishing', 'archive' => 'archiving', 'restore_draft' => 'restoring', 'submit_review' => 'submitting_review'][$workflowAction['value']]) }}">{{ $workflowAction['label'] }}</button>
                           </form>
                         @endif
                       @endforeach
@@ -131,7 +131,7 @@
                     <form method="POST" action="{{ route('admin.pages.publish-page-owned-blocks', $page) }}">
                       @csrf
                       <input type="hidden" name="return_url" value="{{ $pageReturnUrl }}">
-                      <button type="submit" class="wb-btn wb-btn-secondary">{{ $adminText('publish_page_owned_blocks') }}</button>
+                      <button type="submit" class="wb-btn wb-btn-secondary" data-wb-action-label="{{ __('webblocks-cms::modal-submit.publishing') }}">{{ $adminText('publish_page_owned_blocks') }}</button>
                     </form>
                   @endif
                 </div>
@@ -294,7 +294,7 @@
           </div>
           <div class="wb-modal-footer wb-flex wb-items-center wb-justify-between wb-gap-3 wb-flex-wrap">
             <button type="button" class="wb-btn wb-btn-secondary" data-wb-dismiss="modal">{{ $adminText('cancel') }}</button>
-            <button type="submit" class="wb-btn wb-btn-primary">{{ $adminText('publish') }}</button>
+            <button type="submit" class="wb-btn wb-btn-primary" data-wb-action-label="{{ __('webblocks-cms::modal-submit.publishing') }}">{{ $adminText('publish') }}</button>
           </div>
         </form>
       </div>

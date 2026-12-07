@@ -75,7 +75,7 @@
             'description' => $text('revoke_confirm'),
             'action' => route('admin.profile.mcp-connections.destroy', $connection->row_id),
             'method' => 'DELETE',
-            'submitLabel' => $text('revoke'),
+            'pendingOperation' => 'revoking', 'submitLabel' => $text('revoke'),
         ])
             <p><strong>{{ $connection->client_name }}</strong></p>
             <p>{{ $connection->site_name }} · {{ \Illuminate\Support\Carbon::parse($connection->expires_at)->isoFormat('lll') }}</p>

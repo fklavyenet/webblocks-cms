@@ -276,7 +276,7 @@
             <form method="POST" action="{{ route('admin.system.backups.retention.update', $backup) }}">
                 @csrf @method('PUT')
                 <div class="wb-card-body">@include('webblocks-cms::admin.system.backups.retention-fields', ['retentionBackup' => $backup])</div>
-                <div class="wb-card-footer"><button class="wb-btn wb-btn-primary" type="submit">{{ __('webblocks-cms::backup-retention.save') }}</button></div>
+                <div class="wb-card-footer"><button class="wb-btn wb-btn-primary" type="submit" data-wb-action-label="{{ __('webblocks-cms::modal-submit.saving') }}">{{ __('webblocks-cms::backup-retention.save') }}</button></div>
             </form>
         @else
             <div class="wb-card-body">{{ __('webblocks-cms::backup-retention.schema_missing') }}</div>

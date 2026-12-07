@@ -47,7 +47,7 @@
                         @csrf
                         @method('PATCH')
                         <input type="hidden" name="site_id" value="{{ $item->site_id }}">
-                        <button type="submit" class="wb-action-btn" data-wb-tooltip="{{ $item->isVisible() ? $navigationItemsText('hide_item') : $navigationItemsText('show_item') }}" aria-label="{{ $item->isVisible() ? $navigationItemsText('hide_item') : $navigationItemsText('show_item') }}"><i class="wb-icon {{ $item->isVisible() ? 'wb-icon-eye-off' : 'wb-icon-eye' }}" aria-hidden="true"></i></button>
+                        <button type="submit" class="wb-action-btn" data-wb-action-label="{{ __('webblocks-cms::modal-submit.' . ($item->isVisible() ? 'disabling' : 'enabling')) }}" data-wb-tooltip="{{ $item->isVisible() ? $navigationItemsText('hide_item') : $navigationItemsText('show_item') }}" aria-label="{{ $item->isVisible() ? $navigationItemsText('hide_item') : $navigationItemsText('show_item') }}"><i class="wb-icon {{ $item->isVisible() ? 'wb-icon-eye-off' : 'wb-icon-eye' }}" aria-hidden="true"></i></button>
                     </form>
 
                     <button

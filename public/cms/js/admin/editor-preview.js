@@ -16,6 +16,7 @@
         var locale = panel.querySelector('[data-preview-locale]'), width = panel.querySelector('[data-preview-width]');
         var status = panel.querySelector('[data-preview-status]'), time = panel.querySelector('[data-preview-time]');
         var roots = new Set(root.dataset.roots.split(' ')), modal = form.closest('.wb-modal');
+        var pendingFeedback = null;
         var sequence = 0, controller = null, last = null, open = false, stopped = false, stale = false, editor = null, pagination = {};
         var narrow = window.matchMedia('(max-width: 1099px)');
         function message(key, detail) {
@@ -40,6 +41,8 @@
         function close() {
             open = false; sequence += 1;
             if (controller) controller.abort();
+            if (pendingFeedback) { pendingFeedback(); pendingFeedback = null; }
+            refresh.disabled = false;
             panel.hidden = true; toggle.setAttribute('aria-expanded', 'false');
             form.classList.remove('wb-editor-preview-open');
             if (modal) modal.classList.remove('wb-editor-preview-modal');
@@ -60,11 +63,15 @@
         async function render() {
             if (!open || stopped) return;
             var unsupported = Array.from(form.elements).some(function (field) { return (field.type === 'file' && field.files.length) || (field.type === 'password' && field.value); });
-            if (unsupported) { sequence += 1; if (controller) controller.abort(); refresh.disabled = false; stale = true; message('unsupported'); return; }
+            if (unsupported) { sequence += 1; if (controller) controller.abort(); if (pendingFeedback) { pendingFeedback(); pendingFeedback = null; } refresh.disabled = false; stale = true; message('unsupported'); return; }
             var sent = ++sequence, values = entries(), sentSnapshot = JSON.stringify([locale.value, values]);
             if (controller) controller.abort();
             var currentController = new AbortController(); controller = currentController;
             var timeout = setTimeout(function () { currentController.abort(); }, 30000);
+            if (pendingFeedback) pendingFeedback();
+            refresh.disabled = false;
+            var finishFeedback = window.WBActionFeedback?.begin(refresh, refresh, { progress: false, lockClose: false });
+            pendingFeedback = finishFeedback;
             refresh.disabled = true; message('loading');
             try {
                 var response = await fetch(root.dataset.endpoint, {
@@ -93,7 +100,8 @@
                 message([401, 403, 419].includes(error.status) ? 'auth_failed' : 'failed', error.detail);
             } finally {
                 clearTimeout(timeout);
-                if (sent === sequence) { refresh.disabled = false; controller = null; }
+                if (finishFeedback) finishFeedback();
+                if (sent === sequence) { pendingFeedback = null; refresh.disabled = false; controller = null; }
             }
         }
         toggle.addEventListener('click', function () {

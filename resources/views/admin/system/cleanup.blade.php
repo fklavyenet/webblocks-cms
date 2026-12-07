@@ -310,7 +310,7 @@
                 </div>
             </section>
         </div>
-        <div class="wb-card-footer"><button class="wb-btn wb-btn-primary" type="submit">{{ $text('save') }}</button></div>
+        <div class="wb-card-footer"><button class="wb-btn wb-btn-primary" type="submit" data-wb-action-label="{{ __('webblocks-cms::modal-submit.saving') }}">{{ $text('save') }}</button></div>
     </form>
 
             </div>

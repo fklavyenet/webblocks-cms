@@ -1,5 +1,5 @@
 <dialog class="wb-modal wb-modal-lg" id="{{ $updateModalId }}" aria-labelledby="{{ $updateModalId }}-title" aria-describedby="{{ $updateModalId }}-body">
-    <form class="wb-modal-dialog" method="POST" action="{{ $updateAction }}" data-wb-action-progress="true" data-wb-action-label="{{ __('webblocks-cms::modal-submit.updating') }}">
+    <form class="wb-modal-dialog" method="POST" action="{{ $updateAction }}" data-wb-action-progress="false" data-wb-action-label="{{ __('webblocks-cms::modal-submit.updating') }}">
         @csrf
         @foreach ($updateFields ?? [] as $field => $value)
             <input type="hidden" name="{{ $field }}" value="{{ $value }}">

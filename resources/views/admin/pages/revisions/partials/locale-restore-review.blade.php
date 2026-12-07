@@ -15,7 +15,7 @@
                 @endforeach
             </select>
             <p class="wb-text-sm wb-text-muted">{{ $text('locale_restore.language_help') }}</p>
-            <button type="submit" class="wb-btn wb-btn-secondary">{{ $text('locale_restore.review') }}</button>
+            <button type="submit" class="wb-btn wb-btn-secondary" data-wb-action-label="{{ __('webblocks-cms::modal-submit.reviewing') }}">{{ $text('locale_restore.review') }}</button>
         </form>
         @if ($localePlan)
             @if (isset($localePlan['proposed_url']))<p>{{ $text('locale_restore.proposed_url') }}: {{ $localePlan['proposed_url'] }}</p>@endif

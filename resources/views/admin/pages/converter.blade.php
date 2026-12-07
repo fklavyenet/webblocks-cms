@@ -152,7 +152,7 @@
 
                         <div class="wb-cluster wb-cluster-between wb-cluster-2 wb-flex-wrap">
                             <span class="wb-text-sm wb-text-muted">{{ $adminText('create_draft_help') }}</span>
-                            <button type="submit" class="wb-btn wb-btn-primary">{{ $adminText('create_draft_page') }}</button>
+                            <button type="submit" class="wb-btn wb-btn-primary" data-wb-action-label="{{ __('webblocks-cms::modal-submit.creating') }}">{{ $adminText('create_draft_page') }}</button>
                         </div>
                     </form>
                 </div>
@@ -268,7 +268,7 @@
             </div>
 
             <div class="wb-card-footer">
-                <x-webblocks-cms::admin.form-actions :cancel-url="route('admin.pages.index')" :submit-label="$adminText('analyze_html')" />
+                <x-webblocks-cms::admin.form-actions pending-operation="analyzing" :cancel-url="route('admin.pages.index')" :submit-label="$adminText('analyze_html')" />
             </div>
         </form>
     </div>

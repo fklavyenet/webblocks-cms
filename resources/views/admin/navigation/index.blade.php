@@ -83,6 +83,7 @@
           <div class="wb-stack wb-gap-1">
             <div class="wb-cluster wb-cluster-2 wb-flex-wrap">
               <strong>{{ $contextLabel }}</strong>
+              <span data-navigation-pending></span>
               <span class="wb-status-pill wb-status-info">{{ $allItems->count() }}</span>
             </div>
 

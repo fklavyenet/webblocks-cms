@@ -26,7 +26,7 @@
                 @csrf
                 <input type="hidden" name="return_query" value="{{ $returnQuery }}">
                 <div class="wb-field"><label class="wb-label" for="bulk_comment_status">{{ $adminText('selected_action') }}</label><select id="bulk_comment_status" name="status" class="wb-select">@foreach ($statuses as $status)<option value="{{ $status }}">{{ $adminText('status_'.$status) }}</option>@endforeach</select></div>
-                <button class="wb-btn wb-btn-secondary" type="submit" @disabled($comments->isEmpty())>{{ $adminText('apply_selected') }}</button>
+                <button class="wb-btn wb-btn-secondary" type="submit" data-wb-action-label="{{ __('webblocks-cms::modal-submit.applying') }}" @disabled($comments->isEmpty())>{{ $adminText('apply_selected') }}</button>
             </form>
             <p class="wb-text-sm wb-text-muted">{{ $adminText('spam_help') }}</p>
             <div class="wb-table-wrap"><table class="wb-table" @include('webblocks-cms::admin.partials.table-sort-attributes')>

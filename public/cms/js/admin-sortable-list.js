@@ -166,7 +166,7 @@
             return Promise.resolve();
         }
 
-        var finish = window.WBActionFeedback?.begin(root, button || null, { native: false });
+        var finish = window.WBActionFeedback?.begin(root, button || null, { native: false, progress: false, inline: button ? false : 'compact', feedbackTarget: button ? undefined : root.closest('.wb-card')?.querySelector('[data-wb-reorder-pending]') });
         if (!finish) return Promise.resolve();
         var priorOrder = originalOrder.slice();
         var owner = root.closest('[data-admin-sortable-reorder-url]') || root;

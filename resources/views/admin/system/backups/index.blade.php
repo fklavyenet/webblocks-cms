@@ -412,7 +412,7 @@
             @csrf
             <div class="wb-modal-header"><h2 class="wb-modal-title" id="create-backup-retention-title">{{ $retentionText('create') }}</h2><button type="button" class="wb-modal-close" data-wb-dismiss="modal" aria-label="{{ $adminText('common.cancel') }}"><i class="wb-icon wb-icon-x" aria-hidden="true"></i></button></div>
             <div class="wb-modal-body">@include('webblocks-cms::admin.system.backups.retention-fields', ['retentionBackup' => null])</div>
-            <div class="wb-modal-footer"><button class="wb-btn wb-btn-primary" type="submit">{{ $retentionText('create') }}</button></div>
+            <div class="wb-modal-footer"><button class="wb-btn wb-btn-primary" type="submit" data-wb-action-label="{{ __('webblocks-cms::modal-submit.backing_up') }}">{{ $retentionText('create') }}</button></div>
         </form></div>
     </div>
 @endpush

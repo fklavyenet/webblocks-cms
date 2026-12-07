@@ -27,14 +27,14 @@
                 <div class="wb-action-group">
                     <form method="POST" action="{{ route('admin.blocks.move-up', $item['block']) }}">
                         @csrf
-                        <button type="submit" class="wb-action-btn" data-wb-tooltip="{{ $inlineBlocksText('move_up') }}" aria-label="{{ $inlineBlocksText('move_up') }}">
+                        <button type="submit" class="wb-action-btn" data-wb-action-label="{{ __('webblocks-cms::modal-submit.moving') }}" data-wb-tooltip="{{ $inlineBlocksText('move_up') }}" aria-label="{{ $inlineBlocksText('move_up') }}">
                             <i class="wb-icon wb-icon-chevron-up" aria-hidden="true"></i>
                         </button>
                     </form>
 
                     <form method="POST" action="{{ route('admin.blocks.move-down', $item['block']) }}">
                         @csrf
-                        <button type="submit" class="wb-action-btn" data-wb-tooltip="{{ $inlineBlocksText('move_down') }}" aria-label="{{ $inlineBlocksText('move_down') }}">
+                        <button type="submit" class="wb-action-btn" data-wb-action-label="{{ __('webblocks-cms::modal-submit.moving') }}" data-wb-tooltip="{{ $inlineBlocksText('move_down') }}" aria-label="{{ $inlineBlocksText('move_down') }}">
                             <i class="wb-icon wb-icon-chevron-down" aria-hidden="true"></i>
                         </button>
                     </form>

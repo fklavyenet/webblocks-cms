@@ -59,7 +59,7 @@
                             @enderror
                         </div>
 
-                        <button type="submit" class="wb-btn wb-btn-primary wb-w-full">{{ $authText('auth.send_reset_link') }}</button>
+                        <button type="submit" class="wb-btn wb-btn-primary wb-w-full" data-wb-action-label="{{ __('webblocks-cms::modal-submit.sending_reset_link') }}">{{ $authText('auth.send_reset_link') }}</button>
                     </form>
                 </div>
 

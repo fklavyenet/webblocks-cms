@@ -86,7 +86,7 @@
           @if ($canManageSiteSettings)
             <div class="wb-card-footer wb-cluster wb-cluster-between wb-cluster-2">
               <span class="wb-text-sm wb-text-muted">{{ $adminText('checksum_guard', ['checksum' => $asset['checksum'] ? str($asset['checksum'])->limit(16, '') : $adminText('new_file')]) }}</span>
-              <button type="submit" class="wb-btn wb-btn-primary" @disabled(! $isWritable)>{{ $adminText('save_asset', ['label' => $asset['label']]) }}</button>
+              <button type="submit" class="wb-btn wb-btn-primary" data-wb-action-label="{{ __('webblocks-cms::modal-submit.saving') }}" @disabled(! $isWritable)>{{ $adminText('save_asset', ['label' => $asset['label']]) }}</button>
             </div>
           @endif
         </form>

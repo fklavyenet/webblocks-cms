@@ -22,16 +22,16 @@
     @if ($block && $source->isCollection())
     <label for="author-template">{{ $a('template') }}</label><select id="author-template" name="template_id" class="wb-select"><option value="">{{ $a('choose') }}</option>@foreach ($block->children as $child)@if ($editor->collectionTemplateIsAllowed($block, $child->typeSlug()))<option value="{{ $child->id }}" @selected($templateId === $child->id)>{{ $design->label($child) }}</option>@endif @endforeach</select><p class="wb-text-sm">{{ $a('template_help') }}</p>
     @endif
-    <button class="wb-btn wb-btn-secondary" type="submit">{{ $a('continue') }}</button>
+    <button class="wb-btn wb-btn-secondary" type="submit" data-wb-action-label="{{ __('webblocks-cms::modal-submit.loading') }}">{{ $a('continue') }}</button>
 </form></div></section>
 @if ($page && ! $isDraft)
 <div class="wb-alert wb-alert-warning">{{ $a('published_help') }}</div>
 @if ($page->status === \WebBlocks\Cms\Models\Page::STATUS_PUBLISHED)
-<form method="POST" action="{{ route('admin.dynamic-content.stage') }}" class="wb-mb-4">@csrf<input type="hidden" name="source" value="{{ $source->handle() }}"><input type="hidden" name="page_id" value="{{ $page->id }}"><button class="wb-btn wb-btn-primary" type="submit">{{ $a('prepare_draft') }}</button></form>
+<form method="POST" action="{{ route('admin.dynamic-content.stage') }}" class="wb-mb-4">@csrf<input type="hidden" name="source" value="{{ $source->handle() }}"><input type="hidden" name="page_id" value="{{ $page->id }}"><button class="wb-btn wb-btn-primary" type="submit" data-wb-action-label="{{ __('webblocks-cms::modal-submit.preparing') }}">{{ $a('prepare_draft') }}</button></form>
 @endif
 @endif
 @if ($page && $isDraft && $source->isCollection())
-<details class="wb-mb-4 wb-collapse-panel"><summary class="wb-collapse-trigger">{{ $a('starter') }}</summary><div class="wb-collapse-body"><div><p>{{ $a('starter_help') }}</p><form method="POST" action="{{ route('admin.dynamic-content.starter') }}" class="wb-stack wb-gap-2">@csrf<input type="hidden" name="source" value="{{ $source->handle() }}"><input type="hidden" name="page_id" value="{{ $page->id }}"><label for="author-slot">{{ $d('slot') }}</label><select id="author-slot" name="slot_id" class="wb-select" required>@foreach ($slots as $slot)<option value="{{ $slot->id }}">{{ $slot->slotType?->name }}</option>@endforeach</select><button class="wb-btn wb-btn-secondary" type="submit" @disabled($slots->isEmpty())>{{ $a('create_starter') }}</button></form></div></div></details>
+<details class="wb-mb-4 wb-collapse-panel"><summary class="wb-collapse-trigger">{{ $a('starter') }}</summary><div class="wb-collapse-body"><div><p>{{ $a('starter_help') }}</p><form method="POST" action="{{ route('admin.dynamic-content.starter') }}" class="wb-stack wb-gap-2">@csrf<input type="hidden" name="source" value="{{ $source->handle() }}"><input type="hidden" name="page_id" value="{{ $page->id }}"><label for="author-slot">{{ $d('slot') }}</label><select id="author-slot" name="slot_id" class="wb-select" required>@foreach ($slots as $slot)<option value="{{ $slot->id }}">{{ $slot->slotType?->name }}</option>@endforeach</select><button class="wb-btn wb-btn-secondary" type="submit" data-wb-action-label="{{ __('webblocks-cms::modal-submit.creating') }}" @disabled($slots->isEmpty())>{{ $a('create_starter') }}</button></form></div></div></details>
 @endif
 @if ($block && (! $source->isCollection() || $templateId))
 <form method="POST" action="{{ route('admin.dynamic-content.save') }}" class="wb-stack wb-gap-4">
@@ -62,7 +62,7 @@
     </div></section>
     <section class="wb-card"><div class="wb-card-header"><strong>{{ $a('review') }}</strong></div><div class="wb-card-body wb-stack wb-gap-3">
     <label for="author-locale">{{ $a('preview_locale') }}</label><select id="author-locale" name="locale" class="wb-select">@foreach ($page->site->enabledLocales()->get() as $item)<option value="{{ $item->code }}" @selected($locale === $item->code)>{{ strtoupper($item->code) }}</option>@endforeach</select>
-    <p>{{ $a('preview_help') }}</p><div class="wb-cluster wb-gap-2"><button class="wb-btn wb-btn-secondary" type="submit" formaction="{{ route('admin.dynamic-content.preview') }}" formtarget="_blank">{{ $a('preview') }}</button>@if ($isDraft)<button class="wb-btn wb-btn-primary" type="submit">{{ $a('save_draft') }}</button>@endif</div><p class="wb-text-sm wb-text-muted">{{ $a('save_help') }}</p>
+    <p>{{ $a('preview_help') }}</p><div class="wb-cluster wb-gap-2"><button class="wb-btn wb-btn-secondary" type="submit" data-wb-action-label="{{ __('webblocks-cms::modal-submit.preparing') }}" formaction="{{ route('admin.dynamic-content.preview') }}" formtarget="_blank">{{ $a('preview') }}</button>@if ($isDraft)<button class="wb-btn wb-btn-primary" type="submit" data-wb-action-label="{{ __('webblocks-cms::modal-submit.saving') }}">{{ $a('save_draft') }}</button>@endif</div><p class="wb-text-sm wb-text-muted">{{ $a('save_help') }}</p>
     </div></section>
 </form>
 @endif

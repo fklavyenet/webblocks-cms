@@ -88,7 +88,8 @@
             <a href="{{ $slotBlockRoute(['edit' => $block->id]) }}" data-wb-slot-block-link data-base-url="{{ $slotBlockBaseRoute(['edit' => $block->id]) }}" aria-haspopup="dialog"><strong class="wb-cms-block-row-title">{{ $rowSummary ?? $block->typeName() }}</strong></a>
         </td>
         <td class="wb-admin-slot-block-status-cell">
-            <form method="POST" action="{{ route('admin.blocks.status.update', $block) }}" data-wb-block-status-form data-published-message="{{ $inlineBlocksText('status_published') }}" data-draft-message="{{ $inlineBlocksText('status_draft') }}" data-published-label="{{ $inlineBlocksText('published') }}" data-draft-label="{{ $inlineBlocksText('draft') }}" data-error-message="{{ $inlineBlocksText('status_update_failed') }}">
+            <div class="wb-cluster wb-gap-1">
+            <form method="POST" action="{{ route('admin.blocks.status.update', $block) }}" data-wb-block-status-form data-wb-action-label="{{ __('webblocks-cms::modal-submit.saving') }}" data-published-message="{{ $inlineBlocksText('status_published') }}" data-draft-message="{{ $inlineBlocksText('status_draft') }}" data-published-label="{{ $inlineBlocksText('published') }}" data-draft-label="{{ $inlineBlocksText('draft') }}" data-error-message="{{ $inlineBlocksText('status_update_failed') }}">
                 @csrf
                 @method('PATCH')
                 <input type="hidden" name="return_url" value="{{ request('return_url') }}">
@@ -107,8 +108,10 @@
                     </span>
                 </label>
                 <p class="wb-alert wb-text-sm" role="status" aria-live="polite" data-wb-block-status-message hidden></p>
-                <noscript><button type="submit" class="wb-btn wb-btn-secondary wb-btn-sm">{{ $inlineBlocksText('save_status') }}</button></noscript>
+                <noscript><button type="submit" class="wb-btn wb-btn-secondary wb-btn-sm" data-wb-action-label="{{ __('webblocks-cms::modal-submit.saving') }}">{{ $inlineBlocksText('save_status') }}</button></noscript>
             </form>
+            <span data-wb-block-pending></span>
+            </div>
         </td>
         <td class="wb-cms-block-children-cell">
             @if ($canAddChildren || $hasChildren)
@@ -128,7 +131,7 @@
                     @unless ($activeLocale->is_default)
                         <input type="hidden" name="locale" value="{{ $activeLocale->code }}">
                     @endunless
-                    <button type="submit" class="wb-action-btn" data-wb-tooltip="{{ $inlineBlocksText('move_up') }}" aria-label="{{ $inlineBlocksText('move_up') }}" data-wb-slot-block-move="up"><i class="wb-icon wb-icon-chevron-up" aria-hidden="true"></i></button>
+                    <button type="submit" class="wb-action-btn" data-wb-action-label="{{ __('webblocks-cms::modal-submit.moving') }}" data-wb-tooltip="{{ $inlineBlocksText('move_up') }}" aria-label="{{ $inlineBlocksText('move_up') }}" data-wb-slot-block-move="up"><i class="wb-icon wb-icon-chevron-up" aria-hidden="true"></i></button>
                 </form>
                 <form method="POST" action="{{ route('admin.blocks.move-down', $block) }}">
                     @csrf
@@ -139,7 +142,7 @@
                     @unless ($activeLocale->is_default)
                         <input type="hidden" name="locale" value="{{ $activeLocale->code }}">
                     @endunless
-                    <button type="submit" class="wb-action-btn" data-wb-tooltip="{{ $inlineBlocksText('move_down') }}" aria-label="{{ $inlineBlocksText('move_down') }}" data-wb-slot-block-move="down"><i class="wb-icon wb-icon-chevron-down" aria-hidden="true"></i></button>
+                    <button type="submit" class="wb-action-btn" data-wb-action-label="{{ __('webblocks-cms::modal-submit.moving') }}" data-wb-tooltip="{{ $inlineBlocksText('move_down') }}" aria-label="{{ $inlineBlocksText('move_down') }}" data-wb-slot-block-move="down"><i class="wb-icon wb-icon-chevron-down" aria-hidden="true"></i></button>
                 </form>
                 <a href="{{ $slotBlockRoute(['edit' => $block->id]) }}" class="wb-action-btn wb-action-btn-edit" data-wb-tooltip="{{ $inlineBlocksText('edit') }}" aria-label="{{ $inlineBlocksText('edit') }}" data-wb-slot-block-link data-base-url="{{ $slotBlockBaseRoute(['edit' => $block->id]) }}"><i class="wb-icon wb-icon-pencil" aria-hidden="true"></i></a>
                 @if ($canAddChildren)

@@ -44,7 +44,7 @@ class SystemUpdatesScreenTest extends TestCase
   #[Test]
   public function shared_confirmation_labels_name_the_operation_without_treating_every_post_as_deletion(): void
   {
-    foreach ([['DELETE', null, 'deleting'], ['POST', null, 'processing'], ['POST', 'restoring', 'restoring']] as [$method, $pendingOperation, $label]) {
+    foreach ([['DELETE', null, 'deleting'], ['POST', null, 'applying'], ['POST', 'restoring', 'restoring']] as [$method, $pendingOperation, $label]) {
       $html = view('webblocks-cms::admin.partials.destructive-confirmation-modal', [
         'id' => 'synthetic-confirmation', 'title' => 'Synthetic action', 'action' => '/synthetic-action',
         'method' => $method, 'pendingOperation' => $pendingOperation, 'slot' => '',

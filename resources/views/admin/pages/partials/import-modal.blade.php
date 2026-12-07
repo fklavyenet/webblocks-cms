@@ -20,7 +20,7 @@
                 </a>
             </div>
 
-            <form method="POST" action="{{ route('admin.pages.import.store') }}" enctype="multipart/form-data" data-wb-action-progress="true" data-wb-action-label="{{ __('webblocks-cms::modal-submit.importing') }}" class="wb-stack wb-gap-4" data-wb-admin-dirty-form data-wb-admin-dirty-close-confirm="{{ $pageImportText('discard_changes') }}">
+            <form method="POST" action="{{ route('admin.pages.import.store') }}" enctype="multipart/form-data" data-wb-action-progress="false" data-wb-action-label="{{ __('webblocks-cms::modal-submit.importing') }}" class="wb-stack wb-gap-4" data-wb-admin-dirty-form data-wb-admin-dirty-close-confirm="{{ $pageImportText('discard_changes') }}">
                 @csrf
 
                 <input type="hidden" name="_page_import_modal" value="{{ $modalId }}">
@@ -69,7 +69,7 @@
 
                 <div class="wb-modal-footer wb-flex wb-items-center wb-justify-between wb-gap-3 wb-flex-wrap">
                     <a data-wb-action-dismiss href="{{ $closeUrl }}" class="wb-btn wb-btn-secondary" data-wb-dismiss="modal">{{ $pageImportText('cancel') }}</a>
-                    <button type="submit" class="wb-btn wb-btn-primary">{{ $pageImportText('import_page') }}</button>
+                    <button type="submit" class="wb-btn wb-btn-primary" data-wb-action-label="{{ __('webblocks-cms::modal-submit.importing') }}">{{ $pageImportText('import_page') }}</button>
                 </div>
             </form>
         </div>

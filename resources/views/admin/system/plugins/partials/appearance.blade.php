@@ -41,7 +41,7 @@
                 <div class="wb-alert wb-alert-success" role="status">{{ session('plugin_appearance_status') }}</div>
             @endif
         </div>
-        <div class="{{ $accordion ? 'wb-cluster wb-mt-3' : 'wb-card-footer' }}"><button type="submit" class="wb-btn wb-btn-primary">{{ $appearanceText('save') }}</button></div>
+        <div class="{{ $accordion ? 'wb-cluster wb-mt-3' : 'wb-card-footer' }}"><button type="submit" class="wb-btn wb-btn-primary" data-wb-action-label="{{ __('webblocks-cms::modal-submit.saving') }}">{{ $appearanceText('save') }}</button></div>
     </form>
 @if ($accordion)
     </div>

@@ -165,7 +165,7 @@
                                                     <form method="POST" action="{{ route('admin.block-types.destroy', $blockType) }}">
                                                         @csrf
                                                         @method('DELETE')
-                                                        <button type="submit" class="wb-action-btn wb-action-btn-delete" data-wb-tooltip="{{ $blockTypesIndexText('delete_block_type') }}" aria-label="{{ $blockTypesIndexText('delete_block_type') }}">
+                                                        <button type="submit" class="wb-action-btn wb-action-btn-delete" data-wb-action-label="{{ __('webblocks-cms::modal-submit.deleting') }}" data-wb-tooltip="{{ $blockTypesIndexText('delete_block_type') }}" aria-label="{{ $blockTypesIndexText('delete_block_type') }}">
                                                             <i class="wb-icon wb-icon-trash" aria-hidden="true"></i>
                                                         </button>
                                                     </form>

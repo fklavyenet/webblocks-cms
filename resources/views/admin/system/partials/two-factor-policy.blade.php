@@ -21,7 +21,7 @@
             @include('webblocks-cms::auth.partials.two-factor-fields', ['fieldPrefix' => 'two-factor-policy', 'password' => true, 'factor' => $twoFactorEnabled, 'inlineSend' => true])
         </section>
     </div>
-    <div class="wb-card-footer"><button class="wb-btn wb-btn-primary" type="submit">{{ __('webblocks-cms::two-factor.save_policy') }}</button></div>
+    <div class="wb-card-footer"><button class="wb-btn wb-btn-primary" type="submit" data-wb-action-label="{{ __('webblocks-cms::modal-submit.verifying') }}">{{ __('webblocks-cms::two-factor.save_policy') }}</button></div>
 </form>
 @if ($twoFactorEnabled)
     @push('scripts')

@@ -176,7 +176,7 @@
                     <form method="POST" action="{{ route('admin.media.transforms.regenerate', $asset) }}">
                         @csrf
                         <input type="hidden" name="return_url" value="{{ $mediaReturnUrl }}">
-                        <button type="submit" class="wb-btn wb-btn-secondary">{{ $adminText('regenerate_variants') }}</button>
+                        <button type="submit" class="wb-btn wb-btn-secondary" data-wb-action-label="{{ __('webblocks-cms::modal-submit.generating') }}">{{ $adminText('regenerate_variants') }}</button>
                     </form>
                 </div>
                 <div class="wb-card-body wb-grid-auto wb-grid-auto-sm wb-gap-3">

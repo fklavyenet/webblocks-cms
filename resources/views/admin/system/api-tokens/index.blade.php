@@ -137,7 +137,7 @@ WEBBLOCKS_CMS_API_TOKEN={{ $createdToken }}</textarea>
             </div>
 
             <div class="wb-card-footer">
-                <button type="submit" class="wb-btn wb-btn-primary" @disabled(! $schemaReady)>{{ $adminText('create_token') }}</button>
+                <button type="submit" class="wb-btn wb-btn-primary" data-wb-action-label="{{ __('webblocks-cms::modal-submit.creating') }}" @disabled(! $schemaReady)>{{ $adminText('create_token') }}</button>
             </div>
         </form>
     </div>
@@ -304,7 +304,7 @@ WEBBLOCKS_CMS_API_TOKEN={{ $createdToken }}</textarea>
 
                     <div class="wb-modal-footer wb-flex wb-items-center wb-justify-between wb-gap-3 wb-flex-wrap">
                         <div class="wb-flex wb-items-center wb-gap-3 wb-flex-wrap">
-                            <button type="submit" class="wb-btn wb-btn-primary">{{ $adminText('save_changes') }}</button>
+                            <button type="submit" class="wb-btn wb-btn-primary" data-wb-action-label="{{ __('webblocks-cms::modal-submit.saving') }}">{{ $adminText('save_changes') }}</button>
                             <button type="button" class="wb-btn wb-btn-secondary" data-wb-dismiss="modal">{{ $adminText('cancel') }}</button>
                         </div>
                     </div>

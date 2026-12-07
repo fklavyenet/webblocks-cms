@@ -91,7 +91,7 @@
                             @endif
                         </div>
 
-                        <button type="submit" class="wb-btn wb-btn-primary wb-w-full">{{ $authText('auth.continue') }}</button>
+                        <button type="submit" class="wb-btn wb-btn-primary wb-w-full" data-wb-action-label="{{ __('webblocks-cms::modal-submit.signing_in') }}">{{ $authText('auth.continue') }}</button>
                     </form>
                 </div>
 

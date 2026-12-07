@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.151.4
+
+- Order admin navbar actions as System updates, Notifications, View site, Color mode, Quick settings, Language and User, preserving available controls and the same secondary-action order in More.
+- Keep single-request feedback in the invoked button with meaningful localized action text, without adding a generic progress bar below a modal. Preserve repeat protection, submitted values, validation and persistent results.
+- Show compact saving feedback beside block status switches and in reorder headers. Retain the detailed update, manual-job, SEO and site-import progress screens with their counts, elapsed time and recovery behavior.
+- Bundle WebBlocks UI v2.43.1 and extend the six native language catalogs and Russian pack with reviewed pending-action wording.
+
 ## 1.151.3
 
 - Hide the shared admin breadcrumb at 720 CSS px and below across all administration pages, keeping navbar actions beside the navigation toggle. Preserve the breadcrumb on wider screens and public pages.

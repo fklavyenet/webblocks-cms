@@ -49,7 +49,7 @@
                     @endif
                     <form method="POST" action="{{ route('admin.system.plugins.check-catalog-updates', $searchQuery) }}" data-wb-action-label="{{ __('webblocks-cms::modal-submit.checking') }}">
                         @csrf
-                        <button type="submit" class="wb-btn wb-btn-secondary wb-btn-sm">
+                        <button type="submit" class="wb-btn wb-btn-secondary wb-btn-sm" data-wb-action-label="{{ __('webblocks-cms::modal-submit.checking') }}">
                             <i class="wb-icon wb-icon-refresh-cw" aria-hidden="true"></i>
                             {{ $systemPluginsIndexText('check_catalog_updates') }}
                         </button>
@@ -169,7 +169,7 @@
                                             @if ($plugin['can_enable'])
                                                 <form method="POST" action="{{ route('admin.system.plugins.enable', $plugin['handle']) }}">
                                                     @csrf
-                                                    <button type="submit" class="wb-action-btn" data-wb-tooltip="{{ $systemPluginsIndexText('enable_plugin') }}" aria-label="{{ $systemPluginsIndexText('enable_plugin') }}">
+                                                    <button type="submit" class="wb-action-btn" data-wb-action-label="{{ __('webblocks-cms::modal-submit.enabling') }}" data-wb-tooltip="{{ $systemPluginsIndexText('enable_plugin') }}" aria-label="{{ $systemPluginsIndexText('enable_plugin') }}">
                                                         <i class="wb-icon wb-icon-play" aria-hidden="true"></i>
                                                     </button>
                                                 </form>
@@ -178,7 +178,7 @@
                                             @if ($plugin['can_disable'])
                                                 <form method="POST" action="{{ route('admin.system.plugins.disable', $plugin['handle']) }}">
                                                     @csrf
-                                                    <button type="submit" class="wb-action-btn" data-wb-tooltip="{{ $systemPluginsIndexText('disable_plugin') }}" aria-label="{{ $systemPluginsIndexText('disable_plugin') }}">
+                                                    <button type="submit" class="wb-action-btn" data-wb-action-label="{{ __('webblocks-cms::modal-submit.disabling') }}" data-wb-tooltip="{{ $systemPluginsIndexText('disable_plugin') }}" aria-label="{{ $systemPluginsIndexText('disable_plugin') }}">
                                                         <i class="wb-icon wb-icon-pause" aria-hidden="true"></i>
                                                     </button>
                                                 </form>

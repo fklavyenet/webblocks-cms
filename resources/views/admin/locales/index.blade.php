@@ -91,14 +91,14 @@
                                         @if ($report?->canEnable())
                                             <form method="POST" action="{{ route('admin.locales.enable', $locale) }}">
                                                 @csrf
-                                                <button type="submit" class="wb-action-btn" data-wb-tooltip="{{ $localesIndexText('enable_locale') }}" aria-label="{{ $localesIndexText('enable_locale') }}">
+                                                <button type="submit" class="wb-action-btn" data-wb-action-label="{{ __('webblocks-cms::modal-submit.enabling') }}" data-wb-tooltip="{{ $localesIndexText('enable_locale') }}" aria-label="{{ $localesIndexText('enable_locale') }}">
                                                     <i class="wb-icon wb-icon-eye" aria-hidden="true"></i>
                                                 </button>
                                             </form>
                                         @elseif ($report?->canDisable())
                                             <form method="POST" action="{{ route('admin.locales.disable', $locale) }}">
                                                 @csrf
-                                                <button type="submit" class="wb-action-btn" data-wb-tooltip="{{ $localesIndexText('disable_locale') }}" aria-label="{{ $localesIndexText('disable_locale') }}">
+                                                <button type="submit" class="wb-action-btn" data-wb-action-label="{{ __('webblocks-cms::modal-submit.disabling') }}" data-wb-tooltip="{{ $localesIndexText('disable_locale') }}" aria-label="{{ $localesIndexText('disable_locale') }}">
                                                     <i class="wb-icon wb-icon-eye-off" aria-hidden="true"></i>
                                                 </button>
                                             </form>

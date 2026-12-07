@@ -110,7 +110,7 @@ class PluginDetailExperienceTest extends TestCase
     $xpath = $this->xpath($html);
     $this->assertStringContainsString('Update available: 1.0.1', $html);
     $this->assertStringContainsString('&lt;script&gt;unsafe&lt;/script&gt;', $html);
-    $this->assertSame(1, $xpath->query('//*[@id="wb-overlay-root"]//*[@id="plugin-update-detail-example"]//form[@method="POST"][@data-wb-action-progress="true"]')->length);
+    $this->assertSame(1, $xpath->query('//*[@id="wb-overlay-root"]//*[@id="plugin-update-detail-example"]//form[@method="POST"][@data-wb-action-progress="false"]')->length);
     $this->assertSame(0, $xpath->query('//script[text()="unsafe"]')->length);
     Http::assertNothingSent();
 

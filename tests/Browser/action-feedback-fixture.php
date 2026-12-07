@@ -33,6 +33,7 @@ $assets = [
   '/fixture.js' => $root.'/tests/Browser/action-feedback-fixture.js',
   '/cms/js/admin/core.js' => $root.'/public/cms/js/admin/core.js',
   '/cms/js/admin-sortable-list.js' => $root.'/public/cms/js/admin-sortable-list.js',
+  '/cms/js/admin/block-list-actions.js' => $root.'/public/cms/js/admin/block-list-actions.js',
   '/cms/js/admin/asset-picker.js' => $root.'/public/cms/js/admin/asset-picker.js',
 ];
 foreach (['webblocks-ui.js', 'webblocks-ui.css', 'webblocks-icons.css'] as $file) {
@@ -58,9 +59,9 @@ header('Content-Type: text/html; charset=UTF-8');
 <meta name="csrf-token" content="synthetic-fixture-token">
 <script src="/cms/webblocks-ui/<?= $version ?>/webblocks-ui.js" defer></script>
 <script src="/cms/js/admin/core.js" defer></script><script src="/cms/js/admin/asset-picker.js" defer data-wb-i18n-choose-file-before-upload="Choose a file"></script>
-<script src="/cms/js/admin-sortable-list.js" defer></script>
+<script src="/cms/js/admin-sortable-list.js" defer></script><script src="/cms/js/admin/block-list-actions.js" defer></script>
 <script src="/fixture.js?scenario=action-feedback" defer></script></head>
-<body data-wb-action-feedback data-wb-action-label="<?= htmlspecialchars($copy['processing']) ?>">
+<body data-wb-action-progress="false" data-wb-action-feedback data-wb-action-label="<?= htmlspecialchars($copy['processing']) ?>">
 <main class="wb-container wb-py-6 wb-stack wb-stack-4"><h1>CMS media upload acceptance</h1>
 <button class="wb-btn wb-btn-primary" id="run-tests">Run media tests</button><output id="test-status">Ready</output>
 <ul data-admin-sortable-list data-admin-sortable-mode="slot-blocks" data-admin-sortable-reorder-url="/synthetic-reorder" data-wb-action-label="Saving…" data-wb-reorder-saved="Saved order" data-wb-reorder-unknown="Check saved order before retrying">
@@ -71,6 +72,7 @@ header('Content-Type: text/html; charset=UTF-8');
 <input type="hidden" name="_method" value="PATCH"><input name="excluded" value="excluded" disabled>
 <input type="file" name="artifact" aria-label="Synthetic native attachment">
 </form><button type="submit" class="wb-btn wb-btn-primary" name="intent" value="external-save" form="native-payload">Save native payload</button>
+<div class="wb-cluster wb-gap-1" id="status-switch-fixture"><form method="POST" action="/synthetic-status" data-wb-block-status-form data-wb-action-label="Saving…" data-published-label="Published" data-draft-label="Draft" data-published-message="Published saved" data-draft-message="Draft saved" data-error-message="Status not saved"><input type="checkbox" data-wb-block-status-toggle aria-label="Publish synthetic block"><span data-wb-block-status-label>Draft</span><p data-wb-block-status-message hidden></p></form><span data-wb-block-pending></span></div>
 <output id="back-state">Ready for native navigation</output></main>
 <div id="wb-overlay-root" class="wb-overlay-root">
 <dialog class="wb-modal" id="upload-modal" aria-labelledby="upload-title" data-wb-picker-panel data-wb-upload-label="<?= htmlspecialchars($copy['uploading']) ?>">

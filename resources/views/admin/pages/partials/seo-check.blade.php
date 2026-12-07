@@ -26,7 +26,7 @@
       </select>
       @error('locale')<span class="wb-text-danger">{{ $message }}</span>@enderror
     </div>
-    <button type="submit" class="wb-btn wb-btn-secondary" @disabled($seoLocales->isEmpty())>{{ $seoText($seoReport ? 'rerun' : 'run') }}</button>
+    <button type="submit" class="wb-btn wb-btn-secondary" data-wb-action-label="{{ __('webblocks-cms::modal-submit.checking') }}" @disabled($seoLocales->isEmpty())>{{ $seoText($seoReport ? 'rerun' : 'run') }}</button>
   </form>
 
   @if (! $seoReport)

@@ -47,7 +47,7 @@
                     <div class="wb-card-footer">
                         <form method="POST" action="{{ route('admin.plugins.connection.check') }}" data-wb-action-label="{{ __('webblocks-cms::modal-submit.checking') }}">
                             @csrf
-                            <button type="submit" class="wb-btn wb-btn-secondary">{{ $connectionText('check') }}</button>
+                            <button type="submit" class="wb-btn wb-btn-secondary" data-wb-action-label="{{ __('webblocks-cms::modal-submit.checking') }}">{{ $connectionText('check') }}</button>
                         </form>
                     </div>
                 @endif
@@ -64,7 +64,7 @@
                             <p class="wb-field-hint" id="catalog-pairing-help">{{ $connectionText('code_help') }}</p>
                         </div>
                     </div>
-                    <div class="wb-card-footer"><button type="submit" class="wb-btn wb-btn-primary">{{ $connectionText('pair') }}</button></div>
+                    <div class="wb-card-footer"><button type="submit" class="wb-btn wb-btn-primary" data-wb-action-label="{{ __('webblocks-cms::modal-submit.connecting') }}">{{ $connectionText('pair') }}</button></div>
                 </form>
             </section>
 
@@ -88,7 +88,7 @@
             'description' => $connectionText('disconnect_help'),
             'action' => route('admin.plugins.connection.disconnect'),
             'method' => 'POST',
-            'submitLabel' => $connectionText('disconnect'),
+            'pendingOperation' => 'disconnecting', 'submitLabel' => $connectionText('disconnect'),
             'cancelLabel' => $connectionText('cancel'),
         ])
         @endcomponent

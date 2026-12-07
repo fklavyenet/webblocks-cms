@@ -40,7 +40,7 @@
                     <div class="wb-flex wb-items-center wb-justify-between wb-gap-3 wb-flex-wrap">
                         <div class="wb-flex wb-items-center wb-gap-2 wb-flex-wrap">
                             <a data-wb-action-dismiss href="{{ route('admin.system.backups.index') }}" class="wb-btn wb-btn-secondary">{{ $adminText('common.cancel') }}</a>
-                            <button type="submit" class="wb-btn wb-btn-primary">{{ $adminText('backups.upload_backup') }}</button>
+                            <button type="submit" class="wb-btn wb-btn-primary" data-wb-action-label="{{ __('webblocks-cms::modal-submit.uploading') }}">{{ $adminText('backups.upload_backup') }}</button>
                         </div>
                     </div>
                 </form>

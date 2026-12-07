@@ -129,8 +129,8 @@
                                 @csrf
                                 @method('PATCH')
                                 <input type="hidden" name="return_url" value="{{ $currentReturnUrl }}">
-                                <button type="submit" name="status" value="read" class="wb-btn wb-btn-secondary" data-wb-admin-bulk-requires-status="new" disabled>{{ $adminText('mark_read_selected') }}</button>
-                                <button type="submit" name="status" value="new" class="wb-btn wb-btn-secondary" data-wb-admin-bulk-requires-status="read" disabled>{{ $adminText('mark_unread_selected') }}</button>
+                                <button type="submit" data-wb-action-label="{{ __('webblocks-cms::modal-submit.marking_read') }}" name="status" value="read" class="wb-btn wb-btn-secondary" data-wb-admin-bulk-requires-status="new" disabled>{{ $adminText('mark_read_selected') }}</button>
+                                <button type="submit" data-wb-action-label="{{ __('webblocks-cms::modal-submit.marking_unread') }}" name="status" value="new" class="wb-btn wb-btn-secondary" data-wb-admin-bulk-requires-status="read" disabled>{{ $adminText('mark_unread_selected') }}</button>
                             </form>
                         @endslot
                     @endif

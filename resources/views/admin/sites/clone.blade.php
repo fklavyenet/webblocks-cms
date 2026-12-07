@@ -76,7 +76,7 @@
                 <div class="wb-flex wb-items-center wb-justify-between wb-gap-3 wb-flex-wrap">
                     <div class="wb-flex wb-items-center wb-gap-2 wb-flex-wrap">
                         <a data-wb-action-dismiss href="{{ route('admin.sites.index') }}" class="wb-btn wb-btn-secondary">{{ $adminText('cancel') }}</a>
-                        <button type="submit" class="wb-btn wb-btn-primary">{{ $adminText('run_clone') }}</button>
+                        <button type="submit" class="wb-btn wb-btn-primary" data-wb-action-label="{{ __('webblocks-cms::modal-submit.duplicating') }}">{{ $adminText('run_clone') }}</button>
                     </div>
                 </div>
             </form>

@@ -182,7 +182,7 @@
                         </div>
                     </div>
 
-                    <x-webblocks-cms::admin.form-actions
+                    <x-webblocks-cms::admin.form-actions pending-operation="creating"
                         :cancel-url="$indexUrl"
                         :submit-label="$adminText('add_domain')"
                         container-class="wb-modal-footer wb-flex wb-items-center wb-justify-between wb-gap-3 wb-flex-wrap"

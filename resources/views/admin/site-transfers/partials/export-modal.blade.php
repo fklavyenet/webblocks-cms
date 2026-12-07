@@ -37,7 +37,7 @@
                 </a>
             </div>
 
-            <form method="POST" action="{{ $formAction }}" data-wb-action-progress="true" data-wb-action-label="{{ __('webblocks-cms::modal-submit.exporting') }}" class="wb-stack wb-gap-4">
+            <form method="POST" action="{{ $formAction }}" data-wb-action-progress="false" data-wb-action-label="{{ __('webblocks-cms::modal-submit.exporting') }}" class="wb-stack wb-gap-4">
                 @csrf
                 <input type="hidden" name="_site_export_modal" value="{{ $modalKey }}">
 
@@ -156,7 +156,7 @@
                     </div>
                 </div>
 
-                <x-webblocks-cms::admin.form-actions
+                <x-webblocks-cms::admin.form-actions pending-operation="exporting"
                     :cancel-url="$closeUrl"
                     :submit-label="$adminText('site_transfers.export_site')"
                     container-class="wb-modal-footer wb-flex wb-items-center wb-justify-between wb-gap-3 wb-flex-wrap"

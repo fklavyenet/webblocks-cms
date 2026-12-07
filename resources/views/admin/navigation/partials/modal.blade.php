@@ -63,7 +63,7 @@
         ])
       </form>
 
-      <x-webblocks-cms::admin.form-actions
+      <x-webblocks-cms::admin.form-actions :pending-operation="$draftItem->exists ? 'saving' : 'creating'"
         :cancel-url="$closeUrl"
         :submit-label="$draftItem->exists ? $navigationFormText('save_changes') : $navigationFormText('create')"
         :form="$modalId.'-form'"

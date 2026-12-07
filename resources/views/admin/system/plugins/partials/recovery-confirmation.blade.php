@@ -1,5 +1,5 @@
 <dialog class="wb-modal" id="{{ $id }}" aria-labelledby="{{ $id }}-title" aria-describedby="{{ $id }}-description">
-    <form class="wb-modal-dialog" method="POST" action="{{ $action }}" @if ($operation === 'restore') data-wb-action-progress="true" data-wb-action-label="{{ __('webblocks-cms::modal-submit.restoring') }}" @endif>
+    <form class="wb-modal-dialog" method="POST" action="{{ $action }}" @if ($operation === 'restore') data-wb-action-progress="false" data-wb-action-label="{{ __('webblocks-cms::modal-submit.restoring') }}" @endif>
         @csrf
         <input type="hidden" name="operation" value="{{ $operation }}">
         @isset($expectedVersion)
@@ -17,7 +17,7 @@
         </div>
         <div class="wb-modal-footer">
             <button type="button" class="wb-btn wb-btn-secondary" data-wb-dismiss="modal" autofocus>{{ $cancelLabel }}</button>
-            <button type="submit" class="wb-btn {{ $operation === 'disable' ? 'wb-btn-danger' : 'wb-btn-primary' }}">{{ $title }}</button>
+            <button type="submit" class="wb-btn {{ $operation === 'disable' ? 'wb-btn-danger' : 'wb-btn-primary' }}" data-wb-action-label="{{ __('webblocks-cms::modal-submit.' . ($operation === 'restore' ? 'restoring' : 'applying')) }}">{{ $title }}</button>
         </div>
     </form>
 </dialog>

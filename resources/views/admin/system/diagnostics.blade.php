@@ -21,7 +21,7 @@
                 <p class="wb-text-sm wb-text-muted">{{ $text('errors_help') }}</p>
                 <label class="wb-check"><input type="checkbox" name="prepare_consent" value="1" required><span>{{ $text('consent') }}</span></label>
                 <div class="wb-cluster">
-                    <button class="wb-btn wb-btn-primary" type="submit" disabled>{{ $text('prepare') }}</button>
+                    <button class="wb-btn wb-btn-primary" type="submit" data-wb-action-label="{{ __('webblocks-cms::modal-submit.preparing') }}" disabled>{{ $text('prepare') }}</button>
                 </div>
             </form>
             @isset($envelope)

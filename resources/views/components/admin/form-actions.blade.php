@@ -5,6 +5,7 @@
   'cancelAttributes' => [],
   'showSubmit' => true,
   'submitLabel' => null,
+  'pendingOperation' => 'saving',
   'submitType' => 'submit',
   'submitDisabled' => false,
   'submitAttributes' => [],
@@ -48,6 +49,9 @@
       ->filter()
       ->implode(' ');
   };
+
+  $submitAttributes['data-wb-action-label'] ??= $adminTranslator->get('modal-submit.'.$pendingOperation, $adminLocale);
+  $deleteAttributes['data-wb-action-label'] ??= $adminTranslator->get('modal-submit.deleting', $adminLocale);
 
   $cancelAttributesString = $renderAttributes($cancelAttributes);
   $submitAttributesString = $renderAttributes($submitAttributes);

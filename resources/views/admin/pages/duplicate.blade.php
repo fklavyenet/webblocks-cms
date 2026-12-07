@@ -200,7 +200,7 @@
                         </div>
                     @endif
 
-                    <x-webblocks-cms::admin.form-actions
+                    <x-webblocks-cms::admin.form-actions pending-operation="duplicating"
                         :cancel-url="$backUrl"
                         :submit-label="$pageDuplicateText('duplicate_page')"
                     />

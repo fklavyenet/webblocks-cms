@@ -43,14 +43,14 @@
         @endif
 
         @if ($tableReady)
-            <form data-wb-action-feedback data-wb-action-label="{{ $translator->get('modal-submit.processing', $localeCode) }}" method="POST" action="{{ route('content-ratings.store') }}" class="wb-rating-input" aria-label="{{ $translator->get('blocks.rating.form_label', $localeCode) }}">
+            <form data-wb-action-progress="false" data-wb-action-feedback data-wb-action-label="{{ $translator->get('modal-submit.processing', $localeCode) }}" method="POST" action="{{ route('content-ratings.store') }}" class="wb-rating-input" aria-label="{{ $translator->get('blocks.rating.form_label', $localeCode) }}">
                 @csrf
                 <input type="hidden" name="block_id" value="{{ $block->id }}">
                 <input type="hidden" name="page_id" value="{{ $page->id ?? $block->renderPageId() ?? $block->page_id }}">
                 <input dir="ltr" type="hidden" name="source_url" value="{{ request()->getRequestUri() }}">
 
                 @for ($rating = 1; $rating <= 5; $rating++)
-                    <button type="submit" name="rating_value" value="{{ $rating }}" aria-pressed="{{ $visitorRating?->rating_value === $rating ? 'true' : 'false' }}" @disabled($visitorRating && ! (bool) $block->setting('allow_change', true)) aria-label="{{ $translator->get('blocks.rating.option_label', $localeCode, ['rating' => $rating]) }}">★</button>
+                    <button type="submit" data-wb-action-label="{{ __('webblocks-cms::modal-submit.saving') }}" name="rating_value" value="{{ $rating }}" aria-pressed="{{ $visitorRating?->rating_value === $rating ? 'true' : 'false' }}" @disabled($visitorRating && ! (bool) $block->setting('allow_change', true)) aria-label="{{ $translator->get('blocks.rating.option_label', $localeCode, ['rating' => $rating]) }}">★</button>
                 @endfor
             </form>
         @else

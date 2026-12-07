@@ -259,7 +259,7 @@
                 return form.hasAttribute('data-wb-mail-unsaved');
             }) || getFormSnapshot(editor) !== initialEditorValues;
             if (!hasUnsavedChanges) {
-                languageForm.submit();
+                languageForm.requestSubmit();
                 return;
             }
 
@@ -270,7 +270,7 @@
 
         languageConfirm.querySelector('[data-wb-verification-language-confirm]').addEventListener('click', function () {
             language.value = pendingLanguage;
-            languageForm.submit();
+            languageForm.requestSubmit();
         });
 
         var preview = document.getElementById('verification-email-preview');
@@ -832,8 +832,7 @@
     admin.beginMediaUploadFeedback = function (panel, button) {
         return window.WBActionFeedback?.begin(panel, button, {
             label: panel.dataset.wbUploadLabel,
-            progress: true,
-            inline: true,
+            progress: false,
             native: false
         });
     };

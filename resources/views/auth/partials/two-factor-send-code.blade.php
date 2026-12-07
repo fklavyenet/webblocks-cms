@@ -4,5 +4,5 @@
     <input type="hidden" name="tab" value="{{ $sendTab }}">
     @if (isset($returnUser))<input type="hidden" name="target_user_id" value="{{ $returnUser }}">@endif
     <p class="wb-text-muted">{{ __('webblocks-cms::two-factor.send_help') }}</p>
-    <div><button class="wb-btn wb-btn-secondary" type="submit">{{ __('webblocks-cms::two-factor.request_code') }}</button></div>
+    <div><button class="wb-btn wb-btn-secondary" type="submit" data-wb-action-label="{{ __('webblocks-cms::modal-submit.verifying') }}">{{ __('webblocks-cms::two-factor.request_code') }}</button></div>
 </form>

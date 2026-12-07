@@ -72,7 +72,7 @@ final class PackageCatalogUpdatesTest extends TestCase
       ->assertSee('name="checksum" value="'.$release['sha256'].'"', false)
       ->assertSee('name="search" value="Editorial"', false)
       ->assertSee('&lt;script&gt;catalog&lt;/script&gt;', false)
-      ->assertSee('data-wb-action-progress="true"', false)->assertDontSee('javascript:alert(1)', false);
+      ->assertSee('data-wb-action-progress="false"', false)->assertDontSee('javascript:alert(1)', false);
     $xpath = $this->document($response->getContent());
     $this->assertSame(1, $xpath->query('//*[@id="wb-overlay-root"]/dialog[@id="catalog-update-theme-editorial"]')->length);
     $this->assertSame(1, $xpath->query('//td[contains(@class,"wb-table-actions")]//button[@aria-label="Update from catalog · Editorial"]')->length);

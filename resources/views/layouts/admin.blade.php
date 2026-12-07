@@ -50,7 +50,7 @@
         @stack('styles')
         @include('webblocks-cms::partials.feedback-styles')
     </head>
-        <body data-wb-action-feedback data-wb-action-label="{{ $adminTranslator->get('modal-submit.processing', $adminLocale) }}" class="wb-admin-dashboard-page" data-wb-admin-login-url="{{ route('webblocks.auth.login') }}">
+        <body data-wb-action-progress="false" data-wb-action-feedback data-wb-action-label="{{ $adminTranslator->get('modal-submit.processing', $adminLocale) }}" class="wb-admin-dashboard-page" data-wb-admin-login-url="{{ route('webblocks.auth.login') }}">
         @php
             $user = auth()->user();
             $userInitials = collect(preg_split('/\s+/', trim($user?->name ?? 'User')))
@@ -292,7 +292,7 @@
                                                 @method('PATCH')
                                                 <input type="hidden" name="admin_locale" value="{{ $localeCode }}">
                                                 <button
-                                                    type="submit"
+                                                    type="submit" data-wb-action-label="{{ __('webblocks-cms::modal-submit.saving') }}"
                                                     class="wb-dropdown-item @if ($adminLocale === $localeCode) is-active @endif"
                                                     lang="{{ $localeCode }}"
                                                     @if ($adminLocale === $localeCode) aria-current="true" @endif
@@ -333,7 +333,7 @@
                                 @endif
                                 <form class="wb-user-menu-form" method="POST" action="{{ route('webblocks.auth.logout') }}">
                                     @csrf
-                                    <button type="submit" class="wb-dropdown-item wb-dropdown-item-danger"><i class="wb-icon wb-icon-log-out" aria-hidden="true"></i>{{ $adminText('topbar.logout') }}</button>
+                                    <button type="submit" class="wb-dropdown-item wb-dropdown-item-danger" data-wb-action-label="{{ __('webblocks-cms::modal-submit.signing_out') }}"><i class="wb-icon wb-icon-log-out" aria-hidden="true"></i>{{ $adminText('topbar.logout') }}</button>
                                 </form>
                             </div>
                         </div>

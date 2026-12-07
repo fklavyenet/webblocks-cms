@@ -56,7 +56,7 @@
                             @csrf
                             @method('PATCH')
                             <input type="hidden" name="status" value="{{ $status }}">
-                            <button type="submit" class="wb-btn wb-btn-secondary">{{ $adminText('mark_'.$status) }}</button>
+                            <button type="submit" class="wb-btn wb-btn-secondary" data-wb-action-label="{{ __('webblocks-cms::modal-submit.' . ($status === 'read' ? 'marking_read' : 'marking_unread')) }}">{{ $adminText('mark_'.$status) }}</button>
                         </form>
                     @endif
                 @endforeach
@@ -70,7 +70,7 @@
                                 @csrf
                                 @method('PATCH')
                                 <input type="hidden" name="status" value="{{ $status }}">
-                                <button type="submit" class="wb-dropdown-item">{{ $adminText('mark_status', ['status' => $statusLabel($status)]) }}</button>
+                                <button type="submit" class="wb-dropdown-item" data-wb-action-label="{{ __('webblocks-cms::modal-submit.' . ($status === 'read' ? 'marking_read' : 'marking_unread')) }}">{{ $adminText('mark_status', ['status' => $statusLabel($status)]) }}</button>
                             </form>
                         @endif
                     @endforeach

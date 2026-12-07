@@ -16,7 +16,7 @@
         </div>
         <div class="wb-modal-footer">
             <button type="button" class="wb-btn wb-btn-secondary" data-wb-dismiss="modal">{{ $text('cancel') }}</button>
-            <button type="submit" class="wb-btn wb-btn-primary">{{ $text($operation) }}</button>
+            <button type="submit" class="wb-btn wb-btn-primary" data-wb-action-label="{{ __('webblocks-cms::modal-submit.applying') }}">{{ $text($operation) }}</button>
         </div>
     </form>
 </dialog>

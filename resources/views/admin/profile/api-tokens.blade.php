@@ -61,7 +61,7 @@ WEBBLOCKS_CMS_API_TOKEN={{ $createdToken }}</textarea></div>
 
                 <div class="wb-field wb-stack wb-gap-3"><div class="wb-label">{{ $text('network_controls') }}</div><div><label class="wb-label" for="personal_api_token_allowed_ips">{{ $text('allowed_ips') }}</label><div class="wb-text-sm wb-text-muted">{{ $text('allowed_ips_help') }}</div><textarea id="personal_api_token_allowed_ips" name="allowed_ip_ranges" class="wb-textarea" rows="3" placeholder="203.0.113.10&#10;2001:db8::/32">{{ implode("\n", (array) old('allowed_ip_ranges', [])) }}</textarea>@error('allowed_ip_ranges.*')<div class="wb-field-error">{{ $message }}</div>@enderror</div></div>
             </div>
-            <div class="wb-card-footer"><button class="wb-btn wb-btn-primary">{{ $text('create') }}</button></div>
+            <div class="wb-card-footer"><button type="submit" class="wb-btn wb-btn-primary" data-wb-action-label="{{ __('webblocks-cms::modal-submit.creating') }}">{{ $text('create') }}</button></div>
         </form>
     </section>
 
@@ -90,7 +90,7 @@ WEBBLOCKS_CMS_API_TOKEN={{ $createdToken }}</textarea></div>
                         <div class="wb-field"><label class="wb-label" for="edit_personal_api_token_expiry_{{ $token->id }}">{{ $text('expires') }}</label><select id="edit_personal_api_token_expiry_{{ $token->id }}" name="expires_in_days" class="wb-select">@foreach ([30, 90, 365] as $days)<option value="{{ $days }}">{{ $days }} {{ $text('days') }}</option>@endforeach</select></div>
                         <div class="wb-field wb-stack wb-gap-3"><div class="wb-label">{{ $text('network_controls') }}</div><div><label class="wb-label" for="edit_personal_api_token_allowed_ips_{{ $token->id }}">{{ $text('allowed_ips') }}</label><div class="wb-text-sm wb-text-muted">{{ $text('allowed_ips_help') }}</div><textarea id="edit_personal_api_token_allowed_ips_{{ $token->id }}" name="allowed_ip_ranges" class="wb-textarea" rows="3">{{ implode("\n", $token->allowed_ip_ranges ?? []) }}</textarea></div><div><label class="wb-label" for="edit_personal_api_token_rate_limit_{{ $token->id }}">{{ $text('rate_limit') }}</label><select id="edit_personal_api_token_rate_limit_{{ $token->id }}" name="requests_per_minute" class="wb-select">@foreach ([30, 60, 120, 300] as $limit)<option value="{{ $limit }}" @selected((int) ($token->requests_per_minute ?: 60) === $limit)>{{ $limit }}</option>@endforeach</select></div></div>
                     </div>
-                    <div class="wb-modal-footer"><button type="submit" class="wb-btn wb-btn-primary">{{ $systemText('save_changes') }}</button><button type="button" class="wb-btn wb-btn-secondary" data-wb-dismiss="modal">{{ $systemText('cancel') }}</button></div>
+                    <div class="wb-modal-footer"><button type="submit" class="wb-btn wb-btn-primary" data-wb-action-label="{{ __('webblocks-cms::modal-submit.saving') }}">{{ $systemText('save_changes') }}</button><button type="button" class="wb-btn wb-btn-secondary" data-wb-dismiss="modal">{{ $systemText('cancel') }}</button></div>
                 </form>
             </div>
         </div>
@@ -113,7 +113,7 @@ WEBBLOCKS_CMS_API_TOKEN={{ $createdToken }}</textarea></div>
             </div>
         </div>
 
-        @component('webblocks-cms::admin.partials.destructive-confirmation-modal', ['id' => 'revoke-personal-api-token-'.$token->id, 'title' => $text('revoke'), 'description' => $text('revoke_confirm'), 'action' => route('admin.profile.api-tokens.revoke', $token), 'method' => 'POST', 'submitLabel' => $text('revoke')])<p><strong>{{ $token->name }}</strong></p>@endcomponent
+        @component('webblocks-cms::admin.partials.destructive-confirmation-modal', ['id' => 'revoke-personal-api-token-'.$token->id, 'title' => $text('revoke'), 'description' => $text('revoke_confirm'), 'action' => route('admin.profile.api-tokens.revoke', $token), 'method' => 'POST', 'pendingOperation' => 'revoking', 'submitLabel' => $text('revoke')])<p><strong>{{ $token->name }}</strong></p>@endcomponent
         @component('webblocks-cms::admin.partials.destructive-confirmation-modal', ['id' => 'delete-personal-api-token-'.$token->id, 'title' => $text('delete'), 'description' => $text('delete_confirm'), 'action' => route('admin.profile.api-tokens.destroy', $token), 'method' => 'DELETE', 'submitLabel' => $text('delete')])<p><strong>{{ $token->name }}</strong></p>@endcomponent
     @endforeach
 @endpush

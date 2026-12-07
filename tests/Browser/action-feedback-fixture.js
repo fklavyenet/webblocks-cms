@@ -37,7 +37,7 @@ document.addEventListener('DOMContentLoaded', function () {
                 check(requests.length === 1 && WBActionFeedback.isPending(modal), 'Repeated upload sends once: ' + code);
                 var request = requests.shift();
                 check(request.options.body.get('file').name === 'synthetic.txt' && request.options.body.get('title') === 'Synthetic file', 'File and title payload retained: ' + code);
-                check(button.textContent === modal.dataset.wbUploadLabel && modal.querySelectorAll('progress:not([value])').length === 1, 'Localized shared unknown-progress indicator: ' + code);
+                check(button.textContent === modal.dataset.wbUploadLabel && modal.querySelectorAll('progress').length === 0, 'Localized button feedback without a generic bar: ' + code);
                 var status = modal.querySelector('[data-wb-action-status]');
                 check(status && !status.closest('[aria-busy="true"]'), 'Announcement remains outside busy subtree: ' + code);
                 modal.querySelector('[data-wb-dismiss="modal"]').click();
@@ -74,6 +74,21 @@ document.addEventListener('DOMContentLoaded', function () {
             requests.shift().resolve({ok: true, json: async function () { return {}; }});
             await wait();
             check(!WBActionFeedback.isPending(list) && orderStatus.textContent === list.dataset.wbReorderSaved && !orderStatus.hidden, 'Confirmed reorder keeps a persistent result and releases the guard');
+            var switchHost = document.getElementById('status-switch-fixture');
+            var toggle = switchHost.querySelector('input');
+            var switchForm = switchHost.querySelector('form');
+            toggle.click(); toggle.click();
+            await wait();
+            check(toggle.disabled && requests.length === 1 && WBActionFeedback.isPending(switchForm), 'Pending status switch rejects repeated activation');
+            var switchPending = switchHost.querySelector('[data-wb-block-pending]');
+            check(switchPending.querySelector('.wb-spinner') && switchPending.textContent === 'Saving…' && !switchHost.querySelector('progress'), 'Status switch has adjacent compact saving feedback without a bar');
+            requests.shift().resolve({ok: true, json: async function () { return {success: true, message: 'Published saved'}; }});
+            await wait();
+            check(!toggle.disabled && !switchPending.children.length && switchHost.querySelector('[data-wb-block-status-message]').textContent === 'Published saved', 'Status success clears transient feedback and retains its saved result');
+            toggle.click();
+            requests.shift().reject(new TypeError('Synthetic failed status write'));
+            await wait();
+            check(toggle.checked && !toggle.disabled && !switchPending.children.length, 'Failed status write restores confirmed state and releases only transient feedback');
             output.textContent = 'PASS: ' + checks.length + ' checks\n' + checks.join('\n');
         } catch (error) { output.textContent = 'FAIL: ' + error.message + '\n' + checks.join('\n'); }
     });

@@ -1,6 +1,6 @@
 @charset "UTF-8";
 /*!
- * WebBlocks UI v2.42.3 (https://webblocksui.com/)
+ * WebBlocks UI v2.43.1 (https://webblocksui.com/)
  * Copyright 2026 WebBlocks UI
  * Licensed under MIT
  */
@@ -7997,10 +7997,33 @@ align-items: start;
   }
 }
 @media (hover: none) {
-.wb-gallery:is(.wb-gallery--weighted, .wb-gallery--equal-height, .wb-gallery--physical-scale).wb-gallery--captions-hover > .wb-gallery-grid .wb-gallery-caption {
+.wb-gallery:is(.wb-gallery--weighted, .wb-gallery--equal-height, .wb-gallery--physical-scale, .wb-gallery--physical-auto).wb-gallery--captions-hover > .wb-gallery-grid .wb-gallery-caption {
     opacity: 1;
     transform: none;
   }
+}
+.wb-gallery.wb-gallery--physical-auto > .wb-gallery-grid[data-wb-gallery-layout-ready="physical-auto"] {
+display: block;
+position: relative;
+block-size: var(--wb-gallery-auto-height, 0px);
+}
+.wb-gallery--physical-auto > .wb-gallery-grid[data-wb-gallery-layout-ready="physical-auto"] > .wb-gallery-item {
+position: absolute;
+inset-inline-start: var(--wb-gallery-auto-x, 0px);
+inset-block-start: var(--wb-gallery-auto-y, 0px);
+inline-size: var(--wb-gallery-auto-width, 0px);
+min-inline-size: 0;
+overflow-wrap: anywhere;
+}
+.wb-gallery--physical-auto > .wb-gallery-grid[data-wb-gallery-layout-ready="physical-auto"] .wb-gallery-trigger {
+padding: 0;
+border-width: 0;
+}
+.wb-gallery--physical-auto > .wb-gallery-grid[data-wb-gallery-layout-ready="physical-auto"] .wb-gallery-media {
+inline-size: 100%;
+block-size: var(--wb-gallery-auto-media-height);
+aspect-ratio: auto;
+object-fit: contain;
 }
 .wb-gallery.wb-gallery--physical-scale {
 container: wb-gallery / inline-size;

@@ -435,7 +435,7 @@
       </div>
 
       <div class="wb-card-footer">
-        <x-webblocks-cms::admin.form-actions
+        <x-webblocks-cms::admin.form-actions :pending-operation="$site->exists ? 'saving' : 'creating'"
           :cancel-url="route('admin.sites.index')"
           :show-submit="$canManageSiteSettings"
           :submit-label="$site->exists ? $adminText('save_changes') : $adminText('create')"

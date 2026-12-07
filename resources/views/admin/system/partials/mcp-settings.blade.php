@@ -40,5 +40,5 @@
         </div>
         <p class="wb-text-muted">{{ __('webblocks-cms::mcp.disable_help') }}</p>
     </div>
-    <div class="wb-card-footer"><button class="wb-btn wb-btn-primary" type="submit">{{ __('webblocks-cms::mcp.save') }}</button></div>
+    <div class="wb-card-footer"><button class="wb-btn wb-btn-primary" type="submit" data-wb-action-label="{{ __('webblocks-cms::modal-submit.saving') }}">{{ __('webblocks-cms::mcp.save') }}</button></div>
 </form>

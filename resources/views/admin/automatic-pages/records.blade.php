@@ -13,7 +13,7 @@
 <form method="GET" action="{{ route('admin.automatic-pages.records', $automaticPage) }}" class="wb-stack wb-stack-3">
 @if (request('cursor'))<input type="hidden" name="cursor" value="{{ request('cursor') }}">@endif
 <div class="wb-field"><label for="ap-record">{{ $ap('key') }}</label><select class="wb-select" id="ap-record" name="record" required><option value="">{{ $ap('none') }}</option>@foreach ($inspection['page']->entries as $entry)<option value="{{ $entry['key'] }}" @selected(request('record') === $entry['key'])>{{ $entry['label'] }} · {{ $entry['key'] }}</option>@endforeach</select></div>
-<div class="wb-cluster wb-cluster-2"><button type="submit" class="wb-btn wb-btn-primary">{{ $ap('inspect') }}</button>@if (request('cursor'))<a class="wb-btn wb-btn-secondary" href="{{ route('admin.automatic-pages.records', $automaticPage) }}">{{ $ap('first') }}</a>@endif @if ($inspection['page']->nextCursor !== null)<a class="wb-btn wb-btn-secondary" href="{{ route('admin.automatic-pages.records', ['automaticPage' => $automaticPage, 'cursor' => $inspection['page']->nextCursor]) }}">{{ $ap('next') }}</a>@endif</div>
+<div class="wb-cluster wb-cluster-2"><button type="submit" class="wb-btn wb-btn-primary" data-wb-action-label="{{ __('webblocks-cms::modal-submit.checking') }}">{{ $ap('inspect') }}</button>@if (request('cursor'))<a class="wb-btn wb-btn-secondary" href="{{ route('admin.automatic-pages.records', $automaticPage) }}">{{ $ap('first') }}</a>@endif @if ($inspection['page']->nextCursor !== null)<a class="wb-btn wb-btn-secondary" href="{{ route('admin.automatic-pages.records', ['automaticPage' => $automaticPage, 'cursor' => $inspection['page']->nextCursor]) }}">{{ $ap('next') }}</a>@endif</div>
 </form></div></section>
 @endif
 @if ($selected)

@@ -143,7 +143,7 @@
                     @csrf
                     <input type="hidden" name="restore_scope" value="{{ $restoreScope }}">
                     @if ($restoreLocaleId)<input type="hidden" name="locale_id" value="{{ $restoreLocaleId }}">@endif
-                    <button type="submit" class="wb-btn wb-btn-primary" @disabled($restoreScope === 'full_page' ? $inspection['health']['status'] === 'blocked' : ! ($localePlan['ok'] ?? false))>{{ $text('prepare_candidate') }}</button>
+                    <button type="submit" class="wb-btn wb-btn-primary" data-wb-action-label="{{ __('webblocks-cms::modal-submit.preparing') }}" @disabled($restoreScope === 'full_page' ? $inspection['health']['status'] === 'blocked' : ! ($localePlan['ok'] ?? false))>{{ $text('prepare_candidate') }}</button>
                 </form>
             @elseif ($candidate)
                 <div class="wb-cluster wb-cluster-2 wb-flex-wrap">

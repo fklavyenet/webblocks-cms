@@ -149,7 +149,7 @@
                         <form method="POST" action="{{ route('admin.site-transfers.imports.discard', $siteImport) }}" class="wb-mt-3">
                             @csrf
                             @method('DELETE')
-                            <button type="submit" class="wb-btn wb-btn-danger wb-btn-sm">{{ $adminText('site_transfers.discard_partial_import') }}</button>
+                            <button type="submit" class="wb-btn wb-btn-danger wb-btn-sm" data-wb-action-label="{{ __('webblocks-cms::modal-submit.deleting') }}">{{ $adminText('site_transfers.discard_partial_import') }}</button>
                             <div class="wb-text-sm wb-text-muted wb-mt-2">{{ $adminText('site_transfers.discard_partial_import_help') }}</div>
                         </form>
                     @endif

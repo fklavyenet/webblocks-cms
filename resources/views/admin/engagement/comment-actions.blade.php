@@ -8,7 +8,7 @@
                 @csrf @method('PATCH')
                 <input type="hidden" name="status" value="{{ $status }}">
                 <input type="hidden" name="return_query" value="{{ $returnQuery }}">
-                <button class="wb-action-btn" type="submit" data-wb-tooltip="{{ $adminText($label) }}" aria-label="{{ $adminText($label) }}"><i class="wb-icon wb-icon-{{ $icon }}" aria-hidden="true"></i></button>
+                <button class="wb-action-btn" type="submit" data-wb-action-label="{{ __('webblocks-cms::modal-submit.'.['approved' => 'approving', 'rejected' => 'rejecting', 'spam' => 'marking_spam', 'hidden' => 'hiding', 'pending' => 'reviewing'][$status]) }}" data-wb-tooltip="{{ $adminText($label) }}" aria-label="{{ $adminText($label) }}"><i class="wb-icon wb-icon-{{ $icon }}" aria-hidden="true"></i></button>
             </form>
         @endif
     @endforeach

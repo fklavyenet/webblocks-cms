@@ -64,7 +64,7 @@
                                                     @csrf
                                                     <input type="hidden" name="site_id" value="{{ $activeSite->id }}">
                                                     <input type="hidden" name="key" value="{{ $definition->key }}">
-                                                    <button class="wb-btn wb-btn-secondary wb-btn-sm" type="submit">{{ __('webblocks-cms::system_pages.prepare') }}</button>
+                                                    <button class="wb-btn wb-btn-secondary wb-btn-sm" type="submit" data-wb-action-label="{{ __('webblocks-cms::modal-submit.preparing') }}">{{ __('webblocks-cms::system_pages.prepare') }}</button>
                                                 </form>
                                             @endif
                                         </div>

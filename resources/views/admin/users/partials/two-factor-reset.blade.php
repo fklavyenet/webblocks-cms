@@ -11,7 +11,7 @@
                     <div class="wb-field"><label class="wb-label" for="reset-reason">{{ __('webblocks-cms::two-factor.reset_reason') }}</label><textarea class="wb-textarea" id="reset-reason" name="reason" maxlength="500" rows="3" required></textarea><p class="wb-text-sm wb-text-muted">{{ __('webblocks-cms::two-factor.reset_reason_help') }}</p></div>
                     <p>{{ __('webblocks-cms::two-factor.reset_actor_help') }}</p>
                     @include('webblocks-cms::auth.partials.two-factor-fields', ['fieldPrefix' => 'reset', 'password' => true])
-                    <div><button class="wb-btn wb-btn-danger" type="submit">{{ __('webblocks-cms::two-factor.reset_title') }}</button></div>
+                    <div><button class="wb-btn wb-btn-danger" type="submit" data-wb-action-label="{{ __('webblocks-cms::modal-submit.verifying') }}">{{ __('webblocks-cms::two-factor.reset_title') }}</button></div>
                 </form>
             @else
                 <p>{{ __('webblocks-cms::two-factor.reset_setup_first') }}</p>

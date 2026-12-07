@@ -23,7 +23,7 @@
             </div>
 
             <div class="wb-card-footer">
-                <x-webblocks-cms::admin.form-actions :cancel-url="route('admin.block-types.index')" :submit-label="$blockTypeFormText('create')" />
+                <x-webblocks-cms::admin.form-actions pending-operation="creating" :cancel-url="route('admin.block-types.index')" :submit-label="$blockTypeFormText('create')" />
             </div>
         </form>
     </div>

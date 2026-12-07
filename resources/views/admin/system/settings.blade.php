@@ -256,8 +256,8 @@
                                         <p class="wb-text-sm wb-text-muted">{{ $systemText('security_positive_help') }}</p>
                                     </div>
                                     <div class="wb-card-footer wb-cluster wb-cluster-between wb-cluster-2 wb-flex-wrap">
-                                        <button type="submit" name="mode" value="custom" class="wb-btn wb-btn-primary">{{ $systemText('save_changes') }}</button>
-                                        <button type="submit" name="mode" value="defaults" formnovalidate class="wb-btn wb-btn-secondary">{{ $systemText('security_restore_defaults') }}</button>
+                                        <button type="submit" data-wb-action-label="{{ __('webblocks-cms::modal-submit.saving') }}" name="mode" value="custom" class="wb-btn wb-btn-primary">{{ $systemText('save_changes') }}</button>
+                                        <button type="submit" data-wb-action-label="{{ __('webblocks-cms::modal-submit.resetting') }}" name="mode" value="defaults" formnovalidate class="wb-btn wb-btn-secondary">{{ $systemText('security_restore_defaults') }}</button>
                                     </div>
                                 </form>
                             </div>
@@ -283,7 +283,7 @@
                                 </div>
                                 <p class="wb-field-hint" id="settings-log-help">{{ $systemText('logging_help') }}</p>
                             </div>
-                            <div class="wb-card-footer"><button class="wb-btn wb-btn-primary" type="submit">{{ $systemText('logging_save') }}</button></div>
+                            <div class="wb-card-footer"><button class="wb-btn wb-btn-primary" type="submit" data-wb-action-label="{{ __('webblocks-cms::modal-submit.saving') }}">{{ $systemText('logging_save') }}</button></div>
                         </form>
                     </div>
                     @endif
@@ -379,7 +379,7 @@
 
     <div class="wb-modal {{ $errors->has('recipient_email') ? 'is-open' : '' }}" id="settings-mail-test-modal" role="dialog" aria-modal="true" aria-labelledby="settings-mail-test-title">
         <div class="wb-modal-dialog">
-            <form method="POST" action="{{ route('admin.system.settings.mail.test') }}" data-wb-action-progress="true" data-wb-action-label="{{ __('webblocks-cms::modal-submit.sending') }}">
+            <form method="POST" action="{{ route('admin.system.settings.mail.test') }}" data-wb-action-progress="false" data-wb-action-label="{{ __('webblocks-cms::modal-submit.sending') }}">
                 @csrf
                 <div class="wb-modal-header">
                     <h2 class="wb-modal-title" id="settings-mail-test-title">{{ $systemText('send_test_email') }}</h2>
@@ -395,7 +395,7 @@
                     </div>
                 </div>
                 <div class="wb-modal-footer wb-flex wb-items-center wb-gap-3 wb-flex-wrap">
-                    <button type="submit" class="wb-btn wb-btn-primary">{{ $systemText('send_test_email_button') }}</button>
+                    <button type="submit" class="wb-btn wb-btn-primary" data-wb-action-label="{{ __('webblocks-cms::modal-submit.sending') }}">{{ $systemText('send_test_email_button') }}</button>
                     <button type="button" class="wb-btn wb-btn-secondary" data-wb-dismiss="modal">{{ $adminText('common.cancel') }}</button>
                 </div>
             </form>

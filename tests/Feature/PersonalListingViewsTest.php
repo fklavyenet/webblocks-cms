@@ -3,6 +3,7 @@
 namespace WebBlocks\Cms\Tests\Feature;
 
 use App\Models\User;
+use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use PHPUnit\Framework\Attributes\Test;
@@ -71,6 +72,35 @@ class PersonalListingViewsTest extends TestCase
   private function applyUrl(int $id, string $listing = 'pages'): string
   {
     return route('admin.listing-views.apply', ['listing' => $listing, 'listingView' => $id]);
+  }
+
+  #[Test]
+  public function invoked_form_actions_keep_localized_meaning_and_external_submitter_payload(): void
+  {
+    foreach (['en', 'de', 'es', 'fr', 'it', 'tr'] as $locale) {
+      $this->actor->setAttribute('admin_locale', $locale);
+      config(['app.locale' => $locale]);
+      app()->setLocale($locale);
+      $pending = require dirname(__DIR__, 2).'/resources/lang/'.$locale.'/modal-submit.php';
+      $html = Blade::render(<<<'BLADE'
+<form id="pending-payload" method="POST"><input name="title" value="Synthetic"></form>
+<x-webblocks-cms::admin.form-actions form="pending-payload" submit-label="Save" :submit-attributes="['name' => 'intent', 'value' => 'save']" />
+<x-webblocks-cms::admin.form-actions pending-operation="creating" submit-label="Create" />
+<x-webblocks-cms::admin.form-actions form="pending-payload" :show-submit="false" :delete-submit="true" delete-label="Delete" />
+BLADE);
+      $dom = new \DOMDocument;
+      @$dom->loadHTML('<?xml encoding="UTF-8">'.$html, LIBXML_NONET);
+      $xpath = new \DOMXPath($dom);
+      $buttons = $xpath->query('//button[@type="submit"]');
+      $this->assertSame(3, $buttons->length);
+      foreach (['saving', 'creating', 'deleting'] as $index => $operation) {
+        $this->assertSame($pending[$operation], $buttons->item($index)->getAttribute('data-wb-action-label'), $locale.' '.$operation);
+      }
+      $this->assertSame('pending-payload', $buttons->item(0)->getAttribute('form'));
+      $this->assertSame('intent', $buttons->item(0)->getAttribute('name'));
+      $this->assertSame('save', $buttons->item(0)->getAttribute('value'));
+      $this->assertSame('pending-payload', $buttons->item(2)->getAttribute('form'));
+    }
   }
 
   #[Test]

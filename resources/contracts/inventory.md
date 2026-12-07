@@ -132,7 +132,7 @@ runtime; slide and caption copy retain their content direction. Authored images,
 focal coordinates, code and logos are not mirrored. Host overrides, custom HTML,
 themes and plugin-owned documents remain their owners' responsibility.
 
-The pinned WebBlocks UI v2.42.3 owns horizontal tab-keyboard navigation: Left
+The pinned WebBlocks UI v2.43.1 owns horizontal tab-keyboard navigation: Left
 advances in RTL and Right advances in LTR, following the navigation row's
 computed direction. CMS does not patch its vendored runtime or install a second
 tab handler.
@@ -1491,6 +1491,16 @@ Unsupported or unauthorized controls are omitted. At 720 CSS px and below,
 Notifications remains directly accessible and secondary actions move into More
 in their relative order: System updates → Site/context → Color mode →
 Quick settings → Language. The account menu remains directly accessible.
+
+Single-request CMS admin/auth forms and interactive public CMS forms retain
+shared repeat-activation protection while suppressing generated progress bars,
+including inside modals. The invoked action declares its localized pending
+meaning (saving, publishing, deleting, uploading and other operations); form
+payload values, validation and external submitter associations are preserved.
+Block status switches show a compact spinner and saving label beside the
+control, while reorder operations place compact feedback in the list header.
+Detailed system update, manual job, SEO and site-import progress remains owned
+by its existing planned modal body, with real counts, elapsed time and recovery.
 
 Trusted plugin PHP definitions may register `PluginQuickSetting` entries through
 `PluginDefinition::quickSettings()`. The navbar exposes a native WebBlocks UI

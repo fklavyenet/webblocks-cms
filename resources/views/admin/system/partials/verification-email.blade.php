@@ -16,7 +16,7 @@
                         @endforeach
                     </select>
                 </div>
-                <noscript><button type="submit" class="wb-btn wb-btn-secondary">{{ $verificationText('load') }}</button></noscript>
+                <noscript><button type="submit" class="wb-btn wb-btn-secondary" data-wb-action-label="{{ __('webblocks-cms::modal-submit.loading') }}">{{ $verificationText('load') }}</button></noscript>
             </form>
             <button type="button" class="wb-btn wb-btn-secondary" data-wb-verification-preview aria-haspopup="dialog" aria-controls="verification-email-preview" hidden>{{ $verificationText('preview') }}</button>
         </div>
@@ -45,7 +45,7 @@
             @endforeach
         </div>
         <div class="wb-card-footer">
-            <button type="submit" class="wb-btn wb-btn-primary" name="intent" value="save">{{ $verificationText('save') }}</button>
+            <button type="submit" class="wb-btn wb-btn-primary" data-wb-action-label="{{ __('webblocks-cms::modal-submit.saving') }}" name="intent" value="save">{{ $verificationText('save') }}</button>
             <button type="button" class="wb-btn wb-btn-secondary" data-wb-toggle="modal" data-wb-target="#verification-email-reset" aria-haspopup="dialog">{{ $verificationText('reset') }}</button>
         </div>
     </form>
@@ -93,7 +93,7 @@
                 <input type="hidden" name="intent" value="reset">
                 <div class="wb-modal-body"><p>{{ trans('webblocks-cms::two-factor.template_reset_help', ['language' => $verificationLocaleOptions[$verificationLocale]], $adminLocale) }}</p></div>
                 <div class="wb-modal-footer wb-action-group">
-                    <button type="submit" class="wb-btn wb-btn-danger">{{ $verificationText('reset') }}</button>
+                    <button type="submit" class="wb-btn wb-btn-danger" data-wb-action-label="{{ __('webblocks-cms::modal-submit.resetting') }}">{{ $verificationText('reset') }}</button>
                     <button type="button" class="wb-btn wb-btn-secondary" data-wb-dismiss="modal">{{ $adminText('common.cancel') }}</button>
                 </div>
             </form>

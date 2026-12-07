@@ -447,7 +447,7 @@
                         </a>
                     </div>
 
-                    <form method="POST" action="{{ route('admin.media.store') }}" data-wb-action-progress="true" data-wb-action-label="{{ __('webblocks-cms::modal-submit.uploading') }}" enctype="multipart/form-data" class="wb-stack wb-gap-4">
+                    <form method="POST" action="{{ route('admin.media.store') }}" data-wb-action-progress="false" data-wb-action-label="{{ __('webblocks-cms::modal-submit.uploading') }}" enctype="multipart/form-data" class="wb-stack wb-gap-4">
                         @csrf
                         <input type="hidden" name="_media_modal" value="upload-asset">
 
@@ -525,7 +525,7 @@
                         </a>
                     </div>
 
-                    <form method="POST" action="{{ route('admin.media.fetch') }}" data-wb-action-progress="true" data-wb-action-label="{{ __('webblocks-cms::modal-submit.fetching') }}" class="wb-stack wb-gap-4">
+                    <form method="POST" action="{{ route('admin.media.fetch') }}" data-wb-action-progress="false" data-wb-action-label="{{ __('webblocks-cms::modal-submit.fetching') }}" class="wb-stack wb-gap-4">
                         @csrf
                         <input type="hidden" name="_media_modal" value="fetch-media">
 
@@ -581,7 +581,7 @@
                             </div>
                         </div>
 
-                        <x-webblocks-cms::admin.form-actions
+                        <x-webblocks-cms::admin.form-actions pending-operation="fetching"
                             :cancel-url="route('admin.media.index', $baseQuery)"
                             :submit-label="$adminText('fetch_media')"
                             container-class="wb-modal-footer wb-flex wb-items-center wb-justify-between wb-gap-3 wb-flex-wrap"

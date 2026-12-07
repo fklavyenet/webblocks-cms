@@ -82,6 +82,7 @@
             <div>
 <div class="wb-cluster">
                 <strong>{{ $adminText('blocks') }}</strong>
+                <span data-wb-reorder-pending></span>
                 @foreach ($availableLocales as $translationStatus)
                     @php
                         $locale = $translationStatus['locale'];

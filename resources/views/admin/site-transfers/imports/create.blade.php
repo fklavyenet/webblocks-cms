@@ -36,7 +36,7 @@
                 <div class="wb-flex wb-items-center wb-justify-between wb-gap-3 wb-flex-wrap">
                     <div class="wb-flex wb-items-center wb-gap-2 wb-flex-wrap">
                         <a data-wb-action-dismiss href="{{ route('admin.site-transfers.exports.index') }}" class="wb-btn wb-btn-secondary">{{ $adminText('common.cancel') }}</a>
-                        <button type="submit" class="wb-btn wb-btn-primary">{{ $adminText('site_transfers.validate_package') }}</button>
+                        <button type="submit" class="wb-btn wb-btn-primary" data-wb-action-label="{{ __('webblocks-cms::modal-submit.verifying') }}">{{ $adminText('site_transfers.validate_package') }}</button>
                     </div>
                 </div>
             </form>
