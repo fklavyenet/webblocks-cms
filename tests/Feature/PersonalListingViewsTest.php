@@ -318,7 +318,7 @@ class PersonalListingViewsTest extends TestCase
         $this->assertFalse($trigger->hasAttribute('title'));
       }
     }
-    $this->assertSame(['#admin-public-sites', 'updates', '#admin-panel-notifications', '#admin-quick-settings', 'mode', '#admin-language-menu', '#admin-navbar-more'], $targets);
+    $this->assertSame(['updates', '#admin-panel-notifications', '#admin-public-sites', 'mode', '#admin-quick-settings', '#admin-language-menu', '#admin-navbar-more'], $targets);
     foreach (['admin-public-sites', 'admin-quick-settings', 'admin-language-menu', 'admin-navbar-more'] as $id) {
       $this->assertSame(1, $xpath->query('//*[@id="'.$id.'"]')->length);
     }

@@ -148,8 +148,8 @@ native WebBlocks UI dimensions. No new icon runtime or global CSS is needed.
 ## Navbar action composition
 
 Admin navbar actions follow this left-to-right order in LTR layouts:
-Search → Site/context → System updates → Notifications → Quick settings →
-Color mode → Language → User. Use logical start-to-end order for RTL, keeping
+Search → System updates → Notifications → Site/context → Color mode →
+Quick settings → Language → User. Use logical start-to-end order for RTL, keeping
 the user menu at the inline end. Place the first seven controls in the navbar
 action cluster and the avatar + chevron user menu in a separate trailing group.
 Keep breadcrumbs and primary navigation outside this action group.
@@ -158,8 +158,8 @@ Omit unsupported, unavailable or unauthorized controls without placeholders;
 keep the remaining relative order. Search needs a working destination or dialog,
 and language selection needs multiple available locales. Notification counts
 do not change positions. On narrow screens retain Search, Notifications, More
-and User in that order when present. More contains Site/context → System
-updates → Quick settings → Color mode → Language, with visible localized labels
+and User in that order when present. More contains System updates → Site/context →
+Color mode → Quick settings → Language, with visible localized labels
 and a pending-update indication when relevant. Retain access, keyboard/focus
 order, readable context and touch targets without horizontal page overflow.
 At 720 CSS px and below, hide the shared admin navbar breadcrumb and keep

@@ -1485,6 +1485,13 @@ without a forced second row; wider screens retain the breadcrumb. The toggle
 retains its localized accessible name and uses the shared tooltip's bottom
 placement. Public breadcrumb blocks and page headings are unchanged.
 
+The standard admin navbar orders available actions as Search → System updates →
+Notifications → Site/context → Color mode → Quick settings → Language → User.
+Unsupported or unauthorized controls are omitted. At 720 CSS px and below,
+Notifications remains directly accessible and secondary actions move into More
+in their relative order: System updates → Site/context → Color mode →
+Quick settings → Language. The account menu remains directly accessible.
+
 Trusted plugin PHP definitions may register `PluginQuickSetting` entries through
 `PluginDefinition::quickSettings()`. The navbar exposes a native WebBlocks UI
 settings menu only when authorized entries resolve. Entries use plugin-owned

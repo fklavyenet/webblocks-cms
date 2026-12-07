@@ -237,8 +237,6 @@
 
                     <div class="wb-navbar-end wb-ms-auto" data-wb-admin-navbar-actions>
                         <div class="wb-cluster wb-cluster-2" data-wb-navbar-cluster>
-                            @include('webblocks-cms::admin.partials.public-site-menu')
-
                             @if ($user?->can('access-system') && Route::has('admin.system.updates.indicator'))
                                 <a
                                     href="{{ route('admin.system.updates.index') }}"
@@ -258,7 +256,7 @@
                             @endif
 
                             @include('webblocks-cms::admin.partials.panel-notifications-indicator')
-                            @include('webblocks-cms::admin.partials.quick-settings')
+                            @include('webblocks-cms::admin.partials.public-site-menu')
 
                             <button type="button" class="wb-btn wb-btn-ghost wb-btn-icon" data-wb-navbar-secondary data-wb-mode-cycle
                                 data-wb-mode-label-light="{{ $adminText('topbar.mode_light') }}"
@@ -267,6 +265,8 @@
                                 aria-label="{{ $adminText('topbar.color_mode') }}" data-wb-tooltip="{{ $adminText('topbar.color_mode') }}">
                                 <i class="wb-icon wb-icon-sun-moon" aria-hidden="true"></i>
                             </button>
+
+                            @include('webblocks-cms::admin.partials.quick-settings')
 
                             @if (app(AdminLocaleResolver::class)->userPreferencesAvailable() && count(app(AdminLocaleResolver::class)->options()) > 1)
                                 @php($adminLanguageLabel = $adminText('settings.admin_locale').': '.\Illuminate\Support\Str::after(app(AdminLocaleResolver::class)->options()[$adminLocale], ' - '))
