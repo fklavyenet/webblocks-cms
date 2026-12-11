@@ -3,6 +3,7 @@
 namespace WebBlocks\Cms\Http\Requests\Admin;
 
 use Illuminate\Foundation\Http\FormRequest;
+use WebBlocks\Cms\Support\InternalContentApi\NativeManagementResponse;
 
 class RunSystemBackupRestoreRequest extends FormRequest
 {
@@ -15,6 +16,7 @@ class RunSystemBackupRestoreRequest extends FormRequest
   {
     return [
       'acknowledge_restore_risk' => ['accepted'],
+      ...(NativeManagementResponse::active() ? ['expected_checksum' => ['required', 'string', 'regex:/^[a-f0-9]{64}$/D']] : []),
     ];
   }
 

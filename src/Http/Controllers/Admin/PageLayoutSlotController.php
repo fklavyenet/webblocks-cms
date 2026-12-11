@@ -2,6 +2,7 @@
 
 namespace WebBlocks\Cms\Http\Controllers\Admin;
 
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controller;
@@ -11,6 +12,7 @@ use WebBlocks\Cms\Http\Requests\Admin\PageLayoutSlotRequest;
 use WebBlocks\Cms\Models\PageLayout;
 use WebBlocks\Cms\Models\PageLayoutSlot;
 use WebBlocks\Cms\Models\SlotType;
+use WebBlocks\Cms\Support\InternalContentApi\NativeManagementResponse as Native;
 use WebBlocks\Cms\Support\Pages\PageLayoutCatalog;
 
 class PageLayoutSlotController extends Controller
@@ -30,11 +32,12 @@ class PageLayoutSlotController extends Controller
     ]);
   }
 
-  public function store(PageLayoutSlotRequest $request, PageLayout $pageLayout): RedirectResponse
+  public function store(PageLayoutSlotRequest $request, PageLayout $pageLayout): RedirectResponse|JsonResponse
   {
-    DB::transaction(function () use ($request, $pageLayout): void {
-      $pageLayout->layoutSlots()->create($request->validatedData());
-    });
+    $slot = DB::transaction(fn () => $pageLayout->layoutSlots()->create($request->validatedData()));
+    if (Native::active()) {
+    return Native::ok(['slot' => $slot], 201);
+    }
 
     return redirect()
       ->route('admin.page-layouts.edit', $pageLayout)
@@ -53,31 +56,41 @@ class PageLayoutSlotController extends Controller
     ]);
   }
 
-  public function update(PageLayoutSlotRequest $request, PageLayout $pageLayout, PageLayoutSlot $pageLayoutSlot): RedirectResponse
+  public function update(PageLayoutSlotRequest $request, PageLayout $pageLayout, PageLayoutSlot $pageLayoutSlot): RedirectResponse|JsonResponse
   {
     abort_unless($pageLayoutSlot->page_layout_id === $pageLayout->id, 404);
 
     DB::transaction(function () use ($request, $pageLayoutSlot): void {
       $pageLayoutSlot->update($request->validatedData());
     });
+    if (Native::active()) {
+    return Native::ok(['slot' => $pageLayoutSlot->fresh()]);
+    }
 
     return redirect()
       ->route('admin.page-layouts.edit', $pageLayout)
       ->with('status', __('webblocks-cms::admin-feedback.layout_slots.updated'));
   }
 
-  public function destroy(Request $request, PageLayout $pageLayout, PageLayoutSlot $pageLayoutSlot): RedirectResponse
+  public function destroy(Request $request, PageLayout $pageLayout, PageLayoutSlot $pageLayoutSlot): RedirectResponse|JsonResponse
   {
     abort_unless($request->user()?->isSuperAdmin(), 403);
     abort_unless($pageLayoutSlot->page_layout_id === $pageLayout->id, 404);
 
     if ($pageLayoutSlot->is_system || $pageLayoutSlot->is_required) {
+      if (Native::active()) {
+      return Native::error('layout_slot_delete_blocked');
+      }
+
       return redirect()
         ->route('admin.page-layouts.edit', $pageLayout)
         ->withErrors(['page_layout_slot' => __('webblocks-cms::admin-feedback.layout_slots.delete_blocked')]);
     }
 
     $pageLayoutSlot->delete();
+    if (Native::active()) {
+    return Native::ok(['deleted' => true]);
+    }
 
     return redirect()
       ->route('admin.page-layouts.edit', $pageLayout)

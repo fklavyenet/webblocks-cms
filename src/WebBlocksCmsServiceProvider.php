@@ -123,6 +123,7 @@ use WebBlocks\Cms\Support\ContentSources\ContentSourceEditor;
 use WebBlocks\Cms\Support\ContentSources\ContentSourceRegistry;
 use WebBlocks\Cms\Support\ContentSources\ContentSourceRuntime;
 use WebBlocks\Cms\Support\Database\ContentVersionUpdates;
+use WebBlocks\Cms\Support\InternalContentApi\NativeManagementExceptions;
 use WebBlocks\Cms\Support\Logging\CmsLogTap;
 use WebBlocks\Cms\Support\Logging\LogFormatSettings;
 use WebBlocks\Cms\Support\NativeLocal\NativeLocalProbe;
@@ -1179,6 +1180,11 @@ class WebBlocksCmsServiceProvider extends ServiceProvider
   public function boot(): void
   {
     $this->configureEmbeddedPublisherClient();
+    $this->callAfterResolving(ExceptionHandler::class, function (ExceptionHandler $handler): void {
+      if ($handler instanceof ExceptionsHandler) {
+      NativeManagementExceptions::register($handler);
+      }
+    });
     $this->bootMiddlewareAliases();
     $httpKernel = $this->app->make(HttpKernel::class);
     // Minimal console-only hosts (including plugin probes) have no web group.

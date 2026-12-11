@@ -647,9 +647,6 @@ class InternalContentResourceController extends Controller
 
   public function deletePage(Page $page): JsonResponse
   {
-    if ($this->apiAuthoringPolicy->scopeHasHumanOnlyBlock($page->blocks()->get(['id', 'type', 'block_type_id']))) {
-      return $this->apiAuthoringPolicy->rejectionResponse('page.blocks');
-    }
 
     $pageId = $page->id;
 
@@ -1518,10 +1515,6 @@ class InternalContentResourceController extends Controller
         ]);
       }
 
-      if ($this->apiAuthoringPolicy->blockIdsScopeHasHumanOnlyBlock($blockIds)) {
-        return $this->apiAuthoringPolicy->rejectionResponse('blocks');
-      }
-
       app(MutatePageBlocks::class)->execute($page, fn () => $this->blockStructure->saveOrder($siblings, $orderedIds),
         $request->attributes->get('cms_api_user'), source: 'internal-content-api', event: 'block_reordered');
 
@@ -1552,10 +1545,6 @@ class InternalContentResourceController extends Controller
 
     if (SharedSlotBlock::query()->where('block_id', $block->id)->exists()) {
       return $this->validationError('block', 'Shared Slot source blocks cannot be deleted through this endpoint. Use the Shared Slot endpoints.', 'shared_slot_block');
-    }
-
-    if ($this->apiAuthoringPolicy->blockIdsScopeHasHumanOnlyBlock([$block->id])) {
-      return $this->apiAuthoringPolicy->rejectionResponse('block');
     }
 
     $deletedCount = app(MutatePageBlocks::class)->execute($page, fn () => $this->blockDeletionManager->deleteSubtree($block),

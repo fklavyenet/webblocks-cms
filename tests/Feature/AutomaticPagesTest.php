@@ -12,6 +12,7 @@ use WebBlocks\Cms\Http\Controllers\Admin\AutomaticPageController;
 use WebBlocks\Cms\Models\AutomaticPageRule;
 use WebBlocks\Cms\Models\Block;
 use WebBlocks\Cms\Models\BlockType;
+use WebBlocks\Cms\Models\CmsApiToken;
 use WebBlocks\Cms\Models\Concerns\HasCmsAdminAccess;
 use WebBlocks\Cms\Models\Locale;
 use WebBlocks\Cms\Models\Page;
@@ -30,6 +31,7 @@ use WebBlocks\Cms\Support\ContentSources\Contracts\ContentCollectionSourceResolv
 use WebBlocks\Cms\Support\ContentSources\Contracts\ContentPublicationSource;
 use WebBlocks\Cms\Support\ContentSources\Contracts\ContentSourceResolver;
 use WebBlocks\Cms\Support\ContentSources\PublicationSources;
+use WebBlocks\Cms\Support\InternalApiTokens\CmsApiTokenAuthenticator;
 use WebBlocks\Cms\Support\Plugins\PluginDefinition;
 use WebBlocks\Cms\Support\Plugins\PluginRegistry;
 use WebBlocks\Cms\Tests\TestCase;
@@ -63,6 +65,27 @@ class AutomaticPagesTest extends TestCase
     PublicationFixture::$mode = 'ready';
     PublicationFixture::$calls = [];
     $this->register();
+  }
+
+  #[Test]
+  public function bearer_rule_lifecycle_keeps_revision_and_native_preview_contracts(): void
+  {
+    [$site, $page] = $this->fixture();
+    $actor = $this->actor();
+    $token = CmsApiToken::create(['name' => 'Synthetic', 'token_hash' => hash('sha256', random_bytes(20)), 'token_preview' => 'test', 'token_type' => 'system', 'created_by_user_id' => $actor->id,
+      'capabilities' => ['content.read', 'automatic-pages.write']]);
+    $token->setRelation('creator', $actor);
+    $this->withoutMiddleware('install.required');
+    $this->mock(CmsApiTokenAuthenticator::class)->shouldReceive('authenticate')->andReturn($token);
+    $data = $this->data($site, $page);
+    $id = $this->postJson('/webadmin/api/automatic-pages', $data)->assertCreated()->assertJsonPath('rule.status', 'draft')->json('rule.id');
+    $revision = $this->getJson('/webadmin/api/automatic-pages/'.$id)->assertOk()->json('rule.revision');
+    $this->getJson('/webadmin/api/automatic-pages')->assertOk()->assertJsonPath('rules.data.0.id', $id);
+    $this->getJson('/webadmin/api/automatic-pages/'.$id.'/records')->assertOk();
+    $this->getJson('/webadmin/api/automatic-pages/'.$id.'/preview?record=first&locale=en')->assertOk()->assertJsonStructure(['html']);
+    $this->putJson('/webadmin/api/automatic-pages/'.$id, array_replace($data, ['revision' => $revision, 'name' => 'Edited rule']))->assertOk();
+    $this->putJson('/webadmin/api/automatic-pages/'.$id, $data + ['revision' => $revision])->assertUnprocessable();
+    $this->withHeader('X-WebBlocks-Confirm', '1')->postJson('/webadmin/api/automatic-pages/'.$id.'/activate', ['digest' => str_repeat('a', 64)])->assertForbidden();
   }
 
   #[Test]

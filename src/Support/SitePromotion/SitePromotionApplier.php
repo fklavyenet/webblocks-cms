@@ -60,6 +60,16 @@ class SitePromotionApplier
       throw new RuntimeException('Apply requires a successful dry run plan.');
     }
 
+    return $this->applyPlan($plan, $userId);
+  }
+
+  /** Execute an already admitted immutable plan through the shared native engine. */
+  public function applyPlan(SitePromotionPlan $plan, ?int $userId = null): SitePromotionResult
+  {
+    if (! $plan->canApply()) {
+      throw new RuntimeException('Apply requires a successful dry run plan.');
+    }
+
     $targetSite = Site::query()->find((int) ($plan->targetSite['id'] ?? 0));
 
     if (! $targetSite instanceof Site) {

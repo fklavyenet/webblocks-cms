@@ -2,10 +2,13 @@
 
 namespace WebBlocks\Cms\Tests\Feature;
 
+use Illuminate\Http\Request;
 use PHPUnit\Framework\Attributes\Test;
 use WebBlocks\Cms\Http\Controllers\InternalContentApi\InternalApiDiscoveryController;
 use WebBlocks\Cms\Http\Controllers\InternalContentApi\InternalContentResourceController;
+use WebBlocks\Cms\Http\Controllers\InternalContentApi\InternalPagePublishController;
 use WebBlocks\Cms\Models\BlockType;
+use WebBlocks\Cms\Models\CmsApiToken;
 use WebBlocks\Cms\Models\Locale;
 use WebBlocks\Cms\Models\Page;
 use WebBlocks\Cms\Models\PageRevision;
@@ -20,6 +23,40 @@ class StagedUpdateLifecycleTest extends TestCase
   protected function defineDatabaseMigrations(): void
   {
     $this->loadMigrationsFrom(dirname(__DIR__, 2).'/database/migrations/fresh');
+  }
+
+  #[Test]
+  public function native_page_publication_preserves_html_bytes_and_uses_the_publish_workflow(): void
+  {
+    $page = $this->seedPublishedPage();
+    $page->update(['status' => 'draft']);
+    $type = BlockType::create(['slug' => 'html', 'name' => 'HTML', 'source_type' => 'static', 'status' => 'published']);
+    $html = $page->blocks()->create(['block_type_id' => $type->id, 'type' => 'html', 'slot_type_id' => $page->slots->sole()->slot_type_id, 'slot' => 'main', 'status' => 'draft', 'content' => '<p>Publish unchanged</p>']);
+    $request = Request::create('/webadmin/api/pages/'.$page->id.'/publish', 'POST', ['include_page_owned_blocks' => true]);
+    $request->attributes->set('cms_api_token', new CmsApiToken(['token_type' => 'system', 'capabilities' => ['content.publish']]));
+    $this->app->instance('request', $request);
+    $response = app(InternalPagePublishController::class)->publish($request, $page);
+    $this->assertSame(200, $response->getStatusCode());
+    $this->assertSame('published', $page->fresh()->status);
+    $this->assertSame('published', $html->fresh()->status);
+    $this->assertSame('<p>Publish unchanged</p>', $html->fresh()->content);
+  }
+
+  #[Test]
+  public function staging_and_promotion_preserve_existing_html_without_accepting_html_payloads(): void
+  {
+    $source = $this->seedPublishedPage();
+    $type = BlockType::create(['slug' => 'html', 'name' => 'HTML', 'source_type' => 'static', 'status' => 'published']);
+    $html = $source->blocks()->create(['block_type_id' => $type->id, 'type' => 'html', 'slot_type_id' => $source->slots->sole()->slot_type_id, 'slot' => 'main', 'status' => 'published', 'content' => '<p>Existing reviewed HTML</p>']);
+    $service = app(InternalContentPlanService::class);
+    $created = $service->apply($this->createPlan($source));
+    $this->assertTrue($created->ok, json_encode($created->errors));
+    $draft = Page::findOrFail($created->data['staged_page']['id']);
+    $this->assertSame($html->content, $draft->blocks()->sole()->content);
+    $promoted = $service->apply(['plan' => ['mode' => 'promote_staged_page_update', 'staged_page_id' => $draft->id, 'expected_source_page_id' => $source->id, 'expected_source_path' => '/source', 'promote_slots' => ['main']]]);
+    $this->assertTrue($promoted->ok, json_encode($promoted->errors));
+    $this->assertSame('<p>Existing reviewed HTML</p>', $source->blocks()->sole()->content);
+    $this->assertSame('published', $source->blocks()->sole()->status);
   }
 
   #[Test]

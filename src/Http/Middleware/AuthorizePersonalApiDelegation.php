@@ -117,7 +117,7 @@ class AuthorizePersonalApiDelegation
     if (! $request->isMethodSafe() && $routeName !== 'internal-content-api.pages.delete') {
       $page = $this->pageFromRoute($request);
 
-      if ($page && ! $this->workflow->canEditContent($user, $page) && ! str_contains($routeName, '.publish') && ! str_ends_with($routeName, '.archive')) {
+      if ($page && ! $this->workflow->canEditContent($user, $page) && ! str_contains($routeName, '.publish') && ! str_ends_with($routeName, '.archive') && ! str_ends_with($routeName, '.restore-draft')) {
         return $this->denied('The delegated user cannot edit content in the page’s current workflow state.', 'delegated_workflow_access_denied');
       }
     }

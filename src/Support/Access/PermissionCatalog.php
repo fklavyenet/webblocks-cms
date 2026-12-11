@@ -127,7 +127,7 @@ final class PermissionCatalog
     return match ($capability) {
       'content.read' => ['cms.pages.read', 'cms.revisions.read', 'cms.navigation.read', 'cms.shared-slots.read', 'cms.site-settings.read', 'cms.sources.read'],
       'content.apply' => ['cms.pages.create', 'cms.pages.update-draft', 'cms.pages.update-live', 'cms.pages.publish', 'cms.translations.update', 'cms.revisions.prepare', 'cms.revisions.apply', 'cms.shared-slots.update-content'],
-      'content.publish' => ['cms.pages.publish', 'cms.pages.archive', 'cms.shared-slots.update-content'],
+      'content.publish' => ['cms.pages.publish', 'cms.pages.archive', 'cms.pages.unpublish', 'cms.pages.return-to-draft', 'cms.shared-slots.update-content'],
       'content.blocks.delete' => ['cms.pages.update-draft', 'cms.pages.update-live', 'cms.shared-slots.update-content'],
       default => array_filter([$this->capabilityPermission($capability)]),
     };

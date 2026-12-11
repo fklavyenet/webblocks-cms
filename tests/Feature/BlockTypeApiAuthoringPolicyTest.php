@@ -42,6 +42,7 @@ class BlockTypeApiAuthoringPolicyTest extends TestCase
     $this->assertSame('human_only', $html['authoring']);
     $this->assertSame('block_type_not_api_writable', $html['api_write_error_code']);
     $this->assertNotEmpty($html['api_write_restriction']);
+    $this->assertTrue($html['api_lifecycle_allowed']);
 
     $section = $policy->contractFor('section');
     $this->assertTrue($section['api_writable']);
@@ -162,7 +163,7 @@ class BlockTypeApiAuthoringPolicyTest extends TestCase
   }
 
   #[Test]
-  public function deleting_a_page_that_contains_html_is_rejected_and_leaves_the_page(): void
+  public function deleting_a_page_that_contains_html_uses_the_normal_lifecycle(): void
   {
     $this->seedBlockTypes();
     [$page, $slotType] = $this->seedPage();
@@ -171,31 +172,30 @@ class BlockTypeApiAuthoringPolicyTest extends TestCase
     $response = app(InternalContentResourceController::class)->deletePage($page);
     $payload = $response->getData(true);
 
-    $this->assertSame(422, $response->getStatusCode());
-    $this->assertSame('block_type_not_api_writable', $payload['code']);
-    $this->assertNotNull(Page::query()->find($page->id));
+    $this->assertSame(200, $response->getStatusCode());
+    $this->assertTrue($payload['ok']);
+    $this->assertNull(Page::query()->find($page->id));
   }
 
   #[Test]
-  public function deleting_a_block_subtree_containing_html_is_rejected_and_leaves_the_blocks(): void
+  public function deleting_a_block_subtree_containing_html_uses_the_destructive_capability(): void
   {
     $this->seedBlockTypes();
     [$page, $slotType] = $this->seedPage();
     $section = $this->seedBlock($page, $slotType, 'section');
     $html = $this->seedBlock($page, $slotType, 'html', [], $section);
 
-    // A token that legitimately holds the destructive delete capability still
-    // cannot remove a subtree containing a human-only block.
+    // Lifecycle deletion uses the normal destructive permission.
     $request = $this->requestWithCapability('DELETE', [CmsApiTokenCapabilities::CONTENT_BLOCKS_DELETE]);
 
     $response = app(InternalContentResourceController::class)
       ->deleteSlotBlock($request, $page, $slotType->slug, $section);
     $payload = $response->getData(true);
 
-    $this->assertSame(422, $response->getStatusCode());
-    $this->assertSame('block_type_not_api_writable', $payload['code']);
-    $this->assertNotNull(Block::query()->find($section->id));
-    $this->assertNotNull(Block::query()->find($html->id));
+    $this->assertSame(200, $response->getStatusCode());
+    $this->assertTrue($payload['ok']);
+    $this->assertNull(Block::query()->find($section->id));
+    $this->assertNull(Block::query()->find($html->id));
   }
 
   #[Test]
@@ -220,12 +220,12 @@ class BlockTypeApiAuthoringPolicyTest extends TestCase
   }
 
   #[Test]
-  public function reordering_a_sibling_group_containing_html_is_rejected(): void
+  public function reordering_a_sibling_group_preserves_existing_html_content(): void
   {
     $this->seedBlockTypes();
     [$page, $slotType] = $this->seedPage();
     $first = $this->seedBlock($page, $slotType, 'header');
-    $second = $this->seedBlock($page, $slotType, 'html');
+    $second = $this->seedBlock($page, $slotType, 'html', ['content' => '<p>Preserve me</p>']);
 
     $request = Request::create('/', 'PATCH', [], [], [], [], json_encode(['blocks' => [$second->id, $first->id]]));
     $request->headers->set('Content-Type', 'application/json');
@@ -233,9 +233,10 @@ class BlockTypeApiAuthoringPolicyTest extends TestCase
     $response = app(InternalContentResourceController::class)->reorderSlotBlocks($request, $page, $slotType->slug);
     $payload = $response->getData(true);
 
-    $this->assertSame(422, $response->getStatusCode());
-    $this->assertSame('block_type_not_api_writable', $payload['code']);
-    $this->assertSame(0, $first->fresh()->sort_order);
+    $this->assertSame(200, $response->getStatusCode());
+    $this->assertTrue($payload['ok']);
+    $this->assertSame(1, $first->fresh()->sort_order);
+    $this->assertSame('<p>Preserve me</p>', $second->fresh()->content);
   }
 
   #[Test]

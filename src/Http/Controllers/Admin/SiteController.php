@@ -2,6 +2,7 @@
 
 namespace WebBlocks\Cms\Http\Controllers\Admin;
 
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Routing\Controller;
 use Illuminate\Support\Facades\Schema;
@@ -21,6 +22,8 @@ use WebBlocks\Cms\Queries\AdminTableSort;
 use WebBlocks\Cms\Queries\SiteDeletionAvailabilityQuery;
 use WebBlocks\Cms\Support\Access\CmsAuthorization;
 use WebBlocks\Cms\Support\Admin\AdminPagination;
+use WebBlocks\Cms\Support\InternalContentApi\InternalContentApiPresenter;
+use WebBlocks\Cms\Support\InternalContentApi\NativeManagementResponse as Native;
 use WebBlocks\Cms\Support\Locales\SiteLocaleSelection;
 use WebBlocks\Cms\Support\Relational\PersistentDocuments;
 use WebBlocks\Cms\Support\Sites\ExportImport\ExportablePages;
@@ -119,7 +122,7 @@ class SiteController extends Controller
     ]);
   }
 
-  public function store(SiteRequest $request): RedirectResponse
+  public function store(SiteRequest $request): RedirectResponse|JsonResponse
   {
     $data = $request->validated();
     $localeIds = $data['locale_ids'];
@@ -131,6 +134,9 @@ class SiteController extends Controller
     }
 
     $warnings = $this->sitePublicDirectories->ensureAssetDirectories($site);
+    if (Native::active()) {
+    return Native::ok(['site' => app(InternalContentApiPresenter::class)->site($site), 'asset_directories_ready' => $warnings === []], 201);
+    }
 
     return redirect()
       ->route('admin.sites.edit', $site)
@@ -192,16 +198,23 @@ class SiteController extends Controller
     ]);
   }
 
-  public function destroy(SiteDeleteRequest $request, Site $site): RedirectResponse
+  public function destroy(SiteDeleteRequest $request, Site $site): RedirectResponse|JsonResponse
   {
     $report = $this->siteDeleteService->delete($site);
 
     if (! $report->deleted) {
+      if (Native::active()) {
+      return Native::error('site_delete_blocked');
+      }
+
       return redirect()
         ->route('admin.sites.delete', $site)
         ->withErrors(['site_delete' => $report->firstBlocker() ?? __('webblocks-cms::admin-feedback.sites.delete_failed')]);
     }
 
+    if (Native::active()) {
+    return Native::ok(['deleted' => true]);
+    }
     $summary = __('webblocks-cms::admin-feedback.sites.deleted', [
       'pages' => $report->count('pages'),
       'blocks' => $report->count('blocks'),
@@ -220,7 +233,7 @@ class SiteController extends Controller
     ]);
   }
 
-  public function cloneStore(SiteCloneRequest $request): RedirectResponse
+  public function cloneStore(SiteCloneRequest $request): RedirectResponse|JsonResponse
   {
     try {
       $result = $this->siteCloneService->clone(
@@ -229,9 +242,20 @@ class SiteController extends Controller
         options: SiteCloneOptions::fromArray($request->validated()),
       );
     } catch (RuntimeException $exception) {
+      if (Native::active()) {
+      return Native::error('site_clone_refused', 422);
+      }
+
       return back()->withInput()->withErrors(['clone' => $exception->getMessage()]);
     }
 
+    if (Native::active()) {
+      if (! $result->dryRun && $result->targetSite) {
+      $this->sitePublicDirectories->ensureAssetDirectories($result->targetSite);
+      }
+
+      return Native::ok(['dry_run' => $result->dryRun, 'source_site_id' => $result->sourceSite->id, 'target_site_id' => $result->targetSite?->id, 'counts' => $result->counts]);
+    }
     $summary = __($result->dryRun ? 'webblocks-cms::admin-feedback.sites.clone_validated' : 'webblocks-cms::admin-feedback.sites.clone_completed', [
       'pages' => $result->count('pages_cloned'),
       'translations' => $result->count('page_translations_cloned') + $result->count('block_translation_rows_cloned'),
@@ -250,7 +274,7 @@ class SiteController extends Controller
       ->with('status', $summary.($warnings ? ' '.implode(' ', $warnings) : ''));
   }
 
-  public function update(SiteRequest $request, Site $site): RedirectResponse
+  public function update(SiteRequest $request, Site $site): RedirectResponse|JsonResponse
   {
     $this->authorization->abortUnlessSiteSettingsMutation($request->user(), $site);
 
@@ -268,6 +292,9 @@ class SiteController extends Controller
     $freshSite = $site->fresh();
     $warnings = $this->sitePublicDirectories->relocateAssetDirectory($previousHandle, $freshSite);
     $warnings = array_merge($warnings, $this->sitePublicDirectories->ensureAssetDirectories($freshSite));
+    if (Native::active()) {
+    return Native::ok(['site' => app(InternalContentApiPresenter::class)->site($freshSite), 'asset_directories_ready' => $warnings === []]);
+    }
 
     return redirect()
       ->route('admin.sites.edit', ['site' => $site, 'tab' => $request->input('_site_tab', 'site')])

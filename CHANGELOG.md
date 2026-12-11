@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.152.0
+
+- Expose native management APIs for redacted mail configuration/readiness/test, general/MCP/request-security settings, structural definitions, dynamic authoring, automatic pages, site lifecycle/transfers, supported jobs/search/icons/plugin appearance and managed backup upload/download/recovery. Reuse panel validation, policies and services with explicit installation-wide capabilities, confirmations and safe JSON responses.
+- Add confirmed restore-to-draft for published, archived and in-review pages through the native workflow authorizer, preserving content and block states. Reuse content.publish with exact delegated unpublish/return-to-draft policy, site boundaries, atomic revisions and a no-op retry for existing drafts.
+- Document existing sites/domains/layouts/block-types reads, domain writes and all native brand palette/font fields in discovery. Keep user/role/API key CRUD and authentication management panel-owned.
+- Narrow Trusted HTML restrictions to AI content creation and rewriting. Authorized native lifecycle operations preserve existing HTML; direct HTML authoring payloads remain rejected. Full recovery verifies the approved checksum under the native backup lease and retains safety backups/history. API promotion plans are consumed once before side effects.
+- Maintain capability descriptions in all six bundled languages and the complete Russian language pack, with native HTTP, lifecycle, stale-state, secret-redaction and archive regression coverage.
+
 ## 1.151.10
 
 - Preserve the delegated uploader on personal API uploads and remote media fetches, so newly uploaded media is immediately readable by its owner. System tokens never inherit an ambient session identity.

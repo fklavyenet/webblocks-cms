@@ -2,12 +2,18 @@
 
 namespace WebBlocks\Cms\Http\Controllers\InternalContentApi;
 
+use Illuminate\Auth\Access\AuthorizationException;
+use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Http\Exceptions\HttpResponseException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controller;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Validation\ValidationException;
+use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
+use WebBlocks\Cms\Actions\Pages\RestorePageDraft;
+use WebBlocks\Cms\Http\Requests\InternalContentApi\RestorePageDraftRequest;
 use WebBlocks\Cms\Models\Page;
 use WebBlocks\Cms\Support\BlockTypes\BlockTypeApiAuthoringPolicy;
 use WebBlocks\Cms\Support\InternalContentApi\InternalContentApiPresenter;
@@ -27,9 +33,6 @@ class InternalPagePublishController extends Controller
 
   public function publish(Request $request, Page $page): JsonResponse
   {
-    if ($this->pageScopeHasHumanOnlyBlock($page)) {
-      return $this->apiAuthoringPolicy->rejectionResponse('page.blocks');
-    }
 
     $this->rejectSharedSlotCascade($request);
     $this->rejectStagedUpdatePagePublish($page);
@@ -142,11 +145,25 @@ class InternalPagePublishController extends Controller
     ]);
   }
 
+  public function restoreDraft(RestorePageDraftRequest $request, Page $page, RestorePageDraft $restore): JsonResponse
+  {
+    try {
+      $result = $restore->execute($page, $request->attributes->get('cms_api_token'));
+    } catch (ValidationException|AuthorizationException|ModelNotFoundException|HttpExceptionInterface $exception) {
+      throw $exception;
+    } catch (\Throwable $exception) {
+      Log::warning('Page draft restoration failed.', ['exception' => $exception::class]);
+
+      return response()->json(['ok' => false, 'code' => 'page_restore_draft_failed'], 500)->header('Cache-Control', 'private, no-store');
+    }
+
+    return response()->json(['ok' => true, 'page' => $this->presenter->page($result['page']),
+      'from_status' => $result['from_status'], 'changed' => $result['changed'],
+      'revision_id' => $result['revision_id'], 'warnings' => [], 'errors' => []])->header('Cache-Control', 'private, no-store');
+  }
+
   public function publishPageOwnedBlocks(Request $request, Page $page): JsonResponse
   {
-    if ($this->pageScopeHasHumanOnlyBlock($page)) {
-      return $this->apiAuthoringPolicy->rejectionResponse('page.blocks');
-    }
 
     $this->rejectSharedSlotCascade($request);
     $this->rejectStagedUpdatePagePublish($page);
@@ -236,16 +253,5 @@ class InternalPagePublishController extends Controller
         ]);
       }
     }
-  }
-
-  /**
-   * True when the page-owned scope that would be published contains a
-   * human-only block such as Trusted HTML.
-   */
-  private function pageScopeHasHumanOnlyBlock(Page $page): bool
-  {
-    return $this->apiAuthoringPolicy->scopeHasHumanOnlyBlock(
-      $page->blocks()->get(['id', 'type', 'block_type_id'])
-    );
   }
 }

@@ -18,6 +18,7 @@ use WebBlocks\Cms\Policies\Plugins\PluginRecoveryPolicy;
 use WebBlocks\Cms\Queries\ExtensionListSearch;
 use WebBlocks\Cms\Support\Access\CmsAuthorization;
 use WebBlocks\Cms\Support\Extensions\ExtensionOperation;
+use WebBlocks\Cms\Support\InternalContentApi\NativeManagementResponse as Native;
 use WebBlocks\Cms\Support\Plugins\Catalog\PluginCatalogUpdates;
 use WebBlocks\Cms\Support\Plugins\InstalledPluginRepository;
 use WebBlocks\Cms\Support\Plugins\PluginAppearance;
@@ -184,12 +185,15 @@ class SystemPluginController extends Controller
       ->with('status', __('webblocks-cms::admin-feedback.plugins.disabled'));
   }
 
-  public function updateAppearance(PluginAppearanceRequest $request, string $plugin, UpdatePluginAppearance $action, PluginAppearance $appearance): RedirectResponse
+  public function updateAppearance(PluginAppearanceRequest $request, string $plugin, UpdatePluginAppearance $action, PluginAppearance $appearance): RedirectResponse|JsonResponse
   {
     $definition = $this->plugins->get($plugin);
     abort_if($definition === null, 404);
     $data = $request->validated();
     $action->execute($definition, $data['sidebar_icon'] ?? null);
+    if (Native::active()) {
+    return Native::ok(['plugin' => $plugin, 'sidebar_icon' => $data['sidebar_icon'] ?? null]);
+    }
     $routeName = $appearance->settingsRouteName($definition);
     $destination = $data['origin'] === 'settings' && Route::has($routeName)
       ? route($routeName, isset($data['site_id']) ? ['site_id' => $data['site_id']] : [])

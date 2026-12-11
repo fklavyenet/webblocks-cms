@@ -2,6 +2,7 @@
 
 namespace WebBlocks\Cms\Http\Controllers\Admin;
 
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Routing\Controller;
 use Illuminate\View\View;
@@ -14,6 +15,8 @@ use WebBlocks\Cms\Models\SiteExport;
 use WebBlocks\Cms\Models\SiteImport;
 use WebBlocks\Cms\Queries\AdminTableSort;
 use WebBlocks\Cms\Support\Admin\AdminPagination;
+use WebBlocks\Cms\Support\InternalContentApi\NativeManagementPresenter;
+use WebBlocks\Cms\Support\InternalContentApi\NativeManagementResponse as Native;
 use WebBlocks\Cms\Support\Sites\ExportImport\ExportablePages;
 use WebBlocks\Cms\Support\Sites\ExportImport\SiteExportBulkDeleter;
 use WebBlocks\Cms\Support\Sites\ExportImport\SiteExportManager;
@@ -58,16 +61,23 @@ class SiteExportController extends Controller
     ]);
   }
 
-  public function store(SiteExportRequest $request): RedirectResponse
+  public function store(SiteExportRequest $request): RedirectResponse|JsonResponse
   {
     try {
       $site = Site::query()->findOrFail($request->integer('site_id'));
       $siteExport = $this->createExport($site, $request);
+      if (Native::active()) {
+      return Native::ok(['export' => NativeManagementPresenter::transfer($siteExport)], 201);
+      }
 
       return redirect()
         ->route('admin.site-transfers.exports.show', $siteExport)
         ->with('status', __('webblocks-cms::admin-feedback.exports.completed'));
     } catch (Throwable $throwable) {
+      if (Native::active()) {
+      return Native::error('site_export_failed', 422);
+      }
+
       return redirect()
         ->route('admin.site-transfers.exports.index')
         ->withErrors(['site_export' => SiteTransferLog::display($throwable->getMessage(), app(AdminLocaleResolver::class)->locale())]);
@@ -105,9 +115,12 @@ class SiteExportController extends Controller
     return $this->siteExportManager->downloadResponse($siteExport);
   }
 
-  public function destroy(SiteExport $siteExport): RedirectResponse
+  public function destroy(SiteExport $siteExport): RedirectResponse|JsonResponse
   {
     $this->siteExportManager->delete($siteExport);
+    if (Native::active()) {
+    return Native::ok(['deleted' => true]);
+    }
 
     return redirect()
       ->route('admin.site-transfers.exports.index')

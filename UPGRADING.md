@@ -1,5 +1,35 @@
 # Upgrading and Installation Topologies
 
+## 1.152.0: Native management API
+
+No schema or credential migration is required. Native installation management
+operations are opt-in: grant their individual capabilities in the panel to an
+installation-wide system token owned by an active Super admin. Existing default,
+personal and site-scoped grants do not gain this authority. Direct user, role,
+API key and authentication management remain panel-owned. Discover the installed
+request contracts through `/webadmin/api/openapi.json`.
+
+Trusted HTML creation and content rewriting remain refused. Authorized native
+lifecycle operations can preserve existing HTML through cloning, staging,
+promotion, publication, transfers and recovery. Slot wrapper HTML remains
+human-owned. API clients must retain normal operation and publication approvals.
+
+Full backup recovery requires separate `backups.restore`, explicit confirmation,
+risk acknowledgement and the approved archive SHA-256. It restores the whole
+snapshot, including historical account/security records. Inspect saved restore
+state after an unknown outcome before retrying. API promotion plans are consumed
+once before side effects; after failure or transport loss, inspect the target
+and backups and prepare a new reviewed dry run. Existing native safety backups,
+archive validation and resumable import state remain authoritative.
+
+The page-scoped `POST /webadmin/api/pages/{page}/restore-draft` uses existing
+`content.publish` plus `X-WebBlocks-Confirm: 1`; no new token capability is
+required. Personal callers additionally need the native unpublish permission
+for published pages, or return-to-draft permission for other eligible states.
+Content, block states and existing HTML remain intact. Already-draft retries
+write nothing. Shared Slot sources, restore candidates and staged updates use
+their existing dedicated workflows.
+
 ## 1.151.10: Shared media, slot and page write lifecycle
 
 No schema, credential or token migration is required. New personal API media

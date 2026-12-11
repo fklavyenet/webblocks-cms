@@ -1098,38 +1098,6 @@ class InternalContentPlanService
     return ['title' => $title, 'path' => $path, 'slug' => $slug, 'status' => Page::STATUS_DRAFT];
   }
 
-  /**
-   * Resolves the page referenced by a staged-update plan so the human-only
-   * block policy can inspect the scope before any write happens.
-   */
-  private function stagedSourcePageFrom(array $input): ?Page
-  {
-    $pageId = data_get($input, 'page.id', data_get($input, 'page_id'));
-
-    return is_numeric($pageId) ? Page::query()->find((int) $pageId) : null;
-  }
-
-  /**
-   * True when the page owns a block the API may not author, such as Trusted
-   * HTML. Staged copies of the page are included because promoting or
-   * replacing them would move that block through the API.
-   */
-  private function pageHasHumanOnlyBlock(Page $page): bool
-  {
-    $pageIds = Page::query()
-      ->whereRuntimeSetting('staged_update.source_page_id', $page->id)
-      ->pluck('id')
-      ->map(fn ($id): int => (int) $id)
-      ->push($page->id)
-      ->unique()
-      ->values()
-      ->all();
-
-    return $this->apiAuthoringPolicy->scopeHasHumanOnlyBlock(
-      Block::query()->whereIn('page_id', $pageIds)->get(['id', 'type', 'block_type_id'])
-    );
-  }
-
   private function normalizeDraftPageReplacement(array $input, array &$errors, array &$warnings): InternalContentPlanResult
   {
     $this->rejectForbiddenKeys($input, 'plan', $errors, [
@@ -1148,10 +1116,6 @@ class InternalContentPlanService
 
     if ($page && $page->status !== Page::STATUS_DRAFT) {
       $errors[] = $this->error('plan.page.status', 'Existing page replacement is draft-only. Published pages are not supported.');
-    }
-
-    if ($page && $this->pageHasHumanOnlyBlock($page)) {
-      $errors[] = $this->apiAuthoringPolicy->error('plan.page.blocks');
     }
 
     $site = null;
@@ -1236,11 +1200,6 @@ class InternalContentPlanService
 
   private function normalizeCreateStagedUpdate(array $input, array &$errors, array &$warnings): InternalContentPlanResult
   {
-    $stagedSourcePage = $this->stagedSourcePageFrom($input);
-
-    if ($stagedSourcePage && $this->pageHasHumanOnlyBlock($stagedSourcePage)) {
-      $errors[] = $this->apiAuthoringPolicy->error('plan.page.blocks');
-    }
 
     $this->rejectForbiddenKeys($input, 'plan', $errors, [
       'mode',
@@ -1327,11 +1286,6 @@ class InternalContentPlanService
 
   private function normalizePromoteStagedUpdate(array $input, array &$errors, array &$warnings): InternalContentPlanResult
   {
-    $promoteSourcePage = $this->stagedSourcePageFrom($input);
-
-    if ($promoteSourcePage && $this->pageHasHumanOnlyBlock($promoteSourcePage)) {
-      $errors[] = $this->apiAuthoringPolicy->error('plan.page.blocks');
-    }
 
     $this->rejectForbiddenKeys($input, 'plan', $errors, [
       'mode',
@@ -2061,13 +2015,6 @@ class InternalContentPlanService
         }
       } else {
         $errors[] = $this->error('plan.page_slot_shared_slots.'.$index.'.page', 'Page must be an existing page ID or the page created by this plan.');
-      }
-
-      $existingSharedSlot = $site && $sharedSlot !== ''
-        ? SharedSlot::query()->where('site_id', $site->id)->where('handle', $sharedSlot)->first()
-        : null;
-      if ($existingSharedSlot && $this->operations->sharedSlotHasHumanOnlyBlock($existingSharedSlot)) {
-        $errors[] = $this->apiAuthoringPolicy->error('plan.page_slot_shared_slots.'.$index.'.shared_slot');
       }
 
       if ($pageId !== null && $slot !== '' && $sharedSlot !== '') {

@@ -7,16 +7,10 @@ use Illuminate\Support\Collection;
 use WebBlocks\Cms\Models\Block;
 
 /**
- * Single source of truth for which block types the Internal Content API may
- * author.
- *
- * `html` is a reviewed human-only escape hatch: operators keep creating and
- * editing it in the CMS admin and existing published blocks keep rendering,
- * but no API mutation may create, update, replace, move, reorder, clone,
- * promote, publish, or delete one. No token capability overrides this — it is
- * a product policy, not a permission.
- *
- * Every API surface must consult this class instead of repeating the rule.
+ * AI content authoring must use native structured blocks. Trusted HTML cannot
+ * be generated or rewritten through content payloads. Existing HTML may pass
+ * unchanged through authorized native lifecycle operations (copy, assignment,
+ * ordering, publication, deletion, transfer and full backup recovery).
  */
 class BlockTypeApiAuthoringPolicy
 {
@@ -65,7 +59,7 @@ class BlockTypeApiAuthoringPolicy
       return null;
     }
 
-    return 'The html block is a reviewed human-only escape hatch. It stays editable in the CMS admin and existing published blocks keep rendering, but the Internal Content API cannot create, update, move, publish, or delete it. Build the design with structured blocks, or report a capability gap instead of falling back to raw HTML.';
+    return 'AI content authoring cannot create Trusted HTML or rewrite its contents. Use structured CMS blocks. Authorized native lifecycle operations may preserve existing HTML without treating it as a new content payload.';
   }
 
   /**
@@ -82,6 +76,7 @@ class BlockTypeApiAuthoringPolicy
       'api_readable' => $this->isApiReadable($slug),
       'api_writable' => $writable,
       'authoring' => $this->authoringMode($slug),
+      'api_lifecycle_allowed' => true,
     ];
 
     if (! $writable) {
@@ -94,7 +89,7 @@ class BlockTypeApiAuthoringPolicy
 
   public function message(?string $slug): string
   {
-    return 'The '.$this->normalize($slug).' block type cannot be created, changed, moved, published, or deleted through the Internal Content API.';
+    return 'The '.$this->normalize($slug).' block cannot be created or its content rewritten through API authoring payloads.';
   }
 
   /**
@@ -141,9 +136,8 @@ class BlockTypeApiAuthoringPolicy
   }
 
   /**
-   * True when any block in the affected scope is human-only, so an operation
-   * that would move, publish, or remove that scope must be rejected before it
-   * writes anything.
+   * Inspect human-authored content. This predicate does not deny lifecycle
+   * operations; callers use it only when enforcing an authoring restriction.
    *
    * @param  iterable<mixed>  $blocks  Block models or type slugs
    */

@@ -10,6 +10,7 @@ use WebBlocks\Cms\Support\Access\PermissionCatalog;
 class PersonalApiTokenPolicy
 {
   private const SYSTEM_ONLY = [
+    ...CmsApiTokenCapabilities::MANAGEMENT,
     CmsApiTokenCapabilities::CONSENT_CODE_WRITE,
     CmsApiTokenCapabilities::PANEL_LANGUAGES_MANAGE,
     CmsApiTokenCapabilities::THEMES_MANAGE,

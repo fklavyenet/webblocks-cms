@@ -675,11 +675,6 @@ class InternalContentApiOperations
 
   public function assignSharedSlot(Page $page, string $slotName, SharedSlot $sharedSlot, string $path, array &$errors, bool $recordChange = false): ?PageSlot
   {
-    if ($this->sharedSlotHasHumanOnlyBlock($sharedSlot)) {
-      $errors[] = $this->apiAuthoringPolicy->error($path.'.shared_slot');
-
-      return null;
-    }
     if ((int) $sharedSlot->site_id !== (int) $page->site_id) {
       $errors[] = $this->error($path.'.shared_slot', 'Shared Slot must belong to the same site as the page.');
 

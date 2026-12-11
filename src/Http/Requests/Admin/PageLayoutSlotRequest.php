@@ -8,6 +8,7 @@ use Illuminate\Validation\Validator;
 use WebBlocks\Cms\Models\PageLayout;
 use WebBlocks\Cms\Models\PageLayoutSlot;
 use WebBlocks\Cms\Models\SlotType;
+use WebBlocks\Cms\Support\InternalContentApi\NativeManagementResponse;
 use WebBlocks\Cms\Support\Pages\LayoutMarkup;
 use WebBlocks\Cms\Support\Pages\PageLayoutCatalog;
 
@@ -135,6 +136,12 @@ class PageLayoutSlotRequest extends FormRequest
     if ($pageLayout?->is_system && $layoutSlot?->is_system) {
       $data['slot_name'] = $layoutSlot->slot_name;
       $data['slot_type_id'] = $layoutSlot->slot_type_id;
+    }
+
+    if (NativeManagementResponse::active() && $layoutSlot) {
+      foreach (['before_html', 'start_html', 'end_html', 'after_html'] as $field) {
+      $data[$field] = $layoutSlot->{$field};
+      }
     }
 
     return $data;

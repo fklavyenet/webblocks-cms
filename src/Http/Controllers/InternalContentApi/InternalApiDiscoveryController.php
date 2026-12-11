@@ -11,6 +11,7 @@ use WebBlocks\Cms\Models\CommentEntry;
 use WebBlocks\Cms\Support\InternalApiTokens\CmsApiTokenAuthenticator;
 use WebBlocks\Cms\Support\InternalApiTokens\CmsApiTokenCapabilities;
 use WebBlocks\Cms\Support\InternalContentApi\InternalApiRateLimit;
+use WebBlocks\Cms\Support\InternalContentApi\NativeManagementOperations;
 use WebBlocks\Cms\Support\Media\MediaSearchMode;
 use WebBlocks\Cms\Support\Plugins\PluginApiDiscoveryRegistrar;
 use WebBlocks\Cms\Support\System\MaintenanceCleanup;
@@ -54,6 +55,7 @@ class InternalApiDiscoveryController extends Controller
         'Content plans accept top-level mobile_media_id on blocks that support a mobile image. For cookie-settings, use variant on the block or settings.variant. If a page-owned block in a plan sends both, settings.variant takes precedence.',
         'Apply only after explicit user approval.',
         'Promote staged updates or publish only with explicit content.publish capability; page publishing does not publish draft blocks unless include_page_owned_blocks is true.',
+        'Return a page to draft with POST /webadmin/api/pages/{page}/restore-draft (content.publish and X-WebBlocks-Confirm: 1), preserving content and block states.',
         'Take a page off the public site with POST /webadmin/api/pages/{page}/archive (content.publish). Archiving returns the page as 404 to visitors and drops its page-linked menu items from public menus; publish the page again to bring it back.',
         'For published-page staged updates, read GET /webadmin/api/pages/{staged_page}; follow page._actions.promote and do not call page publish on the staged page.',
         'Preview draft, in-review, published, and staged pages by fetching GET /webadmin/pages/{page}/preview with an authenticated admin browser session or an Authorization Bearer token that has content.read. This is the canonical HTML preview URL, not a JSON API endpoint.',
@@ -71,6 +73,7 @@ class InternalApiDiscoveryController extends Controller
         'System updates affect the entire installation. Obtain explicit operator approval for the exact target version and checksum, then use system-updates.run with a stable idempotency_key. Only installation-wide system tokens owned by an active system administrator can use these endpoints. Personal, site-scoped and public demo credentials are excluded. Use execution=background for the native detached worker and receipt-scoped progress. The legacy default remains synchronous; after a connection loss repeat the identical request/key or read the operation, never automatically submit a new key. Maintenance can temporarily return 503. A requires_attention result requires operator recovery; it is not proof of failure or rollback.',
         'Use plugin lifecycle endpoints only with explicit plugin capabilities: plugins.install uploads a plugin ZIP, plugins.manage enables/disables, plugins.setup runs plugin migrations, and plugins.uninstall removes disabled manually uploaded plugins without dropping plugin-owned tables.',
         'Use GET /webadmin/api/applications with applications.read to discover database-registered Embedded Applications and read each application settings schema before placing an Application Block. Registry writes require applications.write; deletion requires applications.delete. Manage host-owned executable CSS/JS under /sites/{site}/applications/{application}/assets so application code does not have to be merged into global site.css/site.js.',
+        'Native management operations are opt-in and require an installation-wide system token owned by an active Super admin. Read the management request shapes in OpenAPI. Mail configuration/readiness/test, definitions, dynamic authoring, automatic pages, site lifecycle/transfers and jobs each have separate explicit capabilities. Confirm dangerous actions with X-WebBlocks-Confirm: 1 and retain the native dry-run, version/digest, step and recovery contracts. User/role/API key administration, sign-in/2FA/account recovery, scheduler credential rotation remain panel-only. Full backup recovery is a separate checksum/confirmation-protected backups.restore operation. AI-generated Trusted HTML content remains forbidden; authorized native lifecycle operations may preserve existing HTML.',
         ...$this->pluginDiscovery->guidance(),
         'Use JSON requests with Authorization, Accept, and Content-Type headers.',
       ],
@@ -110,7 +113,7 @@ class InternalApiDiscoveryController extends Controller
         'exceeded_status' => 429,
         'note' => 'Hosting or CDN layers in front of the site may enforce a lower limit than this one. Back off on 429 and honour Retry-After.',
       ],
-      'paths' => $this->openApiPaths(),
+      'paths' => array_replace_recursive($this->openApiPaths(), NativeManagementOperations::paths()),
     ]);
   }
 
@@ -125,7 +128,7 @@ class InternalApiDiscoveryController extends Controller
         '# WebBlocks CMS AI/API Guide',
         'Use the CMS API base URL `/webadmin/api` with a CMS API Bearer token. The first call should be `GET /webadmin/api`.',
         'Read `GET /webadmin/api/inventory` before proposing or applying any page design. It is the per-block authoring contract: what each shipped block renders, which fields stay CMS-editable, and which visual results are not expressible yet.',
-        'The `html` block is a human-only escape hatch and is never API-writable. It is not a fallback: no capability unlocks it, and every API mutation that would create, change, move, publish, or delete an HTML block is rejected with `422` and code `block_type_not_api_writable`. Existing HTML blocks stay readable through the API and keep rendering publicly. When a design cannot be expressed with structured blocks, settings, and site CSS, report a capability gap instead of generating raw HTML or approximating it with unrelated blocks.',
+        'AI content authoring cannot create Trusted HTML or rewrite its contents: direct HTML payloads return 422 and block_type_not_api_writable. Use structured CMS blocks and report a genuine capability gap. Existing HTML remains readable; authorized native copy, assignment, ordering, staging, publication, deletion, transfer and full backup recovery use their own operation permissions and preserve the applicable native safety contracts. Do not manufacture an archive to bypass the content-authoring restriction.',
         "Send every request with:\n\n```http\nAuthorization: Bearer <token>\nAccept: application/json\nContent-Type: application/json\n```",
         'Do not use browser automation or admin UI clicks for content API work. Follow discovery, then OpenAPI/content-contract/examples, then validate, then apply after explicit user approval.',
         'Content writes use JSON-only API responses. Missing, invalid, or insufficient tokens return JSON `401` or `403`; invalid payloads return JSON `422` with discovery and documentation links.',
@@ -290,6 +293,7 @@ class InternalApiDiscoveryController extends Controller
       'page_publish' => '/webadmin/api/pages/{page}/publish',
       'page_owned_blocks_publish' => '/webadmin/api/pages/{page}/publish-page-owned-blocks',
       'page_archive' => '/webadmin/api/pages/{page}/archive',
+      'page_restore_draft' => '/webadmin/api/pages/{page}/restore-draft',
       'staged_update_discard' => '/webadmin/api/pages/{page}/staged-update',
       'page_delete' => '/webadmin/api/pages/{page}',
       'navigation_menus' => '/webadmin/api/navigation-menus',
@@ -305,6 +309,11 @@ class InternalApiDiscoveryController extends Controller
       'site_seo_defaults' => '/webadmin/api/sites/{site}/seo',
       'site_contact_recipient' => '/webadmin/api/sites/{site}/contact-recipient',
       'site_locales' => '/webadmin/api/sites/{site}/locales',
+      'native_management' => '/webadmin/api/system/settings',
+      'automatic_pages' => '/webadmin/api/automatic-pages',
+      'site_transfers' => '/webadmin/api/site-transfers/exports',
+      'jobs' => '/webadmin/api/jobs',
+      'backups' => '/webadmin/api/system/backups',
       'site_domains' => '/webadmin/api/sites/{site}/domains',
       'site_timezone' => '/webadmin/api/sites/{site}/timezone',
       'site_asset' => '/webadmin/api/sites/{site}/assets/{css|js}',
@@ -450,6 +459,10 @@ class InternalApiDiscoveryController extends Controller
     ];
 
     return [
+      '/sites' => ['get' => ['summary' => 'List accessible sites', 'x-required-capability' => 'content.read', 'responses' => ['200' => ['description' => 'Sites']]]],
+      '/sites/{site}/domains' => ['get' => ['summary' => 'List site domains', 'x-required-capability' => 'content.read', 'parameters' => [['name' => 'site', 'in' => 'path', 'required' => true, 'schema' => ['type' => 'integer']]], 'responses' => ['200' => ['description' => 'Domains']]]],
+      '/page-layouts' => ['get' => ['summary' => 'List page layouts and slots', 'x-required-capability' => 'content.read', 'responses' => ['200' => ['description' => 'Page layouts']]]],
+      '/block-types' => ['get' => ['summary' => 'List block types and authoring contracts', 'x-required-capability' => 'content.read', 'responses' => ['200' => ['description' => 'Block types']]]],
       '/system/themes' => [
         'get' => $themeOperation('List installed public theme versions', 'themes.manage'),
         'post' => $themeOperation('Validate and install a ZIP without changing site appearance', 'themes.manage', 201)
@@ -643,6 +656,7 @@ class InternalApiDiscoveryController extends Controller
       ],
       '/pages/{page}/publish' => ['post' => ['summary' => 'Publish page', 'x-required-capability' => 'content.publish', 'x-defaults' => ['include_page_owned_blocks' => false], 'responses' => ['200' => ['description' => 'Published page JSON', 'content' => $json], '403' => ['description' => 'Requires content.publish capability', 'content' => $json], '422' => ['description' => 'Validation JSON', 'content' => $json]]]],
       '/pages/{page}/publish-page-owned-blocks' => ['post' => ['summary' => 'Publish page-owned blocks without changing page status', 'x-required-capability' => 'content.publish', 'responses' => ['200' => ['description' => 'Published blocks JSON', 'content' => $json], '403' => ['description' => 'Requires content.publish capability', 'content' => $json], '422' => ['description' => 'Validation JSON', 'content' => $json]]]],
+      '/pages/{page}/restore-draft' => ['post' => ['summary' => 'Restore a page to draft without deleting content', 'x-required-capability' => 'content.publish', 'parameters' => [['name' => 'page', 'in' => 'path', 'required' => true, 'schema' => ['type' => 'integer']], ['name' => 'X-WebBlocks-Confirm', 'in' => 'header', 'required' => true, 'schema' => ['type' => 'string', 'const' => '1']]], 'x-note' => 'Published, archived and in-review pages become draft. Native unpublish or return-to-draft permission applies to delegated users. Content, block states and existing HTML remain intact; publication and review timestamps are cleared. An already-draft page returns changed=false with no new revision. Shared Slot sources, restore candidates and staged updates are refused.', 'responses' => ['200' => ['description' => 'Draft page, from_status, changed and nullable revision_id', 'content' => $json], '403' => ['description' => 'Capability, site or native workflow policy denied'], '404' => ['description' => 'Unsupported or missing page'], '409' => ['description' => 'Staged update cannot use ordinary workflow'], '422' => ['description' => 'Confirmation or native transition validation failed']]]],
       '/pages/{page}/archive' => ['post' => ['summary' => 'Archive page', 'x-required-capability' => 'content.publish', 'x-note' => 'Takes the page off the public site: archived pages return 404 and their page-linked menu items stop rendering. Allowed from in_review and published; draft pages are not archivable, re-archiving an archived page is a no-op success, and staged update pages are rejected (promote or delete those instead). Reverse with POST /pages/{page}/publish.', 'responses' => ['200' => ['description' => 'Archived page JSON', 'content' => $json], '403' => ['description' => 'Requires content.publish capability', 'content' => $json], '422' => ['description' => 'Validation JSON', 'content' => $json]]]],
       '/pages/{page}/staged-update' => ['delete' => ['summary' => 'Discard an active draft staged update', 'x-required-capability' => 'content.apply', 'x-note' => 'Deletes only the technical staged page. The published source page and its versions are unchanged. Successful promotion deletes the staged page automatically.', 'responses' => ['200' => ['description' => 'Discarded staged update JSON', 'content' => $json], '403' => ['description' => 'Requires content.apply capability', 'content' => $json], '422' => ['description' => 'Page is not an active draft staged update', 'content' => $json]]]],
       '/pages/{page}/sync-layout-slots' => ['post' => ['summary' => 'Create missing starter slots (skips optional sidebars)', 'x-required-capability' => 'content.apply', 'responses' => ['200' => ['description' => 'Synced page slots JSON', 'content' => $json], '403' => ['description' => 'Requires content.apply capability', 'content' => $json]]]],
@@ -699,7 +713,7 @@ class InternalApiDiscoveryController extends Controller
       '/pages/{page}/translations/{locale}' => ['post' => ['summary' => 'Add a page translation for a locale', 'x-required-capability' => 'content.apply', 'x-required-fields' => ['name'], 'x-supported-fields' => ['name', 'slug', 'path', 'seo_title', 'seo_description', 'seo_keywords', 'list_excerpt', 'og_title', 'og_description', 'og_image_media_id'], 'x-note' => 'The locale segment accepts a locale code or ID and must already be enabled for the page site. Omit slug and path to derive both from the name.', 'responses' => ['201' => ['description' => 'Created page translation JSON', 'content' => $json], '403' => ['description' => 'Requires content.apply capability', 'content' => $json], '422' => ['description' => 'Validation JSON', 'content' => $json]]]],
       '/pages/{page}/translations/{translation}' => ['patch' => ['summary' => 'Update localized page identity and page-level SEO metadata', 'x-required-capability' => 'content.apply', 'x-supported-fields' => ['name', 'slug', 'path', 'seo_title', 'seo_description', 'seo_keywords', 'list_excerpt', 'og_title', 'og_description', 'og_image_media_id'], 'x-note' => 'Partial: only the fields present are written. Send null to clear an optional field. Slug and path always move together: sending path re-derives the slug from its last segment, and sending slug alone moves the page to /{slug}. Renaming the default-locale translation renames the page itself, because Page title and slug read through to it.', 'responses' => ['200' => ['description' => 'Updated page translation JSON', 'content' => $json], '403' => ['description' => 'Requires content.apply capability', 'content' => $json], '422' => ['description' => 'Validation JSON', 'content' => $json]]]],
       '/sites/{site}/public-theme' => ['post' => ['summary' => 'Update safe site public theme preset', 'x-required-capability' => 'site-settings.write', 'responses' => ['200' => ['description' => 'Updated site JSON', 'content' => $json], '403' => ['description' => 'Requires site-settings.write capability', 'content' => $json], '422' => ['description' => 'Validation JSON', 'content' => $json]]]],
-      '/sites/{site}/branding' => ['patch' => ['summary' => 'Update safe site public branding fields such as favicon media', 'x-required-capability' => 'site-settings.write', 'x-supported-fields' => ['display_name', 'tagline', 'favicon_media_id', 'social_image_media_id'], 'x-public-site-branding-note' => 'Use Media Library image ids so changes remain visible in the admin Site Branding tab; do not overwrite /cms/brand product assets.', 'responses' => ['200' => ['description' => 'Updated site branding JSON', 'content' => $json], '403' => ['description' => 'Requires site-settings.write capability', 'content' => $json], '422' => ['description' => 'Validation JSON', 'content' => $json]]]],
+      '/sites/{site}/branding' => ['patch' => ['summary' => 'Update safe site public branding fields such as favicon media', 'x-required-capability' => 'site-settings.write', 'x-supported-fields' => ['display_name', 'tagline', 'favicon_media_id', 'social_image_media_id', 'brand_accent', 'brand_accent_secondary', 'brand_surface', 'brand_text', 'brand_font_heading', 'brand_font_body'], 'x-public-site-branding-note' => 'Use Media Library image ids so changes remain visible in the admin Site Branding tab; do not overwrite /cms/brand product assets.', 'responses' => ['200' => ['description' => 'Updated site branding JSON', 'content' => $json], '403' => ['description' => 'Requires site-settings.write capability', 'content' => $json], '422' => ['description' => 'Validation JSON', 'content' => $json]]]],
       '/sites/{site}/seo' => ['patch' => ['summary' => 'Set the site SEO defaults every page inherits without its own override', 'x-required-capability' => 'site-settings.write', 'x-supported-fields' => ['seo_title', 'seo_description', 'seo_keywords'], 'x-note' => 'Partial: only the fields present are written, and null clears one. Page-level overrides live on the page translation; see PATCH /pages/{page}/translations/{translation}.', 'responses' => ['200' => ['description' => 'Updated site JSON', 'content' => $json], '403' => ['description' => 'Requires site-settings.write capability', 'content' => $json], '422' => ['description' => 'Validation JSON', 'content' => $json]]]],
       '/sites/{site}/notifications' => [
         'get' => ['summary' => 'Read shared site message notification policy, aggregate delivery status and recorded scheduler health', 'x-required-capability' => 'content.read', 'responses' => ['200' => ['description' => 'Site notification policy JSON', 'content' => $json]]],

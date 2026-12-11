@@ -3,6 +3,7 @@
 namespace WebBlocks\Cms\Http\Controllers\Admin;
 
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controller;
@@ -14,6 +15,7 @@ use WebBlocks\Cms\Queries\AdminTableSort;
 use WebBlocks\Cms\Support\Admin\AdminPagination;
 use WebBlocks\Cms\Support\BlockTypes\BlockTypeContractRegistry;
 use WebBlocks\Cms\Support\BlockTypes\BlockTypeIndexState;
+use WebBlocks\Cms\Support\InternalContentApi\NativeManagementResponse as Native;
 use WebBlocks\Cms\WebBlocksCmsServiceProvider;
 
 class BlockTypeController extends Controller
@@ -117,9 +119,12 @@ class BlockTypeController extends Controller
     return view(WebBlocksCmsServiceProvider::VIEW_NAMESPACE.'::admin.block-types.create', ['blockType' => new BlockType]);
   }
 
-  public function store(BlockTypeRequest $request): RedirectResponse
+  public function store(BlockTypeRequest $request): RedirectResponse|JsonResponse
   {
-    BlockType::create($request->validated() + ['is_system' => false]);
+    $blockType = BlockType::create([...$request->safe()->except(['return_url', 'is_system']), 'is_system' => false]);
+    if (Native::active()) {
+    return Native::ok(['block_type' => $blockType], 201);
+    }
 
     return redirect()->route('admin.block-types.index')->with('status', __('webblocks-cms::admin-feedback.block_types.created'));
   }
@@ -136,26 +141,40 @@ class BlockTypeController extends Controller
     ]);
   }
 
-  public function update(BlockTypeRequest $request, BlockType $blockType): RedirectResponse
+  public function update(BlockTypeRequest $request, BlockType $blockType): RedirectResponse|JsonResponse
   {
     if ($blockType->is_system) {
+      if (Native::active()) {
+      return Native::error('system_block_type_read_only');
+      }
+
       return redirect()->route('admin.block-types.index')->with('status', __('webblocks-cms::admin-feedback.block_types.read_only'));
     }
 
-    $blockType->update($request->validated() + ['is_system' => false]);
+    $blockType->update([...$request->safe()->except(['return_url', 'is_system']), 'is_system' => false]);
+    if (Native::active()) {
+    return Native::ok(['block_type' => $blockType->fresh()]);
+    }
 
     return redirect()
       ->to($request->safeReturnUrl() ?: route('admin.block-types.index'))
       ->with('status', __('webblocks-cms::admin-feedback.block_types.updated'));
   }
 
-  public function destroy(BlockType $blockType): RedirectResponse
+  public function destroy(BlockType $blockType): RedirectResponse|JsonResponse
   {
     if ($blockType->is_system) {
+      if (Native::active()) {
+      return Native::error('system_block_type_read_only');
+      }
+
       return redirect()->route('admin.block-types.index')->with('status', __('webblocks-cms::admin-feedback.block_types.delete_blocked'));
     }
 
     $blockType->delete();
+    if (Native::active()) {
+    return Native::ok(['deleted' => true]);
+    }
 
     return redirect()->route('admin.block-types.index')->with('status', __('webblocks-cms::admin-feedback.block_types.deleted'));
   }

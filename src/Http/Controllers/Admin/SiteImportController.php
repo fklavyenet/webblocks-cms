@@ -13,6 +13,8 @@ use WebBlocks\Cms\Http\Requests\Admin\SiteImportRunRequest;
 use WebBlocks\Cms\Http\Requests\Admin\SiteImportStepRequest;
 use WebBlocks\Cms\Http\Requests\Admin\SiteImportUploadRequest;
 use WebBlocks\Cms\Models\SiteImport;
+use WebBlocks\Cms\Support\InternalContentApi\NativeManagementPresenter;
+use WebBlocks\Cms\Support\InternalContentApi\NativeManagementResponse as Native;
 use WebBlocks\Cms\Support\Sites\ExportImport\SiteImportBulkDeleter;
 use WebBlocks\Cms\Support\Sites\ExportImport\SiteImportManager;
 use WebBlocks\Cms\Support\Sites\ExportImport\SiteImportOptions;
@@ -38,13 +40,20 @@ class SiteImportController extends Controller
     return view('webblocks-cms::admin.site-transfers.imports.create');
   }
 
-  public function inspect(SiteImportUploadRequest $request): RedirectResponse
+  public function inspect(SiteImportUploadRequest $request): RedirectResponse|JsonResponse
   {
     try {
       $siteImport = $this->siteImportManager->inspectUpload($request->file('archive'), $request->user()?->id);
+      if (Native::active()) {
+      return Native::ok(['import' => NativeManagementPresenter::transfer($siteImport)], 201);
+      }
 
       return redirect()->route('admin.site-transfers.imports.show', $siteImport);
     } catch (Throwable $throwable) {
+      if (Native::active()) {
+      return Native::error('site_import_failed', 422);
+      }
+
       return redirect()
         ->route('admin.site-transfers.imports.create')
         ->withErrors(['site_import' => SiteTransferLog::display($throwable->getMessage(), app(AdminLocaleResolver::class)->locale())]);
@@ -60,15 +69,23 @@ class SiteImportController extends Controller
     ]);
   }
 
-  public function run(SiteImportRunRequest $request, SiteImport $siteImport): RedirectResponse
+  public function run(SiteImportRunRequest $request, SiteImport $siteImport): RedirectResponse|JsonResponse
   {
+
     try {
       $siteImport = $this->siteImportManager->import($siteImport, SiteImportOptions::fromArray($request->validated()));
+      if (Native::active()) {
+      return Native::ok(['import' => NativeManagementPresenter::transfer($siteImport)]);
+      }
 
       return redirect()
         ->route('admin.site-transfers.imports.show', $siteImport)
         ->with('status', __('webblocks-cms::admin-feedback.imports.completed'));
     } catch (Throwable $throwable) {
+      if (Native::active()) {
+      return Native::error('site_import_failed', 422);
+      }
+
       return redirect()
         ->route('admin.site-transfers.imports.show', $siteImport)
         ->withErrors(['site_import' => SiteTransferLog::display($throwable->getMessage(), app(AdminLocaleResolver::class)->locale())]);
@@ -85,7 +102,12 @@ class SiteImportController extends Controller
    */
   public function step(SiteImportStepRequest $request, SiteImport $siteImport): JsonResponse
   {
+
     if ($siteImport->isCompleted()) {
+      if (Native::active()) {
+      return Native::ok(NativeManagementPresenter::importStep(SiteImportStepResult::fromImport($siteImport)));
+      }
+
       return response()->json(SiteImportStepResult::fromImport($siteImport)->toArray());
     }
 
@@ -95,6 +117,10 @@ class SiteImportController extends Controller
     $lock = Cache::lock('wbcms-site-import-step:'.$siteImport->id, 120);
 
     if (! $lock->get()) {
+      if (Native::active()) {
+      return Native::ok([...NativeManagementPresenter::importStep(SiteImportStepResult::fromImport($siteImport)), 'busy' => true], 409);
+      }
+
       return response()->json([
         ...SiteImportStepResult::fromImport($siteImport)->toArray(),
         'busy' => true,
@@ -111,12 +137,19 @@ class SiteImportController extends Controller
       $result = $this->siteImportManager->step($siteImport, $options);
 
       $data = $result->toArray();
+      if (Native::active()) {
+      return Native::ok(NativeManagementPresenter::importStep($result));
+      }
       if ($result->failureMessage !== null) {
         $data['failure_message'] = SiteTransferLog::display($result->failureMessage, app(AdminLocaleResolver::class)->locale());
       }
 
       return response()->json($data);
     } catch (Throwable $throwable) {
+      if (Native::active()) {
+      return Native::error('site_import_failed', 422);
+      }
+
       return response()->json([
         ...SiteImportStepResult::fromImport($siteImport->fresh())->toArray(),
         'failed' => true,
@@ -130,14 +163,22 @@ class SiteImportController extends Controller
   /**
    * Delete what an unfinished import wrote and reset it for a clean attempt.
    */
-  public function discard(SiteImport $siteImport): RedirectResponse
+  public function discard(SiteImport $siteImport): RedirectResponse|JsonResponse
   {
     $result = $this->siteImportManager->discardImportedSite($siteImport);
 
     if ($result instanceof SiteDeleteResult && ! $result->deleted) {
+      if (Native::active()) {
+      return Native::error('site_import_discard_blocked');
+      }
+
       return redirect()
         ->route('admin.site-transfers.imports.show', $siteImport)
         ->withErrors(['site_import' => $result->firstBlocker() ?? __('webblocks-cms::admin-feedback.imports.partial_remove_failed')]);
+    }
+
+    if (Native::active()) {
+    return Native::ok(['discarded' => true]);
     }
 
     return redirect()
@@ -145,9 +186,12 @@ class SiteImportController extends Controller
       ->with('status', __('webblocks-cms::admin-feedback.imports.partial_removed'));
   }
 
-  public function destroy(SiteImport $siteImport): RedirectResponse
+  public function destroy(SiteImport $siteImport): RedirectResponse|JsonResponse
   {
     $this->siteImportManager->delete($siteImport);
+    if (Native::active()) {
+    return Native::ok(['deleted' => true]);
+    }
 
     return redirect()
       ->route('admin.site-transfers.exports.index')

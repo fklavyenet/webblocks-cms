@@ -13,6 +13,7 @@ use Illuminate\View\View;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
 use Symfony\Component\HttpFoundation\Response;
 use Throwable;
+use WebBlocks\Cms\Actions\SystemBackups\RestoreVerifiedBackup;
 use WebBlocks\Cms\Actions\SystemBackups\StartAdminBackup;
 use WebBlocks\Cms\Actions\SystemBackups\UpdateBackupRetention;
 use WebBlocks\Cms\Http\Requests\Admin\BulkDeleteSystemBackupsRequest;
@@ -24,6 +25,8 @@ use WebBlocks\Cms\Models\SystemBackup;
 use WebBlocks\Cms\Models\SystemBackupRestore;
 use WebBlocks\Cms\Queries\AdminTableSort;
 use WebBlocks\Cms\Support\Admin\AdminPagination;
+use WebBlocks\Cms\Support\InternalContentApi\NativeManagementPresenter;
+use WebBlocks\Cms\Support\InternalContentApi\NativeManagementResponse as Native;
 use WebBlocks\Cms\Support\System\BackupOperationException;
 use WebBlocks\Cms\Support\System\BackupRestoreArchiveInspector;
 use WebBlocks\Cms\Support\System\BackupRetentionSchema;
@@ -133,17 +136,27 @@ class SystemBackupController extends Controller
     ]);
   }
 
-  public function store(CreateSystemBackupRequest $request): RedirectResponse
+  public function store(CreateSystemBackupRequest $request): RedirectResponse|JsonResponse
   {
     try {
       $backup = app(StartAdminBackup::class)->execute($request->validated(), (int) $request->user()->id);
+      if (Native::active()) {
+      return Native::ok(['backup' => NativeManagementPresenter::backup($backup)], 202);
+      }
 
       return redirect()->route('admin.system.backups.show', $backup, 303);
     } catch (BackupOperationException $exception) {
+      if (Native::active()) {
+      return Native::error('backup_operation_refused');
+      }
+
       return redirect()
         ->route('admin.system.backups.index')
         ->withErrors(['system_backup' => $exception->getMessage()]);
     } catch (Throwable $exception) {
+      if (Native::active()) {
+      return Native::error('backup_worker_unavailable', 422);
+      }
       Log::warning('Panel backup could not be admitted.', ['exception' => $exception::class]);
 
       return redirect()->route('admin.system.backups.index')
@@ -191,18 +204,25 @@ class SystemBackupController extends Controller
     return view('webblocks-cms::admin.system.backups.upload');
   }
 
-  public function upload(SystemBackupUploadRequest $request): RedirectResponse
+  public function upload(SystemBackupUploadRequest $request): RedirectResponse|JsonResponse
   {
     try {
       $backup = $this->uploadedSystemBackupManager->import(
         $request->file('archive'),
         $request->user()?->id,
       );
+      if (Native::active()) {
+      return Native::ok(['backup' => NativeManagementPresenter::backup($backup)], 201);
+      }
 
       return redirect()
         ->route('admin.system.backups.show', $backup)
         ->with('status', __('webblocks-cms::admin-feedback.backups.uploaded'));
     } catch (Throwable $throwable) {
+      if (Native::active()) {
+      return Native::error('backup_operation_failed', 422);
+      }
+
       return redirect()
         ->route('admin.system.backups.upload')
         ->withInput()
@@ -232,28 +252,48 @@ class SystemBackupController extends Controller
     ]);
   }
 
-  public function restore(SystemBackup $backup, RunSystemBackupRestoreRequest $request): RedirectResponse
+  public function restore(SystemBackup $backup, RunSystemBackupRestoreRequest $request): RedirectResponse|JsonResponse
   {
     try {
       $compatibilityBackup = $this->resolveCompatibilityBackup($backup);
 
+      if (Native::active()) {
+        $result = app(RestoreVerifiedBackup::class)->execute($compatibilityBackup,
+          $request->validated('expected_checksum'), $request->user()?->id, $this->resolveCompatibilityRestoreManager());
+
+        return Native::ok(['restored' => true, 'restore_id' => $result->restoreRecord?->id, 'safety_backup_id' => $result->safetyBackup?->id]);
+      }
       $this->resolveCompatibilityRestoreManager()->restoreFromBackup($compatibilityBackup, $request->user()?->id);
 
       return redirect()
         ->route('admin.system.backups.index')
         ->with('status', __('webblocks-cms::admin-feedback.backups.restored'));
+    } catch (BackupOperationException $exception) {
+      if (Native::active()) {
+      return Native::error('backup_restore_refused', 409);
+      }
+
+      return redirect()->route('admin.system.backups.show', $backup)->withErrors(['system_restore' => $exception->getMessage()]);
     } catch (Throwable $throwable) {
+      if (Native::active()) {
+      return Native::error('backup_restore_requires_attention', 409, ['state' => 'requires_attention', 'effects_may_have_committed' => true, 'inspect_url' => '/webadmin/api/system/backups']);
+      }
+
       return redirect()
         ->route('admin.system.backups.show', $backup)
         ->withErrors(['system_restore' => $throwable->getMessage()]);
     }
   }
 
-  public function destroy(Request $request, SystemBackup $backup): RedirectResponse
+  public function destroy(Request $request, SystemBackup $backup): RedirectResponse|JsonResponse
   {
     $forceRunning = $request->boolean('force_running');
 
     if ($backup->isRunning() && ! $backup->isStaleRunning() && ! $forceRunning) {
+      if (Native::active()) {
+      return Native::error('backup_running');
+      }
+
       return back()->withErrors([
         'system_backup' => __('webblocks-cms::admin-feedback.backups.running_delete_blocked'),
       ]);
@@ -261,6 +301,9 @@ class SystemBackupController extends Controller
 
     try {
       $this->systemBackupManager->deleteBackupRecord($backup, $forceRunning);
+      if (Native::active()) {
+      return Native::ok(['deleted' => true]);
+      }
 
       return redirect()
         ->route('admin.system.backups.index')
@@ -268,6 +311,10 @@ class SystemBackupController extends Controller
           ? __('webblocks-cms::admin-feedback.backups.stuck_deleted')
           : __('webblocks-cms::admin-feedback.backups.deleted'));
     } catch (Throwable $throwable) {
+      if (Native::active()) {
+      return Native::error('backup_operation_failed', 422);
+      }
+
       return redirect()
         ->route('admin.system.backups.index')
         ->withErrors(['system_backup' => $throwable->getMessage()]);
@@ -289,7 +336,7 @@ class SystemBackupController extends Controller
     return $redirect;
   }
 
-  public function download(SystemBackup $backup): BinaryFileResponse|RedirectResponse|Response
+  public function download(SystemBackup $backup): BinaryFileResponse|RedirectResponse|Response|JsonResponse
   {
     $resolution = $this->systemBackupManager->archiveResolution($backup);
 
@@ -298,6 +345,10 @@ class SystemBackupController extends Controller
     }
 
     if (! $resolution->isAvailable()) {
+      if (Native::active()) {
+      return Native::error('backup_archive_unavailable');
+      }
+
       return redirect()
         ->route('admin.system.backups.index')
         ->withErrors(['system_backup' => $resolution->feedbackMessage()]);

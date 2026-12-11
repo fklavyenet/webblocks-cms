@@ -2,6 +2,7 @@
 
 namespace WebBlocks\Cms\Http\Controllers\Admin;
 
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
@@ -27,11 +28,12 @@ use WebBlocks\Cms\Support\ContentSources\AutomaticPagePreview;
 use WebBlocks\Cms\Support\ContentSources\AutomaticPageTransition;
 use WebBlocks\Cms\Support\ContentSources\ContentSourceContract;
 use WebBlocks\Cms\Support\ContentSources\PublicationSources;
+use WebBlocks\Cms\Support\InternalContentApi\NativeManagementResponse as Native;
 use WebBlocks\Cms\Support\Users\AdminAuthorization;
 
 final class AutomaticPageController
 {
-  public function index(Request $request, AdminAuthorization $authorization): View
+  public function index(Request $request, AdminAuthorization $authorization): View|JsonResponse
   {
     Gate::authorize('viewAny', AutomaticPageRule::class);
     $sites = $authorization->scopeSitesForUser(Site::query(), $request->user())->orderBy('name')->get();
@@ -39,6 +41,10 @@ final class AutomaticPageController
     abort_if($siteId && ! $sites->contains('id', $siteId), 403);
     $ready = Schema::hasTable('wbcms_automatic_page_rules');
     $rules = $ready ? AutomaticPageRule::query()->with(['site', 'templatePage.translations.locale'])->whereIn('site_id', $siteId ? [$siteId] : $sites->modelKeys())->orderByDesc('id')->tap(fn ($query) => AdminTableSort::for('automatic-pages')->apply($query))->paginate(20)->withQueryString() : null;
+
+    if (Native::active()) {
+    return Native::ok(['rules' => $rules, 'ready' => $ready]);
+    }
 
     return view('webblocks-cms::admin.automatic-pages.index', compact('sites', 'siteId', 'rules', 'ready'));
   }
@@ -76,21 +82,27 @@ final class AutomaticPageController
     return view('webblocks-cms::admin.automatic-pages.form', compact('rule', 'sites', 'choices', 'pages', 'locales', 'connections', 'design'));
   }
 
-  public function store(AutomaticPageRequest $request, SaveAutomaticPageRule $save): RedirectResponse
+  public function store(AutomaticPageRequest $request, SaveAutomaticPageRule $save): RedirectResponse|JsonResponse
   {
     $rule = $save->handle($request->validated(), $request->user());
+    if (Native::active()) {
+    return Native::ok(['rule' => $rule], 201);
+    }
 
     return redirect()->route('admin.automatic-pages.edit', $rule)->with('status', __('webblocks-cms::automatic-pages.saved'));
   }
 
-  public function update(AutomaticPageRequest $request, AutomaticPageRule $automaticPage, SaveAutomaticPageRule $save): RedirectResponse
+  public function update(AutomaticPageRequest $request, AutomaticPageRule $automaticPage, SaveAutomaticPageRule $save): RedirectResponse|JsonResponse
   {
     $save->handle($request->validated(), $request->user(), $automaticPage);
+    if (Native::active()) {
+    return Native::ok(['rule' => $automaticPage->fresh()]);
+    }
 
     return redirect()->route('admin.automatic-pages.edit', $automaticPage)->with('status', __('webblocks-cms::automatic-pages.saved'));
   }
 
-  public function records(Request $request, AutomaticPageRule $automaticPage, AutomaticPageInspector $inspector): View
+  public function records(Request $request, AutomaticPageRule $automaticPage, AutomaticPageInspector $inspector): View|JsonResponse
   {
     Gate::authorize('view', $automaticPage);
     $input = $request->validate(['cursor' => ['nullable', 'string', 'max:512'], 'record' => ['nullable', 'string', 'max:190']]);
@@ -98,32 +110,46 @@ final class AutomaticPageController
     $selected = isset($input['record']) ? $inspector->record($automaticPage, $input['record'], $request->user()) : null;
     $locales = $automaticPage->site->enabledLocales()->get();
 
+    if (Native::active()) {
+    return Native::ok(['inspection' => $inspection, 'selected' => $selected]);
+    }
+
     return view('webblocks-cms::admin.automatic-pages.records', compact('automaticPage', 'inspection', 'selected', 'locales', 'inspector'));
   }
 
-  public function transition(Request $request, AutomaticPageRule $automaticPage): View
+  public function transition(Request $request, AutomaticPageRule $automaticPage): View|JsonResponse
   {
     Gate::authorize('view', $automaticPage);
     $plan = app(AutomaticPageTransition::class)->inspect($automaticPage, $request->user());
 
+    if (Native::active()) {
+    return Native::ok(['plan' => $plan]);
+    }
+
     return view('webblocks-cms::admin.automatic-pages.transition', compact('automaticPage', 'plan'));
   }
 
-  public function pause(AutomaticPagePauseRequest $request, AutomaticPageRule $automaticPage): RedirectResponse
+  public function pause(AutomaticPagePauseRequest $request, AutomaticPageRule $automaticPage): RedirectResponse|JsonResponse
   {
     app(PauseAutomaticPageRule::class)->handle($automaticPage, $request->user(), $request->integer('revision'));
+    if (Native::active()) {
+    return Native::ok(['rule' => $automaticPage->fresh()]);
+    }
 
     return redirect()->route('admin.automatic-pages.index', ['site' => $automaticPage->site_id]);
   }
 
-  public function activate(AutomaticPageTransitionRequest $request, AutomaticPageRule $automaticPage): RedirectResponse
+  public function activate(AutomaticPageTransitionRequest $request, AutomaticPageRule $automaticPage): RedirectResponse|JsonResponse
   {
     app(ActivateAutomaticPageRule::class)->handle($automaticPage, $request->user(), $request->validated('digest'));
+    if (Native::active()) {
+    return Native::ok(['rule' => $automaticPage->fresh()]);
+    }
 
     return redirect()->route('admin.automatic-pages.index', ['site' => $automaticPage->site_id])->with('status', __('webblocks-cms::automatic-pages.activated'));
   }
 
-  public function preview(Request $request, AutomaticPageRule $automaticPage, AutomaticPagePreview $preview): Response
+  public function preview(Request $request, AutomaticPageRule $automaticPage, AutomaticPagePreview $preview): Response|JsonResponse
   {
     Gate::authorize('view', $automaticPage);
     $input = $request->validate(['record' => ['required', 'string', 'max:190'], 'locale' => ['required', Rule::in(ContentSourceContract::languages())]]);
@@ -134,6 +160,10 @@ final class AutomaticPageController
     if (! $design && $inspection['status'] === 'available') {
       $design = Page::query()->visibleInAdmin()->where('site_id', $automaticPage->site_id)->whereNotIn('page_type', [Page::TYPE_SHARED_SLOT_SOURCE, Page::TYPE_SYSTEM])
         ->whereHas('translations', fn ($q) => $q->where('path', $automaticPage->base_path.'/'.$inspection['slug']))->first();
+    }
+
+    if (Native::active()) {
+    return Native::ok(['html' => $preview->render($automaticPage, $input['record'], $input['locale'], $request->user(), false, $design)])->header('X-Robots-Tag', 'noindex, nofollow');
     }
 
     return response($preview->render($automaticPage, $input['record'], $input['locale'], $request->user(), false, $design), 200,

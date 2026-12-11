@@ -2,18 +2,26 @@
 
 namespace WebBlocks\Cms\Tests\Feature;
 
+use App\Models\User;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
+use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Storage;
 use PHPUnit\Framework\Attributes\Test;
 use WebBlocks\Cms\Actions\SystemBackups\CreateManagedBackup;
 use WebBlocks\Cms\Actions\SystemBackups\StartAdminBackup;
 use WebBlocks\Cms\Http\Controllers\Admin\SystemBackupController;
+use WebBlocks\Cms\Models\Block;
+use WebBlocks\Cms\Models\BlockType;
+use WebBlocks\Cms\Models\CmsApiToken;
 use WebBlocks\Cms\Models\Media;
+use WebBlocks\Cms\Models\Page;
 use WebBlocks\Cms\Models\Site;
 use WebBlocks\Cms\Models\SystemBackup;
 use WebBlocks\Cms\Models\SystemBackupRestore;
+use WebBlocks\Cms\Support\InternalApiTokens\CmsApiTokenAuthenticator;
 use WebBlocks\Cms\Support\Media\MediaTransformService;
 use WebBlocks\Cms\Support\System\AdminBackupLauncher;
 use WebBlocks\Cms\Support\System\BackupArchiveValidation;
@@ -24,6 +32,7 @@ use WebBlocks\Cms\Support\System\MaintenanceCleanupState;
 use WebBlocks\Cms\Support\System\SystemBackupArchiveResolver;
 use WebBlocks\Cms\Support\System\SystemBackupManager;
 use WebBlocks\Cms\Support\System\SystemBackupRestoreManager;
+use WebBlocks\Cms\Tests\Support\MaintenanceTestUser;
 use WebBlocks\Cms\Tests\TestCase;
 use ZipArchive;
 
@@ -37,6 +46,7 @@ class StorageBackupRestoreTest extends TestCase
   protected function defineEnvironment($app): void
   {
     parent::defineEnvironment($app);
+    $app['config']->set('webblocks-cms.routes.admin', true);
     // Optional local integration profile: an isolated socket-only fixture server.
     $socket = getenv('WEBBLOCKS_STORAGE_TEST_SOCKET');
     if (is_string($socket) && $socket !== '') {
@@ -79,6 +89,48 @@ class StorageBackupRestoreTest extends TestCase
     }
     File::deleteDirectory($this->root);
     parent::tearDown();
+  }
+
+  #[Test]
+  public function bearer_backup_upload_and_download_use_the_same_real_validated_archive(): void
+  {
+    if (! class_exists('App\\Models\\User')) {
+    class_alias(MaintenanceTestUser::class, 'App\\Models\\User');
+    }
+    $actor = $this->cmsActor((new User)->forceFill(['role' => 'super_admin', 'is_active' => true]), []);
+    $token = CmsApiToken::create(['name' => 'Synthetic', 'token_hash' => hash('sha256', random_bytes(20)), 'token_preview' => 'test', 'token_type' => 'system', 'created_by_user_id' => $actor->id,
+      'capabilities' => ['backups.read', 'backups.upload', 'backups.download', 'backups.restore']]);
+    $token->setRelation('creator', $actor);
+    $this->withoutMiddleware('install.required');
+    $this->mock(CmsApiTokenAuthenticator::class)->shouldReceive('authenticate')->andReturn($token);
+    $site = Site::create(['name' => 'Before recovery', 'handle' => 'recovery-api']);
+    $page = Page::create(['site_id' => $site->id, 'status' => 'draft']);
+    $type = BlockType::create(['name' => 'HTML', 'slug' => 'html', 'status' => 'published']);
+    $html = Block::create(['page_id' => $page->id, 'block_type_id' => $type->id, 'type' => 'html', 'content' => '<p>Immutable recovery HTML</p>']);
+    $backup = app(SystemBackupManager::class)->createManualBackup($actor->id, 'Synthetic archive');
+    $path = Storage::disk('backups')->path($backup->archive_path);
+    $file = new UploadedFile($path, 'synthetic.zip', 'application/zip', null, true);
+    $upload = $this->post('/webadmin/api/system/backups/upload', ['archive' => $file], ['Accept' => 'application/json'])->assertCreated();
+    $id = $upload->json('backup.id');
+    $checksum = hash_file('sha256', $path);
+    $body = $this->getJson('/webadmin/api/system/backups/'.$id)->assertOk()->assertJsonPath('checksum_sha256', $checksum)->getContent();
+    $this->assertStringNotContainsString('archive_path', $body);
+    $this->get('/webadmin/api/system/backups/'.$id.'/download')->assertOk()->assertDownload();
+    $this->assertSame($checksum, hash_file('sha256', Storage::disk('backups')->path(SystemBackup::findOrFail($id)->archive_path)));
+    $this->assertTrue(Route::has('internal-content-api.system.backups.restore'));
+    $site->update(['name' => 'After backup']);
+    $this->withHeader('X-WebBlocks-Confirm', '1')->postJson('/webadmin/api/system/backups/'.$id.'/restore', ['acknowledge_restore_risk' => true, 'expected_checksum' => str_repeat('0', 64)])->assertConflict();
+    $this->assertSame('After backup', $site->fresh()->name);
+    $this->mock(SystemBackupRestoreManager::class)->shouldReceive('restoreFromBackup')->once()->andThrow(new \RuntimeException('private SQL password=synthetic-secret'));
+    Route::getRoutes()->getByName('internal-content-api.system.backups.restore')->flushController();
+    $this->postJson('/webadmin/api/system/backups/'.$id.'/restore', ['acknowledge_restore_risk' => true, 'expected_checksum' => $checksum])
+      ->assertConflict()->assertJsonPath('state', 'requires_attention')->assertJsonPath('effects_may_have_committed', true)->assertDontSee('synthetic-secret');
+    $this->app->forgetInstance(SystemBackupRestoreManager::class);
+    Route::getRoutes()->getByName('internal-content-api.system.backups.restore')->flushController();
+
+    $this->postJson('/webadmin/api/system/backups/'.$id.'/restore', ['acknowledge_restore_risk' => true, 'expected_checksum' => $checksum])->assertOk()->assertJsonPath('restored', true);
+    $this->assertSame('Before recovery', $site->fresh()->name);
+    $this->assertSame('<p>Immutable recovery HTML</p>', $html->fresh()->content);
   }
 
   #[Test]

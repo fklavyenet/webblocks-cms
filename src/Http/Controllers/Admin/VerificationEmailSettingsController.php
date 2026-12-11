@@ -8,6 +8,7 @@ use Illuminate\Http\Response;
 use Illuminate\Routing\Controller;
 use WebBlocks\Cms\Actions\System\UpdateVerificationEmailTemplates;
 use WebBlocks\Cms\Http\Requests\Admin\VerificationEmailSettingsRequest;
+use WebBlocks\Cms\Support\InternalContentApi\NativeManagementResponse as Native;
 use WebBlocks\Cms\Support\Mail\VerificationEmailTemplates;
 
 final class VerificationEmailSettingsController extends Controller
@@ -32,6 +33,9 @@ final class VerificationEmailSettingsController extends Controller
 
     $reset = $request->validated('intent') === 'reset';
     $update->execute($locale, $values, $reset);
+    if (Native::active()) {
+    return Native::ok(['locale' => $locale, 'templates' => $templates->templates($locale)]);
+    }
 
     return redirect()->route('admin.system.settings.edit', ['tab' => 'mail', 'verification_locale' => $locale])
       ->with('status', __('webblocks-cms::two-factor.template_'.($reset ? 'reset_done' : 'saved')));

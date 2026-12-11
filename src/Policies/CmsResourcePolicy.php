@@ -243,6 +243,9 @@ final class CmsResourcePolicy
       if (in_array($action, ['publish', 'publish-page-owned-blocks'], true)) {
       return 'cms.pages.publish';
       }
+      if ($action === 'restore-draft') {
+        return $this->workflowPermission($page, 'restore_draft');
+      }
       if ($action === 'archive') {
       return 'cms.pages.archive';
       }

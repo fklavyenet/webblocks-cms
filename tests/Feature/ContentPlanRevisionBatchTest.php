@@ -17,7 +17,6 @@ use WebBlocks\Cms\Models\SharedSlot;
 use WebBlocks\Cms\Models\SharedSlotRevision;
 use WebBlocks\Cms\Models\Site;
 use WebBlocks\Cms\Models\SlotType;
-use WebBlocks\Cms\Support\BlockTypes\BlockTypeApiAuthoringPolicy;
 use WebBlocks\Cms\Support\InternalContentApi\InternalContentPlanService;
 use WebBlocks\Cms\Support\Revisions\RevisionCaptureRecorder;
 use WebBlocks\Cms\Support\SharedSlots\SharedSlotSourcePageManager;
@@ -105,24 +104,22 @@ class ContentPlanRevisionBatchTest extends TestCase
   }
 
   #[Test]
-  public function shared_slot_assignment_plans_preserve_the_human_only_block_boundary(): void
+  public function shared_slot_assignment_preserves_existing_html_without_authoring_it(): void
   {
     $slot = SharedSlot::query()->create(['site_id' => Site::query()->sole()->id, 'name' => 'Trusted', 'handle' => 'trusted', 'slot_name' => 'header', 'public_shell' => 'default', 'is_active' => true]);
     $source = app(SharedSlotSourcePageManager::class)->ensureFor($slot);
     BlockType::query()->create(['name' => 'HTML', 'slug' => 'html', 'source_type' => 'static', 'status' => 'published']);
-    Block::query()->create(['page_id' => $source->id, 'type' => 'html', 'slot' => 'header', 'content' => '<p>Synthetic</p>']);
-    $before = Page::query()->count();
+    $html = Block::query()->create(['page_id' => $source->id, 'type' => 'html', 'slot' => 'header', 'content' => '<p>Synthetic</p>']);
     foreach (['shared_slot', 'shared_slot_id'] as $key) {
       $plan = $this->draftPlan();
+      $plan['plan']['page']['path'] = '/batch-'.str_replace('_', '-', $key);
       unset($plan['plan']['shared_slots']);
       $plan['plan']['page_slot_shared_slots'] = [['page' => 'created', 'slot' => 'header', $key => 'trusted']];
       $result = app(InternalContentPlanService::class)->apply($plan);
-      $this->assertFalse($result->ok);
-      $this->assertContains(BlockTypeApiAuthoringPolicy::ERROR_CODE, array_column($result->errors, 'code'));
-      $this->assertSame($before, Page::query()->count());
-      $this->assertDatabaseCount('wbcms_blocks', 1);
-      $this->assertDatabaseCount('wbcms_page_revisions', 0);
-      $this->assertDatabaseCount('wbcms_revision_capture_events', 0);
+      $this->assertTrue($result->ok, json_encode($result->errors));
+      $page = Page::findOrFail($result->data['page']['id']);
+      $this->assertSame($slot->id, $page->slots()->whereHas('slotType', fn ($query) => $query->where('slug', 'header'))->sole()->shared_slot_id);
+      $this->assertSame('<p>Synthetic</p>', $html->fresh()->content);
     }
   }
 

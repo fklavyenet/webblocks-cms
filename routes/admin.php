@@ -110,6 +110,7 @@ use WebBlocks\Cms\Http\Middleware\ApplyEditorRecovery;
 use WebBlocks\Cms\Http\Middleware\CoalesceSearchIndexing;
 use WebBlocks\Cms\Http\Middleware\UseAdminLocale;
 use WebBlocks\Cms\Http\Middleware\UseCmsAuthenticationRedirect;
+use WebBlocks\Cms\Support\InternalContentApi\NativeManagementOperations;
 use WebBlocks\Cms\Support\SharedSlots\SharedSlotSchema;
 use WebBlocks\Cms\Support\Translations\PanelLanguageSource;
 
@@ -153,6 +154,7 @@ Route::middleware(['web', 'install.required', 'throttle:internal-content-api', '
   ->prefix('webadmin/api')
   ->name('internal-content-api.')
   ->group(function () use ($themePackageRoutes, $siteThemeRoutes) {
+    NativeManagementOperations::routes();
     Route::prefix('system/themes')->name('system.themes.')->middleware('internal-api.capability:themes.manage')->group($themePackageRoutes);
     Route::prefix('sites/{site}/themes')->name('sites.themes.')->middleware('internal-api.capability:site-settings.write')->group(fn () => $siteThemeRoutes(true));
     Route::prefix('notes')->name('notes.')->group(function () {
@@ -196,7 +198,7 @@ Route::middleware(['web', 'install.required', 'throttle:internal-content-api', '
     Route::get('/system/cleanup', [InternalMaintenanceCleanupController::class, 'show'])->middleware('internal-api.capability:maintenance.read')->name('system.cleanup.show');
     Route::put('/system/cleanup', [InternalMaintenanceCleanupController::class, 'update'])->middleware('internal-api.capability:maintenance.settings.write')->name('system.cleanup.update');
     Route::post('/system/cleanup/{category}/run', [InternalMaintenanceCleanupController::class, 'run'])->middleware('internal-api.capability:maintenance.delete')->name('system.cleanup.run');
-    Route::get('/sites', [InternalContentResourceController::class, 'sites'])->name('sites.index');
+    Route::get('/sites', [InternalContentResourceController::class, 'sites'])->middleware('internal-api.capability:content.read')->name('sites.index');
     Route::post('/sites/{site}/public-theme', [InternalSiteController::class, 'updatePublicTheme'])->middleware('internal-api.capability:site-settings.write')->name('sites.public-theme.update');
     Route::get('/sites/{site}/assets/{type}', [InternalSiteController::class, 'showAsset'])->middleware('internal-api.capability:site-assets.read')->name('sites.assets.show');
     Route::put('/sites/{site}/assets/{type}', [InternalSiteController::class, 'updateAsset'])->middleware('internal-api.capability:site-assets.write')->name('sites.assets.update');
@@ -204,8 +206,8 @@ Route::middleware(['web', 'install.required', 'throttle:internal-content-api', '
     Route::get('/locale-options', [InternalContentResourceController::class, 'localeOptions'])->name('locale-options.index');
     Route::post('/locales', [InternalContentResourceController::class, 'storeLocale'])->middleware('internal-api.capability:site-settings.write')->name('locales.store');
     Route::patch('/locales/{locale}', [InternalContentResourceController::class, 'updateLocale'])->middleware('internal-api.capability:site-settings.write')->name('locales.update');
-    Route::get('/page-layouts', [InternalContentResourceController::class, 'pageLayouts'])->name('page-layouts.index');
-    Route::get('/block-types', [InternalContentResourceController::class, 'blockTypes'])->name('block-types.index');
+    Route::get('/page-layouts', [InternalContentResourceController::class, 'pageLayouts'])->middleware('internal-api.capability:content.read')->name('page-layouts.index');
+    Route::get('/block-types', [InternalContentResourceController::class, 'blockTypes'])->middleware('internal-api.capability:content.read')->name('block-types.index');
     Route::get('/applications', [InternalApplicationController::class, 'index'])->middleware('internal-api.capability:applications.read')->name('applications.index');
     Route::post('/applications', [InternalApplicationController::class, 'store'])->middleware('internal-api.capability:applications.write')->name('applications.store');
     Route::get('/applications/{application}/schema', [InternalApplicationController::class, 'schema'])->middleware('internal-api.capability:applications.read')->name('applications.schema');
@@ -253,6 +255,7 @@ Route::middleware(['web', 'install.required', 'throttle:internal-content-api', '
     Route::post('/pages/{page}/sync-layout-slots', [InternalSiteController::class, 'syncPageLayoutSlots'])->middleware('internal-api.capability:content.apply')->name('pages.layout-slots.sync');
     Route::post('/pages/{page}/publish', [InternalPagePublishController::class, 'publish'])->middleware('internal-api.capability:content.publish')->name('pages.publish');
     Route::post('/pages/{page}/publish-page-owned-blocks', [InternalPagePublishController::class, 'publishPageOwnedBlocks'])->middleware('internal-api.capability:content.publish')->name('pages.publish-page-owned-blocks');
+    Route::post('/pages/{page}/restore-draft', [InternalPagePublishController::class, 'restoreDraft'])->middleware('internal-api.capability:content.publish')->name('pages.restore-draft');
     Route::post('/pages/{page}/archive', [InternalPagePublishController::class, 'archive'])->middleware('internal-api.capability:content.publish')->name('pages.archive');
     Route::delete('/pages/{page}', [InternalContentResourceController::class, 'deletePage'])->middleware('internal-api.capability:pages.delete')->name('pages.delete');
     Route::delete('/pages/{page}/staged-update', [InternalContentResourceController::class, 'discardStagedUpdate'])->middleware('internal-api.capability:content.apply')->name('pages.staged-update.discard');

@@ -9,6 +9,7 @@ use WebBlocks\Cms\Models\Locale;
 use WebBlocks\Cms\Models\Media;
 use WebBlocks\Cms\Models\Site;
 use WebBlocks\Cms\Models\SiteDomain;
+use WebBlocks\Cms\Support\InternalContentApi\NativeManagementResponse;
 use WebBlocks\Cms\Support\Locales\SiteLocaleAssignments;
 use WebBlocks\Cms\Support\SiteNotifications\SiteNotificationPolicy;
 use WebBlocks\Cms\Support\Sites\SiteDomainNormalizer;
@@ -42,10 +43,10 @@ class SiteRequest extends FormRequest
           : ($site?->exists ? (string) $site->handle : SiteHandle::normalize($name));
 
     $this->merge([
-      'is_primary' => $this->boolean('is_primary'),
+      'is_primary' => NativeManagementResponse::active() && $site && ! $this->has('is_primary') ? $site->is_primary : $this->boolean('is_primary'),
       'name' => $name,
       'handle' => $normalizedHandle,
-      'domain' => $domain,
+      'domain' => NativeManagementResponse::active() && $site && ! $this->has('domain') ? $site->domain : $domain,
       'locale_ids' => $this->normalizedLocaleIds($submittedLocaleIds, $site)->all(),
       'display_name' => trim((string) $this->input('display_name')),
       'tagline' => trim((string) $this->input('tagline')),

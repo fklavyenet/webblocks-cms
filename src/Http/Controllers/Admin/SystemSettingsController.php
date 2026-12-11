@@ -2,6 +2,7 @@
 
 namespace WebBlocks\Cms\Http\Controllers\Admin;
 
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Routing\Controller;
 use Illuminate\Support\Facades\DB;
@@ -14,6 +15,7 @@ use WebBlocks\Cms\Models\CmsRole;
 use WebBlocks\Cms\Policies\LogFormatPolicy;
 use WebBlocks\Cms\Policies\VerificationEmailPolicy;
 use WebBlocks\Cms\Support\Auth\TwoFactorAuthentication;
+use WebBlocks\Cms\Support\InternalContentApi\NativeManagementResponse as Native;
 use WebBlocks\Cms\Support\Logging\LogFormatSettings;
 use WebBlocks\Cms\Support\Mail\CmsMailSettingsResolver;
 use WebBlocks\Cms\Support\Mail\CmsTestEmailSender;
@@ -88,11 +90,14 @@ class SystemSettingsController extends Controller
     ]);
   }
 
-  public function update(SystemSettingsRequest $request): RedirectResponse
+  public function update(SystemSettingsRequest $request): RedirectResponse|JsonResponse
   {
     $section = $request->validated('section');
     if (in_array($section, ['mail_mode', 'mail_custom'], true)) {
       DB::transaction(fn () => $this->systemSettings->save($request->settingsPayload()));
+      if (Native::active()) {
+      return Native::ok();
+      }
 
       $status = app(CmsTranslator::class)->admin(
         'system_settings.'.$section.'_saved',
@@ -107,6 +112,9 @@ class SystemSettingsController extends Controller
     }
 
     $this->systemSettings->save($request->settingsPayload());
+    if (Native::active()) {
+    return Native::ok();
+    }
 
     return redirect()
       ->route('admin.system.settings.edit', ['tab' => $section])
@@ -114,22 +122,33 @@ class SystemSettingsController extends Controller
         ? __('webblocks-cms::admin.system_settings.logging_saved') : 'Settings updated successfully.');
   }
 
-  public function updateMcp(McpSettingsRequest $request): RedirectResponse
+  public function updateMcp(McpSettingsRequest $request): RedirectResponse|JsonResponse
   {
     DB::transaction(fn () => $this->systemSettings->save($request->settingsPayload()));
+    if (Native::active()) {
+    return Native::ok();
+    }
 
     return redirect()->route('admin.system.settings.edit', ['tab' => 'mcp'])->with('status', __('webblocks-cms::mcp.saved'));
   }
 
-  public function sendMailTest(CmsMailTestEmailRequest $request, CmsTestEmailSender $sender): RedirectResponse
+  public function sendMailTest(CmsMailTestEmailRequest $request, CmsTestEmailSender $sender): RedirectResponse|JsonResponse
   {
     try {
       $sender->send($request->recipientEmail());
     } catch (Throwable) {
+      if (Native::active()) {
+      return Native::error('mail_test_failed', 422);
+      }
+
       return redirect()
         ->route('admin.system.settings.edit', ['tab' => 'mail'])
         ->withInput($request->only('recipient_email'))
         ->withErrors(['recipient_email' => __('webblocks-cms::admin-feedback.mail.test_failed')]);
+    }
+
+    if (Native::active()) {
+    return Native::ok(['sent' => true]);
     }
 
     return redirect()

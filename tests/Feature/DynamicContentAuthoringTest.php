@@ -16,6 +16,7 @@ use WebBlocks\Cms\Http\Requests\Admin\BlockRequest;
 use WebBlocks\Cms\Http\Requests\Admin\DynamicContentAuthoringRequest;
 use WebBlocks\Cms\Models\Block;
 use WebBlocks\Cms\Models\BlockType;
+use WebBlocks\Cms\Models\CmsApiToken;
 use WebBlocks\Cms\Models\Concerns\HasCmsAdminAccess;
 use WebBlocks\Cms\Models\Locale;
 use WebBlocks\Cms\Models\Page;
@@ -36,6 +37,7 @@ use WebBlocks\Cms\Support\ContentSources\Contracts\ContentCollectionSourceResolv
 use WebBlocks\Cms\Support\ContentSources\Contracts\ContentSourceAccessPolicy;
 use WebBlocks\Cms\Support\ContentSources\Contracts\ContentSourceResolver;
 use WebBlocks\Cms\Support\ContentSources\DynamicContentDesign;
+use WebBlocks\Cms\Support\InternalApiTokens\CmsApiTokenAuthenticator;
 use WebBlocks\Cms\Support\InternalContentApi\InternalContentPlanService;
 use WebBlocks\Cms\Support\Plugins\PluginDefinition;
 use WebBlocks\Cms\Support\Plugins\PluginRegistry;
@@ -62,6 +64,30 @@ class DynamicContentAuthoringTest extends TestCase
     ]));
     $this->app->instance(PluginRegistry::class, $sources);
     $this->app->forgetInstance(ContentSourceRegistry::class);
+  }
+
+  #[Test]
+  public function native_bearer_authoring_reads_preview_and_draft_save_share_the_panel_flow(): void
+  {
+    [$page, $grid, $card] = $this->fixture();
+    $actor = $this->cmsActor((new User)->forceFill(['role' => 'super_admin', 'is_active' => true]));
+    $token = CmsApiToken::create(['name' => 'Synthetic', 'token_hash' => hash('sha256', random_bytes(20)), 'token_preview' => 'test', 'token_type' => 'system', 'created_by_user_id' => $actor->id,
+      'capabilities' => ['content.read', 'dynamic-content.write']]);
+    $token->setRelation('creator', $actor);
+    $this->withoutMiddleware('install.required');
+    $this->mock(CmsApiTokenAuthenticator::class)->shouldReceive('authenticate')->andReturn($token);
+    $base = ['source' => 'authoring::items', 'site' => $page->site_id, 'page_id' => $page->id, 'block_id' => $grid->id, 'template_id' => $card->id, 'locale' => 'en'];
+    $version = $this->getJson('/webadmin/api/dynamic-content/use?'.http_build_query($base))->assertOk()->json('version');
+    $before = $grid->fresh()->settings;
+    $this->postJson('/webadmin/api/dynamic-content/use/preview', $base + ['collection' => ['template_block_id' => $card->id, 'limit' => 2]])
+      ->assertOk()->assertJsonPath('status', 'available')->assertJsonStructure(['html']);
+    $this->assertSame($before, $grid->fresh()->settings);
+    $input = $base + ['version' => $version, 'collection' => ['template_block_id' => $card->id, 'limit' => 2]];
+    $this->postJson('/webadmin/api/dynamic-content/use', $input)->assertOk();
+    $this->assertSame(2, $grid->fresh()->setting('content_collection.limit'));
+    $this->postJson('/webadmin/api/dynamic-content/use', $input)->assertUnprocessable()->assertJsonValidationErrors('version');
+    $page->update(['status' => 'published']);
+    $this->postJson('/webadmin/api/dynamic-content/use', $input)->assertForbidden();
   }
 
   #[Test]

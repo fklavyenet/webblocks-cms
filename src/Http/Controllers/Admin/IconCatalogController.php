@@ -4,6 +4,7 @@ namespace WebBlocks\Cms\Http\Controllers\Admin;
 
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controller;
@@ -13,6 +14,7 @@ use WebBlocks\Cms\Models\IconCatalogItem;
 use WebBlocks\Cms\Queries\AdminTableSort;
 use WebBlocks\Cms\Support\Admin\AdminPagination;
 use WebBlocks\Cms\Support\Icons\WebBlocksIconManifestSyncer;
+use WebBlocks\Cms\Support\InternalContentApi\NativeManagementResponse as Native;
 use WebBlocks\Cms\Support\Users\AdminAuthorization;
 
 class IconCatalogController extends Controller
@@ -83,11 +85,14 @@ class IconCatalogController extends Controller
     ]);
   }
 
-  public function update(IconCatalogItemUpdateRequest $request, IconCatalogItem $iconCatalogItem): RedirectResponse
+  public function update(IconCatalogItemUpdateRequest $request, IconCatalogItem $iconCatalogItem): RedirectResponse|JsonResponse
   {
     $this->authorization->abortUnlessSystem($request->user());
 
     $iconCatalogItem->update($request->catalogData());
+    if (Native::active()) {
+    return Native::ok(['icon' => $iconCatalogItem->fresh()]);
+    }
 
     return redirect()
       ->to($request->input('_icon_index_url', route('admin.system.icons.index')))

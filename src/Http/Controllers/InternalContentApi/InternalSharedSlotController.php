@@ -345,10 +345,6 @@ class InternalSharedSlotController extends Controller
       ]);
     }
 
-    if ($this->apiAuthoringPolicy->scopeHasHumanOnlyBlock($this->sourcePages->sourceBlocks($sharedSlot))) {
-      return $this->apiAuthoringPolicy->rejectionResponse('page_slot.shared_slot');
-    }
-
     $pageSlot = $this->operations->assignSharedSlot($page, $slot, $sharedSlot, 'page_slot', $errors, recordChange: true);
 
     if ($errors !== [] || ! $pageSlot) {
@@ -422,9 +418,6 @@ class InternalSharedSlotController extends Controller
 
   public function publishBlocks(SharedSlot $sharedSlot): JsonResponse
   {
-    if ($this->apiAuthoringPolicy->scopeHasHumanOnlyBlock($this->sourcePages->sourceBlocks($sharedSlot))) {
-      return $this->apiAuthoringPolicy->rejectionResponse('shared_slot.blocks');
-    }
 
     $publishedCount = app(UpdateBlockStatus::class)->publishSharedSlot($sharedSlot, source: 'internal-content-api');
 
@@ -487,10 +480,6 @@ class InternalSharedSlotController extends Controller
         ]);
       }
 
-      if ($this->apiAuthoringPolicy->blockIdsScopeHasHumanOnlyBlock($blockIds)) {
-        return $this->apiAuthoringPolicy->rejectionResponse('blocks');
-      }
-
       $this->blockStructure->saveOrder($siblings, $blockIds->all());
       $this->sourcePages->rebuildAssignments($sharedSlot);
       $this->captureRevision($sharedSlot, $request, 'block_reordered', 'Shared Slot block order updated', 'Shared Slot block order was changed through the Internal Content API.');
@@ -509,10 +498,6 @@ class InternalSharedSlotController extends Controller
       ]);
     }
 
-    if ($this->apiAuthoringPolicy->blockIdsScopeHasHumanOnlyBlock([$block->id])) {
-      return $this->apiAuthoringPolicy->rejectionResponse('block');
-    }
-
     $deletedCount = DB::transaction(function () use ($sharedSlot, $block, $request): int {
       $deleted = $this->blockDeletionManager->deleteSubtree($block);
 
@@ -529,10 +514,6 @@ class InternalSharedSlotController extends Controller
   {
     $sourcePage = $this->sourcePages->ensureFor($sharedSlot);
     $slotType = $this->sourcePages->editorSlotTypeFor($sharedSlot);
-
-    if ($this->apiAuthoringPolicy->scopeHasHumanOnlyBlock($this->sourcePages->sourceBlocks($sharedSlot))) {
-      return $this->apiAuthoringPolicy->rejectionResponse('shared_slot.blocks');
-    }
 
     $deletedCount = DB::transaction(function () use ($sharedSlot, $sourcePage, $slotType, $request): int {
       $order = $this->blockDeletionManager

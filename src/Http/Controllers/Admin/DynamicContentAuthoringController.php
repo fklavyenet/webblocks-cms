@@ -3,6 +3,7 @@
 namespace WebBlocks\Cms\Http\Controllers\Admin;
 
 use Illuminate\Auth\Access\AuthorizationException;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Gate;
@@ -26,6 +27,7 @@ use WebBlocks\Cms\Support\ContentSources\ContentSourceRuntime;
 use WebBlocks\Cms\Support\ContentSources\Contracts\ContentSourceResolver;
 use WebBlocks\Cms\Support\ContentSources\DynamicContentDesign;
 use WebBlocks\Cms\Support\InternalContentApi\InternalContentPlanService;
+use WebBlocks\Cms\Support\InternalContentApi\NativeManagementResponse as Native;
 use WebBlocks\Cms\Support\Pages\PageWorkflowManager;
 use WebBlocks\Cms\Support\Translations\AdminLocaleResolver;
 use WebBlocks\Cms\Support\Translations\CmsTranslator;
@@ -33,7 +35,7 @@ use WebBlocks\Cms\Support\Users\AdminAuthorization;
 
 final class DynamicContentAuthoringController
 {
-  public function edit(DynamicContentAuthoringRequest $request, DynamicContentDesign $design, ContentSourceEditor $editor): View
+  public function edit(DynamicContentAuthoringRequest $request, DynamicContentDesign $design, ContentSourceEditor $editor): View|JsonResponse
   {
     $sites = app(AdminAuthorization::class)->scopeSitesForUser(Site::query(), $request->user())->orderBy('name')->get();
     $definition = app(ContentSourceRegistry::class)->find($request->input('source'));
@@ -63,40 +65,56 @@ final class DynamicContentAuthoringController
     $locale = $request->input('locale', app()->getLocale());
     $slots = $page ? $page->slots()->with('slotType')->where('source_type', 'page')->get() : collect();
 
+    if (Native::active()) {
+      return Native::ok(['site_id' => $siteId, 'page_id' => $page?->id, 'source' => $source->handle(),
+        'version' => $page ? $design->fingerprint($page) : null, 'block_id' => $block?->id, 'template_id' => $templateId,
+        'destinations' => $destinations->map(fn ($node) => ['id' => $node->id, 'type' => $node->typeSlug(), 'settings' => $node->decodedSettings(), 'targets' => $editor->targets($node)])->values(),
+        'mapping_blocks' => $mappingBlocks->map(fn ($node) => ['id' => $node->id, 'targets' => $editor->targets($node), 'settings' => $node->decodedSettings()])->values()]);
+    }
+
     return view('webblocks-cms::admin.dynamic-content.author', compact('sites', 'siteId', 'pages', 'page', 'source', 'blocks', 'destinations', 'block', 'templateId', 'mappingBlocks', 'editor', 'design', 'locale', 'slots'));
   }
 
-  public function save(DynamicContentAuthoringRequest $request, SaveDynamicContent $save): RedirectResponse
+  public function save(DynamicContentAuthoringRequest $request, SaveDynamicContent $save): RedirectResponse|JsonResponse
   {
     $page = $this->page($request, true);
     $this->source($request, $page);
     $save->handle($page, $request->validated(), $request->user());
+    if (Native::active()) {
+    return Native::ok(['page_id' => $page->id, 'block_id' => $request->integer('block_id')]);
+    }
 
     return redirect()->route('admin.dynamic-content.author', $request->only('source', 'site', 'page_id', 'block_id', 'template_id', 'locale'))->with('status', app(CmsTranslator::class)->get('dynamic-authoring.saved', app(AdminLocaleResolver::class)->locale()));
   }
 
-  public function stage(DynamicContentAuthoringRequest $request, InternalContentPlanService $plans): RedirectResponse
+  public function stage(DynamicContentAuthoringRequest $request, InternalContentPlanService $plans): RedirectResponse|JsonResponse
   {
     $page = $this->page($request);
     abort_unless(app(PageWorkflowManager::class)->canEditContent($request->user(), $page), 403);
     $this->source($request, $page);
     abort_unless($page->status === Page::STATUS_PUBLISHED, 409);
     $draft = $plans->prepareAuthoringDraft($page, $request->user());
+    if (Native::active()) {
+    return Native::ok(['page_id' => $draft->id, 'site_id' => $draft->site_id], 201);
+    }
 
     return redirect()->route('admin.dynamic-content.author', ['source' => $request->input('source'), 'site' => $draft->site_id, 'page_id' => $draft->id]);
   }
 
-  public function starter(DynamicContentAuthoringRequest $request, CreateDynamicContentStarter $create): RedirectResponse
+  public function starter(DynamicContentAuthoringRequest $request, CreateDynamicContentStarter $create): RedirectResponse|JsonResponse
   {
     $page = $this->page($request, true);
     $source = $this->source($request, $page);
     abort_unless($source->isCollection(), 422);
     $block = $create->handle($page, $request->integer('slot_id'), $request->user());
+    if (Native::active()) {
+    return Native::ok(['page_id' => $page->id, 'block_id' => $block->id, 'template_id' => $block->children()->first()->id], 201);
+    }
 
     return redirect()->route('admin.dynamic-content.author', ['source' => $source->handle(), 'site' => $page->site_id, 'page_id' => $page->id, 'block_id' => $block->id, 'template_id' => $block->children()->first()->id]);
   }
 
-  public function preview(DynamicContentAuthoringRequest $request, SaveDynamicContent $save, BlockTranslationResolver $translations): Response
+  public function preview(DynamicContentAuthoringRequest $request, SaveDynamicContent $save, BlockTranslationResolver $translations): Response|JsonResponse
   {
     $page = $this->page($request);
     $source = $this->source($request, $page);
@@ -145,6 +163,11 @@ final class DynamicContentAuthoringController
     $previousLocale = app()->getLocale();
     app()->setLocale($locale);
     try {
+      if (Native::active()) {
+        return Native::ok(['status' => $status, 'total' => $total, 'locale' => $locale,
+          'html' => view('webblocks-cms::admin.dynamic-content.preview', compact('source', 'block', 'locale', 'status', 'total', 'dynamicAuthoringPreviewFields') + ['site' => $page->site])->render()])->header('X-Robots-Tag', 'noindex, nofollow');
+      }
+
       return response()->view('webblocks-cms::admin.dynamic-content.preview', compact('source', 'block', 'locale', 'status', 'total', 'dynamicAuthoringPreviewFields') + ['site' => $page->site])->header('X-Robots-Tag', 'noindex, nofollow')->header('Cache-Control', 'private, no-store');
     } finally {
       app()->setLocale($previousLocale);

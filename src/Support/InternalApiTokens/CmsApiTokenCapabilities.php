@@ -3,11 +3,14 @@
 namespace WebBlocks\Cms\Support\InternalApiTokens;
 
 use WebBlocks\Cms\Models\CmsApiToken;
+use WebBlocks\Cms\Policies\NativeManagementApiPolicy;
 use WebBlocks\Cms\Policies\PanelLanguagePolicy;
 use WebBlocks\Cms\Policies\PublicThemePolicy;
 use WebBlocks\Cms\Policies\SystemHealthPolicy;
 use WebBlocks\Cms\Policies\SystemUpdateApiPolicy;
 use WebBlocks\Cms\Support\Plugins\PluginApiCapabilityRegistrar;
+use WebBlocks\Cms\Support\Translations\AdminLocaleResolver;
+use WebBlocks\Cms\Support\Translations\CmsTranslator;
 
 class CmsApiTokenCapabilities
 {
@@ -117,6 +120,90 @@ class CmsApiTokenCapabilities
 
   public const NOTES_DELETE = 'notes.delete';
 
+  public const SYSTEM_SETTINGS_READ = 'system-settings.read';
+
+  public const SYSTEM_SETTINGS_WRITE = 'system-settings.write';
+
+  public const MAIL_READ = 'mail.read';
+
+  public const MAIL_WRITE = 'mail.write';
+
+  public const MAIL_TEST = 'mail.test';
+
+  public const MCP_SETTINGS_WRITE = 'mcp-settings.write';
+
+  public const REQUEST_SECURITY_WRITE = 'request-security.write';
+
+  public const DEFINITIONS_WRITE = 'definitions.write';
+
+  public const DEFINITIONS_DELETE = 'definitions.delete';
+
+  public const DYNAMIC_CONTENT_WRITE = 'dynamic-content.write';
+
+  public const AUTOMATIC_PAGES_WRITE = 'automatic-pages.write';
+
+  public const AUTOMATIC_PAGES_ACTIVATE = 'automatic-pages.activate';
+
+  public const SITES_CLONE = 'sites.clone';
+
+  public const SITES_MANAGE = 'sites.manage';
+
+  public const SITES_DELETE = 'sites.delete';
+
+  public const SITES_PROMOTE = 'sites.promote';
+
+  public const SITE_TRANSFERS_READ = 'site-transfers.read';
+
+  public const SITE_TRANSFERS_WRITE = 'site-transfers.write';
+
+  public const SITE_TRANSFERS_DELETE = 'site-transfers.delete';
+
+  public const JOBS_READ = 'jobs.read';
+
+  public const JOBS_RUN = 'jobs.run';
+
+  public const JOBS_AUTOMATION_WRITE = 'jobs.automation.write';
+
+  public const SEARCH_REBUILD = 'search.rebuild';
+
+  public const ICONS_WRITE = 'icons.write';
+
+  public const BACKUPS_RESTORE = 'backups.restore';
+
+  public const BACKUPS_UPLOAD = 'backups.upload';
+
+  public const BACKUPS_DOWNLOAD = 'backups.download';
+
+  public const MANAGEMENT = [
+    self::BACKUPS_RESTORE,
+    self::SITES_CLONE,
+    self::SYSTEM_SETTINGS_READ,
+    self::SYSTEM_SETTINGS_WRITE,
+    self::MAIL_READ,
+    self::MAIL_WRITE,
+    self::MAIL_TEST,
+    self::MCP_SETTINGS_WRITE,
+    self::REQUEST_SECURITY_WRITE,
+    self::DEFINITIONS_WRITE,
+    self::DEFINITIONS_DELETE,
+    self::DYNAMIC_CONTENT_WRITE,
+    self::AUTOMATIC_PAGES_WRITE,
+    self::AUTOMATIC_PAGES_ACTIVATE,
+    self::SITES_MANAGE,
+    self::SITES_DELETE,
+    self::SITES_PROMOTE,
+    self::SITE_TRANSFERS_READ,
+    self::SITE_TRANSFERS_WRITE,
+    self::SITE_TRANSFERS_DELETE,
+    self::JOBS_READ,
+    self::JOBS_RUN,
+    self::JOBS_AUTOMATION_WRITE,
+    self::SEARCH_REBUILD,
+    self::ICONS_WRITE,
+    self::BACKUPS_UPLOAD,
+    self::BACKUPS_DOWNLOAD,
+  ];
+
   public const PERSONAL_ONLY = [self::NOTES_READ, self::NOTES_WRITE, self::NOTES_DELETE];
 
   public const DEFAULT = [
@@ -141,6 +228,7 @@ class CmsApiTokenCapabilities
   ];
 
   public const ADVANCED = [
+    ...self::MANAGEMENT,
     self::CONSENT_READ,
     self::CONSENT_WRITE,
     self::CONSENT_CODE_WRITE,
@@ -184,6 +272,15 @@ class CmsApiTokenCapabilities
   ];
 
   public const DESTRUCTIVE = [
+    self::BACKUPS_RESTORE,
+    self::SITES_CLONE,
+    self::DEFINITIONS_DELETE,
+    self::AUTOMATIC_PAGES_ACTIVATE,
+    self::SITES_DELETE,
+    self::SITES_PROMOTE,
+    self::SITE_TRANSFERS_DELETE,
+    self::BACKUPS_DOWNLOAD,
+
     self::NOTES_DELETE,
     self::SYSTEM_UPDATES_RUN,
     self::MEDIA_REPLACE,
@@ -200,6 +297,7 @@ class CmsApiTokenCapabilities
   ];
 
   public const ALL = [
+    ...self::MANAGEMENT,
     ...self::PERSONAL_ONLY,
     self::CONSENT_READ,
     self::CONSENT_WRITE,
@@ -294,10 +392,10 @@ class CmsApiTokenCapabilities
     self::CONTENT_PUBLISH => 'Publish content',
     self::PAGES_DELETE => 'Delete pages',
     self::CONTENT_BLOCKS_DELETE => 'Delete page-owned blocks',
-    self::BACKUPS_CREATE => 'Create a system backup restore point before content apply',
-    self::BACKUPS_READ => 'Read backup cleanup policy and preview',
+    self::BACKUPS_CREATE => 'Create system backup restore points',
+    self::BACKUPS_READ => 'Read backup metadata, cleanup policy and previews',
     self::BACKUPS_SETTINGS_WRITE => 'Change the automatic backup cleanup policy',
-    self::BACKUPS_DELETE => 'Run destructive automatic backup cleanup',
+    self::BACKUPS_DELETE => 'Delete unprotected system backups and run automatic cleanup',
     self::SYSTEM_HEALTH_READ => 'Read installation-wide system health',
     self::MAINTENANCE_READ => 'Read maintenance cleanup policy and previews',
     self::MAINTENANCE_SETTINGS_WRITE => 'Change maintenance cleanup retention policy',
@@ -333,7 +431,14 @@ class CmsApiTokenCapabilities
    */
   public function labelsAll(): array
   {
-    return [...self::LABELS, ...$this->pluginCapabilities->labels()];
+    $management = [];
+    $locale = app(AdminLocaleResolver::class)->locale();
+    $translator = app(CmsTranslator::class);
+    foreach (self::MANAGEMENT as $capability) {
+      $management[$capability] = $translator->get('management-api.'.str_replace(['.', '-'], '_', $capability), $locale);
+    }
+
+    return [...self::LABELS, ...$management, ...$this->pluginCapabilities->labels()];
   }
 
   public function capabilitiesFor(?CmsApiToken $token): array
@@ -365,6 +470,10 @@ class CmsApiTokenCapabilities
   {
     if (! in_array($capability, $this->capabilitiesFor($token), true)) {
       return false;
+    }
+
+    if (in_array($capability, self::MANAGEMENT, true)) {
+      return app(NativeManagementApiPolicy::class)->allows($token);
     }
 
     if ($capability === self::THEMES_MANAGE) {
@@ -406,6 +515,8 @@ class CmsApiTokenCapabilities
       ] : null,
       'destructive_capabilities' => array_values(array_intersect($capabilities, self::DESTRUCTIVE)),
       'destructive_requires_explicit_capability' => true,
+      'native_management_authorized' => app(NativeManagementApiPolicy::class)->allows($token),
+      'native_management' => array_combine(self::MANAGEMENT, array_map(fn ($capability) => $this->has($token, $capability), self::MANAGEMENT)),
       'can' => [
         'read_system_health' => $this->has($token, self::SYSTEM_HEALTH_READ),
         'read_system_updates' => $this->has($token, self::SYSTEM_UPDATES_READ),
@@ -418,6 +529,7 @@ class CmsApiTokenCapabilities
         'promote_staged_update' => $this->has($token, self::CONTENT_APPLY) && $this->has($token, self::CONTENT_PUBLISH),
         'publish_page' => $this->has($token, self::CONTENT_PUBLISH),
         'archive_page' => $this->has($token, self::CONTENT_PUBLISH),
+        'restore_page_to_draft' => $this->has($token, self::CONTENT_PUBLISH),
         'render_admin_snapshots' => $this->has($token, self::ADMIN_RENDER),
         'delete_page' => $this->has($token, self::PAGES_DELETE),
         'write_navigation_items' => $this->has($token, self::NAVIGATION_WRITE),

@@ -75,9 +75,7 @@ class PageWorkflowManager
       ]);
     }
 
-    if (! $this->roleAllowsAction($user, $normalizedAction, $page)) {
-      abort(403, __('webblocks-cms::admin.page_workflow.action_forbidden'));
-    }
+    $this->authorizeAction($page, $user, $normalizedAction);
 
     if (! $this->transitionAuthorizedPage($page, $normalizedAction, $user, includePageOwnedBlocks: $includePageOwnedBlocks)) {
       throw ValidationException::withMessages([
@@ -91,6 +89,11 @@ class PageWorkflowManager
       self::ACTION_RESTORE_DRAFT => __('webblocks-cms::admin.page_workflow.draft_restored'),
       self::ACTION_ARCHIVE => __('webblocks-cms::admin.page_workflow.archived'),
     };
+  }
+
+  public function authorizeAction(Page $page, User $user, string $action): void
+  {
+    abort_unless($this->roleAllowsAction($user, $action, $page), 403, __('webblocks-cms::admin.page_workflow.action_forbidden'));
   }
 
   public function canRunAction(User $user, Page $page, string $action): bool

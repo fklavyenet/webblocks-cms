@@ -7,6 +7,7 @@ use WebBlocks\Cms\Actions\Jobs\TransitionJobRun;
 use WebBlocks\Cms\Http\Requests\Admin\JobRequest;
 use WebBlocks\Cms\Models\JobRun;
 use WebBlocks\Cms\Queries\JobQuery;
+use WebBlocks\Cms\Support\InternalContentApi\NativeManagementResponse as Native;
 use WebBlocks\Cms\Support\Jobs\JobAutomation;
 use WebBlocks\Cms\Support\Jobs\JobProgress;
 use WebBlocks\Cms\Support\Jobs\JobRegistry;
@@ -34,9 +35,16 @@ final class JobController
     abort_unless($definition && $definition->key !== 'seo', 422);
     abort_if($definition->effects && ! $request->boolean('confirmed'), 422);
     if (! $definition->web) {
+      if (Native::active()) {
+      return Native::error('job_web_unavailable');
+      }
+
       return redirect()->route('admin.jobs.index')->withErrors(['job_key' => __('webblocks-cms::jobs.web_unavailable')]);
     }
     $run = $runner->request($definition->key, actor: $request->user()->id);
+    if (Native::active()) {
+    return Native::ok(['run' => JobProgress::payload($run)], 202);
+    }
 
     return redirect()->route('admin.jobs.index')->with('status', __('webblocks-cms::jobs.queued', ['id' => $run->id]))->with('job_manual_run', $run->id);
   }
@@ -75,11 +83,17 @@ final class JobController
       $definition = app(JobRegistry::class)->get((string) $request->validated('job_key'));
       abort_unless($definition && $definition->key !== 'probe' && $request->has('automatic'), 422);
       DB::table('wbcms_job_settings')->updateOrInsert(['job_key' => $definition->key], ['automatic' => $request->boolean('automatic')]);
+      if (Native::active()) {
+      return Native::ok();
+      }
 
       return redirect()->route('admin.jobs.index', ['tab' => 'jobs']);
     }
     if ($operation === 'disable') {
       $automation->disable();
+      if (Native::active()) {
+      return Native::ok();
+      }
       $message = __('webblocks-cms::jobs.disabled');
     } else {
       abort(404);

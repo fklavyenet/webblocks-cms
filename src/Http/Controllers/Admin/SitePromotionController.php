@@ -2,14 +2,20 @@
 
 namespace WebBlocks\Cms\Http\Controllers\Admin;
 
+use Illuminate\Database\Eloquent\ModelNotFoundException;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Routing\Controller;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\View\View;
 use RuntimeException;
+use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
+use WebBlocks\Cms\Actions\Sites\ApplyApiSitePromotion;
 use WebBlocks\Cms\Http\Requests\Admin\SitePromotionApplyRequest;
 use WebBlocks\Cms\Http\Requests\Admin\SitePromotionDryRunRequest;
 use WebBlocks\Cms\Models\Site;
+use WebBlocks\Cms\Support\InternalContentApi\NativeManagementPresenter;
+use WebBlocks\Cms\Support\InternalContentApi\NativeManagementResponse as Native;
 use WebBlocks\Cms\Support\SitePromotion\SitePromotionApplier;
 use WebBlocks\Cms\Support\SitePromotion\SitePromotionOptions;
 use WebBlocks\Cms\Support\SitePromotion\SitePromotionPackageInspector;
@@ -46,7 +52,7 @@ class SitePromotionController extends Controller
     ]);
   }
 
-  public function dryRun(SitePromotionDryRunRequest $request): RedirectResponse
+  public function dryRun(SitePromotionDryRunRequest $request): RedirectResponse|JsonResponse
   {
     try {
       $archivePath = $request->hasFile('archive')
@@ -54,24 +60,46 @@ class SitePromotionController extends Controller
         : (string) $request->string('archive_path');
 
       $plan = $this->planner->plan($archivePath, SitePromotionOptions::fromArray($request->validated()));
+      if (Native::active()) {
+      return Native::ok(['plan' => NativeManagementPresenter::promotion($plan)]);
+      }
 
       return redirect()
         ->route('admin.sites.promote', ['plan' => $plan->token])
         ->with('status', __('webblocks-cms::admin-feedback.promotion.previewed'));
     } catch (RuntimeException $exception) {
+      if (Native::active() && ($exception instanceof HttpExceptionInterface || $exception instanceof ModelNotFoundException)) {
+      throw $exception;
+      }
+      if (Native::active()) {
+      return Native::error('site_promotion_refused', 422);
+      }
+
       return back()->withInput()->withErrors(['site_promotion' => $exception->getMessage()]);
     }
   }
 
-  public function apply(SitePromotionApplyRequest $request): RedirectResponse
+  public function apply(SitePromotionApplyRequest $request): RedirectResponse|JsonResponse
   {
     try {
-      $result = $this->applier->apply((string) $request->string('plan_token'), $request->user()?->id);
+      $result = Native::active()
+        ? app(ApplyApiSitePromotion::class)->execute((string) $request->string('plan_token'), $request->user()?->id)
+        : $this->applier->apply((string) $request->string('plan_token'), $request->user()?->id);
+      if (Native::active()) {
+      return Native::ok(['plan_token' => $result->plan->token, 'site_id' => $result->targetSite->id, 'safety_backup_id' => $result->safetyBackup?->id]);
+      }
 
       return redirect()
         ->route('admin.sites.promote', ['plan' => $result->plan->token])
         ->with('status', __('webblocks-cms::admin-feedback.promotion.applied', ['backup' => $result->safetyBackup?->id ?? '-', 'site' => $result->targetSite->handle]));
     } catch (RuntimeException $exception) {
+      if (Native::active() && ($exception instanceof HttpExceptionInterface || $exception instanceof ModelNotFoundException)) {
+      throw $exception;
+      }
+      if (Native::active()) {
+      return Native::error('site_promotion_requires_attention', 409, ['state' => 'requires_attention', 'effects_may_have_committed' => true, 'inspect_url' => '/webadmin/api/sites']);
+      }
+
       return back()->withErrors(['site_promotion' => $exception->getMessage()]);
     }
   }

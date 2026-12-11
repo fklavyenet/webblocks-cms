@@ -3,6 +3,7 @@
 namespace WebBlocks\Cms\Support\Jobs;
 
 use WebBlocks\Cms\Models\JobRun;
+use WebBlocks\Cms\Support\InternalContentApi\NativeManagementResponse;
 use WebBlocks\Cms\Support\Translations\AdminLocaleResolver;
 
 /** Read-only presentation of one authorized run; never advances work. */
@@ -21,6 +22,6 @@ final class JobProgress
       'requested_state' => $run->requested_state,
       'message' => trans('webblocks-cms::jobs.states.'.$run->state, [], $locale),
       'notice' => $notice ? trans('webblocks-cms::'.$notice, [], $locale) : null,
-      'pause_url' => route('admin.jobs.transition', $run), 'progress_url' => route('admin.jobs.progress', $run)];
+      'pause_url' => route((NativeManagementResponse::active() ? 'internal-content-api.' : 'admin.').'jobs.transition', $run), 'progress_url' => route((NativeManagementResponse::active() ? 'internal-content-api.' : 'admin.').'jobs.progress', $run)];
   }
 }
