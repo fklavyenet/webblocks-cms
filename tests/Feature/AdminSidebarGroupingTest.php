@@ -144,7 +144,7 @@ class AdminSidebarGroupingTest extends TestCase
       $this->assertFalse($group->hasAttribute('data-wb-nav-group-open'));
       $this->assertSame(1, $xpath->query('.//a[@aria-current="page"]', $openGroups[$expectedGroup])->length);
     }
-    foreach (['admin.pages.edit', 'admin.media.edit', 'admin.notes.edit', 'admin.site-assets.index'] as $route) {
+    foreach (['admin.pages.edit', 'admin.media.edit', 'admin.notes.edit', 'admin.site-assets.index', 'admin.sites.assets.history', 'admin.sites.assets.revision', 'admin.sites.backups.index'] as $route) {
       $xpath = $this->sidebar($user, $route);
       $this->assertSame([], array_keys(array_filter($this->sidebarGroups($xpath), fn ($group) => $group->hasAttribute('open'))));
       $this->assertSame(1, $xpath->query('//aside[@id="admin-sidebar"]/nav/div[1]//a[@aria-current="page"]')->length);

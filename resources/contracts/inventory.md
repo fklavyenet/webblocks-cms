@@ -3539,6 +3539,25 @@ allowed-site list. Restore requires `confirmed: true` and a present nullable
 are not readable. The existing CSS/JS PUT also accepts explicit empty contents;
 the 300,000-character editor/API limit remains unchanged.
 
+Site backups are available from the assigned site's overflow menu through
+`/webadmin/sites/{site}/backups`. The panel creates and downloads the existing
+portable site-export format with media and site files included. It is not a
+database/full-installation backup and adds no import or restoration authority.
+The delegated listing is restricted to that site, and a download rechecks both
+the live site permission and the archive's site ID. Status is shown without
+system-only logs or archive filesystem paths. Native exports/imports and full
+system backups remain system-owned.
+
+`cms.site-backups.read` allows listing/download; `cms.site-backups.create`
+additionally allows creation and requires read access. Both are part of fresh
+standard Site Admin and Editor role defaults. A transactional, one-time upgrade
+adopts them only for the existing protected standard roles, increments changed
+role versions, preserves unrelated grants and custom roles, and never restores
+later revocations on retry. Administrators can edit both permissions in the
+native role editor. This change grants no personal API capability. Creating
+packages is throttled and archive names include an export ID to avoid same-second
+collisions. No cron, daemon, plugin or new persistence schema is required.
+
 ### Catalog installation and updates through the Internal Content API
 
 Theme and language packages can be obtained directly from Extensions through

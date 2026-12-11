@@ -5,6 +5,8 @@
 - Add site-owned immutable WOFF2 upload through Assets and the Internal Content API, with bounded validation, portable CSS references and export/backup preservation.
 - Add CSS/JS revision review, downloads and confirmed checksum-protected restoration. Preserve the current file before restoring, including empty contents, and retain existing site permissions and revision retention.
 - Show separate CSS, JS and Fonts tabs and the saved character count without raising the editor size limit.
+- Allow standard site roles to create and download portable backups for their own sites, including media and site files, through separately revocable site-backup permissions. Preserve system-only installation backup/import authority and adopt grants once without restoring later revocations.
+- Give site export archives unique names even when two packages are created in the same second.
 
 ## 1.152.2
 

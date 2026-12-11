@@ -19,6 +19,7 @@ final class PermissionCatalog
     'messages' => ['read', 'update-status', 'delete'],
     'engagement' => ['read', 'moderate', 'delete'],
     'reports' => ['read'], 'site-settings' => ['read', 'update'],
+    'site-backups' => ['read', 'create'],
     'sources' => ['read', 'preview'],
     'automatic-pages' => ['read', 'configure', 'activate'],
     'personal-tokens' => ['manage'],

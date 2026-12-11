@@ -121,7 +121,7 @@
                                             <i class="wb-icon wb-icon-pencil" aria-hidden="true"></i>
                                         </a>
 
-                                        @if ($canManageSites)
+                                        @if ($canManageSites || in_array($site->id, $backupSiteIds ?? [], true))
                                         <div class="wb-dropdown wb-dropdown-end">
                                             <x-webblocks-cms::admin.more-actions-trigger
                                                 :menu-id="'site-actions-'.$site->id"
@@ -129,6 +129,10 @@
                                             />
 
                                             <div class="wb-dropdown-menu" id="site-actions-{{ $site->id }}">
+                                                @if (in_array($site->id, $backupSiteIds ?? [], true))
+                                                    <a href="{{ route('admin.sites.backups.index', $site) }}" class="wb-dropdown-item">{{ __('webblocks-cms::site-backups.title') }}</a>
+                                                @endif
+                                                @if ($canManageSites)
                                                 <a href="{{ route('admin.sites.domains.index', $site) }}" class="wb-dropdown-item">{{ $adminText('sites.manage_domains') }}</a>
                                                 <a href="{{ route('admin.sites.clone.prefill', $site) }}" class="wb-dropdown-item">{{ $adminText('sites.clone_site') }}</a>
                                                 @if ($canExportSites)
@@ -137,6 +141,7 @@
                                                 @endif
                                                 <hr class="wb-dropdown-divider">
                                                 <a href="{{ route('admin.sites.delete', $site) }}" class="wb-dropdown-item wb-text-danger" @if (! in_array($site->id, $deletableSiteIds ?? [], true)) aria-disabled="true" @endif>{{ $adminText('sites.delete_site') }}</a>
+                                                @endif
                                             </div>
                                         </div>
                                         @endif

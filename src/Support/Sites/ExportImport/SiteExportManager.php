@@ -40,7 +40,7 @@ class SiteExportManager
     try {
       $payload = $this->dataBuilder->build($site, $includesMedia, $pageIds);
       $timestamp = now();
-      $archiveName = sprintf('webblocks-cms-site-export-%s-%s.zip', $site->handle, $timestamp->format('Y-m-d-His'));
+      $archiveName = sprintf('webblocks-cms-site-export-%s-%s-%d.zip', $site->handle, $timestamp->format('Y-m-d-His'), $export->id);
       $archivePath = $archiveName;
       $manifest = $this->manifestFor($site, $payload, $includesMedia, $timestamp);
       $size = $this->archiveBuilder->build($this->siteTransferDisk->ensureReady()->path($archivePath), $manifest, $payload, $includesMedia, $output);

@@ -46,6 +46,12 @@ final class CmsResourcePolicy
 
       return;
     }
+    if (str_starts_with($name, 'sites.backups.')) {
+      $site = $request->route('site');
+      abort_unless(! $api && $site instanceof Site && app(SiteBackupPolicy::class)->allows($user, $site, $request->isMethodSafe() ? 'read' : 'create'), 403);
+
+      return;
+    }
     if ($this->acl->isSuperAdmin($user)) {
     return;
     }

@@ -52,6 +52,7 @@ use WebBlocks\Cms\Http\Controllers\Admin\RequestSecuritySettingsController;
 use WebBlocks\Cms\Http\Controllers\Admin\SharedSlotController;
 use WebBlocks\Cms\Http\Controllers\Admin\SharedSlotRevisionController;
 use WebBlocks\Cms\Http\Controllers\Admin\SiteAssetController;
+use WebBlocks\Cms\Http\Controllers\Admin\SiteBackupController;
 use WebBlocks\Cms\Http\Controllers\Admin\SiteController;
 use WebBlocks\Cms\Http\Controllers\Admin\SiteDomainController;
 use WebBlocks\Cms\Http\Controllers\Admin\SiteExportController;
@@ -554,6 +555,9 @@ Route::middleware(['web', 'install.required', UseCmsAuthenticationRedirect::clas
     Route::get('sites/{site}/edit', [SiteController::class, 'edit'])->name('sites.edit');
     Route::put('sites/{site}', [SiteController::class, 'update'])->name('sites.update');
     Route::get('sites', [SiteController::class, 'index'])->name('sites.index');
+    Route::get('sites/{site}/backups', [SiteBackupController::class, 'index'])->name('sites.backups.index');
+    Route::post('sites/{site}/backups', [SiteBackupController::class, 'store'])->middleware('throttle:6,1')->name('sites.backups.store');
+    Route::get('sites/{site}/backups/{siteExport}/download', [SiteBackupController::class, 'download'])->name('sites.backups.download');
     Route::post('sites/{site}/variables', [SiteVariableController::class, 'store'])->name('sites.variables.store');
     Route::put('sites/{site}/variables/{site_variable}', [SiteVariableController::class, 'update'])->name('sites.variables.update');
     Route::delete('sites/{site}/variables/{site_variable}', [SiteVariableController::class, 'destroy'])->name('sites.variables.destroy');

@@ -17,6 +17,7 @@ use WebBlocks\Cms\Models\Locale;
 use WebBlocks\Cms\Models\Media;
 use WebBlocks\Cms\Models\MediaFolder;
 use WebBlocks\Cms\Models\Site;
+use WebBlocks\Cms\Policies\SiteBackupPolicy;
 use WebBlocks\Cms\Policies\SiteSeoPolicy;
 use WebBlocks\Cms\Queries\AdminTableSort;
 use WebBlocks\Cms\Queries\SiteDeletionAvailabilityQuery;
@@ -84,6 +85,7 @@ class SiteController extends Controller
       'siteCount' => $siteCount,
       'canManageSites' => $canManageSites,
       'canExportSites' => $canManageSites,
+      'backupSiteIds' => $sites->getCollection()->filter(fn (Site $site) => app(SiteBackupPolicy::class)->allows($user, $site))->modelKeys(),
       'siteExportUi' => [
         'requestedModal' => $requestedModal,
         'selectedSite' => $selectedExportSite,
