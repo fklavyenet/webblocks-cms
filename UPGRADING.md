@@ -1,5 +1,29 @@
 # Upgrading and Installation Topologies
 
+## 1.153.0: Site fonts, asset recovery and delegated site backups
+
+Run the normal package update and migrations. The new data migration grants
+`cms.site-backups.read` and `cms.site-backups.create` once to the protected
+standard Site Admin and Editor roles. Custom roles are unchanged; later
+revocations remain revoked on retries. Review the two permissions in role
+management when a site should not offer portable backup creation/download.
+Site access remains required. These grants do not permit installation backups,
+database recovery or imports.
+
+Assets now provides CSS, JS and Fonts tabs. WOFF2 uploads are immutable,
+site-owned files of at most 2 MiB. Uploading does not modify CSS or activate a
+font. Move existing embedded fonts explicitly, preserving the original font
+descriptors and using the supplied relative CSS URL. The CSS/JS editor keeps
+its 300,000-character limit. Existing styles and fonts remain unchanged by the
+upgrade.
+
+CSS/JS history can be reviewed and downloaded with asset read access. Restoring
+requires write access, explicit confirmation and a matching current checksum;
+the current contents are preserved before replacement, including an empty
+file. History follows existing retention and is not an independent backup.
+Portable site backups created from the new site menu include media and site
+files, including CSS, JS and fonts. Keep independent backup copies as needed.
+
 ## 1.152.2: Adjacent short-action results
 
 No schema, credential or API-client migration is required. This release bundles

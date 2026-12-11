@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 1.153.0
+
 - Add site-owned immutable WOFF2 upload through Assets and the Internal Content API, with bounded validation, portable CSS references and export/backup preservation.
 - Add CSS/JS revision review, downloads and confirmed checksum-protected restoration. Preserve the current file before restoring, including empty contents, and retain existing site permissions and revision retention.
 - Show separate CSS, JS and Fonts tabs and the saved character count without raising the editor size limit.
