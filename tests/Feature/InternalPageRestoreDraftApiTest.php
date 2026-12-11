@@ -72,7 +72,9 @@ class InternalPageRestoreDraftApiTest extends TestCase
   private function content(Page $page): array
   {
     return [
-      $page->translations()->orderBy('id')->get()->map->getAttributes()->all(),
+      // Native Page saves may touch translation bookkeeping timestamps. Compare
+      // editorial values independently; block/slot attributes stay exact below.
+      $page->translations()->orderBy('id')->get()->map(fn ($row) => array_diff_key($row->getAttributes(), ['updated_at' => true]))->all(),
       $page->blocks()->orderBy('id')->get()->map(fn ($block) => [$block->getAttributes(), $block->textTranslations()->orderBy('id')->get()->map->getAttributes()->all()])->all(),
       $page->slots()->orderBy('id')->get()->map->getAttributes()->all(),
     ];
@@ -81,6 +83,7 @@ class InternalPageRestoreDraftApiTest extends TestCase
   #[Test]
   public function published_archived_and_review_pages_become_draft_without_changing_content_or_block_states(): void
   {
+    $this->freezeSecond();
     $this->withToken($this->token()->plainToken)->withHeader('X-WebBlocks-Confirm', '1');
     foreach ([Page::STATUS_PUBLISHED, Page::STATUS_ARCHIVED, Page::STATUS_IN_REVIEW] as $status) {
       $page = $this->fixture($status);
@@ -88,6 +91,7 @@ class InternalPageRestoreDraftApiTest extends TestCase
       if ($status === Page::STATUS_PUBLISHED) {
         $this->get('/keep-'.$page->id)->assertOk()->assertSee('Existing trusted HTML', false);
       }
+      $this->travel(2)->seconds();
       $result = $this->postJson('/webadmin/api/pages/'.$page->id.'/restore-draft')->assertOk()
         ->assertJsonPath('from_status', $status)->assertJsonPath('page.status', 'draft')->assertJsonPath('changed', true);
       $this->assertSame($before, $this->content($page));
@@ -103,11 +107,14 @@ class InternalPageRestoreDraftApiTest extends TestCase
   #[Test]
   public function panel_and_api_share_native_transition_semantics_without_lending_a_browser_actor(): void
   {
+    $this->freezeSecond();
     $actor = $this->cmsActor((new User)->forceFill(['role' => 'super_admin', 'is_active' => true]));
     $panel = $this->fixture();
     $api = $this->fixture();
     $before = $this->content($api);
+    $this->travel(1)->seconds();
     $this->actingAs($actor)->post(route('admin.pages.workflow', $panel), ['action' => 'restore_draft'])->assertRedirect();
+    $this->travel(1)->seconds();
     $this->withToken($this->token($actor)->plainToken)->withHeader('X-WebBlocks-Confirm', '1')
       ->postJson('/webadmin/api/pages/'.$api->id.'/restore-draft')->assertOk();
     foreach (['status', 'published_at', 'review_requested_at'] as $field) {
@@ -122,14 +129,18 @@ class InternalPageRestoreDraftApiTest extends TestCase
   #[Test]
   public function retrying_an_already_draft_page_does_not_change_timestamps_or_capture_another_revision(): void
   {
+    $this->freezeSecond();
     $page = $this->fixture();
     $this->withToken($this->token()->plainToken)->withHeader('X-WebBlocks-Confirm', '1');
     $url = '/webadmin/api/pages/'.$page->id.'/restore-draft';
     $this->postJson($url)->assertOk();
     $attributes = $page->fresh()->getAttributes();
+    $translations = $page->translations()->get()->map->getAttributes()->all();
+    $this->travel(2)->seconds();
     $revisions = PageRevision::count();
     $this->postJson($url)->assertOk()->assertJsonPath('changed', false)->assertJsonPath('from_status', 'draft')->assertJsonPath('revision_id', null);
     $this->assertSame($attributes, $page->fresh()->getAttributes());
+    $this->assertSame($translations, $page->translations()->get()->map->getAttributes()->all());
     $this->assertSame($revisions, PageRevision::count());
   }
 

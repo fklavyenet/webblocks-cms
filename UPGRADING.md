@@ -1,5 +1,13 @@
 # Upgrading and Installation Topologies
 
+## 1.152.1: Confirmed content preservation
+
+This release includes the native management and restore-to-draft APIs prepared
+in 1.152.0. No runtime, schema, credential or token capability change is added.
+Native page saves may update translation bookkeeping timestamps when workflow
+changes; editorial values and block states remain preserved. Preservation
+verification now exercises clock advances independently of that metadata.
+
 ## 1.152.0: Native management API
 
 No schema or credential migration is required. Native installation management

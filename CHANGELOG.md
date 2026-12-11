@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.152.1
+
+- Deliver native management and restore-to-draft API support with consistent content-preservation checks across supported PHP and Laravel versions. The runtime behavior prepared in 1.152.0 is unchanged.
+- Compare editorial translation values separately from native bookkeeping timestamps, while retaining exact block and slot assertions. Exercise workflow transitions across controlled clock advances so verification does not depend on execution speed.
+
 ## 1.152.0
 
 - Expose native management APIs for redacted mail configuration/readiness/test, general/MCP/request-security settings, structural definitions, dynamic authoring, automatic pages, site lifecycle/transfers, supported jobs/search/icons/plugin appearance and managed backup upload/download/recovery. Reuse panel validation, policies and services with explicit installation-wide capabilities, confirmations and safe JSON responses.

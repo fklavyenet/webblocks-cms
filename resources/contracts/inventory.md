@@ -3781,10 +3781,11 @@ for either exact workflow permission but grants no publish/archive permission.
 Published, archived and in-review pages become draft. The native transition
 clears publication/review timestamps, preserves editorial content, all existing
 HTML, block states, translations, slots and assets, and captures one complete
-`workflow_changed` revision atomically. Revision failure rolls back the status
-change. Public page routing then returns 404. Already-draft retry is a no-op:
-`changed: false`, `revision_id: null`, no new revision or timestamp write. Other
-responses include `from_status`, `changed`, updated page and revision identity.
+`workflow_changed` revision atomically. Native page saves may advance translation `updated_at` bookkeeping metadata;
+editorial values and block/slot states remain unchanged. Revision failure rolls
+back the status change. Public page routing then returns 404. Already-draft retry is a no-op:
+`changed: false`, `revision_id: null`, no new revision or page/content timestamp write. Normal token usage/activity
+audit tracking still runs. Other responses include `from_status`, `changed`, updated page and revision identity.
 Shared Slot source pages and revision candidates are unavailable; staged update
 pages cannot use ordinary workflow. No page publication, account management,
 new token capability, persistence schema or MCP tool is introduced.
