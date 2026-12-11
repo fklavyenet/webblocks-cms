@@ -1,5 +1,5 @@
 /*!
- * WebBlocks UI v2.43.1 (https://webblocksui.com/)
+ * WebBlocks UI v2.44.0 (https://webblocksui.com/)
  * Copyright 2026 WebBlocks UI
  * Licensed under MIT
  */
@@ -6905,6 +6905,14 @@
   }
 
   function announce(button, attribute, fallback) {
+    if (window.WBActionFeedback && WBActionFeedback.isAdjacent(button)) {
+      WBActionFeedback.result(button, {
+        status: attribute === 'data-wb-password-generated' ? 'success' : 'error',
+        message: button.getAttribute(attribute) || fallback,
+        feedbackTarget: resolveSelector(button, 'data-wb-password-status')
+      });
+      return;
+    }
     var region = statusRegion(button);
     if (!region) return;
 
@@ -6962,7 +6970,8 @@
 
   function generate(button) {
     var input = resolveTarget(button);
-    if (!input || button.disabled || input.disabled || input.readOnly) return null;
+    if (!input || button.disabled || button.getAttribute('aria-disabled') === 'true' || input.disabled || input.readOnly
+        || (window.WBActionFeedback && WBActionFeedback.isPending(button))) return null;
 
     try {
       var password = randomPassword(lengthFor(button), alphabetFor(button));
@@ -7101,6 +7110,14 @@
   }
 
   function announce(button, attribute, fallback) {
+    if (window.WBActionFeedback && WBActionFeedback.isAdjacent(button)) {
+      WBActionFeedback.result(button, {
+        status: attribute === 'data-wb-copy-success' ? 'success' : 'error',
+        message: button.getAttribute(attribute) || fallback,
+        feedbackTarget: resolveSelector(button, 'data-wb-copy-status')
+      });
+      return;
+    }
     var region = statusRegion(button);
     if (!region) return;
 
@@ -7146,20 +7163,32 @@
   function copy(button) {
     var target = resolveTarget(button);
     var text = targetText(target);
-    if (!target || button.disabled || !text) return Promise.resolve(false);
+    if (!target || button.disabled || button.getAttribute('aria-disabled') === 'true' || !text
+        || (window.WBActionFeedback && WBActionFeedback.isPending(button))) return Promise.resolve(false);
 
-    if (!navigator.clipboard || typeof navigator.clipboard.writeText !== 'function') {
-      announce(button, 'data-wb-copy-error', ERROR_MESSAGE);
-      return Promise.resolve(false);
+    var finish = null;
+    if (window.WBActionFeedback && WBActionFeedback.isAdjacent(button)) {
+      finish = WBActionFeedback.begin(button, button, { feedback: false });
+      if (!finish) return Promise.resolve(false);
+      WBActionFeedback.clearResult(button);
     }
 
-    return navigator.clipboard.writeText(text).then(function () {
-      announce(button, 'data-wb-copy-success', SUCCESS_MESSAGE);
-      return true;
-    }).catch(function () {
-      announce(button, 'data-wb-copy-error', ERROR_MESSAGE);
-      return false;
-    });
+    function settle(success) {
+      if (finish) finish();
+      announce(button, success ? 'data-wb-copy-success' : 'data-wb-copy-error', success ? SUCCESS_MESSAGE : ERROR_MESSAGE);
+      return success;
+    }
+
+    if (!navigator.clipboard || typeof navigator.clipboard.writeText !== 'function') {
+      return Promise.resolve(settle(false));
+    }
+
+    // Invoke immediately to retain the browser's user activation requirement.
+    try {
+      return Promise.resolve(navigator.clipboard.writeText(text)).then(function () {
+        return settle(true);
+      }, function () { return settle(false); });
+    } catch (_) { return Promise.resolve(settle(false)); }
   }
 
   document.addEventListener('click', function (event) {
@@ -7460,6 +7489,8 @@
   if (window.WBActionFeedback) return;
 
   var requests = new Set();
+  var results = new WeakMap();
+  var resultOwners = new WeakMap();
   var defaults = { label: '' };
   var submitSelector = 'button[type="submit"], button:not([type]), input[type="submit"], input[type="image"]';
   var dismissSelector = '[data-wb-dismiss="modal"], [data-wb-dismiss="drawer"], .wb-modal-close, .wb-drawer-close, [data-wb-action-dismiss]';
@@ -7503,6 +7534,101 @@
     return own !== 'off' && (own !== null || (button && button.hasAttribute('data-wb-busy')));
   }
 
+  function adjacent(surface, button) {
+    return setting(surface, button, 'data-wb-action-feedback') === 'adjacent';
+  }
+
+  function clearResult(control) {
+    var entry = results.get(control);
+    if (!entry) return;
+    window.clearTimeout(entry.announce);
+    if (resultOwners.get(entry.element) === control) {
+      if (entry.generated) entry.element.remove();
+      else {
+        entry.element.replaceChildren();
+        entry.element.removeAttribute('data-wb-action-state');
+      }
+      resultOwners.delete(entry.element);
+    }
+    results.delete(control);
+  }
+
+  function resultSlot(control, target) {
+    if (!(control instanceof Element) || !control.isConnected) return null;
+    if (!target) {
+      var selector = setting(control.form || control, control, 'data-wb-action-result');
+      if (selector) {
+        try { target = document.querySelector(selector); } catch (_) { return null; }
+        if (!target) return null;
+      }
+    }
+    var entry = results.get(control);
+    if (!target && entry && entry.element.isConnected) target = entry.element;
+    var overlay = overlayFor(control);
+    // Generated siblings must share the control's active/live scope too.
+    if (!target && (control.matches(overlaySelector)
+        || control.parentElement.closest('[aria-busy="true"]'))) return null;
+    if (target && (!(target instanceof Element) || !target.isConnected
+        || target === control || target.contains(control)
+        || (control.matches('button, input, a') && control.contains(target))
+        || target.closest('[aria-busy="true"]') || overlayFor(target) !== overlay)) return null;
+    var owner = target && resultOwners.get(target);
+    if (owner && owner !== control && isPending(owner)) return null;
+    if (entry && entry.element !== target) clearResult(control);
+    if (owner && owner !== control) {
+      // Transferring an explicit slot must not remove it with its old owner.
+      results.get(owner).generated = false;
+      clearResult(owner);
+    }
+    entry = results.get(control);
+    if (!entry) {
+      var generated = !target;
+      if (generated) {
+        target = document.createElement('span');
+        control.after(target);
+      }
+      target.classList.add('wb-action-result');
+      target.setAttribute('role', 'status');
+      target.setAttribute('aria-live', 'polite');
+      target.setAttribute('aria-atomic', 'true');
+      entry = { element: target, generated: generated, announce: null };
+      results.set(control, entry);
+      resultOwners.set(target, control);
+    }
+    return entry;
+  }
+
+  function writeResult(control, state, message, target) {
+    var entry = resultSlot(control, target);
+    if (!entry) return null;
+    window.clearTimeout(entry.announce);
+    var region = entry.element;
+    region.replaceChildren();
+    region.setAttribute('data-wb-action-state', state);
+    // Populate an already connected live region, including repeated messages.
+    entry.announce = window.setTimeout(function () {
+      if (!region.isConnected || resultOwners.get(region) !== control) return;
+      var glyph = document.createElement(state === 'pending' ? 'span' : 'i');
+      glyph.className = state === 'pending' ? 'wb-spinner wb-spinner-sm' :
+        'wb-icon wb-icon-' + (state === 'success' ? 'check' : 'triangle-alert');
+      glyph.setAttribute('aria-hidden', 'true');
+      var text = document.createElement('span');
+      text.className = 'wb-action-result-text';
+      text.textContent = message;
+      region.append(glyph, text);
+    }, 0);
+    return region;
+  }
+
+  function result(control, options) {
+    options = options || {};
+    if (!(control instanceof Element) || !control.isConnected || isPending(control)
+        || (options.status !== 'success' && options.status !== 'error')) return null;
+    var message = options.message || setting(control.form || control, control, 'data-wb-action-' + options.status);
+    if (typeof message !== 'string' || !message.trim()) return null;
+    return writeResult(control, options.status, message, options.feedbackTarget);
+  }
+
   function begin(surface, button, options) {
     options = options || {};
     if (!(surface instanceof Element) || !surface.isConnected) return null;
@@ -7517,6 +7643,20 @@
       if (surface.contains(request.surface) || (overlay && overlay.contains(request.surface))) overlap = true;
     });
     if (overlap) return null;
+
+    var beside = options.inline === undefined ? adjacent(surface, button) : options.inline === 'adjacent';
+    var resultControl = button || surface;
+    var resultTarget = options.feedbackTarget;
+    if (beside && options.feedback !== false) {
+      var resultSelector = setting(surface, button, 'data-wb-action-result');
+      if (!resultTarget && resultSelector) {
+        try { resultTarget = document.querySelector(resultSelector); } catch (_) { return null; }
+        if (!resultTarget) return null;
+      }
+      var slot = resultSlot(resultControl, resultTarget);
+      if (!slot) return null;
+      resultTarget = slot.element;
+    }
 
     var form = surface instanceof HTMLFormElement ? surface : (button && button.form);
     var buttonLabel = button && (button.getAttribute('data-wb-action-label') || button.getAttribute('data-wb-busy-label'));
@@ -7538,7 +7678,7 @@
     });
     var surfaceBusy = surface.getAttribute('aria-busy');
     // Keep the modal's existing live progress outside the busy subtree.
-    var markSurface = !surface.matches(overlaySelector);
+    var markSurface = !beside && !surface.matches(overlaySelector);
     if (markSurface) surface.setAttribute('aria-busy', 'true');
     var original = document.createDocumentFragment();
     var ariaLabel = button && button.getAttribute('aria-label');
@@ -7548,10 +7688,10 @@
     var contentChanged = false;
     if (button) {
       button.setAttribute('aria-busy', 'true');
-      if (label) button.setAttribute('aria-label', label);
-      button.classList.add('is-busy');
+      if (!beside && label) button.setAttribute('aria-label', label);
+      if (!beside) button.classList.add('is-busy');
       // Never mutate an input submitter's value: it belongs to the payload.
-      if (button.tagName !== 'INPUT') {
+      if (!beside && button.tagName !== 'INPUT') {
         var icon = button.matches('.wb-btn-icon, .wb-action-icon, .wb-action-btn, [data-wb-action-icon]');
         var glyph = icon && button.querySelector('.wb-icon');
         while (button.firstChild) original.appendChild(button.firstChild);
@@ -7571,7 +7711,9 @@
     }
 
     var feedback = null, status = null, announce = null;
-    if (options.feedback !== false) {
+    if (beside && options.feedback !== false) {
+      writeResult(resultControl, 'pending', label, resultTarget);
+    } else if (options.feedback !== false) {
       feedback = document.createElement('div');
       feedback.className = 'wb-stack wb-stack-2 wb-mt-3';
       feedback.setAttribute('data-wb-action-status', '');
@@ -7619,7 +7761,7 @@
     }
 
     var request;
-    function finish() {
+    function finish(outcome) {
       if (!requests.has(request)) return;
       window.clearTimeout(announce);
       if (feedback) feedback.remove();
@@ -7633,6 +7775,16 @@
         restore(button, 'aria-busy', ariaBusy);
       }
       requests.delete(request);
+      if (beside && options.feedback !== false) {
+        clearResult(resultControl);
+        if (outcome && (outcome.status === 'success' || outcome.status === 'error')) {
+          result(resultControl, {
+            status: outcome.status,
+            message: outcome.message || setting(surface, button, 'data-wb-action-' + outcome.status),
+            feedbackTarget: resultTarget && resultTarget.isConnected ? resultTarget : options.feedbackTarget
+          });
+        }
+      }
     }
     request = { surface: surface, button: button, form: form, overlay: overlay,
       controls: controls, lockClose: lockClose, native: options.native === true, finish: finish };
@@ -7660,7 +7812,7 @@
     }
   }, true);
   document.addEventListener('click', function (event) {
-    var control = event.target instanceof Element && event.target.closest(submitSelector + ', ' + dismissSelector + ', [data-wb-action-link]');
+    var control = event.target instanceof Element && event.target.closest(submitSelector + ', ' + dismissSelector + ', [data-wb-action-link], [aria-disabled="true"]');
     if (!control) return;
     if (control.matches('a[data-wb-action-link]') && (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey)) return;
     var request = requestFor(control);
@@ -7716,6 +7868,9 @@
 
   window.WBActionFeedback = {
     begin: begin,
+    result: result,
+    clearResult: clearResult,
+    isAdjacent: function (control) { return control instanceof Element && adjacent(control.form || control, control); },
     isPending: isPending,
     bind: bind,
     configure: function (options) { if (options && typeof options.label === 'string') defaults.label = options.label; }

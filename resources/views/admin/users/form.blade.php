@@ -42,57 +42,59 @@
 
                             <div class="wb-stack-2 wb-field">
                                 <label for="password">{{ $managedUser->exists ? $adminText('new_password') : $adminText('password') }}</label>
-                                <div class="wb-input-group">
-                                    <input
-                                        id="password"
-                                        name="password"
-                                        class="wb-input @if ($errors->has('password')) wb-border-danger @endif"
-                                        type="password"
-                                        autocomplete="new-password"
-                                        placeholder="{{ $managedUser->exists ? $adminText('password_keep_placeholder') : $adminText('password') }}"
-                                        @required(! $managedUser->exists)
-                                    >
-                                    <button
-                                        class="wb-btn wb-btn-secondary wb-input-addon-btn wb-btn-icon"
-                                        type="button"
-                                        data-wb-password-generate
-                                        data-wb-target="#password"
-                                        data-wb-password-confirm="#password_confirmation"
-                                        data-wb-password-status="#managed_user_password_status"
-                                        data-wb-password-generated="{{ $adminText('password_generated') }}"
-                                        data-wb-password-generate-error="{{ $adminText('password_generate_failed') }}"
-                                        aria-label="{{ $adminText('generate_password') }}"
-                                        data-wb-tooltip="{{ $adminText('generate_password') }}"
-                                    >
-                                        <i class="wb-icon wb-icon-key-round" aria-hidden="true"></i>
-                                    </button>
-                                    <button
-                                        class="wb-btn wb-btn-secondary wb-input-addon-btn wb-btn-icon"
-                                        type="button"
-                                        data-wb-copy
-                                        data-wb-target="#password"
-                                        data-wb-copy-status="#managed_user_password_status"
-                                        data-wb-copy-success="{{ $adminText('password_copied') }}"
-                                        data-wb-copy-error="{{ $adminText('password_copy_failed') }}"
-                                        aria-label="{{ $adminText('copy_password') }}"
-                                        data-wb-tooltip="{{ $adminText('copy_password') }}"
-                                    >
-                                        <i class="wb-icon wb-icon-copy" aria-hidden="true"></i>
-                                    </button>
-                                    <button
-                                        class="wb-btn wb-btn-secondary wb-input-addon-btn wb-btn-icon"
-                                        type="button"
-                                        data-wb-password-toggle
-                                        data-wb-target="#password"
-                                        data-wb-password-label-show="{{ $adminText('show_password') }}"
-                                        data-wb-password-label-hide="{{ $adminTranslator->admin('auth.hide_password', $adminLocale) }}"
-                                        data-wb-tooltip="{{ $adminText('show_password') }}" aria-label="{{ $adminText('show_password') }}"
-                                        aria-pressed="false"
-                                    >
-                                        <i class="wb-icon wb-icon-eye" aria-hidden="true"></i>
-                                    </button>
+                                <div class="wb-action-feedback">
+                                    <div class="wb-input-group">
+                                        <input
+                                            id="password"
+                                            name="password"
+                                            class="wb-input @if ($errors->has('password')) wb-border-danger @endif"
+                                            type="password"
+                                            autocomplete="new-password"
+                                            placeholder="{{ $managedUser->exists ? $adminText('password_keep_placeholder') : $adminText('password') }}"
+                                            @required(! $managedUser->exists)
+                                        >
+                                        <button
+                                            class="wb-btn wb-btn-secondary wb-input-addon-btn wb-btn-icon"
+                                            type="button"
+                                            data-wb-password-generate data-wb-action-feedback="adjacent"
+                                            data-wb-target="#password"
+                                            data-wb-password-confirm="#password_confirmation"
+                                            data-wb-password-status="#managed_user_password_status"
+                                            data-wb-password-generated="{{ $adminText('password_generated') }}"
+                                            data-wb-password-generate-error="{{ $adminText('password_generate_failed') }}"
+                                            aria-label="{{ $adminText('generate_password') }}"
+                                            data-wb-tooltip="{{ $adminText('generate_password') }}"
+                                        >
+                                            <i class="wb-icon wb-icon-key-round" aria-hidden="true"></i>
+                                        </button>
+                                        <button
+                                            class="wb-btn wb-btn-secondary wb-input-addon-btn wb-btn-icon"
+                                            type="button"
+                                            data-wb-copy data-wb-action-feedback="adjacent"
+                                            data-wb-target="#password"
+                                            data-wb-copy-status="#managed_user_password_status"
+                                            data-wb-copy-success="{{ $adminText('password_copied') }}"
+                                            data-wb-copy-error="{{ $adminText('password_copy_failed') }}"
+                                            aria-label="{{ $adminText('copy_password') }}"
+                                            data-wb-tooltip="{{ $adminText('copy_password') }}"
+                                        >
+                                            <i class="wb-icon wb-icon-copy" aria-hidden="true"></i>
+                                        </button>
+                                        <button
+                                            class="wb-btn wb-btn-secondary wb-input-addon-btn wb-btn-icon"
+                                            type="button"
+                                            data-wb-password-toggle
+                                            data-wb-target="#password"
+                                            data-wb-password-label-show="{{ $adminText('show_password') }}"
+                                            data-wb-password-label-hide="{{ $adminTranslator->admin('auth.hide_password', $adminLocale) }}"
+                                            data-wb-tooltip="{{ $adminText('show_password') }}" aria-label="{{ $adminText('show_password') }}"
+                                            aria-pressed="false"
+                                        >
+                                            <i class="wb-icon wb-icon-eye" aria-hidden="true"></i>
+                                        </button>
+                                    </div>
+                                    <span id="managed_user_password_status" class="wb-action-result" role="status" aria-live="polite" aria-atomic="true"></span>
                                 </div>
-                                <div id="managed_user_password_status" class="wb-alert wb-cms-action-result" role="status" aria-live="polite" aria-atomic="true"></div>
 
                                 @error('password')
                                     <div class="wb-text-sm wb-text-danger">{{ $message }}</div>

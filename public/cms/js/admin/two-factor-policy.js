@@ -12,24 +12,18 @@
         function updateButton() {
             var remaining = Math.max(0, Math.ceil((retryAt - Date.now()) / 1000));
             button.disabled = pending || remaining > 0;
-            button.textContent = pending ? button.dataset.sending : (remaining > 0 ? button.dataset.retry.replace(':seconds', remaining) : label);
+            button.textContent = remaining > 0 ? button.dataset.retry.replace(':seconds', remaining) : label;
             if (!remaining) window.clearInterval(timer);
-        }
-
-        function showStatus(message, failed) {
-            status.textContent = message;
-            status.classList.toggle('wb-alert-danger', failed);
-            status.classList.toggle('wb-alert-info', !failed);
         }
 
         button.addEventListener('click', async function () {
             if (pending || retryAt > Date.now()) return;
             var finish = window.WBActionFeedback?.begin(form, button, {
-                label: button.dataset.sending
+                label: button.dataset.sending, inline: 'adjacent', feedbackTarget: status
             });
             if (!finish) return;
             pending = true;
-            showStatus(button.dataset.sending, false);
+            var outcome;
             var controller = new AbortController();
             var timeout = window.setTimeout(function () { controller.abort(); }, 30000);
             try {
@@ -55,14 +49,19 @@
                     window.clearInterval(timer);
                     timer = window.setInterval(updateButton, 250);
                 }
-                showStatus(knownStatus ? data.message : (response.status === 429 ? button.dataset.throttled : button.dataset.failed), !response.ok);
-                if (response.ok && data.status === 'sent') code.focus();
+                var delivered = response.ok && data.status === 'sent' && typeof data.message === 'string' && data.message.trim();
+                outcome = {
+                    status: delivered ? 'success' : 'error',
+                    message: knownStatus && (data.status !== 'sent' || delivered) && typeof data.message === 'string' && data.message.trim()
+                        ? data.message : (response.status === 429 ? button.dataset.throttled : button.dataset.failed)
+                };
+                if (delivered) code.focus();
             } catch (error) {
-                showStatus(button.dataset.failed, true);
+                outcome = { status: 'error', message: button.dataset.failed };
             } finally {
                 window.clearTimeout(timeout);
                 pending = false;
-                finish();
+                finish(outcome);
                 updateButton();
             }
         });

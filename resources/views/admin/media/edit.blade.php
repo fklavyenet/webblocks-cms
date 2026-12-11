@@ -254,19 +254,21 @@
                                                 <td>
                                                     <code id="media-public-url" class="wb-admin-code-wrap" dir="ltr">{{ $publicUrl ?: '-' }}</code>
                                                     @if ($publicUrl)
-                                                        <button
-                                                            type="button"
-                                                            class="wb-btn wb-btn-ghost wb-btn-sm wb-btn-icon"
-                                                            data-wb-copy data-wb-target="#media-public-url"
-                                                            data-wb-copy-status="#media-public-url-copy-status"
-                                                            data-wb-copy-success="{{ $adminText('public_url_copied') }}"
-                                                            data-wb-copy-error="{{ $adminText('copy_failed') }}"
-                                                            aria-label="{{ $adminText('copy_public_url') }}"
-                                                            data-wb-tooltip="{{ $adminText('copy_public_url') }}"
-                                                        >
-                                                            <i class="wb-icon wb-icon-copy" aria-hidden="true"></i>
-                                                        </button>
-                                                        <div id="media-public-url-copy-status" class="wb-alert wb-cms-action-result" role="status" aria-live="polite" aria-atomic="true"></div>
+                                                        <span class="wb-action-feedback">
+                                                            <button
+                                                                type="button"
+                                                                class="wb-btn wb-btn-ghost wb-btn-sm wb-btn-icon"
+                                                                data-wb-copy data-wb-action-feedback="adjacent" data-wb-target="#media-public-url"
+                                                                data-wb-copy-status="#media-public-url-copy-status"
+                                                                data-wb-copy-success="{{ $adminText('public_url_copied') }}"
+                                                                data-wb-copy-error="{{ $adminText('copy_failed') }}"
+                                                                aria-label="{{ $adminText('copy_public_url') }}"
+                                                                data-wb-tooltip="{{ $adminText('copy_public_url') }}"
+                                                            >
+                                                                <i class="wb-icon wb-icon-copy" aria-hidden="true"></i>
+                                                            </button>
+                                                            <span id="media-public-url-copy-status" class="wb-action-result" role="status" aria-live="polite" aria-atomic="true"></span>
+                                                        </span>
                                                     @endif
                                                 </td>
                                             </tr>

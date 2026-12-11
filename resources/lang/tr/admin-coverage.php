@@ -207,8 +207,8 @@ return [
     'no_folder' => 'Hiçbir klasör yok',
   ],
   'media_index' => [
-    'public_url_copied' => 'Public URL kopyalandı.',
-    'copy_failed' => 'Kopya başarısız oldu.',
+    'public_url_copied' => 'Herkese açık adres kopyalandı.',
+    'copy_failed' => 'Kopyalanamadı.',
     'not_generated_yet' => 'Henüz üretilmedi',
   ],
 ];

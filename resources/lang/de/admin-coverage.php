@@ -228,7 +228,7 @@ return [
   ],
   'media_index' => [
     'public_url_copied' => 'Öffentliche URL kopiert.',
-    'copy_failed' => 'Copy ist fehlgeschlagen.',
+    'copy_failed' => 'Kopieren fehlgeschlagen.',
     'not_generated_yet' => 'noch nicht generiert',
   ],
   'blocks' => [

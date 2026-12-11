@@ -132,7 +132,7 @@ runtime; slide and caption copy retain their content direction. Authored images,
 focal coordinates, code and logos are not mirrored. Host overrides, custom HTML,
 themes and plugin-owned documents remain their owners' responsibility.
 
-The pinned WebBlocks UI v2.43.1 owns horizontal tab-keyboard navigation: Left
+The pinned WebBlocks UI v2.44.0 owns horizontal tab-keyboard navigation: Left
 advances in RTL and Right advances in LTR, following the navigation row's
 computed direction. CMS does not patch its vendored runtime or install a second
 tab handler.
@@ -3204,8 +3204,9 @@ replaying effects. Completion remains visible until explicit close or viewing
 results, with the outcome retained in the page. Existing server scheduling and
 optional independent execution policies are unchanged.
 
-CMS-generated feedback uses persistent in-page native alerts rather than toast
-notifications. Block publication outcomes remain beside their switch; failures
+CMS-generated feedback stays in persistent page content without toast
+notifications. Contextual results use native alerts; short copy/generation
+acknowledgements use the pinned UI's adjacent result primitive. Block publication outcomes remain beside their switch; failures
 restore its previous value. Public contact submission success stays in normal
 page flow. The admin layout exposes a hidden `data-wb-page-feedback` region for
 compatible plugin notifications; alerts use escaped text and do not expire on a
@@ -3230,6 +3231,24 @@ existing independent recovery lifetime; explicit Save retains conflict handling,
 CSRF refresh, input freezing after serialization and saved-result recovery.
 Read-only live previews retain abort/latest-response behavior. Server-issued
 2FA cooldowns remain separate from transient request feedback.
+
+WebBlocks UI v2.44.0 supplies the single adjacent renderer for system token and
+personal token values, environment examples, personal setup prompts, MCP and
+media URLs, and managed-user password generation/copy. Controls opt in explicitly;
+their dedicated `wb-action-result` live regions replace legacy alert boxes.
+The original control name, icon and dimensions stay intact. Copy is reported
+only after Clipboard resolves; generation preserves confirmation synchronization.
+Verification-code delivery uses the same pending/result region and reports
+success only for an HTTP-successful `sent` receipt with localized text. Rejected,
+unknown and transport responses show errors; resend cooldowns remain server-owned.
+Results persist until another operation or explicit cleanup. No expiry, automatic
+retry, duplicate Clipboard handler or feedback registry is introduced.
+
+Native settings saves, connection/mail tests and short validations retain their
+existing redirect, validation and contextual result contracts. Read-only editor
+preview keeps its richer source/access/stale diagnostics and last-render time.
+No favorite or pin control exists in the CMS-owned action inventory. Detailed
+jobs, destructive confirmations and update results retain their existing UI.
 
 Manual jobs and site import reuse their detailed phase/count/time/result UI and
 actual pause-at-boundary policy. The shared registry supplies interaction guards

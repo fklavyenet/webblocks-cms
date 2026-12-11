@@ -12,6 +12,7 @@ use WebBlocks\Cms\Support\WebBlocks;
 final class BrowserFixtureServer
 {
   private const SCENARIOS = [
+    'adjacent-feedback' => ['AdjacentActionFeedbackTest', 'WEBBLOCKS_ADJACENT_FEEDBACK_FIXTURE', 'short_actions_render'],
     'editor-save' => ['EditorRecoveryTest', 'WEBBLOCKS_EDITOR_SAVE_FIXTURE', 'editor_save_browser_fixture'],
     'two-factor-policy' => ['TwoFactorAuthenticationTest', 'WEBBLOCKS_TWO_FACTOR_POLICY_FIXTURE', 'policy_card_keeps_delivery_with_confirmation'],
     'consent-admin' => ['ConsentManagementTest', 'WEBBLOCKS_CONSENT_ADMIN_FIXTURE', 'authorized_panel_users_can_open_all_three_screens_and_preview'],
@@ -116,6 +117,7 @@ final class BrowserFixtureServer
     $file = match (true) {
       $path === '/fixture.js' && $scenario === 'job-progress' => $root.'/tests/Browser/job-progress-fixture.js',
       $path === '/fixture.js' && $scenario === 'two-factor-policy' => $root.'/tests/Browser/two-factor-policy-fixture.js',
+      $path === '/fixture.js' && $scenario === 'adjacent-feedback' => $root.'/tests/Browser/adjacent-feedback-fixture.js',
       $path === '/progress.js' && $scenario === 'update-progress' => $root.'/src/Support/Updates/Client/Resources/js/update-progress.js',
       $path === '/fixture.js' && $scenario === 'consent-admin' => $root.'/tests/Browser/consent-admin-fixture.js',
       $path === '/fixture.js' && $scenario === 'consent' => $root.'/tests/Browser/consent-fixture.js',
@@ -174,7 +176,7 @@ final class BrowserFixtureServer
       $head .= '<link rel="stylesheet" href="'.$css.'">';
     }
     $head .= '<script src="/cms/webblocks-ui/'.$version.'/webblocks-ui.js" defer></script>';
-    if (! in_array($scenario, ['parent', 'job-progress', 'update-progress', 'update-attention', 'retention', 'scheduler', 'consent', 'asset-picker'], true)) {
+    if (! in_array($scenario, ['parent', 'job-progress', 'update-progress', 'update-attention', 'retention', 'scheduler', 'consent', 'asset-picker', 'adjacent-feedback'], true)) {
       $script = match ($scenario) {
         'consent-admin', 'system-picker' => 'core',
         'dirty-overlay' => 'core',

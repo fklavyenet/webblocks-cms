@@ -45,7 +45,7 @@
         if (mode === 'html') return new Response('<!doctype html><title>Session expired</title>', { headers: { 'Content-Type': 'text/html' } });
         var failed = mode === 'send_failed';
         var throttled = mode === 'send_throttled';
-        return new Response(JSON.stringify({ status: mode, message: 'Synthetic ' + mode, retry_after: failed ? 0 : 1 }), {
+        return new Response(JSON.stringify({ status: mode, message: 'Synthetic ' + mode, retry_after: mode === 'sent' || throttled ? 1 : 0 }), {
             status: failed ? 503 : (throttled ? 429 : 200), headers: { 'Content-Type': 'application/json' }
         });
     };
@@ -70,16 +70,16 @@
         button.click();
         assert(!button.disabled && WBActionFeedback.isPending(button) && button.getAttribute('aria-disabled') === 'true' && button.getAttribute('aria-busy') === 'true', 'Missing shared pending state');
         await delivered();
-        assert(calls === 1 && status.textContent === 'Synthetic sent' && !status.classList.contains('wb-alert-danger'), 'Delivery success or duplicate suppression');
+        assert(calls === 1 && status.textContent === 'Synthetic sent' && status.dataset.wbActionState === 'success' && status.querySelector('.wb-icon-check'), 'Delivery success or duplicate suppression');
         assert(document.activeElement === code && button.disabled, 'Code focus or resend lock');
         preserved();
         await unlocked();
         assert(!button.disabled, 'Countdown did not unlock');
-        for (var next of ['offline', 'html', 'send_failed', 'send_throttled']) {
+        for (var next of ['offline', 'html', 'send_failed', 'send_throttled', 'invalid', 'unexpected']) {
             mode = next;
             button.click();
             await delivered();
-            assert(status.classList.contains('wb-alert-danger') && !button.hasAttribute('aria-busy'), 'Missing delivery error');
+            assert(status.dataset.wbActionState === 'error' && status.querySelector('.wb-icon-triangle-alert') && !button.hasAttribute('aria-busy'), 'Missing delivery error: ' + next);
             preserved();
             if (next === 'send_throttled') {
                 assert(button.disabled, 'Server throttle did not disable resend');
@@ -91,7 +91,7 @@
         button.click();
         await delivered();
         preserved();
-        assert(!status.classList.contains('wb-alert-danger') && calls === 6, 'Recovery after delivery failure');
+        assert(status.dataset.wbActionState === 'success' && calls === 8, 'Recovery after delivery failure');
         output.textContent = 'PASS: responsive 5/7 cards, independent forms, no overflow, async delivery, minimal request, retained password/code/roles, no navigation, duplicate suppression, countdown, offline/HTML/mail/throttle failures and retry.';
         output.dataset.result = 'pass';
     }()).catch(function (error) {

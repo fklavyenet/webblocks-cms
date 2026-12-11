@@ -404,6 +404,23 @@ generic progress bar. Download responses and alternate-target previews retain
 their native lifetime. Read the pinned UI's `docs/action-feedback.md` for the API
 and acceptance checklist.
 
+With WebBlocks UI v2.44.0, short copy/generation acknowledgements opt in on the
+control with `data-wb-action-feedback="adjacent"`. Use `wb-action-feedback` for
+the wrapping control/result layout and a dedicated `wb-action-result` live slot.
+Keep localized copy/password hook messages and reuse the shared renderer; do not
+add Clipboard handlers, alert boxes or a second announcement. System/personal
+token values and examples, MCP/media URLs and managed-user passwords use this
+mode. Verification-code delivery passes its verified outcome to the original
+`begin` cleanup callback; only a successful `sent` receipt reports success.
+Results remain until another operation or explicit cleanup. Plain cleanup is
+never success. Server-issued resend cooldowns remain domain state.
+
+Native settings saves, mail/connection tests and update checks retain their
+POST/redirect and persistent contextual results. Editor preview keeps its
+stale/source/auth diagnostics, timestamp and latest-response/abort behavior.
+Field validation, destructive confirmations and detailed jobs keep their own
+surfaces. Do not opt an entire CMS shell into adjacent outcomes indiscriminately.
+
 Multi-step manual work uses the shared native `wb-modal` progress dialog: explain
 that the tab must remain open, show truthful counts (indeterminate until known),
 a compact summary and elapsed time for this screen. Keep completion/errors until

@@ -19,11 +19,13 @@
                 <label class="wb-label" for="settings-mcp-url">{{ __('webblocks-cms::mcp.server_url') }}</label>
                 <div class="wb-cluster wb-gap-2">
                     <input class="wb-input" id="settings-mcp-url" value="{{ $mcpResource }}" readonly>
-                    <button type="button" class="wb-btn wb-btn-secondary" data-wb-copy data-wb-target="#settings-mcp-url"
-                        data-wb-copy-status="#settings-mcp-copy-status" data-wb-copy-success="{{ __('webblocks-cms::mcp.copied') }}"
-                        data-wb-copy-error="{{ __('webblocks-cms::mcp.copy_failed') }}">{{ __('webblocks-cms::mcp.copy') }}</button>
+                    <span class="wb-action-feedback">
+                        <button type="button" class="wb-btn wb-btn-secondary" data-wb-copy data-wb-action-feedback="adjacent" data-wb-target="#settings-mcp-url"
+                            data-wb-copy-status="#settings-mcp-copy-status" data-wb-copy-success="{{ __('webblocks-cms::mcp.copied') }}"
+                            data-wb-copy-error="{{ __('webblocks-cms::mcp.copy_failed') }}">{{ __('webblocks-cms::mcp.copy') }}</button>
+                        <span id="settings-mcp-copy-status" class="wb-action-result" role="status" aria-live="polite" aria-atomic="true"></span>
+                    </span>
                 </div>
-                <span id="settings-mcp-copy-status" class="wb-alert wb-cms-action-result" role="status" aria-live="polite"></span>
             </div>
         @endif
         <div class="wb-stack-3" role="group" aria-labelledby="mcp-allowed-scopes">

@@ -63,10 +63,3 @@ html body:is(.wb-admin-dashboard-page, .wb-cms-guest-page)
     color: var(--wb-text);
     border-color: var(--wb-cms-feedback-danger);
 }
-
-/* Empty live regions stay mounted for announcements without an empty box. */
-:is(.wb-admin-dashboard-page, .wb-cms-guest-page) .wb-cms-action-result:empty {
-    padding: 0;
-    border: 0;
-    margin: 0;
-}

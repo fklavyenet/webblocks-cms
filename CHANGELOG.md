@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.152.2
+
+- Show small, persistent icon-and-text results beside token, environment-example, URL and password controls using the bundled WebBlocks UI v2.44.0 action-feedback runtime. Preserve control labels, icons and dimensions, localized messages, copy completion and password confirmation.
+- Share verification-code delivery pending/results with the same renderer. Report success only after a successful sent receipt, retain server resend cooldowns and preserve contextual validation, detailed jobs, update results and preview diagnostics.
+- Correct short copy messages in Turkish, German, French and Spanish; remove an unused duplicate Clipboard handler and obsolete empty-alert styling. Keep all UI assets and the icon catalog pinned to the same verified release.
+
 ## 1.152.1
 
 - Deliver native management and restore-to-draft API support with consistent content-preservation checks across supported PHP and Laravel versions. The runtime behavior prepared in 1.152.0 is unchanged.

@@ -69,14 +69,14 @@ if ($path !== '/' || ! in_array($_SERVER['REQUEST_METHOD'], ['GET', 'HEAD'], tru
 <p class="wb-text-warning" data-contrast>The preview needs a refresh.</p>
 <div class="wb-editor-preview-panel" data-preview-state="pending"><span data-preview-status data-contrast>Preview pending.</span></div>
 <div class="wb-editor-preview-panel" data-preview-state="failed"><span data-preview-status data-contrast>Preview failed.</span></div>
-<div class="wb-alert wb-cms-action-result" data-contrast>Token copied.</div>
-<div class="wb-alert wb-cms-action-result" id="empty-result" role="status"></div>
+<div class="wb-action-result" data-contrast>Token copied.</div>
+<div class="wb-action-result" id="empty-result" role="status"></div>
 </section>
 <button type="button" class="wb-btn wb-btn-secondary" data-wb-toggle="modal" data-wb-target="#copy-modal">Open synthetic file details</button>
 <div id="wb-overlay-root" class="wb-overlay-root">
 <div id="copy-modal" class="wb-modal" role="dialog" aria-modal="true" aria-labelledby="copy-modal-title"><div class="wb-modal-dialog">
 <div class="wb-modal-header"><h2 id="copy-modal-title" class="wb-modal-title">Synthetic file details</h2><button type="button" class="wb-modal-close" data-wb-dismiss="modal" aria-label="Close file details">×</button></div>
 <div class="wb-modal-body"><code id="copy-value">https://example.test/synthetic.png</code>
-<button id="copy-button" type="button" class="wb-btn" data-wb-copy data-wb-target="#copy-value" data-wb-copy-status="#copy-result" data-wb-copy-success="Synthetic URL copied." data-wb-copy-error="Synthetic copy failed.">Copy synthetic URL</button>
-<div id="copy-result" class="wb-alert wb-cms-action-result" role="status" aria-live="polite" aria-atomic="true"></div></div></div></div></div>
+<button id="copy-button" data-wb-action-feedback="adjacent" type="button" class="wb-btn" data-wb-copy data-wb-target="#copy-value" data-wb-copy-status="#copy-result" data-wb-copy-success="Synthetic URL copied." data-wb-copy-error="Synthetic copy failed.">Copy synthetic URL</button>
+<div id="copy-result" class="wb-action-result" role="status" aria-live="polite" aria-atomic="true"></div></div></div></div></div>
 </main></body></html>

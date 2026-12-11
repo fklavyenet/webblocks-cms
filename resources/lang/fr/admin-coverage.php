@@ -231,8 +231,8 @@ return [
     'no_folder' => 'Pas de dossier',
   ],
   'media_index' => [
-    'public_url_copied' => 'URL▁publique▁copiée.',
-    'copy_failed' => 'La▁copie a▁échoué.',
+    'public_url_copied' => 'URL publique copiée.',
+    'copy_failed' => 'Échec de la copie.',
     'not_generated_yet' => 'Pas▁encore▁généré',
   ],
   'blocks' => [

@@ -231,8 +231,8 @@ return [
     'no_folder' => 'No hay carpeta',
   ],
   'media_index' => [
-    'public_url_copied' => 'La URL pública copiada.',
-    'copy_failed' => 'La copia falló.',
+    'public_url_copied' => 'URL pública copiada.',
+    'copy_failed' => 'No se pudo copiar.',
     'not_generated_yet' => 'No se ha generado aún',
   ],
   'blocks' => [

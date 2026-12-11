@@ -1,5 +1,20 @@
 # Upgrading and Installation Topologies
 
+## 1.152.2: Adjacent short-action results
+
+No schema, credential or API-client migration is required. This release bundles
+WebBlocks UI v2.44.0, including its matching styles, icons and JavaScript. Keep
+those package assets together when publishing or overriding CMS assets; an
+older UI runtime does not provide the adjacent result API.
+
+Token/environment-example, URL and managed-user password controls now show
+small persistent results beside the action. Verification-code delivery uses the
+same result region while retaining its server-issued resend cooldown. Existing
+native saves, connection/mail tests, field validation, update and job progress,
+and detailed preview/recovery behavior keep their existing contracts. Hosts
+with customized copies of these CMS views should adopt the explicit adjacent
+hooks and dedicated live slots described in the admin UI ownership contract.
+
 ## 1.152.1: Confirmed content preservation
 
 This release includes the native management and restore-to-draft APIs prepared

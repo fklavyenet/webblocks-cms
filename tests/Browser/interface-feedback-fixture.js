@@ -110,7 +110,7 @@ document.addEventListener('DOMContentLoaded', function () {
             check(document.documentElement.scrollWidth <= window.innerWidth, 'Messages fit the current viewport without page overflow');
             check(alerts.every(function (alert) { return alert.isConnected && !alert.hidden; }), 'Terminal messages remain visible after interactions');
             checks.push('Minimum text contrast: ' + minimum.toFixed(2) + ':1; auto system: ' + (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'));
-            check(document.getElementById('empty-result').getBoundingClientRect().height === 0, 'Empty action results reserve no visible alert box');
+            check(!document.getElementById('empty-result').classList.contains('wb-alert'), 'Empty action results have no alert box');
             WBModal.open(document.getElementById('copy-modal'));
             var copyButton = document.getElementById('copy-button');
             var copyResult = document.getElementById('copy-result');

@@ -1,19 +1,19 @@
 {
     "product": "webblocks-ui",
-    "version": "v2.43.1",
-    "source_reference": "https://github.com/fklavyenet/webblocks-ui/tree/v2.43.1",
+    "version": "v2.44.0",
+    "source_reference": "https://github.com/fklavyenet/webblocks-ui/tree/v2.44.0",
     "artifacts": {
         "webblocks-ui.css": {
-            "sha256": "5eee0bc4974bdef90e51a31b6c7955f1f207fd26d6ede04936311b1ac6baea8c",
-            "bytes": 220165
+            "sha256": "0dbb8f97ab931fffc3a7a3a8a8822178771f16dee08d1a8e723e52ab1ba23357",
+            "bytes": 221526
         },
         "webblocks-icons.css": {
-            "sha256": "000b59fe2909e1339b4f081df3a74d5ffbbfec85bd9f0e8df341a9ea2d4db841",
+            "sha256": "e03e3b129b163a9bf02fcea889f47cbcec4fb95a1f6372e72ee1dc3c2235f682",
             "bytes": 101033
         },
         "webblocks-ui.js": {
-            "sha256": "9031296d2b5375451cc95fddedce3ea5430df2bb0648c29b0a7a993866461378",
-            "bytes": 283143
+            "sha256": "a79e3ccffee021779a5cf5cc118f5d27c93e2418932f2c3bf8b397b008f0b49c",
+            "bytes": 290208
         },
         "webblocks-icons.json": {
             "sha256": "6a8c6dbb36a8e8809c66124f59ace7a5645441980072c55a4d8d7c6b1f43cccd",
