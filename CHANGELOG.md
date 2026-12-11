@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.151.5
+
+- Label visitor traffic as not identified as bot or recognized bots, with localized explanations that neither group verifies people or crawler identity. Preserve existing metric keys, filters, counts and bot matching rules.
+- Validate referrer URL and host syntax before recording source hosts. Group invalid historical metadata separately without changing stored records or view totals; new invalid metadata retains only its classification. Preserve supported IDN hosts, consent and retention rules.
+- Localize traffic and device summaries consistently across the six native languages and refresh the related Russian language pack messages. Keep referrer output escaped independently of classification.
+
 ## 1.151.4
 
 - Order admin navbar actions as System updates, Notifications, View site, Color mode, Quick settings, Language and User, preserving available controls and the same secondary-action order in More.
