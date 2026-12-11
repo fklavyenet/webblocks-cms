@@ -10,11 +10,13 @@ use Illuminate\Support\Str;
 use RuntimeException;
 use Throwable;
 use WebBlocks\Cms\Models\Media;
+use WebBlocks\Cms\Support\Audit\CurrentActorResolver;
 
 class MediaUploader
 {
   public function upload(UploadedFile $file, array $data = [], ?int $uploadedBy = null): Media
   {
+    $uploadedBy ??= app(CurrentActorResolver::class)->resolve()['user_id'];
     $title = $data['title'] ?? null;
     if (! $title) {
       $title = pathinfo($file->getClientOriginalName(), PATHINFO_FILENAME);

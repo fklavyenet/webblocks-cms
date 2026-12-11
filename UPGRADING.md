@@ -1,5 +1,25 @@
 # Upgrading and Installation Topologies
 
+## 1.151.10: Shared media, slot and page write lifecycle
+
+No schema, credential or token migration is required. New personal API media
+uploads and remote fetches retain their uploader and immediate owner access.
+Existing unassigned media is not reassigned because its historical owner cannot
+be inferred. System-token writes do not inherit an ambient session user.
+
+Shared Slot block creation/publication and existing-page slot synchronization
+and source changes now record the owner and revision atomically. Revision
+failure rolls back the content change. Empty publication and already-complete
+slot synchronization remain no-ops. Initial page/content-plan writes retain
+one complete aggregate snapshot instead of intermediate revisions.
+
+Page settings, translations and CSS/JS assets share transactional actions and
+actor handling. Full forms, API PATCH omission, MCP draft/version/consent checks
+and existing capabilities remain distinct. Page asset API writes now reject
+negative/non-integer order, malformed boolean flags and invalid path types or
+lengths with 422, matching panel rules. Clients must send valid values; omitted
+PATCH fields remain unchanged. No MCP management tools or permissions are added.
+
 ## 1.151.9: Shared catalog, site and locale writes
 
 No schema, credential or API client migration is required. Plugin catalog

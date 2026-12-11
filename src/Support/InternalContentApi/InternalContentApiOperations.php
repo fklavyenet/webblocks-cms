@@ -673,7 +673,7 @@ class InternalContentApiOperations
     ];
   }
 
-  public function assignSharedSlot(Page $page, string $slotName, SharedSlot $sharedSlot, string $path, array &$errors): ?PageSlot
+  public function assignSharedSlot(Page $page, string $slotName, SharedSlot $sharedSlot, string $path, array &$errors, bool $recordChange = false): ?PageSlot
   {
     if ($this->sharedSlotHasHumanOnlyBlock($sharedSlot)) {
       $errors[] = $this->apiAuthoringPolicy->error($path.'.shared_slot');
@@ -715,7 +715,12 @@ class InternalContentApiOperations
       return null;
     }
 
-    app(WritePageSlotSource::class)->execute($page, $slot, PageSlot::SOURCE_TYPE_SHARED_SLOT, $sharedSlot->id);
+    $writer = app(WritePageSlotSource::class);
+    if ($recordChange) {
+      $writer->save($page, $slot, PageSlot::SOURCE_TYPE_SHARED_SLOT, $sharedSlot->id, source: 'internal-content-api');
+    } else {
+      $writer->execute($page, $slot, PageSlot::SOURCE_TYPE_SHARED_SLOT, $sharedSlot->id);
+    }
 
     return $slot->fresh(['slotType', 'sharedSlot']);
   }

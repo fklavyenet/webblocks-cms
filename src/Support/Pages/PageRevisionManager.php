@@ -124,6 +124,7 @@ class PageRevisionManager
     ?string $source = null,
     bool $touch = false,
   ): void {
+    $actor = $this->currentActorResolver->resolve($actor, $source)['user'];
     $page->forceFill(['updated_by_user_id' => $actor?->id]);
     if ($touch) {
       $page->touch();

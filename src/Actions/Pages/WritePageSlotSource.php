@@ -2,6 +2,7 @@
 
 namespace WebBlocks\Cms\Actions\Pages;
 
+use App\Models\User;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 use WebBlocks\Cms\Models\Page;
@@ -11,6 +12,16 @@ use WebBlocks\Cms\Support\Contact\ContactConsentRequirements;
 final class WritePageSlotSource
 {
   public function __construct(private readonly ContactConsentRequirements $consent) {}
+
+  /** Existing-page writes include owner audit and revision; plans use execute within their aggregate write. */
+  public function save(Page $page, PageSlot $slot, string $sourceType, ?int $sharedSlotId, ?User $actor = null, string $source = 'admin'): void
+  {
+    app(MutatePage::class)->execute($page, function (Page $owner) use ($slot, $sourceType, $sharedSlotId): void {
+      $slot = $owner->slots()->lockForUpdate()->findOrFail($slot->id);
+      $this->execute($owner, $slot, $sourceType, $sharedSlotId);
+    }, $actor, $source, 'slot_changed', 'Slot source updated');
+    $slot->refresh();
+  }
 
   /** The caller validates slot compatibility and write authority. */
   public function execute(Page $page, PageSlot $slot, string $sourceType, ?int $sharedSlotId): void

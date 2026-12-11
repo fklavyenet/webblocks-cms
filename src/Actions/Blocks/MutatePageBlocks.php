@@ -7,6 +7,7 @@ use Closure;
 use Illuminate\Support\Facades\DB;
 use WebBlocks\Cms\Models\Page;
 use WebBlocks\Cms\Models\SharedSlot;
+use WebBlocks\Cms\Support\Audit\CurrentActorResolver;
 use WebBlocks\Cms\Support\Pages\PageRevisionManager;
 use WebBlocks\Cms\Support\SharedSlots\SharedSlotRevisionManager;
 use WebBlocks\Cms\Support\SharedSlots\SharedSlotSourcePageManager;
@@ -16,6 +17,8 @@ final class MutatePageBlocks
 {
   public function execute(Page $page, Closure $write, ?User $actor = null, string $source = 'admin', string $event = 'block_updated', ?string $beforeEvent = null, ?string $label = null, ?string $reason = null): mixed
   {
+    $actor = app(CurrentActorResolver::class)->resolve($actor, $source)['user'];
+
     return DB::transaction(function () use ($page, $write, $actor, $source, $event, $beforeEvent, $label, $reason): mixed {
       $shared = $page->isSharedSlotSourcePage()
         ? SharedSlot::query()->lockForUpdate()->findOrFail($page->setting('shared_slot_id')) : null;

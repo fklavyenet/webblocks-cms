@@ -139,19 +139,8 @@ class PageSlotController extends Controller
     abort_unless($this->workflowManager->canEditContent($request->user(), $page), 403);
     abort_unless($slot->page_id === $page->id, 404);
 
-    DB::transaction(function () use ($request, $page, $slot): void {
-      $source = $request->validatedData();
-      app(WritePageSlotSource::class)->execute($page, $slot, $source['source_type'], $source['shared_slot_id']);
-      $page->forceFill(['updated_by_user_id' => $request->user()?->id])->save();
-
-      $this->revisionManager->capture(
-        $page->fresh(),
-        $request->user(),
-        'Slot source updated',
-        'Page slot source was updated.',
-        event: 'slot_changed',
-      );
-    });
+    $source = $request->validatedData();
+    app(WritePageSlotSource::class)->save($page, $slot, $source['source_type'], $source['shared_slot_id'], $request->user());
 
     return $this->redirectToEdit($page, 'Slot source updated successfully.');
   }

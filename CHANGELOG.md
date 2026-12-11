@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.151.10
+
+- Preserve the delegated uploader on personal API uploads and remote media fetches, so newly uploaded media is immediately readable by its owner. System tokens never inherit an ambient session identity.
+- Share Shared Slot block creation and publication with the atomic block owner/assignment/revision lifecycle. Capture failure rolls back content and owner metadata; an empty publication remains a no-op.
+- Share existing-page slot synchronization and source writes, including Shared Slot binding, with owner attribution and revisions. Keep initial content-plan writes within their complete aggregate snapshot.
+- Route page settings, translations and CSS/JS assets through common transactional actions. Preserve full forms, API PATCH omission, MCP staging/version checks and current permission boundaries while using the same actor for the owner and revision.
+- Validate page asset paths, order and flags with shared rules; reject malformed values instead of silently coercing them. Add 54 permanent session, bearer and OAuth comparison cases, including rollback and deliberate channel differences.
+
 ## 1.151.9
 
 - Route panel and API plugin catalog installation/update through one selection and runtime-refresh action, retaining native compatibility, checksum, database setup and activation safeguards. Updates refresh static package assets and compiled views without loading new providers over an already-loaded version.

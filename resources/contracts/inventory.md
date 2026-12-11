@@ -3700,3 +3700,44 @@ disabled language when promoting it; the API requires an explicitly enabled
 default state. API partial updates preserve omitted fields and selected catalog
 options keep their canonical code/name. Personal delegated API tokens still
 cannot write global locales. No MCP management tools or scopes are added.
+
+## Shared media, slot and page write lifecycle (1.151.10)
+
+`MediaUploader` uses the common actor resolver when an uploader was not supplied.
+Personal API file uploads and remote fetches retain the delegated user, matching
+panel and MCP ownership and immediate read access to unused uploads. Existing
+media is not reassigned. Bearer requests resolve only their delegated identity;
+system tokens never inherit an ambient session user. MCP retains its base64,
+size, file-type, site and explicit consent restrictions.
+
+Shared Slot API block creation uses `MutatePageBlocks`; panel status writes and
+Shared Slot API publication use `UpdateBlockStatus` with the same mutation
+lifecycle. Owner locks, assignments, modification time, actor and revision are
+atomic. Failed capture rolls back content and both owner records. Empty or
+already-published scopes make no owner/revision write. Initial Shared Slot
+content-plan creation retains its single completed aggregate snapshot.
+
+Existing-page slot synchronization uses `PageLayoutSlotSyncer::syncMissingSlots`
+in panel and API, including owner attribution and revision. It adds only missing
+automatic slots and leaves optional Columns sidebars, existing content and
+bindings intact. Repeating a completed sync is a no-op. Initial page creation
+continues to use `seedInitialSlots` within its aggregate operation.
+`WritePageSlotSource::save` wraps the common source writer with owner locking,
+actor and revision; panel source edits, API source changes and standalone API
+Shared Slot binding use it. Content plans keep their complete result revision.
+Protected Main, consent, compatible bindings and channel authority remain.
+
+`MutatePage` provides the atomic page owner/revision boundary used by
+`SavePageSettings`, `SavePageTranslation`, `WritePageAsset` and slot source
+writes. Page and revision use the same personal actor or no personal actor for
+system tokens. Full panel fields, API PATCH omission, staged translation route
+proposals, changed-only form metadata and MCP draft/version/base/consent guards
+keep their existing meanings. No new MCP operation or capability is introduced.
+
+Panel and API CSS/JS page assets share path/order/flag rules and write actions.
+Paths must be strings of at most 2048 characters satisfying the existing local
+`/site/` CSS/JS path contract; sort order is a nonnegative integer and supplied
+flags must satisfy Laravel boolean validation. Malformed input is rejected with
+422 rather than silently coerced. API PATCH preserves omitted fields; panel
+forms retain full-form defaults. Executable assets remain system-authorized and
+unavailable through delegated personal API tokens.

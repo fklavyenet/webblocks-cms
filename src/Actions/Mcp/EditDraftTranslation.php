@@ -7,6 +7,7 @@ use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
+use WebBlocks\Cms\Actions\Pages\SavePageTranslation;
 use WebBlocks\Cms\Models\Locale;
 use WebBlocks\Cms\Models\Page;
 use WebBlocks\Cms\Models\PageTranslation;
@@ -17,7 +18,6 @@ use WebBlocks\Cms\Support\Mcp\McpDraftAccess;
 use WebBlocks\Cms\Support\Mcp\McpMedia;
 use WebBlocks\Cms\Support\Mcp\McpPages;
 use WebBlocks\Cms\Support\Mcp\McpToolException;
-use WebBlocks\Cms\Support\Pages\PageRevisionManager;
 use WebBlocks\Cms\Support\Pages\PageTranslationPayload;
 use WebBlocks\Cms\Support\Pages\StagedPageTranslations;
 use WebBlocks\Cms\Support\Revisions\SnapshotContent;
@@ -32,7 +32,6 @@ final class EditDraftTranslation
     private readonly PageTranslationPayload $payload,
     private readonly StagedPageTranslations $staged,
     private readonly McpMedia $media,
-    private readonly PageRevisionManager $revisions,
   ) {}
 
   public function read(int $siteId, array $input, ?array $grant = null): array
@@ -102,15 +101,14 @@ final class EditDraftTranslation
         throw new McpToolException('forbidden');
       }
       if ($source->isPublished()) {
-        $this->staged->save($draft, $locale, $draft->translationForLocale($locale), $validated);
+        app(SavePageTranslation::class)->stage($draft, $locale, $validated, $user);
       } else {
         try {
-          $draft->translations()->updateOrCreate(['locale_id' => $locale->id], $validated);
+          app(SavePageTranslation::class)->add($draft, $locale, $validated, $user, 'mcp', upsert: true);
         } catch (UniqueConstraintViolationException) {
           throw new McpToolException('invalid_page_translation');
         }
       }
-      $this->revisions->recordTranslationChange($draft, $user, source: 'mcp', touch: true);
 
       return $this->result($source, $draft, $locale);
     }, attempts: 3);

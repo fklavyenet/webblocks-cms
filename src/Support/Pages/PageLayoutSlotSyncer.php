@@ -139,9 +139,11 @@ class PageLayoutSlotSyncer
       || $page->blocks()->where('slot_type_id', $slot->slot_type_id)->exists();
   }
 
-  public function syncMissingSlots(Page $page, User $user): array
+  public function syncMissingSlots(Page $page, ?User $user = null, string $source = 'admin'): array
   {
-    return DB::transaction(function () use ($page, $user): array {
+    $user = $this->currentActorResolver->resolve($user, $source)['user'];
+
+    return DB::transaction(function () use ($page, $user, $source): array {
       $page = Page::query()->lockForUpdate()->findOrFail($page->id);
 
       $lockedSlots = $page->slots()
@@ -158,6 +160,7 @@ class PageLayoutSlotSyncer
       if ($missingSlots->isEmpty()) {
         return [
           'added_count' => 0,
+          'before_count' => $lockedSlots->count(),
           'added_slots' => collect(),
           'noop' => true,
         ];
@@ -176,6 +179,9 @@ class PageLayoutSlotSyncer
         }
 
         $created = $page->slots()->create($this->newPageSlotAttributes($slotTypeId, $nextSortOrder++));
+        if (! $created->exists) {
+          throw new RuntimeException('A page slot model event cancelled slot synchronization.');
+        }
         $addedSlots->push([
           'id' => $created->id,
           'slot_name' => $missingSlot['layout_slot_name'],
@@ -186,6 +192,7 @@ class PageLayoutSlotSyncer
       if ($addedSlots->isEmpty()) {
         return [
           'added_count' => 0,
+          'before_count' => $lockedSlots->count(),
           'added_slots' => collect(),
           'noop' => true,
         ];
@@ -203,10 +210,12 @@ class PageLayoutSlotSyncer
         'Layout slots synced',
         'Missing Page Layout slots were added without removing existing page slots.',
         event: 'slot_changed',
+        source: $source,
       );
 
       return [
         'added_count' => $addedSlots->count(),
+        'before_count' => $lockedSlots->count(),
         'added_slots' => $addedSlots,
         'noop' => false,
       ];

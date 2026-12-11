@@ -14,6 +14,7 @@ use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
 use Illuminate\View\View;
 use WebBlocks\Cms\Actions\Blocks\MutatePageBlocks;
+use WebBlocks\Cms\Actions\Pages\SavePageSettings;
 use WebBlocks\Cms\Http\Requests\Admin\BulkDeletePagesRequest;
 use WebBlocks\Cms\Http\Requests\Admin\PagePreviewRequest;
 use WebBlocks\Cms\Http\Requests\Admin\PageRequest;
@@ -47,7 +48,6 @@ use WebBlocks\Cms\Support\Pages\PageDraftInitializer;
 use WebBlocks\Cms\Support\Pages\PageIndexState;
 use WebBlocks\Cms\Support\Pages\PageLayoutManager;
 use WebBlocks\Cms\Support\Pages\PageLayoutSlotComparison;
-use WebBlocks\Cms\Support\Pages\PageLayoutSlotSyncer;
 use WebBlocks\Cms\Support\Pages\PageOwnedBlockPublisher;
 use WebBlocks\Cms\Support\Pages\PageRevisionManager;
 use WebBlocks\Cms\Support\Pages\PageWorkflowManager;
@@ -442,25 +442,9 @@ class PageController extends Controller
       $translation = $data['translation'];
       unset($data['title'], $data['slug'], $data['blocks'], $data['translation']);
 
-      $data['updated_by_user_id'] = $this->currentActorResolver->resolve($request->user())['user_id'];
-
-      $layout = Page::normalizePublicShellHandle(data_get($data, 'settings.public_shell', $page->publicShellPreset()));
-      $slots = app(PageLayoutSlotSyncer::class);
-      $slots->changeLayout($page, $layout);
-      if ($layout === 'columns' && $request->boolean('column_sidebars_submitted')) {
-        $slots->applyColumnSidebars($page, $request->validated('column_sidebars', []));
-      }
-
-      $page->update($data);
-      $this->syncDefaultTranslation($page, $translation);
-
-      $this->revisionManager->capture(
-        $page->fresh(),
-        $request->user(),
-        'Page updated',
-        'Page fields and the default translation were updated.',
-        event: 'page_updated',
-      );
+      app(SavePageSettings::class)->execute($page, $data,
+        $request->boolean('column_sidebars_submitted') ? $request->validated('column_sidebars', []) : null,
+        $request->user(), translation: fn (Page $owner) => $this->syncDefaultTranslation($owner, $translation));
     });
 
     $redirect = redirect()

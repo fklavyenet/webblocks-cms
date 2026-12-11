@@ -7,6 +7,8 @@ use Illuminate\Http\Request;
 use Illuminate\Routing\Controller;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
+use WebBlocks\Cms\Actions\Blocks\MutatePageBlocks;
+use WebBlocks\Cms\Actions\Blocks\UpdateBlockStatus;
 use WebBlocks\Cms\Actions\Pages\WritePageSlotSource;
 use WebBlocks\Cms\Actions\SharedSlots\SaveSharedSlot;
 use WebBlocks\Cms\Models\Block;
@@ -19,7 +21,6 @@ use WebBlocks\Cms\Models\SlotType;
 use WebBlocks\Cms\Support\Blocks\BlockDeletionManager;
 use WebBlocks\Cms\Support\Blocks\PageBlockStructure;
 use WebBlocks\Cms\Support\BlockTypes\BlockTypeApiAuthoringPolicy;
-use WebBlocks\Cms\Support\Contact\ContactConsentRequirements;
 use WebBlocks\Cms\Support\InternalApiTokens\CmsApiTokenCapabilities;
 use WebBlocks\Cms\Support\InternalContentApi\InternalContentApiOperations;
 use WebBlocks\Cms\Support\InternalContentApi\InternalContentApiPresenter;
@@ -245,6 +246,11 @@ class InternalSharedSlotController extends Controller
   {
     $warnings = [];
     $block = DB::transaction(function () use ($request, $sharedSlot, &$warnings): Block|JsonResponse {
+      $sharedSlot = SharedSlot::query()->lockForUpdate()->findOrFail($sharedSlot->id);
+      $sourcePage = $this->sourcePages->findFor($sharedSlot);
+      if ($sourcePage) {
+        Page::query()->lockForUpdate()->findOrFail($sourcePage->id);
+      }
       $errors = [];
       $site = $sharedSlot->site ?? $sharedSlot->site()->first();
       $locale = $this->operations->resolveLocale($request->input('locale', 'en'), $site, 'block.locale', $errors);
@@ -259,8 +265,9 @@ class InternalSharedSlotController extends Controller
 
       $sourcePage = $this->sourcePages->ensureFor($sharedSlot);
       $sortOrder = (int) $sourcePage->blocks()->where('parent_id', $parent?->id)->max('sort_order') + 1;
-      $block = $this->operations->createSharedSlotBlock($sharedSlot, $normalized, $locale->code, $parent, $sortOrder);
-      $this->sourcePages->rebuildAssignments($sharedSlot);
+      $block = app(MutatePageBlocks::class)->execute($sourcePage,
+        fn () => $this->operations->createSharedSlotBlock($sharedSlot, $normalized, $locale->code, $parent, $sortOrder),
+        source: 'internal-content-api', event: 'block_created');
 
       return $block;
     });
@@ -342,7 +349,7 @@ class InternalSharedSlotController extends Controller
       return $this->apiAuthoringPolicy->rejectionResponse('page_slot.shared_slot');
     }
 
-    $pageSlot = $this->operations->assignSharedSlot($page, $slot, $sharedSlot, 'page_slot', $errors);
+    $pageSlot = $this->operations->assignSharedSlot($page, $slot, $sharedSlot, 'page_slot', $errors, recordChange: true);
 
     if ($errors !== [] || ! $pageSlot) {
       return $this->validationError($errors);
@@ -402,13 +409,7 @@ class InternalSharedSlotController extends Controller
       ]]);
     }
 
-    DB::transaction(function () use ($page, $pageSlot, $sourceType): void {
-      app(WritePageSlotSource::class)->execute($page, $pageSlot, $sourceType, null);
-
-      // Blocks the page already owns are untouched either way: page-owned
-      // renders them again, disabled keeps the wrapper and renders nothing.
-      $page->forceFill(['updated_by_user_id' => null])->save();
-    });
+    app(WritePageSlotSource::class)->save($page, $pageSlot, $sourceType, null, source: 'internal-content-api');
 
     return response()->json([
       'ok' => true,
@@ -425,23 +426,7 @@ class InternalSharedSlotController extends Controller
       return $this->apiAuthoringPolicy->rejectionResponse('shared_slot.blocks');
     }
 
-    $publishedCount = DB::transaction(function () use ($sharedSlot): int {
-      app(ContactConsentRequirements::class)->assertSharedSlot($sharedSlot->fresh(), true);
-      $blockIds = $sharedSlot->slotBlocks()
-        ->pluck('block_id')
-        ->map(fn ($value) => (int) $value)
-        ->filter()
-        ->values();
-
-      if ($blockIds->isEmpty()) {
-        return 0;
-      }
-
-      return Block::query()
-        ->whereIn('id', $blockIds)
-        ->where('status', '!=', 'published')
-        ->update(['status' => 'published']);
-    });
+    $publishedCount = app(UpdateBlockStatus::class)->publishSharedSlot($sharedSlot, source: 'internal-content-api');
 
     return response()->json([
       'ok' => true,

@@ -2,11 +2,24 @@
 
 namespace WebBlocks\Cms\Support\Pages;
 
+use Illuminate\Support\Facades\Validator;
 use InvalidArgumentException;
 use WebBlocks\Cms\Models\PageAsset;
 
 class PageAssetPathValidator
 {
+  public static function rules(bool $partial = false): array
+  {
+    return [
+      'path' => [...($partial ? ['sometimes'] : []), 'required', 'string', 'max:2048'],
+      'sort_order' => ['nullable', 'integer', 'min:0'],
+      'is_enabled' => ['nullable', 'boolean'],
+      'is_defer' => ['nullable', 'boolean'],
+      'is_async' => ['nullable', 'boolean'],
+      'is_module' => ['nullable', 'boolean'],
+    ];
+  }
+
   public function validate(string $type, mixed $path): ?string
   {
     $normalizedType = $this->normalizeType($type);
@@ -87,6 +100,7 @@ class PageAssetPathValidator
 
   public function assetData(string $type, mixed $path, array $input, ?PageAsset $existing = null): array
   {
+    Validator::make(['path' => $path] + $input, self::rules())->validate();
     $isJs = $type === PageAsset::TYPE_JS;
     $flag = fn (string $key, bool $default): bool => filter_var(
       array_key_exists($key, $input) ? $input[$key] : ($existing?->{$key} ?? $default),

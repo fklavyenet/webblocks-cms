@@ -10,8 +10,12 @@ class CurrentActorResolver
   {
     $resolvedUser = $user;
 
-    if (! $resolvedUser && Auth::check()) {
-      $resolvedUser = Auth::user();
+    if (! $resolvedUser) {
+      // Bearer requests use delegated identity only, never an ambient session.
+      $request = app()->bound('request') ? request() : null;
+      $resolvedUser = $request?->attributes->has('cms_api_token')
+        ? $request->attributes->get('cms_api_user')
+        : Auth::user();
     }
 
     return [

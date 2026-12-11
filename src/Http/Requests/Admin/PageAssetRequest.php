@@ -26,23 +26,20 @@ class PageAssetRequest extends FormRequest
   public function rules(): array
   {
     return [
-      'path' => ['required', 'string', 'max:2048'],
-      'sort_order' => ['nullable', 'integer', 'min:0'],
-      'is_enabled' => ['nullable', 'boolean'],
-      'is_defer' => ['nullable', 'boolean'],
-      'is_async' => ['nullable', 'boolean'],
-      'is_module' => ['nullable', 'boolean'],
       '_page_asset_close_url' => ['nullable', 'string', 'max:2048'],
       '_page_asset_modal' => ['nullable', 'string', 'max:255'],
       '_page_asset_id' => ['nullable', 'integer'],
       '_page_asset_type' => ['nullable', 'string', Rule::in(PageAsset::allowedTypes())],
       '_page_settings_tab' => ['nullable', 'string'],
-    ];
+    ] + PageAssetPathValidator::rules();
   }
 
   public function after(): array
   {
     return [function (Validator $validator): void {
+      if ($validator->errors()->has('path')) {
+        return;
+      }
       $message = app(PageAssetPathValidator::class)->validate($this->assetType(), $this->input('path'));
 
       if ($message !== null) {

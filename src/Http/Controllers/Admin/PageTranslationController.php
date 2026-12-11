@@ -7,6 +7,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Routing\Controller;
 use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
+use WebBlocks\Cms\Actions\Pages\SavePageTranslation;
 use WebBlocks\Cms\Http\Requests\Admin\PageTranslationRequest;
 use WebBlocks\Cms\Models\Locale;
 use WebBlocks\Cms\Models\Media;
@@ -17,9 +18,7 @@ use WebBlocks\Cms\Support\Access\CmsAuthorization;
 use WebBlocks\Cms\Support\EditorRecovery\EditorFormRecovery;
 use WebBlocks\Cms\Support\EditorRecovery\EditorRecovery;
 use WebBlocks\Cms\Support\Pages\PageIndexState;
-use WebBlocks\Cms\Support\Pages\PageRevisionManager;
 use WebBlocks\Cms\Support\Pages\PageWorkflowManager;
-use WebBlocks\Cms\Support\Pages\StagedPageTranslations;
 use WebBlocks\Cms\Support\Users\AdminAuthorization;
 
 class PageTranslationController extends Controller
@@ -27,9 +26,7 @@ class PageTranslationController extends Controller
   public function __construct(
     private readonly AdminAuthorization $authorization,
     private readonly PageIndexState $pageIndexState,
-    private readonly PageRevisionManager $revisionManager,
     private readonly PageWorkflowManager $workflowManager,
-    private readonly StagedPageTranslations $stagedTranslations,
   ) {}
 
   public function create(Page $page, Locale $locale): View
@@ -70,17 +67,7 @@ class PageTranslationController extends Controller
     DB::transaction(function () use ($request, $page, $locale): void {
       $recovery = app(EditorFormRecovery::class);
       $context = $recovery->guardSave($request, 'new-translation', ['page_id' => $page->id, 'locale' => $locale->code]);
-      $translation = $page->translations()->updateOrCreate(
-        ['locale_id' => $locale->id],
-        $request->validatedTranslation(),
-      );
-
-      $this->revisionManager->recordTranslationChange(
-        $page,
-        $request->user(),
-        'Translation added',
-        'Page translation was added for locale '.$locale->code.'.',
-      );
+      $translation = app(SavePageTranslation::class)->add($page, $locale, $request->validatedTranslation(), $request->user(), upsert: true);
       $recovery->completeSave($request, $context, $page, translation: $translation);
     });
 
@@ -126,13 +113,7 @@ class PageTranslationController extends Controller
     DB::transaction(function () use ($request, $page, $translation): void {
       $recovery = app(EditorFormRecovery::class);
       $context = $recovery->guardSave($request, 'translation', ['page_id' => $page->id, 'locale' => $translation->locale->code, 'translation_id' => $translation->id]);
-      $this->stagedTranslations->updateExisting($page, $translation, $request->validatedTranslation(), trackOnlyChangedMetadata: true);
-      $this->revisionManager->recordTranslationChange(
-        $page,
-        $request->user(),
-        'Translation updated',
-        'Page translation was updated for locale '.$translation->locale->code.'.',
-      );
+      app(SavePageTranslation::class)->update($page, $translation, $request->validatedTranslation(), $request->user(), trackOnlyChangedMetadata: true);
       $recovery->completeSave($request, $context, $page, translation: $translation);
     });
 

@@ -5,16 +5,14 @@ namespace WebBlocks\Cms\Http\Controllers\InternalContentApi;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controller;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
+use WebBlocks\Cms\Actions\Pages\SavePageTranslation;
 use WebBlocks\Cms\Models\Locale;
 use WebBlocks\Cms\Models\Page;
 use WebBlocks\Cms\Models\PageTranslation;
 use WebBlocks\Cms\Support\InternalContentApi\InternalContentApiPresenter;
 use WebBlocks\Cms\Support\Locales\LocaleResolver;
-use WebBlocks\Cms\Support\Pages\PageRevisionManager;
 use WebBlocks\Cms\Support\Pages\PageTranslationPayload;
-use WebBlocks\Cms\Support\Pages\StagedPageTranslations;
 
 /**
  * Page translations own localized page identity and the page-level SEO and
@@ -31,9 +29,7 @@ class InternalPageTranslationController extends Controller
 {
   public function __construct(
     private readonly InternalContentApiPresenter $presenter,
-    private readonly PageRevisionManager $revisionManager,
     private readonly PageTranslationPayload $payload,
-    private readonly StagedPageTranslations $stagedTranslations,
   ) {}
 
   public function index(Page $page): JsonResponse
@@ -80,13 +76,7 @@ class InternalPageTranslationController extends Controller
       return $data;
     }
 
-    $translation = DB::transaction(function () use ($page, $resolved, $data): PageTranslation {
-      $translation = $page->translations()->create(['locale_id' => $resolved->id] + $data);
-
-      $this->revisionManager->recordTranslationChange($page, null, 'Translation added', 'A page translation was added for locale '.$resolved->code.' through the Internal Content API.', source: 'internal-content-api');
-
-      return $translation;
-    });
+    $translation = app(SavePageTranslation::class)->add($page, $resolved, $data, source: 'internal-content-api');
 
     return response()->json([
       'ok' => true,
@@ -119,11 +109,7 @@ class InternalPageTranslationController extends Controller
       return $this->error('translation', 'Provide at least one field to update.', 'invalid_page_translation');
     }
 
-    DB::transaction(function () use ($page, $translation, $data, $locale): void {
-      $this->stagedTranslations->updateExisting($page, $translation, $data);
-
-      $this->revisionManager->recordTranslationChange($page, null, 'Translation updated', 'A page translation was updated for locale '.$locale->code.' through the Internal Content API.', source: 'internal-content-api');
-    });
+    app(SavePageTranslation::class)->update($page, $translation, $data, source: 'internal-content-api');
 
     return response()->json([
       'ok' => true,

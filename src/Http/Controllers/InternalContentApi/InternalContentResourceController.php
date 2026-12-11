@@ -18,6 +18,7 @@ use WebBlocks\Cms\Actions\Blocks\SetBlockMobileMedia;
 use WebBlocks\Cms\Actions\Blocks\UpdateBlockContent;
 use WebBlocks\Cms\Actions\Locales\SaveLocale;
 use WebBlocks\Cms\Actions\Media\CreateMediaFolder;
+use WebBlocks\Cms\Actions\Pages\SavePageSettings;
 use WebBlocks\Cms\Http\Requests\InternalContentApi\BlockMobileMediaRequest;
 use WebBlocks\Cms\Models\Block;
 use WebBlocks\Cms\Models\BlockType;
@@ -65,8 +66,6 @@ use WebBlocks\Cms\Support\Media\RemoteMediaFetcher;
 use WebBlocks\Cms\Support\Pages\PageDeleter;
 use WebBlocks\Cms\Support\Pages\PageLayoutCatalog;
 use WebBlocks\Cms\Support\Pages\PageLayoutManager;
-use WebBlocks\Cms\Support\Pages\PageLayoutSlotSyncer;
-use WebBlocks\Cms\Support\Pages\PageRevisionManager;
 use WebBlocks\Cms\Support\Pages\StagedPageTranslations;
 use WebBlocks\Cms\Support\Plugins\PluginBlockCatalog;
 use WebBlocks\Cms\Support\Users\AdminAuthorization;
@@ -83,7 +82,6 @@ class InternalContentResourceController extends Controller
     private readonly PluginBlockCatalog $pluginBlockCatalog,
     private readonly LocaleOptionCatalog $localeOptionCatalog,
     private readonly InternalContentApiOperations $operations,
-    private readonly PageRevisionManager $revisionManager,
     private readonly PageBlockStructure $blockStructure,
     private readonly BlockDeletionManager $blockDeletionManager,
     private readonly BlockTypeApiAuthoringPolicy $apiAuthoringPolicy,
@@ -752,26 +750,8 @@ class InternalContentResourceController extends Controller
     }
 
     try {
-      DB::transaction(function () use ($page, $layout, $sidebars): void {
-        $page = Page::query()->lockForUpdate()->findOrFail($page->id);
-        $slots = app(PageLayoutSlotSyncer::class);
-        $slots->changeLayout($page, $layout['public_shell']);
-        if (array_key_exists('column_sidebars', $sidebars)) {
-          $slots->applyColumnSidebars($page, $sidebars['column_sidebars']);
-        }
-
-        $settings = $layout + (is_array($page->settings) ? $page->settings : []);
-        $page->forceFill(['settings' => $settings, 'updated_by_user_id' => null])->save();
-
-        $this->revisionManager->capture(
-          $page->fresh(),
-          null,
-          'Layout changed',
-          'The page Page Layout was updated through the Internal Content API.',
-          event: 'layout_changed',
-          source: 'internal-content-api',
-        );
-      });
+      app(SavePageSettings::class)->execute($page, ['settings' => $layout], $sidebars['column_sidebars'] ?? null,
+        source: 'internal-content-api');
     } catch (ValidationException $exception) {
       $path = array_key_exists('column_sidebars', $exception->errors()) ? 'page.column_sidebars' : 'page.layout';
 

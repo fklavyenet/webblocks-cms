@@ -3,54 +3,46 @@
 namespace WebBlocks\Cms\Actions\Blocks;
 
 use App\Models\User;
-use Illuminate\Support\Facades\DB;
 use WebBlocks\Cms\Models\Block;
 use WebBlocks\Cms\Models\Page;
 use WebBlocks\Cms\Models\SharedSlot;
 use WebBlocks\Cms\Support\Contact\ContactConsentRequirements;
-use WebBlocks\Cms\Support\Pages\PageRevisionManager;
-use WebBlocks\Cms\Support\SharedSlots\SharedSlotRevisionManager;
 use WebBlocks\Cms\Support\SharedSlots\SharedSlotSourcePageManager;
 
 class UpdateBlockStatus
 {
-  public function __construct(
-    private readonly PageRevisionManager $pageRevisions,
-    private readonly SharedSlotRevisionManager $sharedSlotRevisions,
-    private readonly SharedSlotSourcePageManager $sharedSlotSourcePages,
-  ) {}
-
-  public function execute(Block $block, string $status, Page $page, ?SharedSlot $sharedSlot, User $user): void
+  public function execute(Block $block, string $status, Page $page, ?SharedSlot $sharedSlot, ?User $user = null, string $source = 'admin'): void
   {
-    DB::transaction(function () use ($block, $status, $page, $sharedSlot, $user): void {
+    app(MutatePageBlocks::class)->execute($page, function (Page $owner) use ($block, $status): void {
+      $block = $owner->blocks()->lockForUpdate()->findOrFail($block->id);
       $block->forceFill(['status' => $status])->save();
       if ($status === 'published') {
-        app(ContactConsentRequirements::class)->assertBlock($block->fresh(), $page->fresh());
-        app(ContactConsentRequirements::class)->assertPage($page->fresh());
+        app(ContactConsentRequirements::class)->assertBlock($block->fresh(), $owner->fresh());
+        app(ContactConsentRequirements::class)->assertPage($owner->fresh());
+      }
+    }, $user, $source, 'block_status_updated', label: 'Block status updated');
+  }
+
+  public function publishSharedSlot(SharedSlot $sharedSlot, ?User $user = null, string $source = 'admin'): int
+  {
+    $page = app(SharedSlotSourcePageManager::class)->findFor($sharedSlot);
+    if (! $page) {
+      return 0;
+    }
+    $result = app(MutatePageBlocks::class)->execute($page, function (Page $owner) use ($sharedSlot): int|false {
+      $blocks = $owner->blocks()->whereIn('id', $sharedSlot->slotBlocks()->pluck('block_id'))
+        ->where('status', '!=', 'published')->orderBy('id')->lockForUpdate()->get();
+      if ($blocks->isEmpty()) {
+        return false;
+      }
+      app(ContactConsentRequirements::class)->assertSharedSlot($sharedSlot->fresh(), true);
+      foreach ($blocks as $block) {
+        $block->forceFill(['status' => 'published'])->save();
       }
 
-      if ($sharedSlot) {
-        $this->sharedSlotSourcePages->rebuildAssignments($sharedSlot);
-        $sharedSlot->forceFill(['updated_by_user_id' => $user->id])->save();
-        $this->sharedSlotRevisions->capture(
-          $sharedSlot->fresh(),
-          $user,
-          'block_status_updated',
-          'Shared Slot block status updated',
-          'A Shared Slot block was published or moved to draft.',
-        );
+      return $blocks->count();
+    }, $user, $source, 'block_status_updated', label: 'Shared Slot blocks published');
 
-        return;
-      }
-
-      $page->forceFill(['updated_by_user_id' => $user->id])->save();
-      $this->pageRevisions->capture(
-        $page->fresh(),
-        $user,
-        'Block status updated',
-        'A page block was published or moved to draft.',
-        event: 'block_status_updated',
-      );
-    });
+    return $result === false ? 0 : $result;
   }
 }
