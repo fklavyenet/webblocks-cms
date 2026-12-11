@@ -79,7 +79,6 @@ class SiteRequest extends FormRequest
   {
     $site = $this->route('site');
     $site = $site instanceof Site ? $site : null;
-    $preservedLocaleIds = $site?->locales()->pluck((new Locale)->qualifyColumn('id'))->map(fn ($id) => (int) $id)->all() ?? [];
 
     return array_merge(SiteNotificationPolicy::rules('notification_settings.'), [
       'notification_settings' => ['sometimes', 'array:notification_mode,notification_frequency,batch_minutes,daily_summary,summary_hour'],
@@ -100,10 +99,7 @@ class SiteRequest extends FormRequest
       'custom_head_html' => SiteSettingsFields::CUSTOM_HEAD_RULES,
       'social_image_media_id' => ['nullable', 'integer', Rule::exists(Media::class, 'id')],
       'locale_ids' => ['required', 'array', 'min:1'],
-      'locale_ids.*' => ['integer', Rule::exists(Locale::class, 'id')->where(fn ($query) => $query
-        ->where(fn ($enabled) => $enabled
-          ->where('is_enabled', true)
-          ->when($preservedLocaleIds !== [], fn ($preserved) => $preserved->orWhereIn('id', $preservedLocaleIds))))],
+      'locale_ids.*' => ['integer', Rule::exists(Locale::class, 'id')],
       // Brand palette: normalizeColour/normalizeFontStack above turn anything
       // malformed into null, so the rules only guard shape and length.
       'brand_accent' => ['nullable', 'string', 'regex:/^#[0-9a-f]{6}$/'],

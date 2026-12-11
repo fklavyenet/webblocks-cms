@@ -7,11 +7,10 @@ use Illuminate\Routing\Controller;
 use Illuminate\Support\Facades\Route;
 use Illuminate\View\View;
 use Throwable;
+use WebBlocks\Cms\Actions\Plugins\InstallCatalogPlugin;
 use WebBlocks\Cms\Support\Extensions\ExtensionOperation;
-use WebBlocks\Cms\Support\Plugins\Catalog\CatalogPluginInstallBridge;
 use WebBlocks\Cms\Support\Plugins\Catalog\PluginCatalogClient;
 use WebBlocks\Cms\Support\Plugins\PluginRegistry;
-use WebBlocks\Cms\Support\Plugins\PluginRuntimeRefresher;
 use WebBlocks\Cms\Support\System\SystemSettings;
 use WebBlocks\Cms\WebBlocksCmsServiceProvider;
 
@@ -19,10 +18,8 @@ class PluginCatalogController extends Controller
 {
   public function __construct(
     private readonly PluginCatalogClient $catalog,
-    private readonly CatalogPluginInstallBridge $installBridge,
     private readonly PluginRegistry $plugins,
     private readonly SystemSettings $systemSettings,
-    private readonly PluginRuntimeRefresher $runtimeRefresher,
   ) {}
 
   public function index(): View
@@ -58,14 +55,7 @@ class PluginCatalogController extends Controller
     $operation = new ExtensionOperation('plugin', 'install', 'download');
     $operation->identify($handle);
     try {
-      $result = $this->catalog->show($handle);
-      if (! $result->available || $result->plugin === null) {
-        return back()->withErrors(['catalog_install' => $operation->fail()]);
-      }
-
-      $installed = $this->installBridge->install($result->plugin, $operation);
-      $operation->during('runtime');
-      $this->runtimeRefresher->refresh();
+      $installed = app(InstallCatalogPlugin::class)->execute($handle, $operation);
     } catch (Throwable) {
       return back()->withErrors(['catalog_install' => $operation->fail()]);
     }

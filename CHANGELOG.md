@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.151.9
+
+- Route panel and API plugin catalog installation/update through one selection and runtime-refresh action, retaining native compatibility, checksum, database setup and activation safeguards. Updates refresh static package assets and compiled views without loading new providers over an already-loaded version.
+- Share transactional site and global locale writes. Preserve the enabled default, site assignments and system language setting, and roll back partial site/pivot changes on failure.
+- Keep full-form and partial API semantics, explicit interactive/automated locale selection, guarded translation removal, disabled-locale handling and personal-token limits. Reuse canonical locale option mapping while preserving custom form intent.
+- Add 33 permanent HTTP comparison cases for catalog outcomes, refresh modes, default promotion, transaction rollback, site fields and intentional channel differences.
+
 ## 1.151.8
 
 - Use one atomic block mutation lifecycle for panel, API and MCP structural writes and content edits. Update the owning page or Shared Slot time, personal actor and revision together; roll back the mutation if revision capture fails.

@@ -4,10 +4,11 @@ namespace WebBlocks\Cms\Http\Controllers\Admin;
 
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Routing\Controller;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
+use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 use RuntimeException;
+use WebBlocks\Cms\Actions\Sites\SaveSite;
 use WebBlocks\Cms\Http\Requests\Admin\SiteCloneRequest;
 use WebBlocks\Cms\Http\Requests\Admin\SiteDeleteRequest;
 use WebBlocks\Cms\Http\Requests\Admin\SiteRequest;
@@ -20,9 +21,8 @@ use WebBlocks\Cms\Queries\AdminTableSort;
 use WebBlocks\Cms\Queries\SiteDeletionAvailabilityQuery;
 use WebBlocks\Cms\Support\Access\CmsAuthorization;
 use WebBlocks\Cms\Support\Admin\AdminPagination;
-use WebBlocks\Cms\Support\Locales\SiteLocaleAssignments;
+use WebBlocks\Cms\Support\Locales\SiteLocaleSelection;
 use WebBlocks\Cms\Support\Relational\PersistentDocuments;
-use WebBlocks\Cms\Support\SiteNotifications\SiteNotificationPolicy;
 use WebBlocks\Cms\Support\Sites\ExportImport\ExportablePages;
 use WebBlocks\Cms\Support\Sites\SiteCloneOptions;
 use WebBlocks\Cms\Support\Sites\SiteCloneService;
@@ -121,19 +121,14 @@ class SiteController extends Controller
 
   public function store(SiteRequest $request): RedirectResponse
   {
-    $site = DB::transaction(function () use ($request): Site {
-      $data = $request->validated();
-      $localeIds = $data['locale_ids'];
-      unset($data['locale_ids']);
-      $data = $this->runtimeSafeSiteData($data);
-
-      $site = Site::query()->create($data);
-
-      Site::enforcePrimaryInvariant($site);
-      $this->syncLocales($site, $localeIds);
-
-      return $site;
-    });
+    $data = $request->validated();
+    $localeIds = $data['locale_ids'];
+    unset($data['locale_ids']);
+    try {
+      $site = app(SaveSite::class)->execute($this->runtimeSafeSiteData($data), localeIds: $localeIds, selection: SiteLocaleSelection::Interactive);
+    } catch (ValidationException $exception) {
+      throw $exception->redirectTo(route('admin.sites.create'));
+    }
 
     $warnings = $this->sitePublicDirectories->ensureAssetDirectories($site);
 
@@ -261,20 +256,14 @@ class SiteController extends Controller
 
     $previousHandle = $site->handle;
 
-    DB::transaction(function () use ($request, $site): void {
-      $data = $request->validated();
-      $localeIds = $data['locale_ids'];
-      unset($data['locale_ids']);
-      $data = $this->runtimeSafeSiteData($data);
-
-      if (isset($data['notification_settings'])) {
-        $data['notification_settings'] = SiteNotificationPolicy::withChanges($site, $data['notification_settings']);
-      }
-      $site->update($data);
-
-      Site::enforcePrimaryInvariant($site);
-      $this->syncLocales($site, $localeIds);
-    });
+    $data = $request->validated();
+    $localeIds = $data['locale_ids'];
+    unset($data['locale_ids']);
+    try {
+      app(SaveSite::class)->execute($this->runtimeSafeSiteData($data), $site, $localeIds, SiteLocaleSelection::Interactive);
+    } catch (ValidationException $exception) {
+      throw $exception->redirectTo(route('admin.sites.edit', ['site' => $site, 'tab' => $request->input('_site_tab', 'site')]));
+    }
 
     $freshSite = $site->fresh();
     $warnings = $this->sitePublicDirectories->relocateAssetDirectory($previousHandle, $freshSite);
@@ -283,12 +272,6 @@ class SiteController extends Controller
     return redirect()
       ->route('admin.sites.edit', ['site' => $site, 'tab' => $request->input('_site_tab', 'site')])
       ->with('status', __('webblocks-cms::admin-feedback.sites.updated').($warnings ? ' '.implode(' ', $warnings) : ''));
-  }
-
-  private function syncLocales(Site $site, array $localeIds): void
-  {
-    $assignments = app(SiteLocaleAssignments::class);
-    $assignments->sync($site, $assignments->withDefault($localeIds));
   }
 
   private function runtimeSafeSiteData(array $data): array

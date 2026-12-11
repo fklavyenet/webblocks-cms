@@ -26,15 +26,17 @@ class LocaleRequest extends FormRequest
     $mode = (string) $this->input('locale_mode', $defaultMode);
     $mode = in_array($mode, ['standard', 'custom'], true) ? $mode : 'standard';
     $localeOption = Locale::normalizeCode($this->input('locale_option'));
-    $option = $mode === 'standard'
-      ? $catalog->find($localeOption)
-      : null;
+    $selected = LocaleAuthoring::withSelectedOption([
+      'locale_option' => $localeOption,
+      'code' => Locale::normalizeCode($this->input('code')),
+      'name' => $this->input('name'),
+    ], $mode === 'standard');
 
     $this->merge([
       'locale_mode' => $mode,
       'locale_option' => $localeOption,
-      'code' => $option['code'] ?? Locale::normalizeCode($this->input('code')),
-      'name' => $option['name'] ?? $this->input('name'),
+      'code' => $selected['code'],
+      'name' => $selected['name'],
       'is_default' => $this->boolean('is_default'),
       ...($locale ? [] : ['is_enabled' => true]),
     ]);

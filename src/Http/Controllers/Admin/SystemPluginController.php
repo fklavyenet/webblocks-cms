@@ -11,15 +11,13 @@ use Illuminate\View\View;
 use RuntimeException;
 use Throwable;
 use WebBlocks\Cms\Actions\Plugins\EnablePlugin;
+use WebBlocks\Cms\Actions\Plugins\InstallCatalogPlugin;
 use WebBlocks\Cms\Actions\Plugins\UpdatePluginAppearance;
 use WebBlocks\Cms\Http\Requests\Admin\PluginAppearanceRequest;
 use WebBlocks\Cms\Policies\Plugins\PluginRecoveryPolicy;
 use WebBlocks\Cms\Queries\ExtensionListSearch;
 use WebBlocks\Cms\Support\Access\CmsAuthorization;
 use WebBlocks\Cms\Support\Extensions\ExtensionOperation;
-use WebBlocks\Cms\Support\Plugins\Catalog\CatalogPlugin;
-use WebBlocks\Cms\Support\Plugins\Catalog\CatalogPluginInstallBridge;
-use WebBlocks\Cms\Support\Plugins\Catalog\PluginCatalogClient;
 use WebBlocks\Cms\Support\Plugins\Catalog\PluginCatalogUpdates;
 use WebBlocks\Cms\Support\Plugins\InstalledPluginRepository;
 use WebBlocks\Cms\Support\Plugins\PluginAppearance;
@@ -47,9 +45,7 @@ class SystemPluginController extends Controller
     private readonly PluginZipInstaller $installer,
     private readonly InstalledPluginRepository $installedPlugins,
     private readonly PluginMigrationRunner $migrationRunner,
-    private readonly PluginCatalogClient $catalog,
     private readonly PluginCatalogUpdates $catalogUpdates,
-    private readonly CatalogPluginInstallBridge $catalogInstallBridge,
     private readonly PluginRuntimeRefresher $runtimeRefresher,
   ) {}
 
@@ -277,39 +273,10 @@ class SystemPluginController extends Controller
     $operation = new ExtensionOperation('plugin', 'update', 'download');
     $operation->identify($definition->handle(), label: $definition->labelText());
     try {
-      $result = $this->catalog->show($plugin);
-      if (! $result->available || $result->plugin === null) {
-        return back()->withErrors(['plugin' => $operation->fail()]);
-      }
-
-      $operation->identify($definition->handle(), $result->plugin->latestCompatibleRelease?->version);
-      $operation->during('compatibility');
-      if (! $this->catalogPluginIsUpdateFor($result->plugin, $installedVersion)) {
-        return back()->withErrors(['plugin' => $operation->fail()]);
-      }
-
-      $installed = $this->catalogInstallBridge->update($result->plugin, $installedVersion, $operation);
-      $operation->during('runtime');
-      $this->runtimeRefresher->refreshInstalledPackageAssets(
-        (string) $installed['handle'],
-        (string) $installed['version'],
-        (string) $installed['path'],
-      );
-      $this->runtimeRefresher->clearCompiledViews();
+      $installed = app(InstallCatalogPlugin::class)->execute($plugin, $operation, $installedVersion);
     } catch (Throwable) {
       return back()->withErrors(['plugin' => $operation->fail()]);
     }
-
-    /*
-     * Every class from the installed version may already be loaded in this PHP
-     * request, including manifest readers, health reporters and asset
-     * definitions. Rebuilding the runtime registries here could therefore mix
-     * old in-memory classes with the new package on disk. Static assets are safe
-     * to publish directly from the install result without loading provider code,
-     * and compiled Blade files persist across requests, so both are refreshed
-     * explicitly. The redirected request then performs normal plugin discovery,
-     * route registration and health checks from one consistent version.
-     */
 
     return redirect()
       ->route('admin.system.plugins.index')
@@ -447,15 +414,6 @@ class SystemPluginController extends Controller
       'catalog_update' => $catalogUpdate,
       'can_update_from_catalog' => $catalogUpdate !== null,
     ]);
-  }
-
-  private function catalogPluginIsUpdateFor(CatalogPlugin $plugin, string $installedVersion): bool
-  {
-    $release = $plugin->latestCompatibleRelease;
-
-    return $plugin->hasInstallableArtifact()
-      && $release?->version !== null
-      && version_compare($release->version, $installedVersion, '>');
   }
 
   private function settingsUrl(PluginDefinition $definition, string $settingsRoute): string

@@ -16,6 +16,7 @@ use WebBlocks\Cms\Actions\Blocks\MutatePageBlocks;
 use WebBlocks\Cms\Actions\Blocks\PatchGalleryItems;
 use WebBlocks\Cms\Actions\Blocks\SetBlockMobileMedia;
 use WebBlocks\Cms\Actions\Blocks\UpdateBlockContent;
+use WebBlocks\Cms\Actions\Locales\SaveLocale;
 use WebBlocks\Cms\Actions\Media\CreateMediaFolder;
 use WebBlocks\Cms\Http\Requests\InternalContentApi\BlockMobileMediaRequest;
 use WebBlocks\Cms\Models\Block;
@@ -152,22 +153,11 @@ class InternalContentResourceController extends Controller
       return $this->validationErrors('invalid_locale_payload', 'Locale payload is invalid.', $validator->errors()->toArray());
     }
 
-    $data = $validator->validated();
-    $isDefault = (bool) ($data['is_default'] ?? false);
-    $isEnabled = array_key_exists('is_enabled', $data) ? (bool) $data['is_enabled'] : true;
-
-    if ($isDefault && ! $isEnabled) {
-      return $this->validationError('is_enabled', 'The default locale must stay enabled.', 'invalid_locale_payload');
+    try {
+      $locale = app(SaveLocale::class)->execute($validator->validated(), requireEnabledDefault: true);
+    } catch (ValidationException $exception) {
+      return $this->validationErrors('invalid_locale_payload', 'Locale payload is invalid.', $exception->errors());
     }
-
-    $locale = DB::transaction(function () use ($data, $isDefault, $isEnabled): Locale {
-      return Locale::query()->create([
-        'code' => $data['code'],
-        'name' => $data['name'],
-        'is_default' => $isDefault,
-        'is_enabled' => $isDefault || $isEnabled,
-      ]);
-    });
 
     return response()->json([
       'ok' => true,
@@ -189,40 +179,11 @@ class InternalContentResourceController extends Controller
       return $this->validationErrors('invalid_locale_payload', 'Locale payload is invalid.', $validator->errors()->toArray());
     }
 
-    $data = $validator->validated();
-    $willBeDefault = array_key_exists('is_default', $data)
-      ? (bool) $data['is_default']
-      : (bool) $locale->is_default;
-    $willBeEnabled = array_key_exists('is_enabled', $data)
-      ? (bool) $data['is_enabled']
-      : (bool) $locale->is_enabled;
-
-    if ($willBeDefault && ! $willBeEnabled) {
-      return $this->validationError('is_enabled', 'The default locale must stay enabled.', 'invalid_locale_payload');
+    try {
+      $locale = app(SaveLocale::class)->execute($validator->validated(), $locale, requireEnabledDefault: true);
+    } catch (ValidationException $exception) {
+      return $this->validationErrors('invalid_locale_payload', 'Locale payload is invalid.', $exception->errors());
     }
-
-    DB::transaction(function () use ($locale, $data, $willBeDefault, $willBeEnabled): void {
-      $updates = [];
-
-      foreach (['code', 'name'] as $field) {
-        if (array_key_exists($field, $data)) {
-          $updates[$field] = $data[$field];
-        }
-      }
-
-      if (array_key_exists('is_default', $data)) {
-        $updates['is_default'] = $willBeDefault;
-      }
-
-      if (array_key_exists('is_enabled', $data) || $willBeDefault) {
-        $updates['is_enabled'] = $willBeDefault || $willBeEnabled;
-      }
-
-      if ($updates !== []) {
-        $locale->fill($updates);
-        $locale->save();
-      }
-    });
 
     return $this->ok([
       'locale' => $this->presenter->locale($locale->fresh()),
@@ -1773,15 +1734,7 @@ class InternalContentResourceController extends Controller
 
   private function localePayloadWithSelectedOption(Request $request): array
   {
-    $payload = $request->all();
-    $option = $this->localeOptionCatalog->find($payload['locale_option'] ?? null);
-
-    if ($option) {
-      $payload['code'] = $option['code'];
-      $payload['name'] = $option['name'];
-    }
-
-    return $payload;
+    return LocaleAuthoring::withSelectedOption($request->all());
   }
 
   private function validationErrors(string $code, string $message, array $errors): JsonResponse

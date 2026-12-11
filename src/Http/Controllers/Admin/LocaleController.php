@@ -4,8 +4,9 @@ namespace WebBlocks\Cms\Http\Controllers\Admin;
 
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Routing\Controller;
-use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
+use WebBlocks\Cms\Actions\Locales\SaveLocale;
 use WebBlocks\Cms\Http\Requests\Admin\LocaleRequest;
 use WebBlocks\Cms\Models\Locale;
 use WebBlocks\Cms\Queries\AdminTableSort;
@@ -53,12 +54,7 @@ class LocaleController extends Controller
 
   public function store(LocaleRequest $request): RedirectResponse
   {
-    $locale = DB::transaction(function () use ($request): Locale {
-      $locale = Locale::query()->create($request->validated());
-      Locale::enforceDefaultInvariant($locale);
-
-      return $locale;
-    });
+    $locale = app(SaveLocale::class)->execute($request->validated());
 
     return redirect()->route('admin.locales.edit', $locale)->with('status_key', 'locales_form.created');
   }
@@ -76,54 +72,40 @@ class LocaleController extends Controller
 
   public function update(LocaleRequest $request, Locale $locale): RedirectResponse
   {
-    DB::transaction(function () use ($request, $locale): void {
-      $locale->update($request->validated());
-      Locale::enforceDefaultInvariant($locale);
-    });
+    app(SaveLocale::class)->execute($request->validated(), $locale);
 
     return redirect()->route('admin.locales.edit', $locale)->with('status_key', 'locales_form.updated');
   }
 
   public function enable(Locale $locale): RedirectResponse
   {
-    $report = $this->lifecycleGuard->inspect($locale);
-
-    if (! $report->canEnable()) {
-      return redirect()->route('admin.locales.index')
-        ->withErrors(['locale_lifecycle' => $locale->is_default
-                  ? __('webblocks-cms::admin-feedback.locales.default_enable')
-                  : __('webblocks-cms::admin-feedback.locales.already_enabled')]);
+    try {
+      app(SaveLocale::class)->setEnabled($locale, true);
+    } catch (ValidationException $exception) {
+      return redirect()->route('admin.locales.index')->withErrors($exception->errors());
     }
-
-    $locale->forceFill(['is_enabled' => true])->save();
 
     return redirect()->route('admin.locales.index')->with('status_key', 'locales_index.enabled_success');
   }
 
   public function disable(Locale $locale): RedirectResponse
   {
-    $report = $this->lifecycleGuard->inspect($locale);
-
-    if (! $report->canDisable()) {
-      return redirect()->route('admin.locales.index')
-        ->withErrors(['locale_lifecycle' => $report->disableBlockedReason() ?? 'Locale cannot be disabled.']);
+    try {
+      app(SaveLocale::class)->setEnabled($locale, false);
+    } catch (ValidationException $exception) {
+      return redirect()->route('admin.locales.index')->withErrors($exception->errors());
     }
-
-    $locale->forceFill(['is_enabled' => false])->save();
 
     return redirect()->route('admin.locales.index')->with('status_key', 'locales_index.disabled_success');
   }
 
   public function destroy(Locale $locale): RedirectResponse
   {
-    $report = $this->lifecycleGuard->inspect($locale);
-
-    if (! $report->canDelete()) {
-      return redirect()->route('admin.locales.index')
-        ->withErrors(['locale_lifecycle' => $report->deleteBlockedReason() ?? 'Locale cannot be deleted safely.']);
+    try {
+      app(SaveLocale::class)->delete($locale);
+    } catch (ValidationException $exception) {
+      return redirect()->route('admin.locales.index')->withErrors($exception->errors());
     }
-
-    $locale->delete();
 
     return redirect()->route('admin.locales.index')->with('status_key', 'locales_index.deleted_success');
   }

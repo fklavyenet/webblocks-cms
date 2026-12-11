@@ -8,9 +8,10 @@ use Illuminate\Routing\Controller;
 use RuntimeException;
 use Throwable;
 use WebBlocks\Cms\Actions\Plugins\EnablePlugin;
+use WebBlocks\Cms\Actions\Plugins\InstallCatalogPlugin;
 use WebBlocks\Cms\Support\Extensions\ExtensionOperation;
 use WebBlocks\Cms\Support\Plugins\Catalog\CatalogPlugin;
-use WebBlocks\Cms\Support\Plugins\Catalog\CatalogPluginInstallBridge;
+use WebBlocks\Cms\Support\Plugins\Catalog\CatalogPluginUnavailable;
 use WebBlocks\Cms\Support\Plugins\Catalog\CatalogRelease;
 use WebBlocks\Cms\Support\Plugins\Catalog\PluginCatalogClient;
 use WebBlocks\Cms\Support\Plugins\InstalledPluginRepository;
@@ -31,7 +32,6 @@ class InternalPluginController extends Controller
     private readonly PluginMigrationRunner $migrations,
     private readonly PluginRuntimeRefresher $runtime,
     private readonly PluginCatalogClient $catalog,
-    private readonly CatalogPluginInstallBridge $catalogInstaller,
   ) {}
 
   public function index(): JsonResponse
@@ -120,16 +120,9 @@ class InternalPluginController extends Controller
     $operation = new ExtensionOperation('plugin', 'install', 'download');
     $operation->identify($plugin);
     try {
-      $result = $this->catalog->show($plugin);
-      if (! $result->available || $result->plugin === null) {
-        $status = str_contains(strtolower((string) $result->message), 'not found') ? 404 : 503;
-
-        return $this->diagnosticError($status === 404 ? 'catalog_plugin_not_found' : 'plugin_catalog_unavailable', $operation, $status);
-      }
-
-      $installed = $this->catalogInstaller->install($result->plugin, $operation);
-      $operation->during('runtime');
-      $this->runtime->refresh(registerRoutes: true);
+      $installed = app(InstallCatalogPlugin::class)->execute($plugin, $operation, registerRoutes: true);
+    } catch (CatalogPluginUnavailable $exception) {
+      return $this->diagnosticError($exception->status === 404 ? 'catalog_plugin_not_found' : 'plugin_catalog_unavailable', $operation, $exception->status);
     } catch (Throwable) {
       return $this->diagnosticError('catalog_plugin_install_failed', $operation);
     }
@@ -165,21 +158,9 @@ class InternalPluginController extends Controller
     $operation = new ExtensionOperation('plugin', 'update', 'download');
     $operation->identify($plugin, label: $definition->labelText());
     try {
-      $result = $this->catalog->show($plugin);
-      if (! $result->available || $result->plugin === null) {
-        $status = str_contains(strtolower((string) $result->message), 'not found') ? 404 : 503;
-
-        return $this->diagnosticError($status === 404 ? 'catalog_plugin_not_found' : 'plugin_catalog_unavailable', $operation, $status);
-      }
-
-      $installed = $this->catalogInstaller->update($result->plugin, $installedVersion, $operation);
-      $operation->during('runtime');
-      $this->runtime->refreshInstalledPackageAssets(
-        (string) $installed['handle'],
-        (string) $installed['version'],
-        (string) $installed['path'],
-      );
-      $this->runtime->clearCompiledViews();
+      $installed = app(InstallCatalogPlugin::class)->execute($plugin, $operation, $installedVersion);
+    } catch (CatalogPluginUnavailable $exception) {
+      return $this->diagnosticError($exception->status === 404 ? 'catalog_plugin_not_found' : 'plugin_catalog_unavailable', $operation, $exception->status);
     } catch (Throwable) {
       return $this->diagnosticError('catalog_plugin_update_failed', $operation);
     }

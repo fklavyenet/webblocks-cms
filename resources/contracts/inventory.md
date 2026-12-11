@@ -3666,3 +3666,37 @@ canonical destination; explicit top-level `url` wins if both aliases are sent.
 Omission preserves and null/blank clears supported API links. Unchanged
 historical settings and the public legacy read fallback remain intact. MCP
 block-copy editing does not gain a URL-writing permission or tool.
+
+
+## Shared plugin catalog, site and global locale writes (1.151.9)
+
+`InstallCatalogPlugin` selects a fresh catalog detail once, dispatches to the
+native install/update bridge and performs the matching runtime refresh for both
+panel and API. Compatibility, immutable versions, artifact integrity and SQL
+setup remain native installer responsibilities. Initial API installation may
+register routes in the current request; the panel follows its redirect. Updates
+publish only the incoming package's static assets and clear compiled views,
+without loading new provider classes over the already-loaded version. Activation
+and setup remain separate; channel authorization and error/status/redirect
+formatting stay in adapters. Catalog unavailability is a shared typed outcome.
+
+`SaveSite` owns atomic site persistence and optional locale replacement. Narrow
+API PATCH fields retain omission/clear behavior; full panel forms retain their
+validation, ACL/schema adaptation and public-directory handling. Locale-only
+writes do not save unrelated site fields. A replacement must explicitly choose
+`SiteLocaleSelection::Interactive` or `Automated`. Both keep the global default,
+validate identifiers and use `SiteLocaleAssignments` for the pivot write.
+Interactive selection may retain already-assigned disabled locales and
+intentionally detach languages with content; automated selection requires all
+selected locales globally enabled and refuses removal while page translations
+remain. New disabled assignments are refused on both paths. SQL failure rolls
+back site fields and partial pivot changes together.
+
+`SaveLocale` owns global locale creation/update and panel enable/disable/delete
+transactions. Models continue to enforce primary/default invariants for other
+callers. Global default changes retain one enabled default, site assignments and
+the system default-language setting in the transaction. Full forms can enable a
+disabled language when promoting it; the API requires an explicitly enabled
+default state. API partial updates preserve omitted fields and selected catalog
+options keep their canonical code/name. Personal delegated API tokens still
+cannot write global locales. No MCP management tools or scopes are added.

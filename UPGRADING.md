@@ -1,5 +1,21 @@
 # Upgrading and Installation Topologies
 
+## 1.151.9: Shared catalog, site and locale writes
+
+No schema, credential or API client migration is required. Plugin catalog
+installation/update now shares selection and runtime orchestration across the
+panel and API. Native compatibility, integrity, setup and activation behavior
+is retained; updates refresh static assets without mixing provider versions.
+
+Site fields and optional locale replacement share a transaction. Interactive
+forms may retain existing disabled assignments and deliberately detach a
+language with translations; automated API selection requires globally enabled
+locales and protects translations from detachment. Both keep the global default
+and reject newly assigned disabled locales. Global default changes preserve the
+enabled default, site assignments and system setting together. API promotion of
+a disabled locale requires an explicit enabled state. Existing token scopes,
+PATCH omission/clearing, custom locale entry and MCP tool boundaries remain.
+
 ## 1.151.8: Shared structural writes and metadata
 
 No schema, credential or token migration is required. Structural block writes

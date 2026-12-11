@@ -31,12 +31,14 @@ use WebBlocks\Cms\Support\System\SystemSettings;
 use WebBlocks\Cms\Support\Translations\AdminLocaleResolver;
 use WebBlocks\Cms\Tests\CmsSqlTestUser;
 use WebBlocks\Cms\Tests\Support\ChannelConsistencyChecks;
+use WebBlocks\Cms\Tests\Support\ManagementChannelChecks;
 use WebBlocks\Cms\Tests\Support\StructureChannelConsistencyChecks;
 use WebBlocks\Cms\Tests\TestCase;
 
 class RemoteMcpTest extends TestCase
 {
   use ChannelConsistencyChecks;
+  use ManagementChannelChecks;
   use StructureChannelConsistencyChecks;
 
   private const ORIGIN = 'https://cms.example.test';

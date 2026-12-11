@@ -10,14 +10,15 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 use RuntimeException;
+use WebBlocks\Cms\Actions\Sites\SaveSite;
 use WebBlocks\Cms\Models\Locale;
 use WebBlocks\Cms\Models\Media;
 use WebBlocks\Cms\Models\Page;
-use WebBlocks\Cms\Models\PageTranslation;
 use WebBlocks\Cms\Models\Site;
 use WebBlocks\Cms\Support\InternalContentApi\InternalContentApiPresenter;
-use WebBlocks\Cms\Support\Locales\SiteLocaleAssignments;
+use WebBlocks\Cms\Support\Locales\SiteLocaleSelection;
 use WebBlocks\Cms\Support\Pages\PageLayoutSlotSyncer;
 use WebBlocks\Cms\Support\Sites\SiteAssetStore;
 use WebBlocks\Cms\Support\Sites\SiteAssetWriteException;
@@ -50,7 +51,7 @@ class InternalSiteController extends Controller
       ]);
     }
 
-    $site->forceFill(['public_theme_preset' => $preset])->save();
+    app(SaveSite::class)->execute(['public_theme_preset' => $preset], $site);
 
     return response()->json([
       'ok' => true,
@@ -88,7 +89,7 @@ class InternalSiteController extends Controller
       ]);
     }
 
-    $site->forceFill(['timezone' => SiteSettingsFields::blankToNull($timezone)])->save();
+    app(SaveSite::class)->execute(['timezone' => SiteSettingsFields::blankToNull($timezone)], $site);
 
     return response()->json([
       'ok' => true,
@@ -152,7 +153,7 @@ class InternalSiteController extends Controller
       }
     }
 
-    $site->forceFill($updates)->save();
+    app(SaveSite::class)->execute($updates, $site);
 
     return response()->json([
       'ok' => true,
@@ -194,7 +195,7 @@ class InternalSiteController extends Controller
 
     $value = trim((string) $validator->validated()['contact_recipient_email']);
 
-    $site->forceFill(['contact_recipient_email' => $value !== '' ? $value : null])->save();
+    app(SaveSite::class)->execute(['contact_recipient_email' => $value !== '' ? $value : null], $site);
 
     return response()->json([
       'ok' => true,
@@ -228,40 +229,11 @@ class InternalSiteController extends Controller
         ->all());
     }
 
-    $assignments = app(SiteLocaleAssignments::class);
-    $localeIds = $assignments->withDefault($validator->validated()['locale_ids']);
-
-    $disabled = Locale::query()->whereIn('id', $localeIds)->where('is_enabled', false)->pluck('code', 'id');
-
-    if ($disabled->isNotEmpty()) {
-      return $this->validationError($disabled
-        ->map(fn (string $code) => ['path' => 'locale_ids', 'message' => 'Locale '.$code.' is globally disabled. Enable it with PATCH /webadmin/api/locales/{locale} first.'])
-        ->values()
-        ->all());
+    try {
+      app(SaveSite::class)->execute([], $site, $validator->validated()['locale_ids'], SiteLocaleSelection::Automated);
+    } catch (ValidationException $exception) {
+      return $this->validationError(collect($exception->errors())->flatMap(fn ($messages, $field) => collect($messages)->map(fn ($message) => ['path' => $field, 'message' => $message]))->values()->all());
     }
-
-    $detaching = $site->locales()->pluck((new Locale)->qualifyColumn('id'))
-      ->map(fn ($id) => (int) $id)
-      ->reject(fn (int $id) => $localeIds->contains($id));
-
-    $blocked = [];
-
-    foreach ($detaching as $localeId) {
-      $count = PageTranslation::query()->where('site_id', $site->id)->where('locale_id', $localeId)->count();
-
-      if ($count > 0) {
-        $blocked[] = [
-          'path' => 'locale_ids',
-          'message' => 'Locale '.Locale::query()->whereKey($localeId)->value('code').' still has '.$count.' page translation(s) on this site. Delete or move them in the browser admin before removing the locale.',
-        ];
-      }
-    }
-
-    if ($blocked !== []) {
-      return $this->validationError($blocked);
-    }
-
-    $assignments->sync($site, $localeIds);
 
     return response()->json([
       'ok' => true,
@@ -302,7 +274,7 @@ class InternalSiteController extends Controller
     $value = $validator->validated()['custom_head_html'] ?? null;
     $value = SiteSettingsFields::blankToNull($value);
 
-    $site->forceFill(['custom_head_html' => $value])->save();
+    app(SaveSite::class)->execute(['custom_head_html' => $value], $site);
 
     return response()->json([
       'ok' => true,
@@ -398,7 +370,7 @@ class InternalSiteController extends Controller
       ]);
     }
 
-    $site->forceFill($data)->save();
+    app(SaveSite::class)->execute($data, $site);
 
     return response()->json([
       'ok' => true,
