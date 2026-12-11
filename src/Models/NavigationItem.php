@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Facades\Schema;
 use WebBlocks\Cms\Support\Consent\ConsentConfiguration;
 use WebBlocks\Cms\Support\Consent\ConsentPreferencesLink;
+use WebBlocks\Cms\Support\Navigation\NavigationItemRules;
 use WebBlocks\Cms\Support\Pages\PageRouteResolver;
 use WebBlocks\Cms\Support\Translations\AdminLocaleResolver;
 use WebBlocks\Cms\Support\Translations\CmsTranslator;
@@ -285,7 +286,7 @@ class NavigationItem extends CmsModel
 
     return match ($this->link_type) {
       self::LINK_PAGE => $this->page?->publicPath(is_string($requestedLocale) && $requestedLocale !== '' ? $requestedLocale : null),
-      self::LINK_CUSTOM_URL => $this->url,
+      self::LINK_CUSTOM_URL => app(NavigationItemRules::class)->isSafeUrl((string) $this->url) ? $this->url : null,
       self::LINK_COOKIE_SETTINGS => app(ConsentConfiguration::class)->settings($this->site)['enabled']
         ? app(ConsentPreferencesLink::class)->url($this->site, is_string($requestedLocale) ? $requestedLocale : request()?->query('locale')) : null,
       default => null,

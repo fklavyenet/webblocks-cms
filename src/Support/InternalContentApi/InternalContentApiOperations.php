@@ -8,6 +8,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Str;
+use WebBlocks\Cms\Actions\Navigation\WriteNavigationItem;
 use WebBlocks\Cms\Actions\Pages\WritePageSlotSource;
 use WebBlocks\Cms\Http\Requests\InternalContentApi\BlockMobileMediaRequest;
 use WebBlocks\Cms\Models\Block;
@@ -36,6 +37,7 @@ use WebBlocks\Cms\Support\Contact\ContactFormFields;
 use WebBlocks\Cms\Support\Icons\IconCatalog;
 use WebBlocks\Cms\Support\Locales\LocaleResolver;
 use WebBlocks\Cms\Support\Media\GalleryLayout;
+use WebBlocks\Cms\Support\Navigation\NavigationItemRules;
 use WebBlocks\Cms\Support\Plugins\PluginBlockCatalog;
 use WebBlocks\Cms\Support\PublicRendering\PublicIconPresenter;
 use WebBlocks\Cms\Support\SharedSlots\SharedSlotRevisionManager;
@@ -345,7 +347,7 @@ class InternalContentApiOperations
       unset($item['children']);
 
       $item['position'] = $item['position'] ?: ($index + 1);
-      $parent = NavigationItem::query()->create($item);
+      $parent = app(WriteNavigationItem::class)->save($item);
       $items[] = $parent;
 
       // Children are created after their parent so parent_id is a real row id;
@@ -356,7 +358,7 @@ class InternalContentApiOperations
 
         $child['parent_id'] = $parent->id;
         $child['position'] = $child['position'] ?: ($childIndex + 1);
-        $items[] = NavigationItem::query()->create($child);
+        $items[] = app(WriteNavigationItem::class)->save($child);
       }
     }
 
@@ -382,7 +384,7 @@ class InternalContentApiOperations
         ->max('position')) + 1;
     }
 
-    return NavigationItem::query()->create($normalized);
+    return app(WriteNavigationItem::class)->save($normalized);
   }
 
   public function normalizeSharedSlot(array $payload, ?Site $fallbackSite, string $path, array &$errors, array &$warnings): ?array
@@ -1067,22 +1069,7 @@ class InternalContentApiOperations
 
   public function isSafeNavigationUrl(string $url): bool
   {
-    if ($url === '') {
-      return false;
-    }
-
-    $lower = strtolower($url);
-
-    if (str_contains($lower, "\0") || str_contains($lower, '..') || preg_match('/^\s*(javascript|data|vbscript):/i', $url)) {
-      return false;
-    }
-
-    if (str_starts_with($url, '/')) {
-      return ! str_starts_with($url, '//');
-    }
-
-    return (bool) filter_var($url, FILTER_VALIDATE_URL)
-      && in_array(parse_url($url, PHP_URL_SCHEME), ['http', 'https'], true);
+    return app(NavigationItemRules::class)->isSafeUrl($url);
   }
 
   private function pluginBlockUnavailable(BlockType $blockType): bool

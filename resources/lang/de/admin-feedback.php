@@ -299,6 +299,7 @@ return [
     'layout_name_required' => 'Geben Sie einen Namen ein.',
     'layout_body_class' => 'Geben Sie gültige CSS-Klassennamen für das Body-Element ein.',
     'navigation_url_required' => 'Geben Sie eine URL für den benutzerdefinierten Link ein.',
+    'navigation_url_safe' => 'Geben Sie einen Website-Pfad oder eine vollständige HTTP- oder HTTPS-URL ein.',
     'image_link_url' => 'Geben Sie für den Bildlink eine vollständige URL, einen Website-Pfad, einen Anker, einen E-Mail-Link oder einen Telefonlink ein.',
     'converter_source_required' => 'Fügen Sie den HTML-Quelltext ein oder laden Sie eine .html- oder .htm-Datei hoch.',
     'converter_remote_source' => 'Der Seitenkonverter kann hier keine Inhalte über URLs abrufen. Fügen Sie HTML ein oder laden Sie eine HTML-Datei hoch.',

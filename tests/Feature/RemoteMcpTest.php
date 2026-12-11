@@ -30,10 +30,13 @@ use WebBlocks\Cms\Support\InternalContentApi\InternalContentPlanService;
 use WebBlocks\Cms\Support\System\SystemSettings;
 use WebBlocks\Cms\Support\Translations\AdminLocaleResolver;
 use WebBlocks\Cms\Tests\CmsSqlTestUser;
+use WebBlocks\Cms\Tests\Support\ChannelConsistencyChecks;
 use WebBlocks\Cms\Tests\TestCase;
 
 class RemoteMcpTest extends TestCase
 {
+  use ChannelConsistencyChecks;
+
   private const ORIGIN = 'https://cms.example.test';
 
   private const MCP = self::ORIGIN.'/webadmin/mcp';

@@ -299,6 +299,7 @@ return [
     'layout_name_required' => 'Bir ad girin.',
     'layout_body_class' => 'Gövde alanına geçerli CSS sınıf adları girin.',
     'navigation_url_required' => 'Özel bağlantı için bir URL girin.',
+    'navigation_url_safe' => 'Bir site yolu veya tam HTTP ya da HTTPS adresi girin.',
     'image_link_url' => 'Görsel bağlantısı için tam bir URL, site yolu, sayfa içi bağlantı, e-posta bağlantısı veya telefon bağlantısı girin.',
     'converter_source_required' => 'Kaynak HTML kodunu yapıştırın veya bir .html ya da .htm dosyası yükleyin.',
     'converter_remote_source' => 'Sayfa Dönüştürücü bu adımda URL’den içerik alamaz. HTML kodunu yapıştırın veya bir HTML dosyası yükleyin.',

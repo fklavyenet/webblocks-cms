@@ -299,6 +299,7 @@ return [
     'layout_name_required' => 'Inserisci un nome.',
     'layout_body_class' => 'Inserisci nomi di classi CSS validi per l’elemento body.',
     'navigation_url_required' => 'Inserisci un URL per il link personalizzato.',
+    'navigation_url_safe' => 'Inserisci un percorso del sito o un URL completo HTTP o HTTPS.',
     'image_link_url' => 'Per il link dell’immagine, inserisci un URL completo, un percorso del sito, un’ancora, un link email o un link telefonico.',
     'converter_source_required' => 'Incolla il codice HTML di origine o carica un file .html o .htm.',
     'converter_remote_source' => 'In questo passaggio il convertitore di pagine non può recuperare contenuti da un URL. Incolla il codice HTML o carica un file HTML.',

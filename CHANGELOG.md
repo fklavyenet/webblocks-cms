@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.151.6
+
+- Apply the same safe URL and complete subtree depth checks to panel and API navigation writes. Reject executable and protocol-relative destinations and moves beyond three levels, while preserving unchanged legacy parentage and localized labels. Keep unsafe historical URLs stored but suppress their public destinations.
+- Save panel, API and MCP block edits through one atomic content-update action. Record the owning page or Shared Slot revision and modification time together with the content; roll back the edit if revision capture fails.
+- Preserve full-form editing, partial API updates and MCP draft, scope and conflict protections. Add permanent HTTP comparisons across session, bearer-token and OAuth channels, including preservation and failure rollback checks.
+
 ## 1.151.5
 
 - Label visitor traffic as not identified as bot or recognized bots, with localized explanations that neither group verifies people or crawler identity. Preserve existing metric keys, filters, counts and bot matching rules.

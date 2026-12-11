@@ -14,6 +14,7 @@ use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use WebBlocks\Cms\Actions\Blocks\PatchGalleryItems;
 use WebBlocks\Cms\Actions\Blocks\SetBlockMobileMedia;
+use WebBlocks\Cms\Actions\Blocks\UpdateBlockContent;
 use WebBlocks\Cms\Actions\Media\CreateMediaFolder;
 use WebBlocks\Cms\Http\Requests\InternalContentApi\BlockMobileMediaRequest;
 use WebBlocks\Cms\Models\Block;
@@ -1369,9 +1370,8 @@ class InternalContentResourceController extends Controller
       return $this->validationError($exception->path, $exception->getMessage(), 'invalid_content_source_configuration');
     }
 
-    $update = function () use ($block, $request, $mediaChanged, $mediaId, $settings, $translationPayload, $locale): void {
+    $update = function (Block $block) use ($request, $mediaChanged, $mediaId, $settings, $translationPayload, $locale): void {
       if ($request->has('gallery_items')) {
-        $block = Block::query()->lockForUpdate()->findOrFail($block->id);
         app(PatchGalleryItems::class)->execute($block, $locale, $request->input('gallery_items'));
       }
 
@@ -1419,7 +1419,8 @@ class InternalContentResourceController extends Controller
     };
 
     try {
-      DB::transaction($update);
+      app(UpdateBlockContent::class)->execute($block, $block->page, $update,
+        $request->attributes->get('cms_api_user'), source: 'internal-content-api');
     } catch (ValidationException $exception) {
       return $this->validationErrors('invalid_existing_block_update', $exception->getMessage(), $exception->errors());
     }

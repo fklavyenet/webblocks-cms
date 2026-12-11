@@ -6,6 +6,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Routing\Controller;
 use Illuminate\View\View;
+use WebBlocks\Cms\Actions\Navigation\WriteNavigationItem;
 use WebBlocks\Cms\Http\Requests\Admin\NavigationItemReorderRequest;
 use WebBlocks\Cms\Http\Requests\Admin\NavigationItemRequest;
 use WebBlocks\Cms\Models\Locale;
@@ -23,6 +24,7 @@ class NavigationItemController extends Controller
 {
   public function __construct(
     private readonly NavigationTree $tree,
+    private readonly WriteNavigationItem $writer,
     private readonly IconCatalog $iconCatalog,
     private readonly AdminAuthorization $authorization,
   ) {}
@@ -76,14 +78,7 @@ class NavigationItemController extends Controller
     $data = $this->validatedData($request);
     $translationLocale = $this->translationLocale($request->validated('locale'));
 
-    $item = NavigationItem::create($data);
-
-    if ($translationLocale && $request->filled('title')) {
-      $item->translations()->updateOrCreate(
-        ['locale_id' => $translationLocale->id],
-        ['title' => trim((string) $request->validated('title'))],
-      );
-    }
+    $this->writer->save($data, translationLocale: $translationLocale, writeTitle: $request->filled('title'));
 
     return redirect()
       ->route('admin.navigation.index', ['site_id' => $request->integer('site_id'), 'menu_key' => $request->string('menu_key')->toString()])
@@ -109,17 +104,7 @@ class NavigationItemController extends Controller
     $data = $this->validatedData($request);
     $translationLocale = $this->translationLocale($request->validated('locale'));
 
-    if ($translationLocale) {
-      $translatedTitle = trim((string) ($data['title'] ?? ''));
-      unset($data['title']);
-      $navigation->update($data);
-      $navigation->translations()->updateOrCreate(
-        ['locale_id' => $translationLocale->id],
-        ['title' => $translatedTitle !== '' ? $translatedTitle : null],
-      );
-    } else {
-      $navigation->update($data);
-    }
+    $this->writer->save($data, $navigation, $translationLocale);
 
     return redirect()
       ->route('admin.navigation.index', ['site_id' => $navigation->fresh()->site_id, 'menu_key' => $navigation->fresh()->menu_key])
@@ -157,9 +142,9 @@ class NavigationItemController extends Controller
   public function toggleVisibility(NavigationItem $navigation): RedirectResponse
   {
     $this->authorization->abortUnlessSiteAccess(request()->user(), $navigation);
-    $navigation->update([
+    $this->writer->save([
       'visibility' => $navigation->isVisible() ? NavigationItem::VISIBILITY_HIDDEN : NavigationItem::VISIBILITY_VISIBLE,
-    ]);
+    ], $navigation);
 
     return redirect()
       ->route('admin.navigation.index', ['site_id' => $navigation->site_id, 'menu_key' => $navigation->menu_key])

@@ -10,7 +10,7 @@ use WebBlocks\Cms\Models\NavigationItem;
 use WebBlocks\Cms\Models\Page;
 use WebBlocks\Cms\Models\Site;
 use WebBlocks\Cms\Support\Icons\IconCatalog;
-use WebBlocks\Cms\Support\Navigation\NavigationTree;
+use WebBlocks\Cms\Support\Navigation\NavigationItemRules;
 
 class NavigationItemRequest extends FormRequest
 {
@@ -88,8 +88,9 @@ class NavigationItemRequest extends FormRequest
         $validator->errors()->add('page_id', __('webblocks-cms::admin-feedback.validation.navigation_page_site'));
       }
 
-      if ($linkType === NavigationItem::LINK_CUSTOM_URL && $url === '') {
-        $validator->errors()->add('url', __('webblocks-cms::admin-feedback.validation.navigation_url_required'));
+      $rules = app(NavigationItemRules::class);
+      if ($linkType === NavigationItem::LINK_CUSTOM_URL && ! $rules->isSafeUrl($url)) {
+        $validator->errors()->add('url', __('webblocks-cms::admin-feedback.validation.'.($url === '' ? 'navigation_url_required' : 'navigation_url_safe')));
       }
 
       if ($linkType === NavigationItem::LINK_GROUP && $title === '') {
@@ -108,20 +109,15 @@ class NavigationItemRequest extends FormRequest
         $validator->errors()->add('link_type', __('webblocks-cms::consent.fixed_destination'));
       }
 
-      if (! $parentId) {
+      if (! $parentId || ($navigation && (int) $navigation->parent_id === $parentId
+        && (int) $navigation->site_id === (int) $siteId && $navigation->menu_key === $menuKey)) {
         return;
       }
 
       $parent = NavigationItem::query()->with('parent')->find($parentId);
 
-      $issue = app(NavigationTree::class)->parentPlacementIssue($parent, (int) $siteId, $menuKey, $navigation);
-      $message = match ($issue) {
-        'scope' => __('webblocks-cms::admin-feedback.navigation.parent_scope'),
-        'group' => __('webblocks-cms::admin-feedback.navigation.parent_group'),
-        'depth' => __('webblocks-cms::admin-feedback.navigation.parent_depth'),
-        'cycle' => 'A navigation item cannot be moved under its own child tree.',
-        default => null,
-      };
+      $issue = $rules->placementIssue($parent, (int) $siteId, $menuKey, $navigation);
+      $message = $issue !== null ? $rules->placementMessage($issue) : null;
       if ($message !== null) {
         $validator->errors()->add('parent_id', $message);
       }

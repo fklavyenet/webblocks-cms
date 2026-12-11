@@ -238,6 +238,27 @@ An existing update draft retains its managed slots. Moves between two managed sl
 
 The panel, Content API, and MCP share the sibling order writer and the initializer for a new page draft, its first translation, and its layout slots. Each entry point saves the draft, its initial revision, and its own creation records within one transaction. The panel uses the default locale. The API and MCP use the requested enabled site locale. MCP and the Content API also share media site usage relationships. Each interface applies its own authorization and records its own revision context.
 
+From 1.151.6, panel and Content API navigation creation and updates share
+`NavigationItemRules` and `WriteNavigationItem`. Custom destinations require a
+site path or a full HTTP(S) URL; executable schemes, protocol-relative paths,
+controls and backslashes are rejected. Relocating a group counts its entire
+subtree against the three-level limit. Unchanged legacy parentage remains
+editable. Canonical and locale-owned labels are saved atomically with the
+shared fields. Content plans use the same writer. MCP has no navigation-write tool.
+
+Unsafe historical navigation URLs remain stored but render no destination; upgrading does not rewrite existing menu records.
+
+Panel, block PATCH and MCP block edits use `UpdateBlockContent` for one atomic
+content/owner/revision lifecycle. The owning page is touched and its result
+version is captured; Shared Slot edits rebuild assignments, touch the shared
+owner and capture a Shared Slot version instead of a source-page version.
+A revision failure rolls back content and owner metadata together. Panel forms
+retain full-payload semantics, PATCH preserves omitted fields and relations,
+and MCP retains its draft-only access, source/version checks and explicit
+before/after capture events. Existing permissions and publication boundaries
+are unchanged; ordinary API edits do not implicitly prepare or publish drafts.
+
+
 Content API plan validation requires the requested language to be enabled both
 globally and on the target site. A globally disabled language is rejected
 before the plan writes a page or its blocks. Shared Slot reorder requests

@@ -299,6 +299,7 @@ return [
     'layout_name_required' => 'The name field is required.',
     'layout_body_class' => 'Body Class must be a safe whitespace-separated class token list.',
     'navigation_url_required' => 'Enter a URL for custom links.',
+    'navigation_url_safe' => 'Enter a site path or a full HTTP or HTTPS URL.',
     'image_link_url' => 'Image link URL must be a full URL, site path, anchor, mailto link, or telephone link.',
     'converter_source_required' => 'Paste source HTML or upload an .html/.htm file.',
     'converter_remote_source' => 'Remote URL fetching is not supported in this Page Converter phase. Paste HTML or upload an HTML file instead.',

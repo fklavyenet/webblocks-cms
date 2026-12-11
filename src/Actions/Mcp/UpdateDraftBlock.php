@@ -5,6 +5,8 @@ namespace WebBlocks\Cms\Actions\Mcp;
 use App\Models\User;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
+use WebBlocks\Cms\Actions\Blocks\UpdateBlockContent;
+use WebBlocks\Cms\Models\Block;
 use WebBlocks\Cms\Models\Page;
 use WebBlocks\Cms\Policies\McpPagePolicy;
 use WebBlocks\Cms\Support\Blocks\BlockTranslationWriter;
@@ -16,7 +18,6 @@ use WebBlocks\Cms\Support\Mcp\McpDraftAccess;
 use WebBlocks\Cms\Support\Mcp\McpMedia;
 use WebBlocks\Cms\Support\Mcp\McpPages;
 use WebBlocks\Cms\Support\Mcp\McpToolException;
-use WebBlocks\Cms\Support\Pages\PageRevisionManager;
 
 final class UpdateDraftBlock
 {
@@ -29,7 +30,7 @@ final class UpdateDraftBlock
     private readonly McpBlockFields $fields,
     private readonly McpMedia $media,
     private readonly SafeRichTextRenderer $richText,
-    private readonly PageRevisionManager $revisions,
+    private readonly UpdateBlockContent $content,
   ) {}
 
   public function handle(User $user, int $siteId, array $input, bool $headingOnly = false, ?array $grant = null): array
@@ -100,16 +101,15 @@ final class UpdateDraftBlock
       }
 
       $event = $headingOnly ? 'mcp_heading' : 'mcp_block';
-      $this->revisions->capture($draft, $user, event: $event.'_before');
-      if ($changes !== []) {
-        $payload = $this->fields->translationPayload($block, $locale, $changes);
-        $this->translations->sync($block, $payload, $locale->code);
-      }
-      if ($media) {
-        $block->forceFill(['media_id' => $media->id])->save();
-      }
-      $draft->forceFill(['updated_by_user_id' => $user->id])->touch();
-      $this->revisions->capture($draft, $user, event: $event.'_updated');
+      $this->content->execute($block, $draft, function (Block $block) use ($changes, $locale, $media): void {
+        if ($changes !== []) {
+          $payload = $this->fields->translationPayload($block, $locale, $changes);
+          $this->translations->sync($block, $payload, $locale->code);
+        }
+        if ($media) {
+          $block->forceFill(['media_id' => $media->id])->save();
+        }
+      }, $user, source: 'mcp', event: $event.'_updated', beforeEvent: $event.'_before');
 
       return $this->pages->previewLink($source, $draft, $locale)
         + ['block_id' => $block->id]

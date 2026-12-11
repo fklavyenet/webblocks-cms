@@ -1,5 +1,19 @@
 # Upgrading and Installation Topologies
 
+## 1.151.6: Shared navigation and block-edit rules
+
+No schema or token migration is required. Navigation forms and the API accept
+site paths or full HTTP(S) destinations, with the same three-level subtree
+limit. Unsafe or unsupported historical destinations remain stored but render
+no link; edit the affected item to use a supported destination. Existing
+localized labels, menu records and unchanged legacy parentage are retained.
+
+Single-block API PATCH now records the owning page or Shared Slot modification
+time and complete result revision atomically. Failure to capture the revision
+rolls back the edit. PATCH still preserves omitted fields and relations; MCP
+still edits only its authorized drafts. Permissions and publication operations
+are unchanged.
+
 ## 1.148.0: Sitemap and language discovery
 
 Sitemaps and public HTML language alternatives now share page indexability and

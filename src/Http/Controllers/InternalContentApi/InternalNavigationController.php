@@ -7,6 +7,7 @@ use Illuminate\Http\Request;
 use Illuminate\Routing\Controller;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
+use WebBlocks\Cms\Actions\Navigation\WriteNavigationItem;
 use WebBlocks\Cms\Models\Locale;
 use WebBlocks\Cms\Models\NavigationItem;
 use WebBlocks\Cms\Models\Page;
@@ -15,6 +16,7 @@ use WebBlocks\Cms\Support\Icons\IconCatalog;
 use WebBlocks\Cms\Support\InternalContentApi\InternalContentApiOperations;
 use WebBlocks\Cms\Support\InternalContentApi\InternalContentApiPresenter;
 use WebBlocks\Cms\Support\Locales\LocaleResolver;
+use WebBlocks\Cms\Support\Navigation\NavigationItemRules;
 use WebBlocks\Cms\Support\Navigation\NavigationTree;
 
 class InternalNavigationController extends Controller
@@ -128,7 +130,11 @@ class InternalNavigationController extends Controller
         ->max('position')) + 1;
     }
 
-    $item = DB::transaction(fn () => NavigationItem::query()->create($normalized));
+    try {
+      $item = app(WriteNavigationItem::class)->save($normalized);
+    } catch (ValidationException $exception) {
+      return $this->validationError($this->validationExceptionErrors($exception));
+    }
 
     return response()->json([
       'ok' => true,
@@ -160,19 +166,10 @@ class InternalNavigationController extends Controller
       return $this->validationError($errors);
     }
 
-    if ($translationLocale && $hasTitleKey) {
-      $translatedTitle = trim((string) ($updates['title'] ?? ''));
-      $updates['title'] = $item->title;
-
-      DB::transaction(function () use ($item, $updates, $translationLocale, $translatedTitle): void {
-        $item->update($updates);
-        $item->translations()->updateOrCreate(
-          ['locale_id' => $translationLocale->id],
-          ['title' => $translatedTitle !== '' ? $translatedTitle : null],
-        );
-      });
-    } else {
-      DB::transaction(fn () => $item->update($updates));
+    try {
+      $item = app(WriteNavigationItem::class)->save($updates, $item, $translationLocale, $hasTitleKey);
+    } catch (ValidationException $exception) {
+      return $this->validationError($this->validationExceptionErrors($exception));
     }
 
     return $this->ok([
@@ -317,7 +314,7 @@ class InternalNavigationController extends Controller
     if ($parentId !== null && $parentChanged) {
       $parent = NavigationItem::query()->with('parent')->find((int) $parentId);
 
-      $issue = $this->tree->parentPlacementIssue($parent, $site->id, $navigationMenu, $item, includeSubtree: true);
+      $issue = app(NavigationItemRules::class)->placementIssue($parent, $site->id, $navigationMenu, $item);
       $message = match ($issue) {
         'scope' => 'Parent item must belong to the same menu.',
         'self' => 'A navigation item cannot be moved under itself.',

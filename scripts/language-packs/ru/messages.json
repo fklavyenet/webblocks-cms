@@ -466,6 +466,7 @@
     "validation.layout_name_required": ["b811b20a7ec3bba10db7b4faed95b6db64045ec37dee96c238e6c7f769bb9e78", "Укажите название."],
     "validation.layout_body_class": ["2d37fb9a2069204804207031e85adab37e039e6d01e8ac245ba10df6bcbbabde", "Класс тела страницы должен содержать безопасные имена классов, разделённые пробелами."],
     "validation.navigation_url_required": ["c2ef61ad21e8e079f3a0f6c7cae727f894046d4eafba5a98494f08b0892d6592", "Введите URL для пользовательских ссылок."],
+    "validation.navigation_url_safe": ["bbe831820c26afde0464f23ad9dcf16564e32c8bf549369e1b0fd0bb9418a294", "Введите путь сайта или полный URL с протоколом HTTP или HTTPS."],
     "validation.image_link_url": ["1c633981fb6ca864b2234b1a47a5664344252821f28a86e8a6c6e0c1334c51bd", "URL-адрес ссылки на изображение должен быть полным URL-адресом, маршрутом сайта, якорем, ссылкой mailto или телефонной ссылкой."],
     "validation.converter_source_required": ["f80d9ac2d960d684ab9bacd6dd9436749060f016f6717614c391d3c2749f63d9", "Вставьте исходный HTML или загрузите файл .html/.htm."],
     "validation.converter_remote_source": ["dcd4c7d90394aaa9951d601df4fbeae19c5b9cd52a508e590dd3a93949e00f5e", "Удаленное извлечение URL не поддерживается на этом этапе конвертера страниц. Вставьте HTML или загрузите HTML-файл."],

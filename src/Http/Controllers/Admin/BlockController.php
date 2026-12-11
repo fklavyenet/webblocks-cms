@@ -10,6 +10,7 @@ use Illuminate\Routing\Controller;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
+use WebBlocks\Cms\Actions\Blocks\UpdateBlockContent;
 use WebBlocks\Cms\Actions\Blocks\UpdateBlockStatus;
 use WebBlocks\Cms\Http\Requests\Admin\BlockIndexRequest;
 use WebBlocks\Cms\Http\Requests\Admin\BlockRequest;
@@ -404,7 +405,7 @@ class BlockController extends Controller
     $this->authorization->abortUnlessSiteAccess($request->user(), $sharedSlot ?? $page);
     abort_unless($this->workflowManager->canEditContent($request->user(), $page), 403);
 
-    DB::transaction(function () use ($block, $page, $columnItems, $featureItems, $linkListItems, $data, $localeCode, $sharedSlot, $existingPage): void {
+    app(UpdateBlockContent::class)->execute($block, $page, function (Block $block) use ($page, $columnItems, $featureItems, $linkListItems, $data, $localeCode, $existingPage): void {
       app(EditorRecovery::class)->guardSave(request(), $existingPage, $block);
       app(EditorRecovery::class)->completeSave(request(), $existingPage, $block);
       $data = $this->applySplitMove($block, $data);
@@ -412,28 +413,7 @@ class BlockController extends Controller
       $this->syncColumnItems($block, $columnItems, $localeCode);
       $this->syncFeatureItems($block, $featureItems, $localeCode);
       $this->syncLinkListItems($block, $linkListItems, $localeCode);
-
-      if ($sharedSlot) {
-        $this->sharedSlotSourcePages->rebuildAssignments($sharedSlot);
-        $sharedSlot->forceFill(['updated_by_user_id' => request()->user()?->id])->save();
-        $this->sharedSlotRevisionManager->capture(
-          $sharedSlot->fresh(),
-          request()->user(),
-          'block_updated',
-          'Shared Slot block updated',
-          'Shared Slot block structure or content was updated.',
-        );
-      } else {
-        $page->forceFill(['updated_by_user_id' => request()->user()?->id])->save();
-        $this->revisionManager->capture(
-          $page->fresh(),
-          request()->user(),
-          'Block updated',
-          'Page block structure or content was updated.',
-          event: 'block_updated',
-        );
-      }
-    });
+    }, $request->user());
 
     if ($sharedSlot) {
       return redirect()
