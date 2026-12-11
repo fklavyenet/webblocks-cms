@@ -102,7 +102,7 @@ final class ThemeCatalog
     return $releases;
   }
 
-  public function install(string $handle, string $version, ?ExtensionOperation $operation = null, ?string $expectedChecksum = null): void
+  public function install(string $handle, string $version, ?ExtensionOperation $operation = null, ?string $expectedChecksum = null): array
   {
     if ($operation !== null) {
       $installed = $this->themes->installedCatalogChecksums([$handle])[$handle] ?? [];
@@ -148,6 +148,8 @@ final class ThemeCatalog
       }
 
       $this->themes->install($filename, $operation);
+
+      return ['handle' => $handle, 'version' => $version, 'sha256' => $release['sha256']];
     } finally {
       fclose($file);
     }

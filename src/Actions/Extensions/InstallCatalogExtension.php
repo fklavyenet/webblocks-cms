@@ -2,7 +2,10 @@
 
 namespace WebBlocks\Cms\Actions\Extensions;
 
+use InvalidArgumentException;
+use WebBlocks\Cms\Support\Extensions\CatalogPackageSelection;
 use WebBlocks\Cms\Support\Extensions\ExtensionOperation;
+use WebBlocks\Cms\Support\Extensions\PackageCatalogUpdates;
 use WebBlocks\Cms\Support\Theme\PublicThemes;
 use WebBlocks\Cms\Support\Theme\ThemeCatalog;
 use WebBlocks\Cms\Support\Translations\LanguagePackCatalog;
@@ -15,30 +18,64 @@ final class InstallCatalogExtension
     private readonly PublicThemes $installedThemes,
     private readonly LanguagePackCatalog $languages,
     private readonly NativeLanguagePacks $installedLanguages,
+    private readonly PackageCatalogUpdates $updates,
   ) {}
+
+  /** Adapters own authorization and feedback; selection and installation run here. */
+  public function execute(string $type, string $identifier, string $version, ?string $checksum, ExtensionOperation $operation, CatalogPackageSelection $selection): array
+  {
+    if (! in_array($type, ['theme', 'language_pack'], true)
+      || ($checksum === null && ($type !== 'theme' || $selection !== CatalogPackageSelection::Catalog))) {
+      throw new InvalidArgumentException('Unsupported catalog package selection.');
+    }
+
+    if ($selection === CatalogPackageSelection::InstalledUpdate) {
+      $operation->during('compatibility');
+      $this->updates->selection($type, $identifier, $version, $checksum);
+    }
+
+    abort_unless($type === 'theme'
+      ? $this->themes->enabled() && $this->installedThemes->ready()
+      : $this->languages->enabled(), 503);
+
+    if ($selection !== CatalogPackageSelection::Catalog) {
+      $versions = $this->installedVersions($type, $identifier);
+      $update = $selection !== CatalogPackageSelection::Install;
+      if (($versions !== []) !== $update || ($update && collect(array_keys($versions))
+        ->contains(fn (string $current) => $current !== '' && version_compare($version, $current, '<=')))) {
+        throw new CatalogInstallStateConflict;
+      }
+    }
+
+    $operation->during('download');
+    if ($type === 'theme') {
+      return $this->themes->install($identifier, $version, $operation, $checksum) + ['activation_changed' => false];
+    }
+
+    $this->languages->install($identifier, $version, $checksum, $operation);
+
+    return ['code' => $identifier, 'version' => $version, 'sha256' => $checksum, 'default_language_changed' => false];
+  }
+
+  private function installedVersions(string $type, string $identifier): array
+  {
+    if ($type === 'theme') {
+      return $this->installedThemes->installedCatalogChecksums([$identifier])[$identifier] ?? [];
+    }
+    $current = $this->installedLanguages->installed()->get($identifier);
+
+    return $current !== null ? [$current->release_version => $current->checksum] : [];
+  }
 
   public function theme(string $handle, string $version, string $checksum, bool $update, ExtensionOperation $operation): array
   {
-    abort_unless($this->themes->enabled() && $this->installedThemes->ready(), 503);
-    $versions = $this->installedThemes->installedCatalogChecksums([$handle])[$handle] ?? [];
-    if (($versions !== []) !== $update || ($update && collect(array_keys($versions))->contains(fn (string $current) => version_compare($version, $current, '<=')))) {
-      throw new CatalogInstallStateConflict;
-    }
-    $this->themes->install($handle, $version, $operation, $checksum);
-
-    return ['handle' => $handle, 'version' => $version, 'sha256' => $checksum, 'activation_changed' => false];
+    return $this->execute('theme', $handle, $version, $checksum, $operation,
+      $update ? CatalogPackageSelection::Update : CatalogPackageSelection::Install);
   }
 
   public function language(string $code, string $version, string $checksum, bool $update, ExtensionOperation $operation): array
   {
-    abort_unless($this->languages->enabled(), 503);
-    $current = $this->installedLanguages->installed()->get($code);
-    if (($current !== null) !== $update || ($update
-      && $current->release_version !== '' && version_compare($version, $current->release_version, '<='))) {
-      throw new CatalogInstallStateConflict;
-    }
-    $this->languages->install($code, $version, $checksum, $operation);
-
-    return ['code' => $code, 'version' => $version, 'sha256' => $checksum, 'default_language_changed' => false];
+    return $this->execute('language_pack', $code, $version, $checksum, $operation,
+      $update ? CatalogPackageSelection::Update : CatalogPackageSelection::Install);
   }
 }

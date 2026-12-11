@@ -5,7 +5,9 @@ namespace WebBlocks\Cms\Http\Controllers\Admin;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
+use WebBlocks\Cms\Actions\Extensions\InstallCatalogExtension;
 use WebBlocks\Cms\Http\Requests\Admin\InstallCatalogLanguageRequest;
+use WebBlocks\Cms\Support\Extensions\CatalogPackageSelection;
 use WebBlocks\Cms\Support\Extensions\ExtensionOperation;
 use WebBlocks\Cms\Support\Translations\LanguagePackCatalog;
 use WebBlocks\Cms\Support\Translations\NativeLanguagePacks;
@@ -52,7 +54,7 @@ final class LanguagePackCatalogController
     ]);
   }
 
-  public function store(InstallCatalogLanguageRequest $request): RedirectResponse
+  public function store(InstallCatalogLanguageRequest $request, InstallCatalogExtension $installer): RedirectResponse
   {
     abort_unless($this->catalog->enabled(), 404);
 
@@ -61,7 +63,7 @@ final class LanguagePackCatalogController
     $operation->identify($data['code'], $data['version']);
     $operation->targetCms(WebBlocks::VERSION);
     try {
-      $operation->validate(fn () => $this->catalog->install($data['code'], $data['version'], $data['checksum'], $operation));
+      $operation->validate(fn () => $installer->execute('language_pack', $data['code'], $data['version'], $data['checksum'], $operation, CatalogPackageSelection::Catalog));
     } catch (ValidationException $exception) {
       return redirect()->route('admin.system.panel-languages.extensions.index')->withErrors(['catalog' => $exception->getMessage()]);
     }

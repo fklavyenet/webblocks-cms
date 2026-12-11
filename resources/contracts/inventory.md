@@ -3492,7 +3492,8 @@ Theme and language packages can be obtained directly from Extensions through
 `GET /webadmin/api/themes/catalog` and
 `GET /webadmin/api/language-packs/catalog`. Reads never install or update a
 package. Theme listing accepts `page` and returns compatible releases and local
-installation state; language listing uses the exact running CMS version.
+installation state; language listing prefers native CMS source compatibility,
+with exact running-version matching retained for legacy releases.
 
 Use `POST /webadmin/api/themes/catalog/{handle}/install` or `/update`, or
 `POST /webadmin/api/language-packs/catalog/{code}/install` or `/update`, with
@@ -3511,6 +3512,31 @@ confirmation-based activation remain separate operations. Language updates
 preserve personal/default language choices and the exact CMS source contract.
 When a newer language package version contains identical verified bytes, the
 installed release version still advances without rewriting translations. Older releases are also rejected under the SQL package lock, including when their artifact bytes match, so a concurrent stale request cannot report a downgrade as successful.
+
+From 1.151.7, panel catalog forms, installed-package updates and Internal Content
+API writes share `InstallCatalogExtension::execute`. `CatalogPackageSelection` records
+selection intent independently of transport: native catalog installation or
+reinstallation, a freshly revalidated installed-list update, explicit install,
+or explicit update. The installed list must still match the current compatible
+candidate's version/checksum. Explicit install requires an absent package;
+explicit update requires an existing package and a higher known release version.
+Unknown historical language release versions retain their existing handling.
+
+A theme API request can pin a particular newer release even if the latest
+candidate has advanced. The native theme catalog form selects its version and
+resolves that version's fresh checksum; API and installed-list requests also
+require the submitted checksum to match. Language packages keep their native
+source-compatible preferred-release selection and exact version/checksum check;
+an API pin does not introduce arbitrary historical language downloads. Native
+catalog resubmission remains idempotent while explicit update and installed-list
+update reject an already-current selection.
+
+All paths dispatch through the same action to the existing type-specific
+catalog client and native installer. Manifest/size/checksum/source compatibility,
+SQL safeguards, retained theme versions, selected site appearance and personal/
+default language choices remain authoritative there. Authorization, redirects,
+field errors and API status/JSON adaptation remain channel responsibilities.
+
 Plugin publication/install/update APIs remain unchanged.
 
 

@@ -1,5 +1,15 @@
 # Upgrading and Installation Topologies
 
+## 1.151.7: Shared theme and language catalog operations
+
+No schema, credential or API client migration is required. Panel catalog forms,
+installed-package update actions and API requests share selection admission and
+native installer dispatch. The installed list still revalidates the current
+compatible update candidate; theme API calls retain version/checksum pins.
+Language source compatibility, native reinstallation and explicit API
+install/update conflicts are preserved. Installation does not change site theme
+activation or language preferences.
+
 ## 1.151.6: Shared navigation and block-edit rules
 
 No schema or token migration is required. Navigation forms and the API accept

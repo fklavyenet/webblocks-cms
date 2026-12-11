@@ -7,7 +7,9 @@ use Illuminate\Http\Request;
 use Illuminate\Pagination\Paginator;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
+use WebBlocks\Cms\Actions\Extensions\InstallCatalogExtension;
 use WebBlocks\Cms\Http\Requests\Admin\InstallCatalogThemeRequest;
+use WebBlocks\Cms\Support\Extensions\CatalogPackageSelection;
 use WebBlocks\Cms\Support\Extensions\ExtensionOperation;
 use WebBlocks\Cms\Support\Theme\PublicThemes;
 use WebBlocks\Cms\Support\Theme\ThemeCatalog;
@@ -35,7 +37,7 @@ final class ThemeCatalogController
     return view('webblocks-cms::admin.system.themes.catalog', compact('themes', 'catalogError'));
   }
 
-  public function store(InstallCatalogThemeRequest $request): RedirectResponse
+  public function store(InstallCatalogThemeRequest $request, InstallCatalogExtension $installer): RedirectResponse
   {
     abort_unless($this->themes->ready(), 503);
     abort_unless($this->catalog->enabled(), 404);
@@ -44,7 +46,7 @@ final class ThemeCatalogController
     $operation = new ExtensionOperation('theme', 'install', 'download');
     $operation->identify($request->validated('handle'), $request->validated('version'));
     try {
-      $operation->validate(fn () => $this->catalog->install($request->validated('handle'), $request->validated('version'), $operation), 'catalog');
+      $operation->validate(fn () => $installer->execute('theme', $request->validated('handle'), $request->validated('version'), null, $operation, CatalogPackageSelection::Catalog), 'catalog');
     } catch (ValidationException $exception) {
       return $return->withErrors($exception->errors());
     }

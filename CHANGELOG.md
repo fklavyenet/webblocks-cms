@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.151.7
+
+- Route panel and API theme/language catalog writes through one shared selection and installation action, retaining native manifest, checksum, compatibility and SQL safeguards.
+- Preserve current-candidate checks for installed-package updates, checksum-pinned theme API selection, source-compatible language selection, native catalog reinstallation and explicit API install/update conflicts.
+- Keep site theme activation and language choices separate from installation. Add permanent HTTP comparisons for matching results, unchanged selections and stored content, corrupt downloads and intentional selection differences.
+
 ## 1.151.6
 
 - Apply the same safe URL and complete subtree depth checks to panel and API navigation writes. Reject executable and protocol-relative destinations and moves beyond three levels, while preserving unchanged legacy parentage and localized labels. Keep unsafe historical URLs stored but suppress their public destinations.

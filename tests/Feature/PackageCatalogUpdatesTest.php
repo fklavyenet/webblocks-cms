@@ -23,12 +23,15 @@ use WebBlocks\Cms\Support\Translations\AdminLocaleResolver;
 use WebBlocks\Cms\Support\Translations\NativeLanguagePacks;
 use WebBlocks\Cms\Support\Translations\NativeLanguageSource;
 use WebBlocks\Cms\Support\WebBlocks;
+use WebBlocks\Cms\Tests\Support\CatalogChannelChecks;
 use WebBlocks\Cms\Tests\Support\MaintenanceTestUser;
 use WebBlocks\Cms\Tests\TestCase;
 use ZipArchive;
 
 final class PackageCatalogUpdatesTest extends TestCase
 {
+  use CatalogChannelChecks;
+
   private const CATALOG = 'https://catalog.example.test';
 
   protected function defineEnvironment($app): void
