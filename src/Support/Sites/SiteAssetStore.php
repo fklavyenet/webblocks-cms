@@ -57,6 +57,10 @@ class SiteAssetStore
       throw new RuntimeException(__('webblocks-cms::admin-feedback.panel_copy.site_asset_stale'));
     }
 
+    if (! ($current['readiness']['writable'] ?? false)) {
+      throw $this->writeException($site, $type, new RuntimeException('Site asset is not writable.'));
+    }
+
     if ($current['exists'] && $current['contents'] !== $contents) {
       $this->writeRevision($site, $type, $current['contents'], (string) $currentChecksum);
     }
@@ -65,7 +69,7 @@ class SiteAssetStore
 
     try {
       File::ensureDirectoryExists(dirname($path));
-      File::put($path, $contents);
+      File::replace($path, $contents);
       $this->pruneRevisions();
     } catch (Throwable $exception) {
       throw $this->writeException($site, $type, $exception);
@@ -95,6 +99,49 @@ class SiteAssetStore
     return 'site/'.$handle.'/'.($type === self::TYPE_CSS ? 'css/site.css' : 'js/site.js');
   }
 
+  public function revisions(Site $site, string $type): array
+  {
+    $type = $this->normalizeType($type);
+    $directory = $this->revisionDirectory($site, $type);
+    $revisions = [];
+    foreach (glob($directory.'/*.'.$type) ?: [] as $path) {
+      $name = basename($path);
+      if (is_link($path) || ! preg_match('/\A(\d{14})-([a-f0-9]{64})\.'.preg_quote($type, '/').'\z/', $name, $match)) {
+        continue;
+      }
+      $revisions[] = ['id' => $name, 'created_at' => $match[1], 'checksum' => $match[2], 'size' => filesize($path)];
+    }
+    usort($revisions, fn (array $a, array $b) => strcmp($b['id'], $a['id']));
+
+    return $revisions;
+  }
+
+  public function revision(Site $site, string $type, string $revision): array
+  {
+    $type = $this->normalizeType($type);
+    abort_unless(preg_match('/\A\d{14}-([a-f0-9]{64})\.'.preg_quote($type, '/').'\z/', $revision, $match), 404);
+    $path = $this->revisionDirectory($site, $type).'/'.$revision;
+    abort_unless(is_file($path) && ! is_link($path), 404);
+    $contents = (string) file_get_contents($path);
+    if (! hash_equals($match[1], hash('sha256', $contents))) {
+      throw new RuntimeException(__('webblocks-cms::site-assets.corrupt_revision'));
+    }
+
+    return ['id' => $revision, 'contents' => $contents, 'checksum' => $match[1], 'size' => strlen($contents)];
+  }
+
+  public function restore(Site $site, string $type, string $revision, ?string $expectedChecksum): array
+  {
+    $snapshot = $this->revision($site, $type, $revision);
+
+    return $this->write($site, $type, $snapshot['contents'], $expectedChecksum);
+  }
+
+  private function revisionDirectory(Site $site, string $type): string
+  {
+    return storage_path('app/cms/site-assets/'.(int) $site->id.'/revisions/'.$type);
+  }
+
   private function absolutePath(Site $site, string $type): string
   {
     $path = public_path($this->relativePath($site, $type));
@@ -112,7 +159,7 @@ class SiteAssetStore
     $timestamp = now()->format('YmdHis');
     $suffix = $type === self::TYPE_CSS ? 'css' : 'js';
     $filename = $timestamp.'-'.$checksum.'.'.$suffix;
-    $path = storage_path('app/cms/site-assets/'.$site->id.'/revisions/'.$type.'/'.$filename);
+    $path = $this->revisionDirectory($site, $type).'/'.$filename;
 
     try {
       File::ensureDirectoryExists(dirname($path));

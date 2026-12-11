@@ -3506,6 +3506,39 @@ the theme selection and its typed setting only. The package adds no new block
 type, locale, shell or template override.
 
 
+### Site fonts and asset recovery
+
+Admin Assets has CSS, JS and Fonts tabs. A user with the existing site asset
+read permission can download current CSS/JS and review retained revisions only
+within an assigned site. Upload and restore also require site settings mutation
+and the existing site asset write permission. These operations do not require
+full-system backup access. Restore is explicitly confirmed, verifies the saved
+SHA-256 and the expected current checksum, snapshots current contents (including
+an empty file) before replacing them, and takes effect immediately. Existing
+timestamp/checksum revision files remain readable. The configured asset revision
+retention policy still applies; this history is not a full site backup.
+
+Fonts are immutable WOFF2 binaries, at most 2 MiB each, in the site's own
+`site/{handle}/fonts` directory. Upload validates the extension and bounded WOFF2
+header, derives a safe descriptive filename with a SHA-256 suffix and deduplicates
+identical bytes. It neither activates the font nor changes CSS. The returned
+`css_url` is relative to `css/site.css`, so site export/import and handle changes
+preserve the reference. Existing site exports and full-system backups include
+these files. There is no font deletion/overwrite operation; saved CSS revisions
+keep their font dependencies. No external font host, plugin or persistent JSON
+metadata is involved.
+
+The Internal Content API exposes GET/POST `/sites/{site}/fonts`, GET
+`/sites/{site}/assets/{type}/history`, GET
+`/sites/{site}/assets/{type}/history/{revision}` and POST
+`/sites/{site}/assets/{type}/history/{revision}/restore`. Reads require
+`site-assets.read`; uploads/restores require `site-assets.write`. These are
+system-token operations owned by an active Super admin and respect an explicit
+allowed-site list. Restore requires `confirmed: true` and a present nullable
+`expected_checksum`. Missing, foreign-site, wrong-type or invalid revision IDs
+are not readable. The existing CSS/JS PUT also accepts explicit empty contents;
+the 300,000-character editor/API limit remains unchanged.
+
 ### Catalog installation and updates through the Internal Content API
 
 Theme and language packages can be obtained directly from Extensions through

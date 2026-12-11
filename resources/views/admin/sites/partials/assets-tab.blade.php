@@ -43,6 +43,8 @@
             </div>
 
             <div class="wb-cluster wb-cluster-2 wb-flex-wrap">
+              <a class="wb-btn wb-btn-secondary wb-btn-sm" href="{{ route('admin.sites.assets.history', [$site, $asset['type']]) }}">{{ __('webblocks-cms::site-assets.history') }}</a>
+              <a class="wb-btn wb-btn-secondary wb-btn-sm" href="{{ route('admin.sites.assets.download', [$site, $asset['type']]) }}">{{ __('webblocks-cms::site-assets.download') }}</a>
               <span class="wb-text-sm wb-text-muted">
                 @if ($asset['exists'])
                   {{ $adminText('file_size', ['size' => number_format((int) $asset['size'])]) }}
@@ -75,6 +77,7 @@
                 @disabled(! $canManageSiteSettings || ! $isWritable)
               >{{ $isFailedAsset ? old('contents', $asset['contents']) : $asset['contents'] }}</textarea>
               <div class="wb-text-sm wb-text-muted">{{ $adminText('asset_contents_help', ['label' => $asset['label']]) }}</div>
+              <div class="wb-text-sm wb-text-muted">{{ __('webblocks-cms::site-assets.character_limit', ['count' => mb_strlen($asset['contents']), 'limit' => 300000]) }}</div>
               @if ($isFailedAsset)
                 @error('contents')
                   <div class="wb-alert wb-alert-danger">{{ $message }}</div>

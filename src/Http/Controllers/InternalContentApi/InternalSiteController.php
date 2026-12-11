@@ -11,16 +11,21 @@ use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use RuntimeException;
+use Symfony\Component\HttpKernel\Exception\HttpException;
 use WebBlocks\Cms\Actions\Sites\SaveSite;
+use WebBlocks\Cms\Http\Requests\Admin\SiteAssetRestoreRequest;
+use WebBlocks\Cms\Http\Requests\Admin\SiteFontRequest;
 use WebBlocks\Cms\Models\Locale;
 use WebBlocks\Cms\Models\Media;
 use WebBlocks\Cms\Models\Page;
 use WebBlocks\Cms\Models\Site;
+use WebBlocks\Cms\Policies\SiteAssetPolicy;
 use WebBlocks\Cms\Support\InternalContentApi\InternalContentApiPresenter;
 use WebBlocks\Cms\Support\Locales\SiteLocaleSelection;
 use WebBlocks\Cms\Support\Pages\PageLayoutSlotSyncer;
 use WebBlocks\Cms\Support\Sites\SiteAssetStore;
 use WebBlocks\Cms\Support\Sites\SiteAssetWriteException;
+use WebBlocks\Cms\Support\Sites\SiteFontStore;
 use WebBlocks\Cms\Support\Sites\SiteSettingsFields;
 use WebBlocks\Cms\Support\System\SystemSettings;
 use WebBlocks\Cms\Support\Theme\BrandPalette;
@@ -391,12 +396,69 @@ class InternalSiteController extends Controller
     ]);
   }
 
+  public function fonts(Request $request, Site $site): JsonResponse
+  {
+    app(SiteAssetPolicy::class)->api($request, $site);
+
+    return response()->json(['ok' => true, 'fonts' => app(SiteFontStore::class)->all($site)]);
+  }
+
+  public function uploadFont(SiteFontRequest $request, Site $site): JsonResponse
+  {
+    app(SiteAssetPolicy::class)->api($request, $site);
+    try {
+      $font = app(SiteFontStore::class)->upload($site, $request->file('file'));
+    } catch (RuntimeException $exception) {
+      return $this->validationError([['path' => 'file', 'message' => $exception->getMessage()]]);
+    }
+
+    return response()->json(['ok' => true, 'font' => $font], 201);
+  }
+
+  public function assetHistory(Request $request, Site $site, string $type): JsonResponse
+  {
+    app(SiteAssetPolicy::class)->api($request, $site);
+    $type = $this->normalizeAssetType($type);
+    $all = collect($this->siteAssets->revisions($site, $type));
+    $page = max(1, $request->integer('page', 1));
+
+    return response()->json(['ok' => true, 'revisions' => $all->forPage($page, 20)->values(), 'pagination' => ['page' => $page, 'per_page' => 20, 'total' => $all->count()]]);
+  }
+
+  public function assetRevision(Request $request, Site $site, string $type, string $revision): JsonResponse
+  {
+    app(SiteAssetPolicy::class)->api($request, $site);
+    try {
+      $snapshot = $this->siteAssets->revision($site, $this->normalizeAssetType($type), $revision);
+    } catch (HttpException $exception) {
+      throw $exception;
+    } catch (RuntimeException $exception) {
+      return $this->validationError([['path' => 'revision', 'message' => $exception->getMessage()]]);
+    }
+
+    return response()->json(['ok' => true, 'revision' => $snapshot]);
+  }
+
+  public function restoreAsset(SiteAssetRestoreRequest $request, Site $site, string $type, string $revision): JsonResponse
+  {
+    app(SiteAssetPolicy::class)->api($request, $site);
+    try {
+      $asset = $this->siteAssets->restore($site, $this->normalizeAssetType($type), $revision, $request->validated('expected_checksum'));
+    } catch (HttpException $exception) {
+      throw $exception;
+    } catch (RuntimeException $exception) {
+      return $this->validationError([['path' => 'revision', 'message' => $exception->getMessage()]]);
+    }
+
+    return response()->json(['ok' => true, 'asset' => $this->apiAsset($asset)]);
+  }
+
   public function updateAsset(Request $request, Site $site, string $type): JsonResponse
   {
     $type = $this->normalizeAssetType($type);
 
     $validator = Validator::make($request->all(), [
-      'contents' => ['required', 'string', 'max:300000'],
+      'contents' => ['present', 'nullable', 'string', 'max:300000'],
       'expected_checksum' => ['nullable', 'string', 'size:64'],
     ]);
 
@@ -416,7 +478,7 @@ class InternalSiteController extends Controller
       $asset = $this->siteAssets->write(
         $site,
         $type,
-        (string) $data['contents'],
+        (string) ($data['contents'] ?? ''),
         $data['expected_checksum'] ?? null
       );
     } catch (SiteAssetWriteException $exception) {

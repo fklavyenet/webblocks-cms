@@ -202,6 +202,11 @@ Route::middleware(['web', 'install.required', 'throttle:internal-content-api', '
     Route::post('/sites/{site}/public-theme', [InternalSiteController::class, 'updatePublicTheme'])->middleware('internal-api.capability:site-settings.write')->name('sites.public-theme.update');
     Route::get('/sites/{site}/assets/{type}', [InternalSiteController::class, 'showAsset'])->middleware('internal-api.capability:site-assets.read')->name('sites.assets.show');
     Route::put('/sites/{site}/assets/{type}', [InternalSiteController::class, 'updateAsset'])->middleware('internal-api.capability:site-assets.write')->name('sites.assets.update');
+    Route::get('/sites/{site}/fonts', [InternalSiteController::class, 'fonts'])->middleware('internal-api.capability:site-assets.read')->name('sites.assets.fonts.index');
+    Route::post('/sites/{site}/fonts', [InternalSiteController::class, 'uploadFont'])->middleware('internal-api.capability:site-assets.write')->name('sites.assets.fonts.store');
+    Route::get('/sites/{site}/assets/{type}/history', [InternalSiteController::class, 'assetHistory'])->middleware('internal-api.capability:site-assets.read')->name('sites.assets.history');
+    Route::get('/sites/{site}/assets/{type}/history/{revision}', [InternalSiteController::class, 'assetRevision'])->middleware('internal-api.capability:site-assets.read')->name('sites.assets.revision');
+    Route::post('/sites/{site}/assets/{type}/history/{revision}/restore', [InternalSiteController::class, 'restoreAsset'])->middleware('internal-api.capability:site-assets.write')->name('sites.assets.restore');
     Route::get('/locales', [InternalContentResourceController::class, 'locales'])->name('locales.index');
     Route::get('/locale-options', [InternalContentResourceController::class, 'localeOptions'])->name('locale-options.index');
     Route::post('/locales', [InternalContentResourceController::class, 'storeLocale'])->middleware('internal-api.capability:site-settings.write')->name('locales.store');
@@ -448,6 +453,11 @@ Route::middleware(['web', 'install.required', UseCmsAuthenticationRedirect::clas
     Route::delete('/pages/{page}/assets/{page_asset}', [PageAssetController::class, 'destroy'])->name('pages.assets.destroy');
     Route::get('/assets', [SiteAssetController::class, 'index'])->name('site-assets.index');
     Route::put('/sites/{site}/assets/{type}', [SiteAssetController::class, 'update'])->name('sites.assets.update');
+    Route::post('/sites/{site}/fonts', [SiteAssetController::class, 'uploadFont'])->name('sites.assets.fonts.store');
+    Route::get('/sites/{site}/assets/{type}/download', [SiteAssetController::class, 'download'])->name('sites.assets.download')->whereIn('type', ['css', 'js']);
+    Route::get('/sites/{site}/assets/{type}/history', [SiteAssetController::class, 'history'])->name('sites.assets.history')->whereIn('type', ['css', 'js']);
+    Route::get('/sites/{site}/assets/{type}/history/{revision}', [SiteAssetController::class, 'revision'])->name('sites.assets.revision')->whereIn('type', ['css', 'js']);
+    Route::post('/sites/{site}/assets/{type}/history/{revision}/restore', [SiteAssetController::class, 'restore'])->name('sites.assets.restore')->whereIn('type', ['css', 'js']);
     Route::get('/pages/{page}/duplicate', [PageDuplicateController::class, 'create'])->name('pages.duplicate.create');
     Route::post('/pages/{page}/duplicate', [PageDuplicateController::class, 'store'])->name('pages.duplicate.store');
     Route::get('/pages/{page}/move-site', [PageSiteMoveController::class, 'create'])->name('pages.move-site.create');
