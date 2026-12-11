@@ -20,6 +20,7 @@ use WebBlocks\Cms\Models\SlotType;
 use WebBlocks\Cms\Support\Applications\ApplicationRegistry;
 use WebBlocks\Cms\Support\Applications\ApplicationSettingsValidator;
 use WebBlocks\Cms\Support\Blocks\BlockComposition;
+use WebBlocks\Cms\Support\Blocks\BlockLinkUrl;
 use WebBlocks\Cms\Support\Blocks\BlockMediaCompatibility;
 use WebBlocks\Cms\Support\Blocks\BlockTranslationRegistry;
 use WebBlocks\Cms\Support\Blocks\BlockTranslationWriter;
@@ -547,7 +548,7 @@ class BlockRequest extends FormRequest
       if ($selectedBlockType?->slug === 'button_link') {
         $url = trim((string) $this->input('url', ''));
 
-        if ($url !== '' && ! preg_match('/^(https?:\/\/|\/|#|mailto:|tel:)/i', $url)) {
+        if ($url !== '' && ! BlockLinkUrl::accepts($url)) {
           $validator->errors()->add('url', __('webblocks-cms::admin-feedback.validation.block_button_url'));
         }
       }
@@ -555,7 +556,7 @@ class BlockRequest extends FormRequest
       if ($selectedBlockType?->slug === 'stat-card') {
         $url = trim((string) $this->input('url', ''));
 
-        if ($url !== '' && ! preg_match('/^(https?:\/\/|\/|#|mailto:|tel:)/i', $url)) {
+        if ($url !== '' && ! BlockLinkUrl::accepts($url)) {
           $validator->errors()->add('url', __('webblocks-cms::admin-feedback.validation.block_stat_card_url'));
         }
       }
@@ -645,7 +646,7 @@ class BlockRequest extends FormRequest
       if (in_array($selectedBlockType?->slug, ['image', 'card_media'], true)) {
         $url = trim((string) $this->input('url', ''));
 
-        if ($url !== '' && ! preg_match('/^(https?:\/\/|\/|#|mailto:|tel:)/i', $url)) {
+        if ($url !== '' && ! BlockLinkUrl::accepts($url)) {
           $validator->errors()->add('url', __('webblocks-cms::admin-feedback.validation.image_link_url'));
         }
 

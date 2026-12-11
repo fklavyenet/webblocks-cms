@@ -3634,3 +3634,35 @@ a visible warning directing the operator to Extensions. Installation UUID surviv
 disconnect. Revoked catalog access never disables or deletes installed plugins.
 Connection scalar records reuse the existing SQL system settings table outside
 its readable/exported settings allowlist; no schema migration is required.
+
+
+## Shared structural mutation and metadata lifecycle (1.151.8)
+
+Panel block forms, delete/step moves, panel and API sibling reorder, API
+page-slot block create/delete, and MCP draft structure mutations share
+`MutatePageBlocks`. `UpdateBlockContent` delegates its existing content-edit
+lifecycle to the same action. Owner locking, SQL writes, modification time,
+personal user attribution, Shared Slot assignments and result revision capture
+are atomic. Capture failure rolls back the mutation and audit fields. A panel
+step move without a destination remains a no-op. API system calls have no
+personal actor; personal bearer calls retain their delegated user. MCP retains
+its draft-only scope, consent, version/base and editable-block restrictions.
+
+Panel and API Shared Slot metadata creation/update, including content plans,
+share `SaveSharedSlot`. Source-page synchronization, assignments, actor fields
+and metadata/status revisions run in the same transaction. `SharedSlotMetadata`
+admits active Page Layout handles plus the record's existing selection, allowing
+unchanged inactive/historical references but refusing new unknown/inactive
+selections. Omission preserves a PATCH field; explicit null/blank clears the
+layout. Site transfers remain panel-only. Existing slot-type and permission
+boundaries remain unchanged.
+
+`BlockLinkUrl` defines new editorial link admission for panel buttons, typed
+settings/content plans and existing-block API `url`/`settings.url` aliases:
+internal root paths, nonempty anchors, valid HTTP(S), nonempty `mailto:` and
+`tel:` destinations, at most 2048 characters, without control characters,
+backslashes or protocol-relative URLs. Setting-backed links update the same
+canonical destination; explicit top-level `url` wins if both aliases are sent.
+Omission preserves and null/blank clears supported API links. Unchanged
+historical settings and the public legacy read fallback remain intact. MCP
+block-copy editing does not gain a URL-writing permission or tool.

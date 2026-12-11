@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.151.8
+
+- Use one atomic block mutation lifecycle for panel, API and MCP structural writes and content edits. Update the owning page or Shared Slot time, personal actor and revision together; roll back the mutation if revision capture fails.
+- Share Shared Slot metadata creation/update, source synchronization and revision recording. Apply the same active-layout admission while retaining an existing inactive layout reference; preserve PATCH omission, explicit clearing and panel-only site transfers.
+- Unify editorial link validation across panel forms, content settings and both API URL aliases. Accept mailto and tel links consistently and persist the canonical destination; reject unsafe or malformed new destinations.
+- Add permanent session, bearer and OAuth comparisons for owner metadata, revision rollback, layout admission, system-token attribution and equivalent link writes.
+
 ## 1.151.7
 
 - Route panel and API theme/language catalog writes through one shared selection and installation action, retaining native manifest, checksum, compatibility and SQL safeguards.

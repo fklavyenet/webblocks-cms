@@ -3,6 +3,7 @@
 namespace WebBlocks\Cms\Support\BlockTypes;
 
 use WebBlocks\Cms\Models\NavigationItem;
+use WebBlocks\Cms\Support\Blocks\BlockLinkUrl;
 use WebBlocks\Cms\Support\Blocks\CoreBlockTypeCatalogSyncer;
 use WebBlocks\Cms\Support\Consent\ConsentPresets;
 use WebBlocks\Cms\Support\Contact\ContactPrivacyNotice;
@@ -156,7 +157,7 @@ final class BlockSettingsSchema
       'int' => $scalar && filter_var($value, FILTER_VALIDATE_INT) !== false && (int) $value >= $rule[1] && (int) $value <= $rule[2],
       'enum' => $scalar && in_array($text, $rule[1], true),
       'text' => is_string($value) && mb_strlen($text) <= $rule[1],
-      'url' => is_string($value) && mb_strlen($text) <= 2048 && preg_match('/^(\/(?!\/)|#|https?:\/\/|mailto:|tel:)/i', $text) === 1,
+      'url' => BlockLinkUrl::accepts($value),
       'web_url' => ContactPrivacyNotice::normalizeUrl($value) !== null,
       'provider_embed' => is_string($value) && mb_strlen($text) <= 2048 && app(ConsentPresets::class)->embed($text) !== null,
       'email' => is_string($value) && filter_var($text, FILTER_VALIDATE_EMAIL) !== false,

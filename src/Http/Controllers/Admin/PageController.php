@@ -13,6 +13,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
 use Illuminate\View\View;
+use WebBlocks\Cms\Actions\Blocks\MutatePageBlocks;
 use WebBlocks\Cms\Http\Requests\Admin\BulkDeletePagesRequest;
 use WebBlocks\Cms\Http\Requests\Admin\PagePreviewRequest;
 use WebBlocks\Cms\Http\Requests\Admin\PageRequest;
@@ -787,6 +788,7 @@ class PageController extends Controller
     $parentId = $blocks->first()->parent_id;
 
     return DB::transaction(function () use ($page, $slot, $blockIds, $parentId, $request): JsonResponse {
+      Page::query()->lockForUpdate()->findOrFail($page->id);
       $siblings = $this->authorization->scopeBlocksForUser(Block::query(), $request->user())
         ->where('page_id', $page->id)
         ->where('slot_type_id', $slot->slot_type_id)
@@ -803,15 +805,8 @@ class PageController extends Controller
         ], 422);
       }
 
-      $this->blockStructure->saveOrder($siblings, $orderedIds);
-
-      $this->revisionManager->capture(
-        $page->fresh(),
-        $request->user(),
-        'Block order updated',
-        'Page block order was changed.',
-        event: 'block_reordered',
-      );
+      app(MutatePageBlocks::class)->execute($page, fn () => $this->blockStructure->saveOrder($siblings, $orderedIds),
+        $request->user(), source: 'admin', event: 'block_reordered');
 
       return response()->json([
         'ok' => true,

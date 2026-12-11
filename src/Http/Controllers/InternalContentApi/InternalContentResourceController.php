@@ -12,6 +12,7 @@ use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
+use WebBlocks\Cms\Actions\Blocks\MutatePageBlocks;
 use WebBlocks\Cms\Actions\Blocks\PatchGalleryItems;
 use WebBlocks\Cms\Actions\Blocks\SetBlockMobileMedia;
 use WebBlocks\Cms\Actions\Blocks\UpdateBlockContent;
@@ -30,6 +31,7 @@ use WebBlocks\Cms\Models\SharedSlotBlock;
 use WebBlocks\Cms\Models\Site;
 use WebBlocks\Cms\Models\SlotType;
 use WebBlocks\Cms\Support\Blocks\BlockDeletionManager;
+use WebBlocks\Cms\Support\Blocks\BlockLinkUrl;
 use WebBlocks\Cms\Support\Blocks\BlockTranslationRegistry;
 use WebBlocks\Cms\Support\Blocks\BlockTranslationWriter;
 use WebBlocks\Cms\Support\Blocks\PageBlockStructure;
@@ -1345,6 +1347,14 @@ class InternalContentResourceController extends Controller
       }
     }
 
+    // Both wire aliases describe one destination. Normalize them before the
+    // shared settings validator and persist the canonical setting together.
+    if ($request->has('url') && in_array($type, BlockLinkUrl::SETTING_TYPES, true)) {
+      $incoming = $request->input('settings', []);
+      if (is_array($incoming)) {
+        $request->merge(['settings' => array_replace($incoming, ['url' => $this->safeUrl($request->input('url'))])]);
+      }
+    }
     $settings = $this->mergeSettings($block, $request);
     if ($block->typeSlug() === 'contact_form') {
       $consent = app(ContactConsentRequirements::class);
@@ -1391,7 +1401,7 @@ class InternalContentResourceController extends Controller
 
       $incomingSettings = $request->input('settings', []);
       foreach (['variant' => ['cookie-settings', 'card', 'header', 'hero', 'cta', 'columns', 'feature-grid', 'button_link', 'download', 'table', 'quote', 'search-form', 'gallery'],
-        'url' => ['button_link', 'image', 'file', 'download', 'video', 'audio', 'column_item', 'feature-item', 'link-list-item', 'navbar-brand', 'sidebar-brand', 'sidebar-nav-item', 'stat-card']] as $field => $types) {
+        'url' => BlockLinkUrl::SETTING_TYPES] as $field => $types) {
         if (is_array($incomingSettings) && array_key_exists($field, $incomingSettings) && ! $request->has($field)
           && in_array($block->typeSlug(), $types, true) && $incomingSettings[$field] !== $block->setting($field)) {
           $updates[$field] = $settings[$field] ?? null;
@@ -1477,24 +1487,13 @@ class InternalContentResourceController extends Controller
         return $this->blockValidationError($errors);
       }
 
-      $lastOrder = Block::query()
-        ->where('page_id', $page->id)
-        ->where('slot_type_id', $slotType->id)
-        ->where('parent_id', $parent?->id)
-        ->max('sort_order');
-      $sortOrder = $this->blockStructure->nextSortOrder($lastOrder, firstOrder: 1);
+      $block = app(MutatePageBlocks::class)->execute($page, function () use ($page, $slotType, $parent, $normalized, $locale): Block {
+        $lastOrder = Block::query()->where('page_id', $page->id)->where('slot_type_id', $slotType->id)
+          ->where('parent_id', $parent?->id)->max('sort_order');
+        $sortOrder = $this->blockStructure->nextSortOrder($lastOrder, firstOrder: 1);
 
-      $block = $this->operations->createPageSlotBlock($page, $slotType, $normalized, $locale->code, $parent, $sortOrder);
-
-      $page->forceFill(['updated_by_user_id' => null])->save();
-      $this->revisionManager->capture(
-        $page->fresh(),
-        null,
-        'Block added',
-        'A block was added to a page slot through the Internal Content API.',
-        event: 'block_created',
-        source: 'internal-content-api',
-      );
+        return $this->operations->createPageSlotBlock($page, $slotType, $normalized, $locale->code, $parent, $sortOrder);
+      }, $request->attributes->get('cms_api_user'), source: 'internal-content-api', event: 'block_created');
 
       return $block;
     });
@@ -1561,7 +1560,8 @@ class InternalContentResourceController extends Controller
 
     $parentId = $blocks->first()->parent_id;
 
-    return DB::transaction(function () use ($page, $slotType, $blockIds, $parentId): JsonResponse {
+    return DB::transaction(function () use ($page, $slotType, $blockIds, $parentId, $request): JsonResponse {
+      Page::query()->lockForUpdate()->findOrFail($page->id);
       $siblings = Block::query()
         ->where('page_id', $page->id)
         ->where('slot_type_id', $slotType->id)
@@ -1581,16 +1581,8 @@ class InternalContentResourceController extends Controller
         return $this->apiAuthoringPolicy->rejectionResponse('blocks');
       }
 
-      $this->blockStructure->saveOrder($siblings, $orderedIds);
-
-      $this->revisionManager->capture(
-        $page->fresh(),
-        null,
-        'Block order updated',
-        'Page block order was changed through the Internal Content API.',
-        event: 'block_reordered',
-        source: 'internal-content-api',
-      );
+      app(MutatePageBlocks::class)->execute($page, fn () => $this->blockStructure->saveOrder($siblings, $orderedIds),
+        $request->attributes->get('cms_api_user'), source: 'internal-content-api', event: 'block_reordered');
 
       return $this->ok(['message' => 'Saved']);
     });
@@ -1625,21 +1617,8 @@ class InternalContentResourceController extends Controller
       return $this->apiAuthoringPolicy->rejectionResponse('block');
     }
 
-    $deletedCount = DB::transaction(function () use ($block, $page): int {
-      $deleted = $this->blockDeletionManager->deleteSubtree($block);
-
-      $page->forceFill(['updated_by_user_id' => null])->save();
-      $this->revisionManager->capture(
-        $page->fresh(),
-        null,
-        'Block deleted',
-        'A block was deleted from a page slot through the Internal Content API.',
-        event: 'block_deleted',
-        source: 'internal-content-api',
-      );
-
-      return $deleted;
-    });
+    $deletedCount = app(MutatePageBlocks::class)->execute($page, fn () => $this->blockDeletionManager->deleteSubtree($block),
+      $request->attributes->get('cms_api_user'), source: 'internal-content-api', event: 'block_deleted');
 
     return $this->ok([
       'message' => 'Deleted',
@@ -2044,19 +2023,19 @@ class InternalContentResourceController extends Controller
       return null;
     }
 
-    if (str_starts_with($url, '/') || str_starts_with($url, '#') || preg_match('/^https?:\/\//i', $url) === 1) {
+    if (BlockLinkUrl::accepts($url)) {
       return $url;
     }
 
     abort(response()->json([
       'ok' => false,
       'code' => 'unsafe_url',
-      'message' => 'URL must be a safe internal path, anchor, or http(s) URL.',
+      'message' => __('validation.url', ['attribute' => 'url']),
       'warnings' => [],
       'errors' => [
         [
           'path' => 'url',
-          'message' => 'URL must be a safe internal path, anchor, or http(s) URL.',
+          'message' => __('validation.url', ['attribute' => 'url']),
         ],
       ],
     ], 422));

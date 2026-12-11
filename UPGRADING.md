@@ -1,5 +1,20 @@
 # Upgrading and Installation Topologies
 
+## 1.151.8: Shared structural writes and metadata
+
+No schema, credential or token migration is required. Structural block writes
+now update the owning record's modification time and personal caller together
+with its revision. Shared Slot metadata writes use the same source/revision
+lifecycle in the panel and API. New layout selections must be active catalog
+handles; an existing inactive selection may be retained, and null clears it.
+
+Block link writes share the same destination validation. Both API `url` and
+`settings.url` support internal paths, anchors, HTTP(S), `mailto:` and `tel:`.
+For supported setting-backed destinations, top-level `url` takes precedence
+when both aliases are supplied and both update the canonical setting. Invalid
+new destinations are refused. Historical values remain readable; unrelated
+partial edits retain them. MCP keeps its authorized draft and conflict checks.
+
 ## 1.151.7: Shared theme and language catalog operations
 
 No schema, credential or API client migration is required. Panel catalog forms,

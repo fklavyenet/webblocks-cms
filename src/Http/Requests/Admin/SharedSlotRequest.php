@@ -9,7 +9,7 @@ use Illuminate\Validation\Validator;
 use WebBlocks\Cms\Models\Page;
 use WebBlocks\Cms\Models\SharedSlot;
 use WebBlocks\Cms\Models\Site;
-use WebBlocks\Cms\Support\Pages\PageLayoutManager;
+use WebBlocks\Cms\Support\SharedSlots\SharedSlotMetadata;
 use WebBlocks\Cms\Support\SharedSlots\SharedSlotSchema;
 use WebBlocks\Cms\Support\Users\AdminAuthorization;
 
@@ -49,10 +49,6 @@ class SharedSlotRequest extends FormRequest
     $sharedSlot = $this->route('shared_slot');
     $sharedSlot = $sharedSlot instanceof SharedSlot ? $sharedSlot : null;
     $siteId = (int) $this->input('site_id');
-    $allowedLayoutHandles = array_values(array_unique(array_filter([
-      ...app(PageLayoutManager::class)->activeHandles(),
-      $sharedSlot?->public_shell,
-    ])));
 
     $handleRules = [
       'required',
@@ -72,7 +68,7 @@ class SharedSlotRequest extends FormRequest
       'name' => ['required', 'string', 'max:255'],
       'handle' => $handleRules,
       'slot_name' => ['nullable', 'string', 'max:100', 'regex:/^[a-z0-9]+(?:-[a-z0-9]+)*$/'],
-      'public_shell' => ['nullable', Rule::in($allowedLayoutHandles)],
+      'public_shell' => app(SharedSlotMetadata::class)->layoutRules($sharedSlot),
       'is_active' => ['required', 'boolean'],
     ];
   }

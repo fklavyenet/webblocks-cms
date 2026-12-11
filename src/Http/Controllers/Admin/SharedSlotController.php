@@ -11,6 +11,7 @@ use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\View\View;
+use WebBlocks\Cms\Actions\SharedSlots\SaveSharedSlot;
 use WebBlocks\Cms\Http\Requests\Admin\SharedSlotRequest;
 use WebBlocks\Cms\Models\Block;
 use WebBlocks\Cms\Models\BlockType;
@@ -24,7 +25,6 @@ use WebBlocks\Cms\Models\Site;
 use WebBlocks\Cms\Queries\AdminTableSort;
 use WebBlocks\Cms\Support\Access\CmsAuthorization;
 use WebBlocks\Cms\Support\Admin\AdminPagination;
-use WebBlocks\Cms\Support\Audit\CurrentActorResolver;
 use WebBlocks\Cms\Support\Blocks\BlockDeletionManager;
 use WebBlocks\Cms\Support\Blocks\BlockTranslationResolver;
 use WebBlocks\Cms\Support\Blocks\PageBlockStructure;
@@ -44,7 +44,6 @@ class SharedSlotController extends Controller
     private readonly BlockTranslationResolver $blockTranslationResolver,
     private readonly BlockDeletionManager $blockDeletionManager,
     private readonly PageBlockStructure $blockStructure,
-    private readonly CurrentActorResolver $currentActorResolver,
     private readonly PageWorkflowManager $workflowManager,
     private readonly AdminAuthorization $authorization,
     private readonly SharedSlotRevisionManager $revisionManager,
@@ -160,28 +159,7 @@ class SharedSlotController extends Controller
     abort_unless($this->canManageSharedSlots($request->user()), 403);
     $this->authorization->abortUnlessSiteAccess($request->user(), (int) $request->validated('site_id'));
 
-    $sharedSlot = DB::transaction(function () use ($request): SharedSlot {
-      $actor = $this->currentActorResolver->resolve($request->user());
-      $sharedSlot = SharedSlot::query()->create($request->validatedData() + [
-        'created_by_user_id' => $actor['user_id'],
-        'updated_by_user_id' => $actor['user_id'],
-      ]);
-      $this->sourcePages->ensureFor($sharedSlot);
-
-      if ($this->revisionManager->revisionsTableExists()) {
-        $this->revisionManager->capture(
-          $sharedSlot->fresh(),
-          $request->user(),
-          'created',
-          'Shared Slot created',
-          'Shared Slot metadata was created.',
-          force: true,
-          source: 'admin',
-        );
-      }
-
-      return $sharedSlot;
-    });
+    $sharedSlot = app(SaveSharedSlot::class)->execute($request->validatedData(), actor: $request->user());
 
     return redirect()
       ->route('admin.shared-slots.edit', $sharedSlot)
@@ -214,38 +192,7 @@ class SharedSlotController extends Controller
     $this->authorization->abortUnlessSiteAccess($request->user(), (int) $request->validated('site_id'));
     abort_unless($this->canEditSharedSlot($request->user(), $sharedSlot), 403);
 
-    DB::transaction(function () use ($request, $sharedSlot): void {
-      $before = $sharedSlot->fresh();
-      $sharedSlot->update($request->validatedData() + [
-        'updated_by_user_id' => $request->user()?->id,
-      ]);
-      $freshSharedSlot = $sharedSlot->fresh();
-      $this->sourcePages->syncAfterEdit($before, $freshSharedSlot);
-
-      $metadataChanged = collect(['name', 'handle', 'slot_name', 'public_shell'])
-        ->contains(fn (string $key) => data_get($before, $key) !== data_get($freshSharedSlot, $key));
-      $statusChanged = (bool) $before->is_active !== (bool) $freshSharedSlot->is_active;
-
-      if ($metadataChanged && $this->revisionManager->revisionsTableExists()) {
-        $this->revisionManager->capture(
-          $freshSharedSlot,
-          $request->user(),
-          'metadata_updated',
-          'Shared Slot updated',
-          'Shared Slot metadata was updated.',
-        );
-      }
-
-      if ($statusChanged && $this->revisionManager->revisionsTableExists()) {
-        $this->revisionManager->capture(
-          $freshSharedSlot,
-          $request->user(),
-          'status_updated',
-          'Shared Slot status updated',
-          'Shared Slot active status was changed.',
-        );
-      }
-    });
+    app(SaveSharedSlot::class)->execute($request->validatedData(), $sharedSlot, $request->user());
 
     return redirect()
       ->route('admin.shared-slots.edit', $sharedSlot)

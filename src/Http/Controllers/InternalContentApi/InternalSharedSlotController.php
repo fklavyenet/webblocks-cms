@@ -8,6 +8,7 @@ use Illuminate\Routing\Controller;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use WebBlocks\Cms\Actions\Pages\WritePageSlotSource;
+use WebBlocks\Cms\Actions\SharedSlots\SaveSharedSlot;
 use WebBlocks\Cms\Models\Block;
 use WebBlocks\Cms\Models\CmsApiToken;
 use WebBlocks\Cms\Models\Page;
@@ -22,6 +23,7 @@ use WebBlocks\Cms\Support\Contact\ContactConsentRequirements;
 use WebBlocks\Cms\Support\InternalApiTokens\CmsApiTokenCapabilities;
 use WebBlocks\Cms\Support\InternalContentApi\InternalContentApiOperations;
 use WebBlocks\Cms\Support\InternalContentApi\InternalContentApiPresenter;
+use WebBlocks\Cms\Support\SharedSlots\SharedSlotMetadata;
 use WebBlocks\Cms\Support\SharedSlots\SharedSlotRevisionManager;
 use WebBlocks\Cms\Support\SharedSlots\SharedSlotSchema;
 use WebBlocks\Cms\Support\SharedSlots\SharedSlotSourcePageManager;
@@ -128,15 +130,7 @@ class InternalSharedSlotController extends Controller
       return $this->validationError([['path' => 'shared_slot', 'message' => 'Provide at least one field to update.']]);
     }
 
-    DB::transaction(function () use ($sharedSlot, $updates): void {
-      $before = $sharedSlot->fresh();
-      $sharedSlot->update($updates + ['updated_by_user_id' => null]);
-      $fresh = $sharedSlot->fresh();
-
-      $this->sourcePages->syncAfterEdit($before, $fresh);
-
-      $this->captureSharedSlotRevision($before, $fresh);
-    });
+    app(SaveSharedSlot::class)->execute($updates, $sharedSlot, $request->attributes->get('cms_api_user'), 'internal-content-api');
 
     return $this->ok([
       'shared_slot' => $this->presenter->sharedSlot($sharedSlot->fresh(['site', 'slotBlocks.block.blockType', 'slotBlocks.block.slotType']), true),
@@ -231,8 +225,13 @@ class InternalSharedSlotController extends Controller
     }
 
     if (array_key_exists('layout', $payload) || array_key_exists('public_shell', $payload)) {
-      $shell = trim((string) ($payload['layout'] ?? $payload['public_shell']));
-      $updates['public_shell'] = $shell !== '' ? Page::normalizePublicShellHandle($shell) : null;
+      $shell = array_key_exists('layout', $payload) ? $payload['layout'] : $payload['public_shell'];
+      $validator = app(SharedSlotMetadata::class)->layoutValidator($shell, $sharedSlot);
+      if ($validator->fails()) {
+        $errors[] = ['path' => 'layout', 'message' => $validator->errors()->first('public_shell')];
+      } else {
+        $updates['public_shell'] = $validator->validated()['public_shell'];
+      }
     }
 
     if (array_key_exists('is_active', $payload)) {
@@ -240,38 +239,6 @@ class InternalSharedSlotController extends Controller
     }
 
     return $updates;
-  }
-
-  private function captureSharedSlotRevision(SharedSlot $before, SharedSlot $after): void
-  {
-    if (! $this->revisionManager->revisionsTableExists()) {
-      return;
-    }
-
-    $metadataChanged = collect(['name', 'handle', 'slot_name', 'public_shell'])
-      ->contains(fn (string $key) => data_get($before, $key) !== data_get($after, $key));
-
-    if ($metadataChanged) {
-      $this->revisionManager->capture(
-        $after,
-        null,
-        'metadata_updated',
-        'Shared Slot updated',
-        'Shared Slot metadata was updated through the Internal Content API.',
-        source: 'internal-content-api',
-      );
-    }
-
-    if ((bool) $before->is_active !== (bool) $after->is_active) {
-      $this->revisionManager->capture(
-        $after,
-        null,
-        'status_updated',
-        'Shared Slot status updated',
-        'Shared Slot active status was changed through the Internal Content API.',
-        source: 'internal-content-api',
-      );
-    }
   }
 
   public function storeBlock(Request $request, SharedSlot $sharedSlot): JsonResponse

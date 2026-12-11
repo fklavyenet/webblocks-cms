@@ -7,9 +7,9 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controller;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
+use WebBlocks\Cms\Actions\Blocks\MutatePageBlocks;
 use WebBlocks\Cms\Actions\Blocks\UpdateBlockContent;
 use WebBlocks\Cms\Actions\Blocks\UpdateBlockStatus;
 use WebBlocks\Cms\Http\Requests\Admin\BlockIndexRequest;
@@ -34,11 +34,9 @@ use WebBlocks\Cms\Support\Blocks\PageBlockStructure;
 use WebBlocks\Cms\Support\EditorRecovery\EditorFormRecovery;
 use WebBlocks\Cms\Support\EditorRecovery\EditorRecovery;
 use WebBlocks\Cms\Support\Icons\IconCatalog;
-use WebBlocks\Cms\Support\Pages\PageRevisionManager;
 use WebBlocks\Cms\Support\Pages\PageWorkflowManager;
 use WebBlocks\Cms\Support\Plugins\PluginBlockCatalog;
 use WebBlocks\Cms\Support\PublicRendering\PublicIconPresenter;
-use WebBlocks\Cms\Support\SharedSlots\SharedSlotRevisionManager;
 use WebBlocks\Cms\Support\SharedSlots\SharedSlotSourcePageManager;
 use WebBlocks\Cms\Support\Translations\AdminLocaleResolver;
 use WebBlocks\Cms\Support\Translations\CmsTranslator;
@@ -52,9 +50,7 @@ class BlockController extends Controller
     private readonly BlockDeletionManager $blockDeletionManager,
     private readonly BlockTranslationResolver $blockTranslationResolver,
     private readonly PageBlockStructure $blockStructure,
-    private readonly PageRevisionManager $revisionManager,
     private readonly PageWorkflowManager $workflowManager,
-    private readonly SharedSlotRevisionManager $sharedSlotRevisionManager,
     private readonly AdminAuthorization $authorization,
     private readonly SharedSlotSourcePageManager $sharedSlotSourcePages,
     private readonly UpdateBlockStatus $updateBlockStatus,
@@ -254,7 +250,7 @@ class BlockController extends Controller
     $this->authorization->abortUnlessSiteAccess($request->user(), $sharedSlot ?? $page);
     abort_unless($this->workflowManager->canEditContent($request->user(), $page), 403);
 
-    $block = DB::transaction(function () use ($page, $columnItems, $featureItems, $linkListItems, $data, $localeCode, $sharedSlot) {
+    $block = app(MutatePageBlocks::class)->execute($page, function () use ($page, $columnItems, $featureItems, $linkListItems, $data, $localeCode) {
       $recovery = app(EditorFormRecovery::class);
       $context = $recovery->guardSave(request(), 'new-block', ['page_id' => $page->id, 'block_type_id' => $data['block_type_id'], 'slot_type_id' => $data['slot_type_id'], 'parent_id' => $data['parent_id'] ?? null, 'locale' => $localeCode ?: $page->availableSiteLocales()->firstWhere('is_default', true)?->code]);
       $block = $this->blockPayloadWriter->save(new Block, $page, $data, $localeCode);
@@ -262,31 +258,10 @@ class BlockController extends Controller
       $this->syncFeatureItems($block, $featureItems, $localeCode);
       $this->syncLinkListItems($block, $linkListItems, $localeCode);
 
-      if ($sharedSlot) {
-        $this->sharedSlotSourcePages->rebuildAssignments($sharedSlot);
-        $sharedSlot->forceFill(['updated_by_user_id' => request()->user()?->id])->save();
-        $this->sharedSlotRevisionManager->capture(
-          $sharedSlot->fresh(),
-          request()->user(),
-          'block_created',
-          'Shared Slot block created',
-          'Shared Slot block structure or content was updated by adding a block.',
-        );
-      } else {
-        $page->forceFill(['updated_by_user_id' => request()->user()?->id])->save();
-        $this->revisionManager->capture(
-          $page->fresh(),
-          request()->user(),
-          'Block created',
-          'Page block structure or content was updated by adding a block.',
-          event: 'block_created',
-        );
-      }
-
       $recovery->completeSave(request(), $context, $page, $block);
 
       return $block;
-    });
+    }, $request->user(), event: 'block_created');
 
     if ($sharedSlot) {
       return redirect()
@@ -491,36 +466,14 @@ class BlockController extends Controller
     $slotTypeId = $block->slot_type_id;
     $pageSlotId = $this->pageSlotRouteId($pageId, $slotTypeId);
 
-    DB::transaction(function () use ($block, $request, $sharedSlot, $deleteDescendants): void {
-      $page = $block->page()->firstOrFail();
-
+    app(MutatePageBlocks::class)->execute($page, function () use ($block, $deleteDescendants): void {
       if ($deleteDescendants) {
         $this->blockDeletionManager->deleteSubtree($block);
       } else {
         $block->delete();
       }
 
-      if ($sharedSlot) {
-        $this->sharedSlotSourcePages->rebuildAssignments($sharedSlot);
-        $sharedSlot->forceFill(['updated_by_user_id' => $request->user()?->id])->save();
-        $this->sharedSlotRevisionManager->capture(
-          $sharedSlot->fresh(),
-          $request->user(),
-          'block_deleted',
-          'Shared Slot block deleted',
-          'Shared Slot block structure or content was updated by removing a block.',
-        );
-      } else {
-        $page->forceFill(['updated_by_user_id' => $request->user()?->id])->save();
-        $this->revisionManager->capture(
-          $page->fresh(),
-          $request->user(),
-          'Block deleted',
-          'Page block structure or content was updated by removing a block.',
-          event: 'block_deleted',
-        );
-      }
-    });
+    }, $request->user(), event: 'block_deleted');
 
     if ($sharedSlot) {
       return redirect()
@@ -537,8 +490,8 @@ class BlockController extends Controller
 
   private function move(Block $block, string $direction): RedirectResponse
   {
-    [$sharedSlot] = $this->editingContext($block);
-    $moved = DB::transaction(function () use ($block, $direction, $sharedSlot): bool {
+    [$sharedSlot, $page] = $this->editingContext($block);
+    $moved = app(MutatePageBlocks::class)->execute($page, function () use ($block, $direction): bool {
       $siblings = Block::query()
         ->where('page_id', $block->page_id)
         ->where('slot_type_id', $block->slot_type_id)
@@ -567,30 +520,8 @@ class BlockController extends Controller
       [$orderedIds[$currentIndex], $orderedIds[$swapIndex]] = [$orderedIds[$swapIndex], $orderedIds[$currentIndex]];
       $this->blockStructure->saveOrder($siblings, $orderedIds);
 
-      if ($sharedSlot) {
-        $this->sharedSlotSourcePages->rebuildAssignments($sharedSlot);
-        $sharedSlot->forceFill(['updated_by_user_id' => request()->user()?->id])->save();
-        $this->sharedSlotRevisionManager->capture(
-          $sharedSlot->fresh(),
-          request()->user(),
-          'blocks_reordered',
-          'Shared Slot blocks reordered',
-          'Shared Slot block order was changed.',
-        );
-      } else {
-        $page = $block->page()->firstOrFail();
-        $page->forceFill(['updated_by_user_id' => request()->user()?->id])->save();
-        $this->revisionManager->capture(
-          $page->fresh(),
-          request()->user(),
-          'Block order updated',
-          'Page block order was changed.',
-          event: 'block_reordered',
-        );
-      }
-
       return true;
-    });
+    }, request()->user(), event: $sharedSlot ? 'blocks_reordered' : 'block_reordered');
 
     if ($sharedSlot) {
       if (! $moved) {

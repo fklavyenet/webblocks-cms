@@ -10,6 +10,7 @@ use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Str;
 use WebBlocks\Cms\Actions\Navigation\WriteNavigationItem;
 use WebBlocks\Cms\Actions\Pages\WritePageSlotSource;
+use WebBlocks\Cms\Actions\SharedSlots\SaveSharedSlot;
 use WebBlocks\Cms\Http\Requests\InternalContentApi\BlockMobileMediaRequest;
 use WebBlocks\Cms\Models\Block;
 use WebBlocks\Cms\Models\BlockType;
@@ -40,7 +41,7 @@ use WebBlocks\Cms\Support\Media\GalleryLayout;
 use WebBlocks\Cms\Support\Navigation\NavigationItemRules;
 use WebBlocks\Cms\Support\Plugins\PluginBlockCatalog;
 use WebBlocks\Cms\Support\PublicRendering\PublicIconPresenter;
-use WebBlocks\Cms\Support\SharedSlots\SharedSlotRevisionManager;
+use WebBlocks\Cms\Support\SharedSlots\SharedSlotMetadata;
 use WebBlocks\Cms\Support\SharedSlots\SharedSlotSourcePageManager;
 
 class InternalContentApiOperations
@@ -129,7 +130,6 @@ class InternalContentApiOperations
     private readonly ManagedCtaSynchronizer $managedCtaSynchronizer,
     private readonly ApplicationRegistry $applicationRegistry,
     private readonly ApplicationSettingsValidator $applicationSettingsValidator,
-    private readonly SharedSlotRevisionManager $revisionManager,
     private readonly PageBlockStructure $blockStructure,
   ) {}
 
@@ -415,6 +415,11 @@ class InternalContentApiOperations
       $errors[] = $this->error($path.'.handle', 'A Shared Slot with this handle already exists for the selected site.');
     }
 
+    $layoutValidator = app(SharedSlotMetadata::class)->layoutValidator($publicShell);
+    if ($layoutValidator->fails()) {
+      $errors[] = $this->error($path.'.layout', $layoutValidator->errors()->first('public_shell'));
+    }
+
     $blocks = $payload['blocks'] ?? [];
     if (! is_array($blocks)) {
       $errors[] = $this->error($path.'.blocks', 'Shared Slot blocks must be an array.');
@@ -442,31 +447,16 @@ class InternalContentApiOperations
 
   public function createSharedSlot(array $normalized, string $localeCode): SharedSlot
   {
-    return DB::transaction(function () use ($normalized, $localeCode): SharedSlot {
-      $sharedSlot = SharedSlot::query()->create([
-        'site_id' => $normalized['site']['id'],
-        'name' => $normalized['label'],
-        'handle' => $normalized['handle'],
-        'slot_name' => $normalized['slot'],
-        'public_shell' => $normalized['public_shell'],
-        'is_active' => true,
-      ]);
-
-      foreach (array_values($normalized['blocks']) as $index => $blockPayload) {
-        $this->createSharedSlotBlock($sharedSlot, $blockPayload, $localeCode, null, $index);
-      }
-
-      $this->sharedSlotSourcePages->rebuildAssignments($sharedSlot);
-      $this->revisionManager->capture(
-        $sharedSlot,
-        sourceEvent: 'shared_slot_created',
-        label: 'Internal Content API Shared Slot created',
-        summary: 'The complete Shared Slot block tree was saved after creation.',
-        source: 'internal-content-api',
-      );
-
-      return $sharedSlot->fresh(['site', 'slotBlocks.block.blockType', 'slotBlocks.block.slotType']);
-    });
+    return app(SaveSharedSlot::class)->execute([
+      'site_id' => $normalized['site']['id'], 'name' => $normalized['label'],
+      'handle' => $normalized['handle'], 'slot_name' => $normalized['slot'],
+      'public_shell' => $normalized['public_shell'], 'is_active' => true,
+    ], actor: request()->attributes->get('cms_api_user'), source: 'internal-content-api',
+      blocks: function (SharedSlot $sharedSlot) use ($normalized, $localeCode): void {
+        foreach (array_values($normalized['blocks']) as $index => $blockPayload) {
+          $this->createSharedSlotBlock($sharedSlot, $blockPayload, $localeCode, null, $index);
+        }
+      });
   }
 
   public function createSharedSlotBlock(SharedSlot $sharedSlot, array $payload, string $localeCode, ?Block $parent, int $sortOrder): Block

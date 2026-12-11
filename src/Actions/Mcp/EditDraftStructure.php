@@ -5,6 +5,7 @@ namespace WebBlocks\Cms\Actions\Mcp;
 use App\Models\User;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
+use WebBlocks\Cms\Actions\Blocks\MutatePageBlocks;
 use WebBlocks\Cms\Models\Block;
 use WebBlocks\Cms\Models\BlockType;
 use WebBlocks\Cms\Models\Locale;
@@ -20,7 +21,6 @@ use WebBlocks\Cms\Support\Mcp\McpBlockFields;
 use WebBlocks\Cms\Support\Mcp\McpDraftAccess;
 use WebBlocks\Cms\Support\Mcp\McpPages;
 use WebBlocks\Cms\Support\Mcp\McpToolException;
-use WebBlocks\Cms\Support\Pages\PageRevisionManager;
 
 final class EditDraftStructure
 {
@@ -39,7 +39,6 @@ final class EditDraftStructure
     private readonly InternalContentApiOperations $blocks,
     private readonly McpBlockFields $fields,
     private readonly SafeRichTextRenderer $richText,
-    private readonly PageRevisionManager $revisions,
   ) {}
 
   public function read(int $siteId, array $input, ?array $grant = null): array
@@ -132,14 +131,11 @@ final class EditDraftStructure
         throw new McpToolException('invalid_block_placement');
       }
 
-      $changedIds = match ($input['operation']) {
+      $changedIds = app(MutatePageBlocks::class)->execute($draft, fn () => match ($input['operation']) {
         'add' => [$this->add($draft, $slot, $parent, $all, $locale, $input)->id],
         'move' => $this->move($slot, $parent, $all, $editable, $slots, $managed, $input['block_id'], $input['replacement_block_id'] ?? null),
         'reorder' => $this->reorder($slot, $parent, $all, $editable, $input['block_ids']),
-      };
-
-      $draft->forceFill(['updated_by_user_id' => $user->id])->touch();
-      $this->revisions->capture($draft, $user, event: 'mcp_structure_'.$input['operation']);
+      }, $user, source: 'mcp', event: 'mcp_structure_'.$input['operation']);
 
       return $this->result($page, $draft, $locale) + ['block_ids' => $changedIds];
     }, attempts: 3);
