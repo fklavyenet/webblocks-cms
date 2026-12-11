@@ -1,6 +1,9 @@
 <?php
 
 return [
+  'invalid_referrer' => 'Ungültiger Referrer',
+  'bot_help' => 'Bot-Kennzeichnungen beruhen ausschließlich auf konfigurierten User-Agent-Mustern. Nicht als Bot erkannter Traffic kann Menschen und unerkannte Automatisierung umfassen. Bei keiner Gruppe wird die Identität verifiziert.',
+  'referrer_help' => 'Referrer-Hostnamen werden vom Client übermittelt und können gefälscht sein. Ungültige Werte werden getrennt von benannten Quellen gruppiert; ihre Aufrufe bleiben in den Gesamtsummen enthalten. Dies prüft die Datenqualität und stellt keinen Angriff fest.',
   'campaign_quality' => 'UTM-Werte zur Prüfung',
   'campaign_quality_help' => 'Werte mit HTML-ähnlichem Markup, auch in gängigen kodierten Formen, werden getrennt von den Kampagnenranglisten angezeigt. Ihre Seitenaufrufe bleiben in den Gesamtzahlen enthalten; der gespeicherte Text steht unten. Dies allein belegt keinen Angriff. Pro Feld werden bis zu 10 Werte aufgeführt; die Zählungen können sich überschneiden.',
   'campaign_quality_views' => ':views Seitenaufrufe getrennt',
@@ -44,7 +47,7 @@ return [
   'desktop' => 'Desktop',
   'mobile' => 'Mobil',
   'tablet' => 'Tablet',
-  'bot' => 'Bot',
+  'bot' => 'Erkannter Bot',
   'unknown' => 'Unbekannt',
   'direct' => 'Direkt / Unbekannt',
   'internal' => 'Intern',

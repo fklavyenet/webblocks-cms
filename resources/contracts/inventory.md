@@ -2963,6 +2963,27 @@ around the navigation with `wb-border-0`. Individual controls keep their
 borders and keyboard focus styles. Page and Shared Slot version histories use
 the same list footer.
 
+## Visitor report traffic and referrer classification
+
+Visitor Reports labels the existing `human_page_views` metric and `traffic=human`
+filter as traffic **not identified as bot**. It includes false or absent bot
+flags, including unrecognized automation. **Recognized bots** means a configured
+user-agent pattern matched, without verifying the sender's identity. Summary,
+traffic and device labels use the panel translation catalogs. The existing
+metric keys, traffic filter values, bot rules, consent and retention remain
+unchanged; neither group is a verified count of people.
+
+Referrer logging validates supported URL/host syntax before extracting a host.
+It stores only the host for valid metadata; nonempty invalid metadata gets
+`referrer_type=invalid` with null `referrer` and `referrer_host`. Absent metadata
+remains `direct`. Report reads validate both modern host fields and historical
+referrer-only rows, grouping invalid values as **Invalid referrer** in the source
+table and page details without rewriting historical records. View totals and
+small-group privacy rules remain intact. A schema without `referrer_type`
+cannot retain the invalid/absent distinction for new discarded metadata.
+Referrers are client-supplied; this classification establishes neither source
+authenticity nor an attack. It adds no raw IP, user-agent or query telemetry.
+
 ## Site cookie and privacy management
 
 The sidebar has a Cookies and Privacy group with General Settings, Services and Languages and Texts. It remains accessible to permitted operators when consent is disabled. Settings are site-scoped, independent of Visitor Reports, and stored in `wbcms_consent_settings`, `wbcms_consent_services`, `wbcms_consent_translations` and `wbcms_consent_cookies`. General fields are `enabled`, `lifetime_days` (1–730), `privacy_url` (safe site path or HTTPS URL) and `position` (bottom/top). Existing installations inherit their former effective consent-banner setting once; subsequent site settings are independent. The former System Settings privacy panel links to the site workspace instead of displaying an ineffective global toggle. New sites default to enabled, without prompting when there are no optional services in use.

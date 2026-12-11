@@ -1,6 +1,9 @@
 <?php
 
 return [
+  'invalid_referrer' => 'Geçersiz yönlendiren',
+  'bot_help' => 'Bot etiketleri yalnızca yapılandırılmış user-agent kalıplarına dayanır. Bot olarak tanınmayan trafik insanları ve tanınmayan otomatik trafiği içerebilir. Hiçbir grupta kimlik doğrulaması yapılmaz.',
+  'referrer_help' => 'Yönlendiren sunucu adları istemci tarafından bildirilir ve taklit edilebilir. Geçersiz değerler adlandırılmış kaynaklardan ayrı gruplanır; görüntülemeleri toplamlarda kalır. Bu bir veri kalitesi kontrolüdür, saldırı tespiti değildir.',
   'campaign_quality' => 'İncelenecek UTM değerleri',
   'campaign_quality_help' => 'HTML benzeri işaretleme içeren değerler, yaygın kodlanmış biçimleriyle birlikte kampanya sıralamalarından ayrılır. Sayfa görüntülemeleri toplamlarda kalır; kayıtlı metinleri aşağıda gösterilir. Bu durum tek başına saldırı kanıtı değildir. Alan başına en fazla 10 değer listelenir; alanların sayımları örtüşebilir.',
   'campaign_quality_views' => ':views sayfa görüntülemesi ayrıldı',
@@ -45,7 +48,7 @@ return [
   'desktop' => 'Masaüstü',
   'mobile' => 'Mobil',
   'tablet' => 'Tablet',
-  'bot' => 'Bot',
+  'bot' => 'Tanınan bot',
   'unknown' => 'Bilinmiyor',
   'direct' => 'Doğrudan / bilinmiyor',
   'internal' => 'Site içi',

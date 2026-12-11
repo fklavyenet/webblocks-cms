@@ -1,6 +1,9 @@
 <?php
 
 return [
+  'invalid_referrer' => 'Referrer non valido',
+  'bot_help' => 'Le etichette dei bot si basano solo sui modelli di user agent configurati. Il traffico non identificato come bot può includere persone e automazione non riconosciuta. Non viene verificata l’identità di nessuno dei due gruppi.',
+  'referrer_help' => 'I nomi host dei referrer sono forniti dal client e possono essere falsificati. I valori non validi sono raggruppati separatamente dalle fonti identificate; le loro visualizzazioni restano nei totali. Questo controllo riguarda la qualità dei dati e non determina se si è verificato un attacco.',
   'campaign_quality' => 'Valori UTM da verificare',
   'campaign_quality_help' => 'I valori con markup simile a HTML, comprese le forme codificate comuni, sono separati dalle classifiche delle campagne. Le visualizzazioni restano nei totali e il testo memorizzato è riportato sotto. Questo da solo non dimostra un attacco. Sono elencati fino a 10 valori per campo; i conteggi possono sovrapporsi.',
   'campaign_quality_views' => ':views visualizzazioni separate',
@@ -44,7 +47,7 @@ return [
   'desktop' => 'Desktop',
   'mobile' => 'Mobile',
   'tablet' => 'Tablet',
-  'bot' => 'Bot',
+  'bot' => 'Bot riconosciuto',
   'unknown' => 'Sconosciuto',
   'direct' => 'Diretto / sconosciuto',
   'internal' => 'Interno',

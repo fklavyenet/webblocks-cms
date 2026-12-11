@@ -1,6 +1,9 @@
 <?php
 
 return [
+  'invalid_referrer' => 'Referrer non valide',
+  'bot_help' => 'Les étiquettes de robot reposent uniquement sur les motifs d’agent utilisateur configurés. Le trafic non identifié comme provenant de robots peut inclure des personnes et une automatisation non reconnue. L’identité n’est vérifiée dans aucun des deux groupes.',
+  'referrer_help' => 'Les noms d’hôte des referrers sont fournis par le client et peuvent être falsifiés. Les valeurs non valides sont regroupées séparément des sources nommées ; leurs vues restent incluses dans les totaux. Ce contrôle porte sur la qualité des données et ne détermine pas si une attaque a eu lieu.',
   'campaign_quality' => 'Valeurs UTM à vérifier',
   'campaign_quality_help' => 'Les valeurs contenant du balisage de type HTML, y compris les formes encodées courantes, sont séparées des classements des campagnes. Leurs vues restent dans les totaux et leur texte enregistré figure ci-dessous. Cela seul ne prouve pas une attaque. Jusqu’à 10 valeurs par champ sont affichées ; les décomptes peuvent se recouper.',
   'campaign_quality_views' => ':views vues séparées',
@@ -44,7 +47,7 @@ return [
   'desktop' => 'Ordinateur',
   'mobile' => 'Mobile',
   'tablet' => 'Tablette',
-  'bot' => 'Robot',
+  'bot' => 'Robot reconnu',
   'unknown' => 'Inconnu',
   'direct' => 'Direct / inconnu',
   'internal' => 'Interne',

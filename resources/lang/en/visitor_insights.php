@@ -1,6 +1,9 @@
 <?php
 
 return [
+  'invalid_referrer' => 'Invalid referrer',
+  'bot_help' => 'Bot labels use configured user-agent patterns only. Traffic not identified as bot may include people and unrecognized automation. Neither group is identity-verified.',
+  'referrer_help' => 'Referrer hosts are client-supplied and can be spoofed. Invalid values are grouped separately from named sources; their views remain in totals. This is a data-quality check, not an attack determination.',
   'campaign_quality' => 'UTM values to review',
   'campaign_quality_help' => 'Values containing HTML-like markup, including common encoded forms, are separated from campaign rankings. Their page views remain in totals and their stored text is shown below. This alone does not establish an attack. Up to 10 values per field are listed; field counts may overlap.',
   'campaign_quality_views' => ':views page views separated',
@@ -45,7 +48,7 @@ return [
   'desktop' => 'Desktop',
   'mobile' => 'Mobile',
   'tablet' => 'Tablet',
-  'bot' => 'Bot',
+  'bot' => 'Recognized bot',
   'unknown' => 'Unknown',
   'direct' => 'Direct / unknown',
   'internal' => 'Internal',

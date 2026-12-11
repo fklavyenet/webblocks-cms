@@ -207,31 +207,17 @@ class VisitorEventLogger
 
   private function referrerContext(Request $request, Page $page): array
   {
-    $host = $this->normalizedHost($request->headers->get('referer'));
+    $value = $request->headers->get('referer');
+    $host = VisitorReferrer::host($value);
 
     if ($host === null) {
-      return ['host' => null, 'type' => 'direct'];
+      return ['host' => null, 'type' => trim((string) $value) === '' ? 'direct' : 'invalid'];
     }
 
     return [
       'host' => $host,
       'type' => $this->isInternalReferrer($host, $request, $page) ? 'internal' : 'external',
     ];
-  }
-
-  private function normalizedHost(mixed $value): ?string
-  {
-    $normalized = trim((string) $value);
-
-    if ($normalized === '') {
-      return null;
-    }
-
-    $host = parse_url($normalized, PHP_URL_HOST);
-    $host = is_string($host) && $host !== '' ? $host : $normalized;
-    $host = app(SiteDomainNormalizer::class)->normalize($host);
-
-    return $host !== null ? $this->truncate($host, 255) : null;
   }
 
   private function isInternalReferrer(string $host, Request $request, Page $page): bool

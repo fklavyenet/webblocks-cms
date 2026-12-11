@@ -13,6 +13,8 @@ use WebBlocks\Cms\Models\Locale;
 use WebBlocks\Cms\Models\Site;
 use WebBlocks\Cms\Models\VisitorEvent;
 use WebBlocks\Cms\Support\Access\CmsAuthorization;
+use WebBlocks\Cms\Support\Translations\AdminLocaleResolver;
+use WebBlocks\Cms\Support\Translations\CmsTranslator;
 use WebBlocks\Cms\Support\Users\AdminAuthorization;
 
 class VisitorReportsQuery
@@ -54,6 +56,8 @@ class VisitorReportsQuery
         $summary[$metric] += $insights['archived'][$metric];
       }
       $supportsUtmBreakdowns = $this->supportsUtmBreakdowns();
+      $locale = app(AdminLocaleResolver::class)->locale();
+      $translator = app(CmsTranslator::class);
       $campaigns = [];
       foreach (['top_campaigns' => 'utm_campaign', 'source_breakdown' => 'utm_source', 'medium_breakdown' => 'utm_medium'] as $key => $column) {
         $campaigns[$key] = $supportsUtmBreakdowns
@@ -73,10 +77,10 @@ class VisitorReportsQuery
         'medium_breakdown' => $campaigns['medium_breakdown']['rows'],
         'campaign_quality' => $campaigns,
         'locale_summary' => $this->localeSummary(clone $query),
-        'device_summary' => $this->deviceSummary(clone $query),
+        'device_summary' => $this->deviceSummary(clone $query, $locale),
         'bot_summary' => collect([
-          ['label' => 'Human / unknown', 'page_views' => $summary['human_page_views']],
-          ['label' => 'Bots', 'page_views' => $summary['bot_page_views']],
+          ['label' => $translator->admin('visitor_reports.human_only', $locale), 'page_views' => $summary['human_page_views']],
+          ['label' => $translator->admin('visitor_reports.bots_only', $locale), 'page_views' => $summary['bot_page_views']],
         ])->map(fn ($row) => [...$row, 'share' => $summary['total_page_views'] > 0 ? round($row['page_views'] / $summary['total_page_views'] * 100, 1) : 0.0]),
       ];
     }));
@@ -453,7 +457,7 @@ class VisitorReportsQuery
       });
   }
 
-  private function deviceSummary(Builder $query): Collection
+  private function deviceSummary(Builder $query, string $locale): Collection
   {
     $total = (int) (clone $query)->count();
 
@@ -465,13 +469,7 @@ class VisitorReportsQuery
       ->orderByDesc('page_views')
       ->get()
       ->map(fn (VisitorEvent $event) => [
-        'label' => match ($event->device_type) {
-          'desktop' => 'Desktop',
-          'mobile' => 'Mobile',
-          'tablet' => 'Tablet',
-          'bot' => 'Bot',
-          default => 'Unknown',
-        },
+        'label' => app(CmsTranslator::class)->get('visitor_insights.'.(in_array($event->device_type, ['desktop', 'mobile', 'tablet', 'bot'], true) ? $event->device_type : 'unknown'), $locale),
         'page_views' => (int) $event->page_views,
         'sessions' => (int) $event->sessions > 0 ? (int) $event->sessions : null,
         'share' => $total > 0 ? round(((int) $event->page_views / $total) * 100, 1) : 0.0,
@@ -637,6 +635,13 @@ class VisitorReportsQuery
   private function referrerLabel(VisitorEvent $event): ?string
   {
     $type = trim((string) ($event->referrer_type ?? ''));
+    $value = trim((string) ($event->referrer_host ?: $event->referrer));
+    $host = VisitorReferrer::host($value);
+
+    // Validate modern and historical metadata before trusting stored types.
+    if ($type === 'invalid' || ($value !== '' && $host === null)) {
+      return 'Invalid referrer';
+    }
 
     if ($type === 'direct') {
       return self::DIRECT_LABEL;
@@ -646,9 +651,7 @@ class VisitorReportsQuery
       return 'Internal';
     }
 
-    $host = trim((string) ($event->referrer_host ?? ''));
-
-    if ($host !== '') {
+    if ($host !== null && trim((string) $event->referrer_host) !== '') {
       return $host;
     }
 
@@ -724,18 +727,10 @@ class VisitorReportsQuery
 
   private function normalizedHost(?string $referrer): ?string
   {
-    $normalized = trim((string) $referrer);
+    $host = VisitorReferrer::host($referrer);
 
-    if ($normalized === '') {
-      return null;
-    }
-
-    $host = parse_url($normalized, PHP_URL_HOST);
-    $host = is_string($host) && $host !== '' ? $host : $normalized;
-    $host = strtolower($host);
-    $host = preg_replace('/^www\./', '', $host);
-
-    return is_string($host) && $host !== '' ? $host : null;
+    // Preserve the established www grouping for legacy referrer-only rows.
+    return $host !== null ? preg_replace('/^www\./', '', $host) : null;
   }
 
   private function isInternalReferrer(string $host, VisitorEvent $event): bool

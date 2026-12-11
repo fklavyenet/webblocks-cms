@@ -407,6 +407,7 @@
             <div class="wb-card">
                 <div class="wb-card-header"><strong>{{ $adminText('top_referrers') }}</strong></div>
                 <div class="wb-card-body">
+                    <p class="wb-text-muted">{{ $insightText('referrer_help') }}</p>
                     @if ($report['top_referrers']->isEmpty())
                         <div class="wb-empty wb-empty-sm">
                             <div class="wb-empty-title">{{ $adminText('no_referrer_data') }}</div>
@@ -423,7 +424,7 @@
                                 <tbody>
                                     @foreach ($report['top_referrers'] as $row)
                                         <tr>
-                                            <td>{{ $row['label'] }}</td>
+                                            <td>{{ match ($row['label']) { 'Invalid referrer' => $insightText('invalid_referrer'), 'Direct / Unknown' => $insightText('direct'), 'Internal' => $insightText('internal'), default => $row['label'] } }}</td>
                                             <td>{{ number_format($row['visits']) }}</td>
                                         </tr>
                                     @endforeach
@@ -514,6 +515,7 @@
             <div class="wb-card">
                 <div class="wb-card-header"><strong>{{ $adminText('bot_visibility') }}</strong></div>
                 <div class="wb-card-body">
+                    <p class="wb-text-muted">{{ $insightText('bot_help') }}</p>
                     @if ($report['bot_summary']->isEmpty())
                         <div class="wb-empty wb-empty-sm">
                             <div class="wb-empty-title">{{ $adminText('no_traffic_data') }}</div>

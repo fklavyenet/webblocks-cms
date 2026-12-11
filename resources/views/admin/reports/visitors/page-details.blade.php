@@ -31,7 +31,7 @@
                         <div class="wb-table-wrap"><table class="wb-table">
                             <thead><tr><th scope="col">{{ $insightText($dimension) }}</th><th scope="col">{{ $insightText('views') }}</th></tr></thead>
                             <tbody>@foreach ($groups as $group)
-                                <tr><td>{{ $dimension === 'devices' ? $insightText($group['label']) : (match ($group['label']) { 'Direct / Unknown' => $insightText('direct'), 'Internal' => $insightText('internal'), default => $group['label'] }) }}</td><td>{{ number_format($group['views']) }}</td></tr>
+                                <tr><td>{{ $dimension === 'devices' ? $insightText($group['label']) : (match ($group['label']) { 'Direct / Unknown' => $insightText('direct'), 'Internal' => $insightText('internal'), 'Invalid referrer' => $insightText('invalid_referrer'), default => $group['label'] }) }}</td><td>{{ number_format($group['views']) }}</td></tr>
                             @endforeach</tbody>
                         </table></div>
                     @endif
