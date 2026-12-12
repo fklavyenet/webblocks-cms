@@ -32,7 +32,7 @@ messages even when the existing Russian text still fits. CI, pre-push and releas
 preparation run the same check. Build the separately distributed pack for the
 matching CMS version using the instructions in `scripts/language-packs/ru/README.md`.
 
-The package CI exercises the source tree, exported distribution, current Laravel consumer, and Laravel `13.0.*` resolution floor. Its reusable checks live under `tests/Support/` and clean their temporary directories.
+The package CI exercises the source tree, exported distribution, current Laravel consumer, and Laravel `13.46.*` resolution floor. Its reusable checks live under `tests/Support/` and clean their temporary directories.
 
 PHPUnit checks the rendered System Updates screen and serves its shared progress asset through the real route. These checks run in CI and the local pre-push hook without Node.js. They do not execute browser JavaScript.
 
@@ -650,3 +650,5 @@ execution needs feature-specific hosting instructions and actual runtime
 verification. Preserve existing consented billing and saved policies; never
 silently enable new destructive or sending automation. Mark unsupported large
 workloads clearly and provide the existing CLI/hosting path.
+
+Security releases require `composer check:security` against the current lockfile before local push, artifact preparation and publication. Advisory lookup failures stop the release; do not silently ignore advisory records. Update the host application to the supported patched Laravel floor before installing a package security update.

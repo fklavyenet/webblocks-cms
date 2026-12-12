@@ -92,7 +92,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        floor: ['12.55.*', '13.0.*']
+        floor: ['12.77.*', '13.46.*']
     steps:
       - uses: actions/checkout@v7
       - uses: shivammathur/setup-php@v2

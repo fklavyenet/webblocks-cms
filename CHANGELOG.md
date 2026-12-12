@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+## 1.153.2
+
+- Require patched Laravel 12.77+ or 13.46+ hosts and update the local dependency graph, preserving Laravel 12/13 support.
+- Make locked dependency audits mandatory before local push, artifact preparation and publication; fail closed when advisory checks are unavailable.
+- Align installation requirements and the dependency-floor validation matrix with the patched framework baseline. Host framework upgrades remain separate from package updates.
+
 ## 1.153.1
 
 - Move font upload into a native modal opened from the Fonts card header, preserving validation context, and add accessible, confirmed delete actions to the font list.

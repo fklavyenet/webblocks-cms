@@ -3,6 +3,8 @@
 set -Eeuo pipefail
 
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
+
+composer --working-dir="${ROOT_DIR}" check:security
 PHP_BIN="${PHP_BIN:-php}"
 CHANNEL=stable
 if [ "${1:-}" = "--test" ]; then

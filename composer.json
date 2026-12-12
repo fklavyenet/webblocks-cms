@@ -27,7 +27,7 @@
     "ext-sodium": "*",
     "ext-zip": "*",
     "composer/semver": "^3.4",
-    "laravel/framework": "^12.55 || ^13.0"
+    "laravel/framework": "^12.77 || ^13.46"
   },
   "require-dev": {
     "laravel/pint": "^1.29",
@@ -69,7 +69,8 @@
     "test:language-pack": "php scripts/check-language-pack.php",
     "test:inventory": "php tests/Support/check-inventory.php",
     "inventory:review": "php tests/Support/review-inventory.php",
-    "test:floor": "tests/Support/check-laravel-floor.sh"
+    "test:floor": "tests/Support/check-laravel-floor.sh",
+    "check:security": "composer audit --locked --no-interaction"
   },
   "extra": {
     "laravel": {

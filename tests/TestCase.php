@@ -214,5 +214,12 @@ class CmsSqlTestUser extends User
 {
   use HasCmsAdminAccess;
 
+  protected $table = 'users';
+
+  public function getForeignKey(): string
+  {
+    return 'user_id';
+  }
+
   protected $guarded = [];
 }
