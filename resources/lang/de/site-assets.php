@@ -2,7 +2,7 @@
 
 return [
   'fonts' => 'Schriftarten',
-  'font_help' => 'Laden Sie eine Schriftart hoch, für die Sie die Nutzungsrechte besitzen, und verwenden Sie ihre relative URL in Ihrer CSS-Regel @font-face. Hochgeladene Dateien sind unveränderlich und bleiben für gespeicherte CSS-Versionen verfügbar.',
+  'font_help' => 'Laden Sie eine Schriftart hoch, für die Sie die Nutzungsrechte besitzen, und verwenden Sie ihre relative URL in Ihrer CSS-Regel @font-face. Hochgeladene Dateien können nicht überschrieben werden. Dateien, auf die im aktuellen CSS/JS oder im aufbewahrten Verlauf verwiesen wird, können nicht gelöscht werden.',
   'font_file' => 'WOFF2-Datei',
   'font_limit' => 'Nur WOFF2, bis zu 2 MB. Das Hochladen ändert die aktive Schriftart nicht.',
   'upload_font' => 'Schriftart hochladen',
@@ -30,4 +30,11 @@ return [
   'cancel' => 'Abbrechen',
   'corrupt_revision' => 'Die gespeicherte Version hat die Prüfsummenprüfung nicht bestanden und kann nicht wiederhergestellt werden.',
   'character_limit' => ':count / :limit Zeichen. Speichern Sie Schriftarten als separate Dateien, um Platz für CSS-Regeln zu lassen.',
+  'delete_font' => 'Schriftart löschen',
+  'delete_font_named' => 'Schriftart :filename löschen',
+  'delete_font_warning' => 'Diese ungenutzte Schriftart dauerhaft löschen? Schriftarten, auf die im aktuellen CSS/JS oder im aufbewahrten Verlauf verwiesen wird, sind geschützt. Bewahren Sie eine Website-Sicherung auf, falls Sie die Datei später benötigen.',
+  'font_deleted' => 'Schriftart gelöscht.',
+  'font_in_use' => 'Auf diese Schriftart wird im aktuellen CSS/JS oder im aufbewahrten Verlauf verwiesen. Sie kann nicht gelöscht werden.',
+  'font_delete_failed' => 'Die Schriftart konnte nicht gelöscht werden. Aktualisieren Sie die Liste und versuchen Sie es erneut.',
+  'lock_failed' => 'Die Website-Dateien konnten für eine sichere Änderung nicht gesperrt werden. Versuchen Sie es erneut.',
 ];

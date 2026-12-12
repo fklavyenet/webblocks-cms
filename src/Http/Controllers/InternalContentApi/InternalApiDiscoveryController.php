@@ -318,6 +318,7 @@ class InternalApiDiscoveryController extends Controller
       'site_timezone' => '/webadmin/api/sites/{site}/timezone',
       'site_asset' => '/webadmin/api/sites/{site}/assets/{css|js}',
       'site_fonts' => '/webadmin/api/sites/{site}/fonts',
+      'site_font' => '/webadmin/api/sites/{site}/fonts/{font}',
       'site_asset_history' => '/webadmin/api/sites/{site}/assets/{type}/history',
       'site_asset_revision' => '/webadmin/api/sites/{site}/assets/{type}/history/{revision}',
       'site_asset_restore' => '/webadmin/api/sites/{site}/assets/{type}/history/{revision}/restore',
@@ -743,6 +744,9 @@ class InternalApiDiscoveryController extends Controller
       '/sites/{site}/fonts' => [
         'get' => ['summary' => 'List immutable WOFF2 fonts owned by this site', 'x-required-capability' => 'site-assets.read', 'responses' => ['200' => ['description' => 'Fonts with filename, size, checksum, public_path and portable css_url', 'content' => $json]]],
         'post' => ['summary' => 'Upload an immutable site font without changing CSS', 'x-required-capability' => 'site-assets.write', 'x-note' => 'System token owned by an active Super admin, respecting allowed_site_ids. Multipart file: WOFF2 only, at most 2097152 bytes. Filename and WOFF2 header are validated. Content-addressed files are not overwritten or deleted. Repeated binary uploads return the existing file. Use returned css_url relative to css/site.css; font files travel with site export and backup.', 'requestBody' => ['required' => true, 'content' => ['multipart/form-data' => ['schema' => ['type' => 'object', 'required' => ['file'], 'properties' => ['file' => ['type' => 'string', 'format' => 'binary']]]]]], 'responses' => ['201' => ['description' => 'Font metadata', 'content' => $json], '403' => ['description' => 'Capability, actor or site denied', 'content' => $json], '422' => ['description' => 'Invalid font or write failure', 'content' => $json]]],
+      ],
+      '/sites/{site}/fonts/{font}' => [
+        'delete' => ['summary' => 'Delete an unused site font after confirmation and checksum validation', 'x-required-capability' => 'site-assets.write', 'x-required-fields' => ['expected_checksum', 'confirmed'], 'x-note' => 'Refused when current CSS/JS or retained asset history references the filename or checksum; corrupt history fails closed. System-token and site scope checks match font upload.', 'responses' => ['200' => ['description' => 'Font deleted', 'content' => $json], '404' => ['description' => 'Font not found in this site', 'content' => $json], '422' => ['description' => 'Missing confirmation, checksum mismatch, referenced font or deletion failure', 'content' => $json]]],
       ],
       '/sites/{site}/assets/{type}/history' => ['get' => ['summary' => 'List saved CSS/JS revisions newest first; page query, 20 per page', 'x-required-capability' => 'site-assets.read', 'responses' => ['200' => ['description' => 'Revision metadata and pagination; retention policy applies', 'content' => $json]]]],
       '/sites/{site}/assets/{type}/history/{revision}' => ['get' => ['summary' => 'Read a checksum-verified saved CSS/JS revision', 'x-required-capability' => 'site-assets.read', 'responses' => ['200' => ['description' => 'Revision contents, checksum and size', 'content' => $json], '404' => ['description' => 'Revision not found in this site and type', 'content' => $json]]]],

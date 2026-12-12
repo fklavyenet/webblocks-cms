@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+## 1.153.1
+
+- Move font upload into a native modal opened from the Fonts card header, preserving validation context, and add accessible, confirmed delete actions to the font list.
+- Permit checksum-verified deletion of unused site fonts through the panel and Internal Content API. Protect references in current CSS/JS and retained revisions, refuse damaged history, and serialize site file mutations with a shared filesystem lock.
+- Place full-size History and Download buttons with semantic icons after the CSS/JS file metadata, preserving read-only access and responsive card layout.
+
 ## 1.153.0
 
 - Add site-owned immutable WOFF2 upload through Assets and the Internal Content API, with bounded validation, portable CSS references and export/backup preservation.

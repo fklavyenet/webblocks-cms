@@ -12,8 +12,10 @@ use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use RuntimeException;
 use Symfony\Component\HttpKernel\Exception\HttpException;
+use WebBlocks\Cms\Actions\Sites\DeleteSiteFont;
 use WebBlocks\Cms\Actions\Sites\SaveSite;
 use WebBlocks\Cms\Http\Requests\Admin\SiteAssetRestoreRequest;
+use WebBlocks\Cms\Http\Requests\Admin\SiteFontDeleteRequest;
 use WebBlocks\Cms\Http\Requests\Admin\SiteFontRequest;
 use WebBlocks\Cms\Models\Locale;
 use WebBlocks\Cms\Models\Media;
@@ -413,6 +415,20 @@ class InternalSiteController extends Controller
     }
 
     return response()->json(['ok' => true, 'font' => $font], 201);
+  }
+
+  public function deleteFont(SiteFontDeleteRequest $request, Site $site, string $font): JsonResponse
+  {
+    app(SiteAssetPolicy::class)->api($request, $site);
+    try {
+      app(DeleteSiteFont::class)->execute($site, $font, $request->validated('expected_checksum'));
+    } catch (HttpException $exception) {
+      throw $exception;
+    } catch (RuntimeException $exception) {
+      return $this->validationError([['path' => 'font', 'message' => $exception->getMessage()]]);
+    }
+
+    return response()->json(['ok' => true]);
   }
 
   public function assetHistory(Request $request, Site $site, string $type): JsonResponse

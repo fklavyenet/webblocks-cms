@@ -49,6 +49,31 @@ class SiteAssetStore
 
   public function write(Site $site, string $type, string $contents, ?string $expectedChecksum): array
   {
+    return $this->mutate($site, fn () => $this->writeLocked($site, $type, $contents, $expectedChecksum));
+  }
+
+  public function mutate(Site $site, callable $operation): mixed
+  {
+    $directory = storage_path('app/cms/site-assets/'.(int) $site->id);
+    File::ensureDirectoryExists($directory);
+    $lock = @fopen($directory.'/.mutation.lock', 'c');
+    if ($lock === false) {
+      throw new RuntimeException(__('webblocks-cms::site-assets.lock_failed'));
+    }
+    try {
+      if (! flock($lock, LOCK_EX)) {
+        throw new RuntimeException(__('webblocks-cms::site-assets.lock_failed'));
+      }
+
+      return $operation();
+    } finally {
+      flock($lock, LOCK_UN);
+      fclose($lock);
+    }
+  }
+
+  private function writeLocked(Site $site, string $type, string $contents, ?string $expectedChecksum): array
+  {
     $type = $this->normalizeType($type);
     $current = $this->read($site, $type);
     $currentChecksum = $current['checksum'];

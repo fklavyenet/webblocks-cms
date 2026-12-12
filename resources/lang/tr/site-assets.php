@@ -2,7 +2,7 @@
 
 return [
   'fonts' => 'Yazı tipleri',
-  'font_help' => 'Kullanım hakkınız olan yazı tipini yükleyin, ardından göreli adresini CSS @font-face kuralında kullanın. Yüklenen dosyalar değiştirilmez ve kayıtlı CSS sürümleri için korunur.',
+  'font_help' => 'Kullanım hakkına sahip olduğunuz fontu yükleyin, ardından göreli URL’sini CSS @font-face kuralında kullanın. Yüklenen dosyaların üzerine yazılamaz. Mevcut CSS/JS veya saklanan geçmişte başvurulan dosyalar silinemez.',
   'font_file' => 'WOFF2 dosyası',
   'font_limit' => 'Yalnızca WOFF2, en fazla 2 MB. Yüklemek etkin yazı tipini değiştirmez.',
   'upload_font' => 'Yazı tipi yükle',
@@ -30,4 +30,11 @@ return [
   'cancel' => 'Vazgeç',
   'corrupt_revision' => 'Kayıtlı sürüm sağlama toplamı denetiminden geçemedi ve geri yüklenemez.',
   'character_limit' => ':count / :limit karakter. CSS kurallarına yer bırakmak için yazı tiplerini ayrı dosyalar olarak saklayın.',
+  'delete_font' => 'Fontu sil',
+  'delete_font_named' => ':filename fontunu sil',
+  'delete_font_warning' => 'Kullanılmayan bu font kalıcı olarak silinsin mi? Mevcut CSS/JS veya saklanan geçmişte başvurulan fontlar korunur. Bu dosyaya daha sonra ihtiyaç duyabilecekseniz site yedeği saklayın.',
+  'font_deleted' => 'Font silindi.',
+  'font_in_use' => 'Bu fonta mevcut CSS/JS veya saklanan geçmişte başvuruluyor; font silinemez.',
+  'font_delete_failed' => 'Font silinemedi. Listeyi yenileyip tekrar deneyin.',
+  'lock_failed' => 'Güvenli bir değişiklik için site dosyaları kilitlenemedi. Tekrar deneyin.',
 ];

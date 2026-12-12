@@ -29,6 +29,11 @@ final class SiteFontStore
 
   public function upload(Site $site, UploadedFile $file): array
   {
+    return app(SiteAssetStore::class)->mutate($site, fn () => $this->uploadLocked($site, $file));
+  }
+
+  private function uploadLocked(Site $site, UploadedFile $file): array
+  {
     $contents = (string) file_get_contents($file->getRealPath());
     if (strtolower($file->getClientOriginalExtension()) !== 'woff2' || ! $this->valid($contents)) {
       throw new RuntimeException(__('webblocks-cms::site-assets.invalid_font'));
@@ -77,6 +82,20 @@ final class SiteFontStore
     }
 
     return $this->present($site, $name, strlen($contents));
+  }
+
+  public function delete(Site $site, string $filename, string $expectedChecksum): void
+  {
+    abort_unless(preg_match('/\A[a-z0-9-]+-[a-f0-9]{64}\.woff2\z/', $filename), 404);
+    $path = $this->directory($site).'/'.$filename;
+    abort_unless(is_file($path) && ! is_link($path), 404);
+    if (! hash_equals($expectedChecksum, (string) hash_file('sha256', $path))
+      || ! hash_equals(substr($filename, -70, 64), $expectedChecksum)) {
+      throw new RuntimeException(__('webblocks-cms::site-assets.font_delete_failed'));
+    }
+    if (! @unlink($path)) {
+      throw new RuntimeException(__('webblocks-cms::site-assets.font_delete_failed'));
+    }
   }
 
   private function directory(Site $site): string

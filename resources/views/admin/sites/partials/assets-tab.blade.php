@@ -43,8 +43,6 @@
             </div>
 
             <div class="wb-cluster wb-cluster-2 wb-flex-wrap">
-              <a class="wb-btn wb-btn-secondary wb-btn-sm" href="{{ route('admin.sites.assets.history', [$site, $asset['type']]) }}">{{ __('webblocks-cms::site-assets.history') }}</a>
-              <a class="wb-btn wb-btn-secondary wb-btn-sm" href="{{ route('admin.sites.assets.download', [$site, $asset['type']]) }}">{{ __('webblocks-cms::site-assets.download') }}</a>
               <span class="wb-text-sm wb-text-muted">
                 @if ($asset['exists'])
                   {{ $adminText('file_size', ['size' => number_format((int) $asset['size'])]) }}
@@ -53,6 +51,10 @@
                 @endif
               </span>
               <span class="wb-status-pill {{ $isWritable ? ($asset['exists'] ? 'wb-status-active' : 'wb-status-pending') : 'wb-status-danger' }}">{{ $isWritable ? ($asset['exists'] ? $adminText('file_exists') : $adminText('ready_to_create')) : $adminText('not_writable') }}</span>
+              <div class="wb-action-group">
+                <a class="wb-btn wb-btn-secondary" href="{{ route('admin.sites.assets.history', [$site, $asset['type']]) }}"><i class="wb-icon wb-icon-history" aria-hidden="true"></i> {{ __('webblocks-cms::site-assets.history') }}</a>
+                <a class="wb-btn wb-btn-secondary" href="{{ route('admin.sites.assets.download', [$site, $asset['type']]) }}"><i class="wb-icon wb-icon-download" aria-hidden="true"></i> {{ __('webblocks-cms::site-assets.download') }}</a>
+              </div>
             </div>
           </div>
 

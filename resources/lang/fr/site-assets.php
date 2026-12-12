@@ -2,7 +2,7 @@
 
 return [
   'fonts' => 'Polices',
-  'font_help' => 'Importez une police que vous avez le droit d’utiliser, puis utilisez son URL relative dans votre règle CSS @font-face. Les fichiers importés sont immuables et restent disponibles pour les versions CSS enregistrées.',
+  'font_help' => 'Importez une police que vous avez le droit d’utiliser, puis utilisez son URL relative dans votre règle CSS @font-face. Les fichiers importés ne peuvent pas être écrasés. Les fichiers référencés par le CSS/JS actuel ou l’historique conservé ne peuvent pas être supprimés.',
   'font_file' => 'Fichier WOFF2',
   'font_limit' => 'WOFF2 uniquement, jusqu’à 2 Mo. L’importation ne change pas la police active.',
   'upload_font' => 'Importer une police',
@@ -30,4 +30,11 @@ return [
   'cancel' => 'Annuler',
   'corrupt_revision' => 'La vérification de la somme de contrôle de la version enregistrée a échoué ; elle ne peut pas être restaurée.',
   'character_limit' => ':count / :limit caractères. Stockez les polices dans des fichiers séparés pour laisser de la place aux règles CSS.',
+  'delete_font' => 'Supprimer la police',
+  'delete_font_named' => 'Supprimer la police :filename',
+  'delete_font_warning' => 'Supprimer définitivement cette police inutilisée ? Les polices référencées par le CSS/JS actuel ou l’historique conservé sont protégées. Conservez une sauvegarde du site si vous pourriez avoir besoin de ce fichier plus tard.',
+  'font_deleted' => 'Police supprimée.',
+  'font_in_use' => 'Cette police est référencée par le CSS/JS actuel ou l’historique conservé et ne peut pas être supprimée.',
+  'font_delete_failed' => 'La police n’a pas pu être supprimée. Actualisez la liste et réessayez.',
+  'lock_failed' => 'Les fichiers du site n’ont pas pu être verrouillés pour effectuer une modification sûre. Réessayez.',
 ];

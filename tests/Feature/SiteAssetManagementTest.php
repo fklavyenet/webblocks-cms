@@ -5,6 +5,7 @@ namespace WebBlocks\Cms\Tests\Feature;
 use App\Models\User;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\File;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use RuntimeException;
 use WebBlocks\Cms\Models\CmsApiToken;
@@ -98,6 +99,104 @@ class SiteAssetManagementTest extends TestCase
     $this->store()->write($this->site, 'css', '', $old['checksum']);
 
     return $this->store()->revisions($this->site, 'css')[0]['id'];
+  }
+
+  #[Test]
+  public function panel_font_actions_use_native_modals_and_confirm_unused_deletion(): void
+  {
+    $font = app(SiteFontStore::class)->upload($this->site, $this->font());
+    $this->actingAs($this->actor());
+    $this->get('/webadmin/assets?site='.$this->site->id.'&tab=fonts')->assertOk()
+      ->assertSee('wb-table-actions', false)->assertSee('wb-icon-trash', false)
+      ->assertSee('<dialog class="wb-modal" id="site-font-upload"', false)
+      ->assertSee('data-wb-target="#site-font-upload"', false)
+      ->assertSee('aria-label="Delete font '.$font['filename'].'"', false);
+    $url = '/webadmin/sites/'.$this->site->id.'/fonts/'.$font['filename'];
+    $this->delete($url, ['expected_checksum' => $font['checksum']])->assertSessionHasErrors('confirmed');
+    $this->assertFileExists($this->publicRoot.$font['public_path']);
+    $this->delete($url, ['expected_checksum' => $font['checksum'], 'confirmed' => 1])
+      ->assertRedirect(route('admin.site-assets.index', ['site' => $this->site, 'tab' => 'fonts']))
+      ->assertSessionHas('status', __('webblocks-cms::site-assets.font_deleted'));
+    $this->assertFileDoesNotExist($this->publicRoot.$font['public_path']);
+  }
+
+  public static function fontReferenceCases(): array
+  {
+    return [['css', false], ['js', false], ['css', true]];
+  }
+
+  #[Test]
+  #[DataProvider('fontReferenceCases')]
+  public function current_files_and_retained_history_protect_referenced_fonts(string $type, bool $escaped): void
+  {
+    $font = app(SiteFontStore::class)->upload($this->site, $this->font());
+    $name = $escaped ? implode('', array_map(fn ($c) => '\\'.dechex(ord($c)).' ', str_split($font['filename']))) : $font['filename'];
+    $asset = $this->store()->write($this->site, $type, '@font-face{src:url("../fonts/'.$name.'")}', null);
+    $this->actingAs($this->actor());
+    $url = '/webadmin/sites/'.$this->site->id.'/fonts/'.$font['filename'];
+    $payload = ['confirmed' => 1, 'expected_checksum' => $font['checksum']];
+    $this->delete($url, $payload)->assertSessionHasErrors(['font_delete' => __('webblocks-cms::site-assets.font_in_use')]);
+    $this->store()->write($this->site, $type, '', $asset['checksum']);
+    $this->delete($url, $payload)->assertSessionHasErrors(['font_delete' => __('webblocks-cms::site-assets.font_in_use')]);
+    $this->assertFileExists($this->publicRoot.$font['public_path']);
+  }
+
+  #[Test]
+  public function damaged_history_or_changed_font_bytes_prevent_deletion(): void
+  {
+    $font = app(SiteFontStore::class)->upload($this->site, $this->font());
+    $this->actingAs($this->actor());
+    $url = '/webadmin/sites/'.$this->site->id.'/fonts/'.$font['filename'];
+    $payload = ['confirmed' => 1, 'expected_checksum' => $font['checksum']];
+    $this->delete($url, ['confirmed' => 1, 'expected_checksum' => str_repeat('0', 64)])->assertSessionHasErrors('font_delete');
+    File::put($this->publicRoot.$font['public_path'], 'changed bytes');
+    $this->delete($url, $payload)->assertSessionHasErrors('font_delete');
+    File::put($this->publicRoot.$font['public_path'], $this->fontBytes());
+    $revision = $this->savedRevision();
+    File::put($this->revisionRoot.'/'.$this->site->id.'/revisions/css/'.$revision, 'damaged');
+    $this->delete($url, $payload)->assertSessionHasErrors(['font_delete' => __('webblocks-cms::site-assets.corrupt_revision')]);
+    $this->assertFileExists($this->publicRoot.$font['public_path']);
+  }
+
+  #[Test]
+  public function font_deletion_preserves_read_only_and_site_scope_boundaries(): void
+  {
+    $font = app(SiteFontStore::class)->upload($this->site, $this->font());
+    $payload = ['confirmed' => 1, 'expected_checksum' => $font['checksum']];
+    $this->actingAs($this->actor('editor'));
+    $this->get('/webadmin/assets?site='.$this->site->id.'&tab=fonts')->assertOk()
+      ->assertDontSee('data-wb-target="#site-font-upload"', false)->assertDontSee('wb-icon-trash', false);
+    $this->delete('/webadmin/sites/'.$this->site->id.'/fonts/'.$font['filename'], $payload)->assertForbidden();
+    $this->actingAs($this->actor());
+    $this->delete('/webadmin/sites/'.$this->other->id.'/fonts/'.$font['filename'], $payload)->assertForbidden();
+    $this->assertFileExists($this->publicRoot.$font['public_path']);
+  }
+
+  #[Test]
+  public function api_font_deletion_requires_write_scope_confirmation_and_matching_checksum(): void
+  {
+    $font = app(SiteFontStore::class)->upload($this->site, $this->font());
+    $payload = ['confirmed' => true, 'expected_checksum' => $font['checksum']];
+    $url = '/webadmin/api/sites/'.$this->site->id.'/fonts/'.$font['filename'];
+    $this->token(['site-assets.read'], [$this->site->id]);
+    $this->deleteJson($url, $payload)->assertForbidden();
+    $this->token(['site-assets.write'], [$this->other->id]);
+    $this->deleteJson($url, $payload)->assertForbidden();
+    $this->token(['site-assets.write'], [$this->site->id]);
+    $this->deleteJson($url, ['expected_checksum' => $font['checksum']])->assertUnprocessable();
+    $this->deleteJson($url, ['confirmed' => true, 'expected_checksum' => str_repeat('0', 64)])->assertUnprocessable();
+    $this->deleteJson($url, $payload)->assertOk()->assertJsonPath('ok', true);
+    $this->deleteJson($url, $payload)->assertNotFound();
+    $this->assertFileDoesNotExist($this->publicRoot.$font['public_path']);
+  }
+
+  #[Test]
+  public function upload_validation_keeps_the_fonts_tab_and_reopens_its_native_dialog(): void
+  {
+    $this->actingAs($this->actor());
+    $this->post('/webadmin/sites/'.$this->site->id.'/fonts', ['file' => $this->font('invalid.txt'), '_site_asset_type' => 'fonts'])
+      ->assertRedirect(route('admin.site-assets.index', ['site' => $this->site, 'tab' => 'fonts']))->assertSessionHasErrors('file');
+    $this->get('/webadmin/assets?site='.$this->site->id.'&tab=fonts')->assertOk()->assertSee('data-wb-admin-autoload-overlay', false);
   }
 
   #[Test]

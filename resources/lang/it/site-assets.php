@@ -2,7 +2,7 @@
 
 return [
   'fonts' => 'Font',
-  'font_help' => 'Carica un font per il quale disponi dei diritti di utilizzo, poi usa il suo URL relativo nella regola CSS @font-face. I file caricati sono immutabili e rimangono disponibili per le versioni salvate del CSS.',
+  'font_help' => 'Carica un carattere che hai il diritto di usare, quindi usa il suo URL relativo nella regola CSS @font-face. I file caricati non possono essere sovrascritti. Non è possibile eliminare file a cui fanno riferimento il CSS/JS attuale o la cronologia conservata.',
   'font_file' => 'File WOFF2',
   'font_limit' => 'Solo WOFF2, fino a 2 MB. Il caricamento non cambia il font attivo.',
   'upload_font' => 'Carica font',
@@ -30,4 +30,11 @@ return [
   'cancel' => 'Annulla',
   'corrupt_revision' => 'La versione salvata non ha superato la verifica del checksum e non può essere ripristinata.',
   'character_limit' => ':count / :limit caratteri. Salva i font in file separati per lasciare spazio alle regole CSS.',
+  'delete_font' => 'Elimina carattere',
+  'delete_font_named' => 'Elimina carattere :filename',
+  'delete_font_warning' => 'Eliminare definitivamente questo carattere inutilizzato? I caratteri a cui fanno riferimento il CSS/JS attuale o la cronologia conservata sono protetti. Conserva un backup del sito se potresti aver bisogno del file in futuro.',
+  'font_deleted' => 'Carattere eliminato.',
+  'font_in_use' => 'Il CSS/JS attuale o la cronologia conservata fanno riferimento a questo carattere, che non può essere eliminato.',
+  'font_delete_failed' => 'Impossibile eliminare il carattere. Aggiorna l’elenco e riprova.',
+  'lock_failed' => 'Impossibile bloccare i file del sito per una modifica sicura. Riprova.',
 ];

@@ -2,7 +2,7 @@
 
 return [
   'fonts' => 'Fuentes',
-  'font_help' => 'Sube una fuente que tengas derecho a usar y utiliza su URL relativa en la regla CSS @font-face. Los archivos subidos son inmutables y se conservan para las versiones guardadas del CSS.',
+  'font_help' => 'Suba una fuente que tenga derecho a usar y utilice su URL relativa en la regla CSS @font-face. Los archivos subidos no se pueden sobrescribir. No se pueden eliminar archivos referenciados en el CSS/JS actual o en el historial conservado.',
   'font_file' => 'Archivo WOFF2',
   'font_limit' => 'Solo WOFF2, hasta 2 MB. La subida no cambia la fuente activa.',
   'upload_font' => 'Subir fuente',
@@ -30,4 +30,11 @@ return [
   'cancel' => 'Cancelar',
   'corrupt_revision' => 'La versión guardada no ha superado la comprobación de la suma de comprobación y no se puede restaurar.',
   'character_limit' => ':count / :limit caracteres. Guarda las fuentes en archivos separados para dejar espacio para las reglas CSS.',
+  'delete_font' => 'Eliminar fuente',
+  'delete_font_named' => 'Eliminar fuente :filename',
+  'delete_font_warning' => '¿Eliminar permanentemente esta fuente sin usar? Las fuentes referenciadas en el CSS/JS actual o en el historial conservado están protegidas. Conserve una copia de seguridad del sitio si puede necesitar este archivo más adelante.',
+  'font_deleted' => 'Fuente eliminada.',
+  'font_in_use' => 'Esta fuente está referenciada en el CSS/JS actual o en el historial conservado y no se puede eliminar.',
+  'font_delete_failed' => 'No se pudo eliminar la fuente. Actualice la lista y vuelva a intentarlo.',
+  'lock_failed' => 'No se pudieron bloquear los archivos del sitio para realizar un cambio seguro. Vuelva a intentarlo.',
 ];

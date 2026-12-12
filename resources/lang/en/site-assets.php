@@ -2,7 +2,7 @@
 
 return [
   'fonts' => 'Fonts',
-  'font_help' => 'Upload the font you are licensed to use, then use its relative URL in your CSS @font-face rule. Uploaded files are immutable and remain available to saved CSS revisions.',
+  'font_help' => 'Upload the font you are licensed to use, then use its relative URL in your CSS @font-face rule. Uploaded files cannot be overwritten. Files referenced by current CSS/JS or retained history cannot be deleted.',
   'font_file' => 'WOFF2 file',
   'font_limit' => 'WOFF2 only, up to 2 MB. Uploading does not change the active font.',
   'upload_font' => 'Upload font',
@@ -30,4 +30,11 @@ return [
   'cancel' => 'Cancel',
   'corrupt_revision' => 'The saved version failed its checksum check and cannot be restored.',
   'character_limit' => ':count / :limit characters. Store fonts as separate files to leave room for CSS rules.',
+  'delete_font' => 'Delete font',
+  'delete_font_named' => 'Delete font :filename',
+  'delete_font_warning' => 'Permanently delete this unused font? Fonts referenced by current CSS/JS or retained history are protected. Keep a site backup if you may need this file later.',
+  'font_deleted' => 'Font deleted.',
+  'font_in_use' => 'This font is referenced by current CSS/JS or retained history and cannot be deleted.',
+  'font_delete_failed' => 'The font could not be deleted. Refresh the list and try again.',
+  'lock_failed' => 'The site files could not be locked for a safe change. Try again.',
 ];

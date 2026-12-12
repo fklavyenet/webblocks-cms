@@ -1,5 +1,21 @@
 # Upgrading and Installation Topologies
 
+## 1.153.1: Site asset actions
+
+No schema, credential or UI pin change is required. Font uploads now open from
+the Fonts card header in a native modal. Validation keeps the Fonts tab and
+reopens the form with its error. CSS/JS History and Download remain available
+to readers as full-size buttons after the file metadata.
+
+Writers can confirm deletion of an unused font. The current CSS/JS and retained
+CSS/JS revisions are checked for filename/checksum references, including URL
+and CSS escapes; referenced fonts remain protected. Damaged revision contents
+stop deletion. The API adds `DELETE /sites/{site}/fonts/{font}` under the existing
+`site-assets.write` capability and font system-token/site guards, with required
+`confirmed: true` and `expected_checksum`. Missing or changed files are refused.
+File writes, uploads and deletion share a site-scoped filesystem lock. Fonts
+still cannot be overwritten. Keep independent site backups for deleted files.
+
 ## 1.153.0: Site fonts, asset recovery and delegated site backups
 
 Run the normal package update and migrations. The new data migration grants

@@ -10,8 +10,10 @@ use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 use RuntimeException;
 use Symfony\Component\HttpKernel\Exception\HttpException;
+use WebBlocks\Cms\Actions\Sites\DeleteSiteFont;
 use WebBlocks\Cms\Http\Requests\Admin\SiteAssetRequest;
 use WebBlocks\Cms\Http\Requests\Admin\SiteAssetRestoreRequest;
+use WebBlocks\Cms\Http\Requests\Admin\SiteFontDeleteRequest;
 use WebBlocks\Cms\Http\Requests\Admin\SiteFontRequest;
 use WebBlocks\Cms\Models\Site;
 use WebBlocks\Cms\Support\Admin\AdminPagination;
@@ -97,6 +99,20 @@ class SiteAssetController extends Controller
     }
 
     return redirect()->route('admin.site-assets.index', ['site' => $site, 'tab' => 'fonts'])->with('status', __('webblocks-cms::site-assets.font_saved'));
+  }
+
+  public function deleteFont(SiteFontDeleteRequest $request, Site $site, string $font): RedirectResponse
+  {
+    $this->authorization->abortUnlessSiteSettingsMutation($request->user(), $site);
+    try {
+      app(DeleteSiteFont::class)->execute($site, $font, $request->validated('expected_checksum'));
+    } catch (HttpException $exception) {
+      throw $exception;
+    } catch (RuntimeException $exception) {
+      return redirect()->route('admin.site-assets.index', ['site' => $site, 'tab' => 'fonts'])->withErrors(['font_delete' => $exception->getMessage()]);
+    }
+
+    return redirect()->route('admin.site-assets.index', ['site' => $site, 'tab' => 'fonts'])->with('status', __('webblocks-cms::site-assets.font_deleted'));
   }
 
   public function history(Request $request, Site $site, string $type): View

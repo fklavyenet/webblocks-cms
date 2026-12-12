@@ -3508,7 +3508,12 @@ type, locale, shell or template override.
 
 ### Site fonts and asset recovery
 
-Admin Assets has CSS, JS and Fonts tabs. A user with the existing site asset
+Admin Assets has CSS, JS and Fonts tabs. Font upload opens a native modal from
+the Fonts card header; validation retains the tab and reopens the form. Writers
+have an explicit Actions column with an accessible trash icon and the shared
+native destructive confirmation modal. CSS/JS metadata precedes full-size,
+icon-labelled History and Download buttons at the card's inline end.
+A user with the existing site asset
 read permission can download current CSS/JS and review retained revisions only
 within an assigned site. Upload and restore also require site settings mutation
 and the existing site asset write permission. These operations do not require
@@ -3524,17 +3529,26 @@ header, derives a safe descriptive filename with a SHA-256 suffix and deduplicat
 identical bytes. It neither activates the font nor changes CSS. The returned
 `css_url` is relative to `css/site.css`, so site export/import and handle changes
 preserve the reference. Existing site exports and full-system backups include
-these files. There is no font deletion/overwrite operation; saved CSS revisions
-keep their font dependencies. No external font host, plugin or persistent JSON
+these files. Confirmed deletion of unused files requires the existing write and
+site-settings mutation permissions and the expected font checksum. Current
+canonical CSS/JS and retained CSS/JS revisions are scanned for filename or hash
+references, decoding URL and CSS escapes; references or damaged history stop
+deletion. Site file writes, font uploads and deletion use one site-scoped
+filesystem lock. There is no font overwrite operation; saved CSS revisions
+keep their font dependencies. Independent backups retain deleted files.
+No external font host, plugin or persistent JSON
 metadata is involved.
 
-The Internal Content API exposes GET/POST `/sites/{site}/fonts`, GET
+The Internal Content API exposes GET/POST `/sites/{site}/fonts`, DELETE
+`/sites/{site}/fonts/{font}`, GET
 `/sites/{site}/assets/{type}/history`, GET
 `/sites/{site}/assets/{type}/history/{revision}` and POST
 `/sites/{site}/assets/{type}/history/{revision}/restore`. Reads require
-`site-assets.read`; uploads/restores require `site-assets.write`. These are
+`site-assets.read`; uploads/restores/deletion require `site-assets.write`. These are
 system-token operations owned by an active Super admin and respect an explicit
-allowed-site list. Restore requires `confirmed: true` and a present nullable
+allowed-site list. Font deletion requires `confirmed: true` and the non-null
+`expected_checksum`; it uses the same reference protection as the panel.
+Restore requires `confirmed: true` and a present nullable
 `expected_checksum`. Missing, foreign-site, wrong-type or invalid revision IDs
 are not readable. The existing CSS/JS PUT also accepts explicit empty contents;
 the 300,000-character editor/API limit remains unchanged.
