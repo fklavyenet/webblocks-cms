@@ -119,8 +119,11 @@ class SystemSettingsController extends Controller
 
     return redirect()
       ->route('admin.system.settings.edit', ['tab' => $section])
-      ->with('status', $section === 'logging'
-        ? __('webblocks-cms::admin.system_settings.logging_saved') : 'Settings updated successfully.');
+      ->with('status', match ($section) {
+        'assets' => __('webblocks-cms::site-assets.history_settings_saved'),
+        'logging' => __('webblocks-cms::admin.system_settings.logging_saved'),
+        default => 'Settings updated successfully.',
+      });
   }
 
   public function updateMcp(McpSettingsRequest $request): RedirectResponse|JsonResponse

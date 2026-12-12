@@ -53,4 +53,5 @@ return [
   'history_limit' => 'Versiones guardadas por archivo',
   'history_limit_help' => 'Se conservan las versiones más recientes por separado para el archivo CSS y JS de cada sitio (1–1000; valor predeterminado: 5). Las versiones que superen el límite se eliminan definitivamente después de guardar o restaurar de nuevo. Se conservan los archivos actuales y las fuentes. Las demás reglas de limpieza de archivos siguen vigentes.',
   'history_limit_summary' => 'Versiones guardadas por archivo: :count',
+  'history_settings_saved' => 'Se ha guardado la configuración del historial de CSS/JS.',
 ];

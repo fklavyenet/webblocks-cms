@@ -53,4 +53,5 @@ return [
   'history_limit' => 'Saved versions per file',
   'history_limit_help' => 'Keep the newest versions separately for each site’s CSS and JS file (1–1000; default 5). Excess versions are permanently deleted after the next save or restore. Current files and fonts are kept. Other asset cleanup rules still apply.',
   'history_limit_summary' => 'Saved versions per file: :count',
+  'history_settings_saved' => 'CSS/JS history settings saved.',
 ];

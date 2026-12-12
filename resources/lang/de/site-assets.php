@@ -53,4 +53,5 @@ return [
   'history_limit' => 'Gespeicherte Versionen pro Datei',
   'history_limit_help' => 'Die neuesten Versionen werden für die CSS- und JS-Datei jeder Website getrennt aufbewahrt (1–1000; Standard: 5). Überzählige Versionen werden nach dem nächsten Speichern oder Wiederherstellen endgültig gelöscht. Aktuelle Dateien und Schriftdateien bleiben erhalten. Andere Bereinigungsregeln für Dateien gelten weiterhin.',
   'history_limit_summary' => 'Gespeicherte Versionen pro Datei: :count',
+  'history_settings_saved' => 'Die Einstellungen für den CSS-/JS-Verlauf wurden gespeichert.',
 ];

@@ -53,4 +53,5 @@ return [
   'history_limit' => 'Versions enregistrées par fichier',
   'history_limit_help' => 'Les versions les plus récentes sont conservées séparément pour les fichiers CSS et JS de chaque site (1–1000 ; valeur par défaut : 5). Les versions excédentaires sont supprimées définitivement après le prochain enregistrement ou la prochaine restauration. Les fichiers actuels et les polices sont conservés. Les autres règles de nettoyage des fichiers restent applicables.',
   'history_limit_summary' => 'Versions enregistrées par fichier : :count',
+  'history_settings_saved' => 'Les paramètres de l’historique CSS/JS ont été enregistrés.',
 ];

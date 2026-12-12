@@ -193,7 +193,8 @@ class SiteAssetManagementTest extends TestCase
     foreach ([0, 1001, 'invalid'] as $limit) {
       $this->put($url, ['section' => 'assets', 'site_asset_history_limit' => $limit])->assertSessionHasErrors('site_asset_history_limit');
     }
-    $this->put($url, ['section' => 'assets', 'site_asset_history_limit' => 2])->assertRedirect($url.'?tab=assets');
+    $this->put($url, ['section' => 'assets', 'site_asset_history_limit' => 2])->assertRedirect($url.'?tab=assets')
+      ->assertSessionHas('status', __('webblocks-cms::site-assets.history_settings_saved'));
     $this->assertSame(2, app(SystemSettings::class)->siteAssetHistoryLimit());
     $checksum = hash('sha256', '');
     for ($i = 0; $i < 4; $i++) {

@@ -11,7 +11,7 @@
       @endif
       <div class="wb-table-wrap"><table class="wb-table">
         <caption class="wb-sr-only">{{ __('webblocks-cms::site-assets.history') }}</caption>
-        <thead><tr>@if ($canManageHistory)<th scope="col"><label class="wb-check"><input type="checkbox" data-wb-admin-select-all-visible aria-label="{{ __('webblocks-cms::site-assets.select_visible') }}"></label></th>@endif<th scope="col">{{ __('webblocks-cms::site-assets.saved_at') }}</th><th scope="col">{{ __('webblocks-cms::site-assets.size') }}</th><th scope="col">{{ __('webblocks-cms::site-assets.actions') }}</th></tr></thead>
+        <thead><tr>@if ($canManageHistory)<th scope="col"><label class="wb-check"><input type="checkbox" @disabled($revisions->isEmpty()) data-wb-admin-select-all-visible aria-label="{{ __('webblocks-cms::site-assets.select_visible') }}"></label></th>@endif<th scope="col">{{ __('webblocks-cms::site-assets.saved_at') }}</th><th scope="col">{{ __('webblocks-cms::site-assets.size') }}</th><th scope="col">{{ __('webblocks-cms::site-assets.actions') }}</th></tr></thead>
         <tbody>
           @forelse ($revisions as $revision)
             @php($savedAt = \Carbon\Carbon::createFromFormat('YmdHis', $revision['created_at'])->format('Y-m-d H:i:s'))

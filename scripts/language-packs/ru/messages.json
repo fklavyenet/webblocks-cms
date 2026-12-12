@@ -7840,6 +7840,7 @@
     "backups_download": ["4921cc9a23c8ae216690f437e5c3861ac23af9e2bcfae1b9aa2876e25dcc79c1", "Скачивать полные архивы резервных копий"]
   },
   "webblocks-cms::site-assets": {
+    "history_settings_saved": ["324e3ebe3abf711b7fae3d44641cb6f389091ca35cf36baecf2c7a4f628d2d81", "Настройки истории CSS/JS сохранены."],
     "history_screen": ["c2c0688db638cbb3b0e735e498457d445b86ab89427eab90a741e72c2f09208f", "Файлы: :history"],
     "history_site_screen": ["633342fb9c7bfde8f60609e931e2d0359f8df21435c53c9b19f10c7f286d2449", "Файлы: :site — :history"],
     "version_title": ["a2b11da43f7eefcf1087faf7a7b0439218641b8b1ce11165d0a935347301235e", "Версия :type: :date"],

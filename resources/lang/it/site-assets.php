@@ -53,4 +53,5 @@ return [
   'history_limit' => 'Versioni salvate per file',
   'history_limit_help' => 'Le versioni più recenti vengono conservate separatamente per il file CSS e JS di ogni sito (1–1000; valore predefinito: 5). Le versioni oltre il limite vengono eliminate definitivamente dopo il successivo salvataggio o ripristino. I file attuali e i font vengono conservati. Restano valide le altre regole di pulizia dei file.',
   'history_limit_summary' => 'Versioni salvate per file: :count',
+  'history_settings_saved' => 'Impostazioni della cronologia CSS/JS salvate.',
 ];

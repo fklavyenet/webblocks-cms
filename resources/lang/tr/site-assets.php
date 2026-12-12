@@ -53,4 +53,5 @@ return [
   'history_limit' => 'Dosya başına saklanacak sürüm sayısı',
   'history_limit_help' => 'Her sitenin CSS ve JS dosyası için en yeni sürümler ayrı ayrı saklanır (1–1000; varsayılan 5). Sınırı aşan sürümler bir sonraki kaydetme veya geri yüklemeden sonra kalıcı olarak silinir. Mevcut dosyalar ve fontlar korunur. Diğer varlık temizleme kuralları da geçerlidir.',
   'history_limit_summary' => 'Dosya başına saklanacak sürüm sayısı: :count',
+  'history_settings_saved' => 'CSS/JS geçmişi ayarları kaydedildi.',
 ];

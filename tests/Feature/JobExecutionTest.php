@@ -106,7 +106,8 @@ class JobExecutionTest extends TestCase
   {
     $site = $this->site();
     $this->actor('editor', [$site->id]);
-    $response = $this->get('/webadmin/jobs')->assertOk()->assertSee('SEO audits')->assertDontSee('Next scheduled check')->assertDontSee('id="jobs-automation"', false);
+    $response = $this->get('/webadmin/jobs')->assertOk()->assertSee('SEO audits')->assertDontSee('Next scheduled check')->assertDontSee('id="jobs-automation"', false)
+      ->assertDontSee('Run registered tasks, review progress and connect automatic execution.');
     $dom = new \DOMDocument;
     @$dom->loadHTML($response->getContent(), LIBXML_NONET | LIBXML_NOERROR | LIBXML_NOWARNING);
     $this->assertSame(2, (new \DOMXPath($dom))->query('//section[@id="jobs-jobs"]//thead/tr/th')->length);
