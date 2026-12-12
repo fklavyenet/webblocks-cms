@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+## 1.154.2
+
+- Add opt-in shared deployment-group permissions for future public local-disk media writes, using missing defaults of `0660` for files and `02770` for directories. Preserve explicit host permission overrides, private visibility, remote disks and account ownership.
+- Add `webblocks:media:check --shared-group --json` to verify synthetic media writes, group permission modes and probe cleanup without exposing storage paths or credentials. Verify each runtime identity separately; existing ownership and ACL repair remain hosting operations.
+- Document upgrade configuration, setgid parent and process umask prerequisites. Existing installations retain their current storage policy unless explicitly opted in; no database migration is required.
+
 ## 1.154.1
 
 - Align 31 admin templates across automatic pages, content connections, applications, comments, layouts, pages, shared slots, transfers, sites, backups and plugins around the same localized browser title, heading and current breadcrumb.

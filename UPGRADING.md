@@ -1,5 +1,26 @@
 # Upgrading and Installation Topologies
 
+## 1.154.2: Shared-group media storage
+
+Existing storage permissions remain unchanged by default. Hosts whose web and
+command accounts share a private deployment group can opt in with
+`WEBBLOCKS_CMS_MEDIA_SHARED_GROUP_WRITES=true`. Older published configurations
+must also add `media.shared_group_writes` from the package configuration before
+rebuilding the configuration cache.
+
+The policy supplies missing public local-disk defaults for future writes only:
+files `0660`, directories `02770`. Explicit host permission maps, private
+visibility and remote disks retain their policy. The host must provide a private
+setgid parent, a group-writable process umask and web-server read access. Existing
+ownership and ACLs require separate hosting maintenance.
+
+Run `php artisan webblocks:media:check --shared-group --json` under each relevant
+runtime identity after configuration. The command removes its synthetic probe
+and reports sanitized JSON with a nonzero exit status on failure. A command-line
+check does not verify the web PHP environment. No schema migration is required.
+See the canonical [installation guide](https://cms.webblocksui.com/docs/installation)
+and [image variants guide](https://cms.webblocksui.com/docs/media-image-variants).
+
 ## 1.154.1: Admin screen titles
 
 This update aligns browser titles, visible headings and current breadcrumbs for

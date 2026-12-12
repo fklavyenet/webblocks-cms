@@ -60,6 +60,9 @@ return [
         'install_path' => env('WEBBLOCKS_CMS_PUBLIC_ASSET_PATH', 'public/cms'),
     ],
     'media' => [
+        // Opt in when web and command users share a private deployment group.
+        // Existing disk permission overrides remain authoritative.
+        'shared_group_writes' => (bool) env('WEBBLOCKS_CMS_MEDIA_SHARED_GROUP_WRITES', false),
         // SVG files can embed inline script and are served from the same origin
         // as the admin, so they are rejected by default. Enable only if you
         // trust every account that can upload media (see https://cms.webblocksui.com/docs/security).

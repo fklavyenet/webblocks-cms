@@ -33,6 +33,7 @@ use WebBlocks\Cms\Console\AdminTranslationAuditCommand;
 use WebBlocks\Cms\Console\BlockSettingsAuditCommand;
 use WebBlocks\Cms\Console\BlockTypeContractsAuditCommand;
 use WebBlocks\Cms\Console\CatalogRepairCommand;
+use WebBlocks\Cms\Console\CheckMediaStorageCommand;
 use WebBlocks\Cms\Console\ContactMailDiagnoseCommand;
 use WebBlocks\Cms\Console\DispatchSiteNotificationsCommand;
 use WebBlocks\Cms\Console\DoctorNativeLocalCommand;
@@ -126,6 +127,7 @@ use WebBlocks\Cms\Support\Database\ContentVersionUpdates;
 use WebBlocks\Cms\Support\InternalContentApi\NativeManagementExceptions;
 use WebBlocks\Cms\Support\Logging\CmsLogTap;
 use WebBlocks\Cms\Support\Logging\LogFormatSettings;
+use WebBlocks\Cms\Support\Media\MediaStoragePermissions;
 use WebBlocks\Cms\Support\NativeLocal\NativeLocalProbe;
 use WebBlocks\Cms\Support\NativeLocal\SystemNativeLocalProbe;
 use WebBlocks\Cms\Support\Navigation\NavigationCache;
@@ -923,6 +925,7 @@ class WebBlocksCmsServiceProvider extends ServiceProvider
   public const ICON_SYNC_COMMAND_NAME = 'icons:sync-webblocks-ui';
 
   public const PACKAGE_CONSOLE_COMMANDS = [
+    CheckMediaStorageCommand::class,
     WorkSeoAuditsCommand::class,
     WorkJobsCommand::class,
     ResetTwoFactorCommand::class,
@@ -1179,6 +1182,7 @@ class WebBlocksCmsServiceProvider extends ServiceProvider
 
   public function boot(): void
   {
+    MediaStoragePermissions::configure();
     $this->configureEmbeddedPublisherClient();
     $this->callAfterResolving(ExceptionHandler::class, function (ExceptionHandler $handler): void {
       if ($handler instanceof ExceptionsHandler) {

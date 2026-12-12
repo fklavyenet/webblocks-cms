@@ -3939,3 +3939,23 @@ audit tracking still runs. Other responses include `from_status`, `changed`, upd
 Shared Slot source pages and revision candidates are unavailable; staged update
 pages cannot use ordinary workflow. No page publication, account management,
 new token capability, persistence schema or MCP tool is introduced.
+
+## Shared-group media storage
+
+From 1.154.2, installations with separate web and command accounts may opt in through
+`webblocks-cms.media.shared_group_writes`, configured by
+`WEBBLOCKS_CMS_MEDIA_SHARED_GROUP_WRITES`. The default remains false. For the
+public local filesystem disk, missing public permission defaults become files
+`0660` and directories `02770`. Explicit host permission maps, private visibility,
+remote disks and Unix account ownership remain unchanged. The host must provide
+a private setgid parent and group-writable process umask. Existing files and ACLs
+are not repaired automatically.
+
+`php artisan webblocks:media:check --shared-group --json` writes and reads bounded
+synthetic files through the configured public adapter in a randomly reserved
+media transform probe, then removes that probe. It preserves unrelated media and
+returns sanitized JSON plus a failure exit status for unavailable policy, failed
+writes, inadequate shared-group modes or failed cleanup. It does not disclose
+paths, credentials or application data. The command checks its invoking account;
+a hosting provider must separately verify the actual web identity. Local tests
+with one account do not establish Linux cross-user ACL behavior.
