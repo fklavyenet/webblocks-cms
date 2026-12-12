@@ -175,7 +175,7 @@
                                 <div class="wb-card-body wb-field">
                                     <label for="settings-history-limit">{{ __('webblocks-cms::site-assets.history_limit') }}</label>
                                     <input id="settings-history-limit" class="wb-input" name="site_asset_history_limit" type="number" min="1" max="1000" required value="{{ $settings['site_asset_history_limit'] }}" aria-describedby="settings-history-limit-help">
-                                    <p class="wb-help" id="settings-history-limit-help">{{ __('webblocks-cms::site-assets.history_limit_help') }}</p>
+                                    <p class="wb-form-help" id="settings-history-limit-help">{{ __('webblocks-cms::site-assets.history_limit_help') }}</p>
                                 </div>
                                 <div class="wb-card-footer"><button type="submit" class="wb-btn wb-btn-primary">{{ __('webblocks-cms::admin.common.save') }}</button></div>
                             </form>
