@@ -3173,7 +3173,8 @@ System Health exposes two explicit refresh operations. `scope=checks` refreshes
 diagnostics without archive reconciliation or storage traversal;
 `scope=maintenance` refreshes storage/maintenance reports and the health snapshot.
 The legacy unscoped POST retains maintenance-refresh semantics. Reading activity
-never runs either operation. Missing/stale report ages are informational, retain
+never runs either operation. The Jobs activity refresh returns to its automation
+panel even when that panel was opened with client-side tabs. Missing/stale report ages are informational, retain
 the last measurement, and do not prove execution failure. Cleanup next times come
 from registered cron expressions and the application timezone. Missed daily or
 weekly slots wait for the next due time; already admitted unfinished work resumes

@@ -197,6 +197,7 @@ class MaintenanceWorkspaceTest extends TestCase
   {
     $this->actor();
     $this->get(route('admin.system.scheduler.index'))->assertRedirect(route('admin.jobs.index', ['tab' => 'automation']));
+    $this->get(route('admin.jobs.index'))->assertOk()->assertSee('href="'.route('admin.jobs.index', ['tab' => 'automation']).'" data-wb-action-link', false);
     foreach (['en', 'tr', 'de', 'fr', 'es', 'it'] as $locale) {
       app()->setLocale($locale);
       $response = $this->get(route('admin.jobs.index', ['tab' => 'automation']))->assertOk();
