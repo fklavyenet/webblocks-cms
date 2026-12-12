@@ -160,7 +160,7 @@ BLADE);
     $row = $table.'/tbody/tr[1]';
     $heading = '//div[contains(@class, "wb-page-header-main")]';
 
-    $this->assertSame('Pages: Synthetic studio', trim($xpath->evaluate('string('.$heading.'//h1)')));
+    $this->assertSame('Pages', trim($xpath->evaluate('string('.$heading.'//h1)')));
     $this->assertSame('1', trim($xpath->evaluate('string('.$heading.'//*[@data-admin-page-count])')));
     $this->assertSame(1, $xpath->query($table.'/thead/tr/th[1]//input[@data-wb-admin-select-all-visible]')->length);
     $this->assertSame(1, $xpath->query($row.'/td[1]//input[@data-wb-admin-row-select]')->length);

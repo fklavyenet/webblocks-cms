@@ -113,9 +113,9 @@ use WebBlocks\Cms\Tests\TestCase;
         'page' => $page, 'slot' => $slot, 'locale' => $locale,
       ]))->assertOk();
       $xpath = $this->formXPath($response);
-      $title = 'Edit slot: Main';
+      $title = 'Page blocks: '.$pageName.' — Main';
       $this->assertSame($title, trim($xpath->evaluate('string(//h1)')));
-      $this->assertSame('Main', trim($xpath->evaluate('string(//header//span[@aria-current="page"])')));
+      $this->assertSame($title, trim($xpath->evaluate('string(//header//span[@aria-current="page"])')));
       $pageLink = $xpath->query('//header//nav[contains(@class, "wb-breadcrumb")]//a')->item(2);
       $this->assertSame($pageName, trim($pageLink->textContent));
       $this->assertSame(route('admin.pages.edit', ['page' => $page, 'return_url' => route('admin.pages.index', ['site' => $page->site_id])]), $pageLink->getAttribute('href'));
