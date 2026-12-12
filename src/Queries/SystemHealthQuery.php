@@ -11,6 +11,7 @@ use WebBlocks\Cms\Models\Site;
 use WebBlocks\Cms\Models\SystemBackup;
 use WebBlocks\Cms\Models\SystemBackupRestore;
 use WebBlocks\Cms\Models\SystemUpdateRun;
+use WebBlocks\Cms\Support\Jobs\JobAutomation;
 use WebBlocks\Cms\Support\Plugins\InstalledPluginRepository;
 use WebBlocks\Cms\Support\Plugins\PluginRegistry;
 use WebBlocks\Cms\Support\SiteNotifications\SchedulerHealth;
@@ -153,8 +154,12 @@ class SystemHealthQuery
     $categories['sites'] = $siteChecks ?: [Health::check('sites', $fallback, $fallbackMessage, 'admin.sites.index')];
     $categories['search'] = $searchChecks ?: [Health::check('search', $fallback, $fallbackMessage, 'admin.system.search.index')];
     $scheduler['required'] = collect($sites)->contains('scheduler_required', true);
-    $categories['scheduling'] = [$this->schedulingCheck($scheduler, $scheduler['required'])];
-    $categories['scheduling'][0]['route_parameters'] = $siteId === null ? [] : ['site_id' => $siteId];
+    $automation = app(JobAutomation::class)->status($scheduler['required']);
+    unset($automation['instructions']);
+    $automationSeverity = match ($automation['status']) {
+      'not_enabled' => 'not_applicable', 'verified' => 'healthy', 'failed', 'policy_disabled', 'delayed' => 'warning', default => 'unknown',
+    };
+    $categories['scheduling'] = [Health::check('scheduling', $automationSeverity, 'automation_'.$automation['status'], 'admin.jobs.index', route_parameters: ['tab' => 'automation'])];
 
     $categories = array_replace(array_fill_keys(['system', 'sites', 'backups', 'scheduling', 'storage', 'search', 'plugins', 'updates'], []), $categories);
     $issues = [];
@@ -171,7 +176,7 @@ class SystemHealthQuery
     unset($checks);
     usort($issues, fn (array $a, array $b) => Health::ORDER[$a['status']] <=> Health::ORDER[$b['status']]);
 
-    return ['checked_at' => $snapshot['checked_at'], 'scheduler_checked_at' => now()->toIso8601String(), 'scheduler' => $scheduler, 'cache_seconds' => self::TTL_SECONDS, 'selected_site_id' => $siteId, 'site_options' => $siteOptions, 'sites' => $sites, 'categories' => $categories, 'counts' => $counts, 'issues' => $issues, 'information' => $details ? $this->information->rows() : [], 'operations' => $snapshot['operations']];
+    return ['checked_at' => $snapshot['checked_at'], 'scheduler_checked_at' => now()->toIso8601String(), 'scheduler' => $scheduler, 'automation' => $automation, 'cache_seconds' => self::TTL_SECONDS, 'selected_site_id' => $siteId, 'site_options' => $siteOptions, 'sites' => $sites, 'categories' => $categories, 'counts' => $counts, 'issues' => $issues, 'information' => $details ? $this->information->rows() : [], 'operations' => $snapshot['operations']];
   }
 
   private function snapshot(): array

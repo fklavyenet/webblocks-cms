@@ -119,15 +119,11 @@ class SystemHealthTest extends TestCase
     $this->site();
     $this->actingAs($this->user());
     $this->get('/test-health')->assertOk()
-      ->assertSee('Scheduler and notification worker: Not yet verified')
-      ->assertSee('Scheduled message batches and daily summaries may remain pending.')
-      ->assertSee('<th scope="row">Last scheduled heartbeat (UTC)</th><td>No recorded run</td>', false)
-      ->assertSee('<th scope="row">Last completed notification run (UTC)</th><td>No recorded run</td>', false)
-      ->assertSee('must configure Laravel schedule:run every minute')
-      ->assertSee('href="https://cms.webblocksui.com/docs/installation#scheduled-notifications-and-scheduler-health"', false)
-      ->assertSee('href="'.route('admin.system.health.index').'#health-scheduling"', false)
+      ->assertSee('Automatic execution')
+      ->assertSee('Automatic execution is needed by enabled jobs')
+      ->assertSee('href="'.route('admin.jobs.index', ['tab' => 'automation']).'"', false)
       ->assertSee('id="health-scheduling"', false);
-    $this->assertSame('admin.system.health.index', $this->report()['categories']['scheduling']['lead']['route']);
+    $this->assertSame('admin.jobs.index', $this->report()['categories']['scheduling']['lead']['route']);
   }
 
   #[Test]
@@ -223,8 +219,8 @@ class SystemHealthTest extends TestCase
     $this->assertSame('unknown', $this->report()['categories']['scheduling']['status']);
     $this->assertTrue($this->report()['scheduler']['required']);
     $this->actingAs($this->user())->get('/test-health?site_id='.$allowed->id)->assertOk()
-      ->assertSee('do not require scheduled delivery')->assertDontSee('may remain pending')
-      ->assertSee('href="'.route('admin.system.health.index', ['site_id' => $allowed->id]).'#health-scheduling"', false);
+      ->assertSee('No feature currently requires')->assertDontSee('may remain pending')
+      ->assertSee('href="'.route('admin.jobs.index', ['tab' => 'automation']).'"', false);
   }
 
   #[Test]
@@ -237,7 +233,11 @@ class SystemHealthTest extends TestCase
     $health->dispatchCompleted();
     $second = $this->report();
     $this->assertSame($first['checked_at'], $second['checked_at']);
-    $this->assertSame('healthy', $second['categories']['scheduling']['status']);
+    $this->assertSame('unknown', $second['categories']['scheduling']['status']);
+    foreach ([1, 0] as $minutes) {
+      DB::table('wbcms_job_ticks')->insert(['source' => 'cli', 'minute' => now()->subMinutes($minutes)->startOfMinute(), 'completed_at' => now()->subMinutes($minutes), 'probe_completed' => true]);
+    }
+    $this->assertSame('healthy', $this->report()['categories']['scheduling']['status']);
     $this->assertSame($health->snapshot()['last_seen_at'], $second['scheduler']['last_seen_at']);
     $this->assertSame($health->snapshot()['last_completed_at'], $second['scheduler']['last_completed_at']);
     $this->travel(6)->minutes();

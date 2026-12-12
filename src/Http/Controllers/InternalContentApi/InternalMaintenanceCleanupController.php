@@ -4,7 +4,10 @@ namespace WebBlocks\Cms\Http\Controllers\InternalContentApi;
 
 use Illuminate\Http\JsonResponse;
 use Illuminate\Routing\Controller;
+use WebBlocks\Cms\Actions\Jobs\RunMaintenanceCleanup;
+use WebBlocks\Cms\Actions\Jobs\UpdateAutomationSettings;
 use WebBlocks\Cms\Http\Requests\InternalContentApi\MaintenanceCleanupSettingsRequest;
+use WebBlocks\Cms\Support\Jobs\JobRegistry;
 use WebBlocks\Cms\Support\System\CleanupSettingsFields;
 use WebBlocks\Cms\Support\System\MaintenanceCleanup;
 use WebBlocks\Cms\Support\System\MaintenanceCleanupResult;
@@ -23,21 +26,27 @@ class InternalMaintenanceCleanupController extends Controller
       }
     }
 
-    return response()->json(['ok' => true, 'policy' => [...$this->settings->maintenanceCleanupSettings(), 'automatic' => $this->settings->automaticMaintenanceSettings()], 'overview' => $overview]);
+    $registry = app(JobRegistry::class);
+    $effective = [];
+    foreach (array_keys(SystemSettings::CLEANUP_AUTOMATIC_KEYS) as $category) {
+      $effective[$category] = $registry->automatic($registry->get('cleanup-'.$category));
+    }
+
+    return response()->json(['ok' => true, 'effective_automatic' => $effective, 'policy' => [...$this->settings->maintenanceCleanupSettings(), 'automatic' => $this->settings->automaticMaintenanceSettings()], 'overview' => $overview]);
   }
 
   public function run(string $category): JsonResponse
   {
     abort_unless(in_array($category, MaintenanceCleanup::RUNNABLE, true), 404);
 
-    $result = $this->cleanup->run($category);
+    $result = app(RunMaintenanceCleanup::class)->execute($category, request()->attributes->get('cms_api_token')?->creator?->id, 'api');
 
     return response()->json(['ok' => $result->failures === [], 'category' => $category, 'result' => $this->present($result)]);
   }
 
   public function update(MaintenanceCleanupSettingsRequest $request): JsonResponse
   {
-    $this->settings->save(CleanupSettingsFields::maintenancePayload($request->validated()));
+    app(UpdateAutomationSettings::class)->maintenance(CleanupSettingsFields::maintenancePayload($request->validated()));
 
     return $this->show();
   }

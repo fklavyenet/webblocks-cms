@@ -3,6 +3,7 @@
     $translator = app(\WebBlocks\Cms\Support\Translations\CmsTranslator::class);
     $j = fn ($key, $replace = []) => $translator->get('jobs.'.$key, $locale, $replace);
     $tab = request('tab', 'jobs');
+    $m = fn ($key) => $translator->get('maintenance_workspace.'.$key, $locale);
     $label = fn ($definition) => trans($definition->label, [], $locale);
 @endphp
 @extends('webblocks-cms::layouts.admin', ['title' => $j('title')])
@@ -10,8 +11,6 @@
     @include('webblocks-cms::admin.partials.page-header', ['title' => $j('title'), 'description' => null])
     @include('webblocks-cms::admin.partials.flash')
     @if (! $ready)<p class="wb-alert wb-alert-warning">{{ $j('schema') }}</p>@else
-    <p>{{ $j($system ? 'manual_help' : 'site_description') }}</p>
-    @if ($system && ! $automation['has_automatic'])<p class="wb-alert wb-alert-info">{{ $j('manual_profile') }}</p>@endif
     @if ($system && $automation['server_required'] && ! $automation['sources']['cli']['verified'])<p class="wb-alert wb-alert-warning">{{ $j('server_missing') }}</p>@endif
     <div class="wb-tabs" data-wb-tabs>
         <div class="wb-tabs-nav" role="tablist" aria-label="{{ $j('title') }}">
@@ -21,6 +20,7 @@
         </div>
         <div class="wb-tabs-panels">
             <section class="wb-tabs-panel {{ $tab === 'jobs' ? 'is-active' : '' }}" id="jobs-jobs" role="tabpanel" @if ($tab !== 'jobs') hidden @endif>
+                <p class="wb-mb-4">@if ($system){{ $j('manual_profile') }} {{ $j('manual_help') }}@else{{ $j('site_description') }}@endif</p>
                 <section class="wb-card"><div class="wb-card-header"><div><h2 class="wb-card-title">{{ $j('jobs') }}</h2>@if ($system)<p class="wb-card-description">{{ $j('description') }}</p>@endif</div></div><div class="wb-card-body"><div class="wb-table-wrap"><table class="wb-table"><thead><tr><th scope="col">{{ $j('jobs') }}</th>@if ($system)<th scope="col">{{ $j('automation') }}</th><th scope="col">{{ $j('source') }}</th><th scope="col">{{ $j('next_check') }}</th>@endif<th scope="col">{{ $j('actions') }}</th></tr></thead><tbody>
                     @foreach ($definitions as $definition)
                         @php($scheduled = app(\WebBlocks\Cms\Support\Jobs\JobRegistry::class)->automatic($definition))
@@ -51,20 +51,47 @@
             </section>
             @if ($system)
             <section class="wb-tabs-panel {{ $tab === 'automation' ? 'is-active' : '' }}" id="jobs-automation" role="tabpanel" @if ($tab !== 'automation') hidden @endif>
-                <p>{{ $j('verification_help') }}</p>
-                <div class="wb-table-wrap"><table class="wb-table"><thead><tr><th scope="col">{{ $j('source') }}</th><th scope="col">{{ $j('state') }}</th><th scope="col">{{ $j('last_progress') }}</th></tr></thead><tbody>
-                    @foreach ($automation['sources'] as $source => $evidence)<tr><th scope="row">{{ $j($source) }}</th><td>{{ $j($source === 'http' && ! $automation['http_enabled'] ? 'not_enabled' : ($evidence['verified'] ? 'verified' : 'unverified')) }}</td><td>{{ $evidence['last'] ?? '—' }}</td></tr>@endforeach
-                </tbody></table></div>
-                <section class="wb-card"><div class="wb-card-header"><h2 class="wb-card-title">{{ $j('install') }}</h2></div><div class="wb-card-body">
-                    <p>{{ $j('hosting_help') }}</p>
-                    <h3>{{ $j('hosting') }}</h3>
-                    <div class="wb-table-wrap"><table class="wb-table"><tbody>@foreach (['schedule', 'command', 'setup_command', 'status_command'] as $key)<tr><th scope="row">{{ $translator->get('scheduler.'.$key, $locale) }}</th><td><code dir="ltr">{{ $automation['instructions'][$key] ?? '—' }}</code></td></tr>@endforeach</tbody></table></div>
-                </div></section>
-                <section class="wb-card"><div class="wb-card-header"><h2 class="wb-card-title">{{ $j('http') }}</h2></div><div class="wb-card-body">
-                    <p>{{ $j('http_help') }}</p><p><code dir="ltr">POST {{ route('webblocks.jobs.tick', [], true) }}</code></p>
-                    <button type="button" class="wb-btn wb-btn-secondary" data-wb-toggle="modal" data-wb-target="#job-automation-rotate">{{ $j('rotate') }}</button>
-                    @if ($automation['http_enabled'])<button type="button" class="wb-btn wb-btn-secondary" data-wb-toggle="modal" data-wb-target="#job-automation-disable">{{ $j('disable') }}</button>@endif
-                </div></section>
+                <div class="wb-stack wb-stack-4">
+                    @include('webblocks-cms::admin.partials.automation-status', ['automationStatus' => $automation])
+                    <section class="wb-card">
+                        <div class="wb-card-header"><div><h2 class="wb-card-title">{{ $m('connection') }}</h2><p class="wb-card-description">{{ $m('verify_help') }}</p></div></div>
+                        <div class="wb-card-body">
+                            <div class="wb-accordion">
+                                <details class="wb-accordion-item" name="automation-method" open>
+                                    <summary class="wb-accordion-trigger">{{ $m('hosting') }}</summary>
+                                    <div class="wb-accordion-body wb-stack wb-stack-4">
+                                        <p>{{ $m('hosting_help') }}</p>
+                                        @if ($automation['instructions']['command'])
+                                            <div class="wb-table-wrap"><table class="wb-table wb-table-sm" aria-label="{{ $m('hosting') }}"><tbody><tr><th scope="row" class="wb-table-key">{{ $translator->get('scheduler.schedule', $locale) }}</th><td><code class="wb-cms-scheduler-command" dir="ltr">{{ $automation['instructions']['schedule'] }}</code></td></tr></tbody></table></div>
+                                            @include('webblocks-cms::admin.partials.scheduler-command', ['commandKey' => 'command', 'commandId' => 'automation-cron-command', 'commandValue' => $automation['instructions']['command']])
+                                            <details class="wb-collapse-panel"><summary class="wb-collapse-trigger">{{ $m('cli') }}</summary><div class="wb-collapse-body wb-stack wb-stack-3">
+                                                <p>{{ $translator->get('scheduler.account_help', $locale) }}</p>
+                                                @foreach (['setup_command', 'install_command'] as $commandKey)
+                                                    @include('webblocks-cms::admin.partials.scheduler-command', ['commandKey' => $commandKey, 'commandId' => 'automation-'.$commandKey, 'commandValue' => $automation['instructions'][$commandKey]])
+                                                @endforeach
+                                            </div></details>
+                                        @else
+                                            <div class="wb-alert wb-alert-warning"><div>{{ $translator->get('scheduler.php_missing', $locale) }}</div></div>
+                                        @endif
+                                        <p class="wb-text-sm wb-text-muted">{{ $m('schedule_help') }}</p>
+                                    </div>
+                                </details>
+                                <details class="wb-accordion-item" name="automation-method">
+                                    <summary class="wb-accordion-trigger">{{ $m('http') }}</summary>
+                                    <div class="wb-accordion-body wb-stack wb-stack-4">
+                                        <p>{{ $j('http_help') }}</p>
+                                        <pre class="wb-cms-scheduler-command" dir="ltr"><code>POST {{ route('webblocks.jobs.tick', [], true) }}</code></pre>
+                                        <div class="wb-cluster">
+                                            <button type="button" class="wb-btn wb-btn-secondary" data-wb-toggle="modal" data-wb-target="#job-automation-rotate"><i class="wb-icon wb-icon-key-round" aria-hidden="true"></i><span>{{ $j('rotate') }}</span></button>
+                                            @if ($automation['http_enabled'])<button type="button" class="wb-btn wb-btn-danger" data-wb-toggle="modal" data-wb-target="#job-automation-disable"><i class="wb-icon wb-icon-x" aria-hidden="true"></i><span>{{ $j('disable') }}</span></button>@endif
+                                        </div>
+                                    </div>
+                                </details>
+                            </div>
+                        </div>
+                        <div class="wb-card-footer"><a class="wb-link" href="{{ route('admin.system.cleanup.index', ['tab' => 'settings']) }}">{{ $translator->get('scheduler.cleanup', $locale) }}</a><p class="wb-text-sm wb-text-muted">{{ $m('policy_help') }}</p></div>
+                    </section>
+                </div>
             </section>
             @endif
         </div>

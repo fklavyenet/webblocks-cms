@@ -48,7 +48,7 @@ class JobRunner
   public function advance(JobRun $run, string $source = 'panel', int $seconds = 5, ?\Closure $step = null): JobRun
   {
     $definition = $this->registry->get($run->job_key);
-    if (! $definition || ($source !== 'cli' && ! $definition->web)) {
+    if (! $definition || ($source !== 'cli' && ! $definition->web && $step === null)) {
       return $run;
     }
     $token = (string) Str::uuid();

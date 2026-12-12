@@ -62,7 +62,8 @@
             ['keep_latest_manual', $retentionText('keep_latest_manual'), $settings['keep_latest_manual'], 100],
         ],
     ];
-    $scheduleTimes = ['asset-revisions' => '04:00', 'media-variants' => '04:10', 'temporary-workspaces' => '04:20', 'page-revisions' => '04:30', 'shared-slot-revisions' => '04:45'];
+    $cleanupJobs = app(\WebBlocks\Cms\Support\Jobs\JobRegistry::class)->all();
+    $scheduleTime = fn ($key) => (new \Cron\CronExpression($cleanupJobs[$key]->cron))->getNextRunDate(now(), 0, false, config('app.timezone'))->format('Y-m-d H:i T');
 @endphp
 
 @extends('webblocks-cms::layouts.admin', ['title' => $text('title'), 'heading' => $text('title')])
@@ -73,6 +74,7 @@
     @include('webblocks-cms::admin.partials.maintenance-refresh-feedback')
 
     @include('webblocks-cms::admin.partials.maintenance-report-status', ['report' => $maintenanceReport])
+    @include('webblocks-cms::admin.partials.automation-status', ['automationStatus' => $automation['status'], 'compact' => true])
     @foreach ($overview['capacity_warnings'] ?? [] as $warning)
         <div class="wb-alert wb-alert-warning wb-mb-4"><div><div class="wb-alert-title">{{ $text('capacity_warning_title') }}</div><div>{{ $text('capacity_warning_'.$warning) }}</div></div></div>
     @endforeach
@@ -125,10 +127,10 @@
             <div class="wb-card-header"><strong>{{ $text('block_growth') }}</strong></div>
             <div class="wb-card-body wb-stack wb-gap-2">
                 <div class="wb-table-wrap">
-                    <table class="wb-table wb-table-sm wb-table-striped wb-table-break wb-cms-detail-table" aria-label="{{ $text('block_growth') }}">
+                    <table class="wb-table wb-table-sm wb-table-striped wb-table-break" aria-label="{{ $text('block_growth') }}">
                         <tbody>
-                            <tr><th scope="row">{{ $text('live_blocks') }}</th><td>{{ number_format($overview['block_storage']['live_count']) }}</td></tr>
-                            <tr><th scope="row">{{ $text('highest_block_id') }}</th><td>{{ number_format($overview['block_storage']['highest_id']) }}</td></tr>
+                            <tr><th scope="row" class="wb-table-key">{{ $text('live_blocks') }}</th><td>{{ number_format($overview['block_storage']['live_count']) }}</td></tr>
+                            <tr><th scope="row" class="wb-table-key">{{ $text('highest_block_id') }}</th><td>{{ number_format($overview['block_storage']['highest_id']) }}</td></tr>
                         </tbody>
                     </table>
                 </div>
@@ -139,10 +141,10 @@
             <div class="wb-card-header"><strong>{{ $text('media_storage') }}</strong></div>
             <div class="wb-card-body wb-stack wb-gap-2">
                 <div class="wb-table-wrap">
-                    <table class="wb-table wb-table-sm wb-table-striped wb-table-break wb-cms-detail-table" aria-label="{{ $text('media_storage') }}">
+                    <table class="wb-table wb-table-sm wb-table-striped wb-table-break" aria-label="{{ $text('media_storage') }}">
                         <tbody>
-                            <tr><th scope="row">{{ $text('media_originals') }}</th><td>{{ number_format($overview['media_storage']['items']) }} · {{ $formatBytes($overview['media_storage']['original_bytes']) }}</td></tr>
-                            <tr><th scope="row">{{ $text('media_generated') }}</th><td>{{ number_format($overview['media_storage']['variant_files']) }} · {{ $formatBytes($overview['media_storage']['variant_bytes']) }}</td></tr>
+                            <tr><th scope="row" class="wb-table-key">{{ $text('media_originals') }}</th><td>{{ number_format($overview['media_storage']['items']) }} · {{ $formatBytes($overview['media_storage']['original_bytes']) }}</td></tr>
+                            <tr><th scope="row" class="wb-table-key">{{ $text('media_generated') }}</th><td>{{ number_format($overview['media_storage']['variant_files']) }} · {{ $formatBytes($overview['media_storage']['variant_bytes']) }}</td></tr>
                         </tbody>
                     </table>
                 </div>
@@ -241,25 +243,25 @@
             <section class="wb-stack wb-gap-3" role="group" aria-labelledby="cleanup-automatic-title">
                 <h3 class="wb-m-0 wb-text-base wb-font-semibold" id="cleanup-automatic-title">{{ $storageText('automatic_title') }}</h3>
                 <p class="wb-text-muted">{{ $storageText('automatic_help') }}</p>
-                <p>{{ $storageText('scheduler') }}: <strong>{{ $storageText($automation['scheduler']['scheduler_status']) }}</strong></p>
+                <p>{{ trans('webblocks-cms::maintenance_workspace.policy_help', [], $adminLocale) }}</p>
                 @unless ($automation['ready'])
                     <div class="wb-alert wb-alert-warning"><div>{{ $storageText('schema_missing') }}</div></div>
                 @endunless
-                <p><a class="wb-link" href="{{ route('admin.system.scheduler.index') }}">{{ $tableText('scheduler_setup') }}</a></p>
+                <p><a class="wb-link" href="{{ route('admin.jobs.index', ['tab' => 'automation']) }}">{{ $translator->get('maintenance_workspace.activity', $adminLocale) }}</a></p>
                 <div class="wb-table-wrap">
                     <table class="wb-table wb-table-striped wb-cms-policy-table" aria-labelledby="cleanup-automatic-title">
                         <thead><tr><th scope="col">{{ $tableText('category') }}</th><th scope="col">{{ $tableText('enabled') }}</th><th scope="col">{{ $tableText('schedule') }}</th></tr></thead>
                         <tbody>
                             <tr>
-                                <th scope="row">{{ $text('backups') }}</th>
+                                <th scope="row" class="wb-table-key">{{ $text('backups') }}</th>
                                 <td><span class="wb-cms-policy-label" aria-hidden="true">{{ $tableText('enabled') }}</span><input type="hidden" name="backup_cleanup_enabled" value="0"><label class="wb-check"><input name="backup_cleanup_enabled" type="checkbox" value="1" @checked(old('backup_cleanup_enabled', $settings['enabled']))><span class="wb-sr-only">{{ $text('automatic_backup_cleanup') }}</span></label></td>
-                                <td><span class="wb-cms-policy-label" aria-hidden="true">{{ $tableText('schedule') }}</span>{{ $storageText('daily_schedule', ['time' => '03:30']) }}</td>
+                                <td><span class="wb-cms-policy-label" aria-hidden="true">{{ $tableText('schedule') }}</span>{{ $scheduleTime('backups-cleanup') }}</td>
                             </tr>
                             @foreach ($automation['enabled'] as $category => $enabled)
                                 <tr>
-                                    <th scope="row">{{ $text(str_replace('-', '_', $category)) }}</th>
+                                    <th scope="row" class="wb-table-key">{{ $text(str_replace('-', '_', $category)) }}</th>
                                     <td><span class="wb-cms-policy-label" aria-hidden="true">{{ $tableText('enabled') }}</span><input type="hidden" name="automatic[{{ $category }}]" value="0"><label class="wb-check"><input name="automatic[{{ $category }}]" type="checkbox" value="1" @checked(old('automatic.'.$category, $enabled)) @disabled(! $automation['ready'])><span class="wb-sr-only">{{ $text(str_replace('-', '_', $category)) }}</span></label></td>
-                                    <td><span class="wb-cms-policy-label" aria-hidden="true">{{ $tableText('schedule') }}</span>{{ $storageText(in_array($category, ['page-revisions', 'shared-slot-revisions'], true) ? 'weekly_schedule' : 'daily_schedule', ['time' => $scheduleTimes[$category]]) }}</td>
+                                    <td><span class="wb-cms-policy-label" aria-hidden="true">{{ $tableText('schedule') }}</span>{{ $scheduleTime('cleanup-'.$category) }}</td>
                                 </tr>
                             @endforeach
                         </tbody>
@@ -275,7 +277,7 @@
                         <tbody>
                             @foreach ($backupPolicyRows as $kind => [$ageField, $countField])
                                 <tr>
-                                    <th scope="row">{{ $tableText($kind) }}
+                                    <th scope="row" class="wb-table-key">{{ $tableText($kind) }}
                                         @if ($kind === 'manual')
                                             <div class="wb-mt-2"><input type="hidden" name="manual_enabled" value="0"><label class="wb-check"><input name="manual_enabled" type="checkbox" value="1" @checked(old('manual_enabled', $settings['manual_enabled']))><span class="wb-text-sm">{{ $retentionText('manual_enabled') }}</span></label></div>
                                         @endif
@@ -327,26 +329,24 @@
                     @if ($category !== 'backups' && $card['result']->failures !== [])
                         <div class="wb-alert wb-alert-warning"><div>{{ $storageText('preview_unavailable') }}</div></div>
                     @endif
-                    @if ($category !== 'backups')
                         @php($execution = $automation['categories'][$category] ?? null)
                         @if ($execution)
                             <div class="wb-table-wrap">
-                                <table class="wb-table wb-table-sm wb-table-striped wb-table-break wb-cms-detail-table" aria-label="{{ $storageText('last_run') }}">
+                                <table class="wb-table wb-table-sm wb-table-striped wb-table-break" aria-label="{{ $storageText('last_run') }}">
                                     <tbody>
-                                        <tr><th scope="row">{{ $storageText('last_run') }}</th><td>{{ $execution['finished_at'] ?? $execution['started_at'] }}</td></tr>
-                                        <tr><th scope="row">{{ $translator->admin('common.status', $adminLocale) }}</th><td>{{ $storageText($execution['status']) }}</td></tr>
-                                        <tr><th scope="row">{{ $translator->admin('record_tables.source', $adminLocale) }}</th><td>{{ $storageText($execution['source']) }}</td></tr>
-                                        <tr><th scope="row">{{ $translator->admin('record_tables.removed_items', $adminLocale) }}</th><td>{{ $execution['deleted_count'] }}</td></tr>
-                                        <tr><th scope="row">{{ $translator->admin('record_tables.freed_space', $adminLocale) }}</th><td>{{ $formatBytes($execution['deleted_bytes']) }}</td></tr>
-                                        <tr><th scope="row">{{ $translator->admin('record_tables.failures', $adminLocale) }}</th><td>{{ $execution['failure_count'] }}</td></tr>
-                                        <tr><th scope="row">{{ $storageText('last_success') }}</th><td>{{ $execution['last_success_at'] ?? '—' }}</td></tr>
+                                        <tr><th scope="row" class="wb-table-key">{{ $storageText('last_run') }}</th><td>{{ $execution['finished_at'] ?? $execution['started_at'] }}</td></tr>
+                                        <tr><th scope="row" class="wb-table-key">{{ $translator->admin('common.status', $adminLocale) }}</th><td>{{ $storageText($execution['status']) }}</td></tr>
+                                        <tr><th scope="row" class="wb-table-key">{{ $translator->admin('record_tables.source', $adminLocale) }}</th><td>{{ $storageText($execution['source']) }}</td></tr>
+                                        <tr><th scope="row" class="wb-table-key">{{ $translator->admin('record_tables.removed_items', $adminLocale) }}</th><td>{{ $execution['deleted_count'] }}</td></tr>
+                                        <tr><th scope="row" class="wb-table-key">{{ $translator->admin('record_tables.freed_space', $adminLocale) }}</th><td>{{ $formatBytes($execution['deleted_bytes']) }}</td></tr>
+                                        <tr><th scope="row" class="wb-table-key">{{ $translator->admin('record_tables.failures', $adminLocale) }}</th><td>{{ $execution['failure_count'] }}</td></tr>
+                                        <tr><th scope="row" class="wb-table-key">{{ $storageText('last_success') }}</th><td>{{ $execution['last_success_at'] ?? '—' }}</td></tr>
                                     </tbody>
                                 </table>
                             </div>
                         @else
                             <p class="wb-text-sm wb-text-muted">{{ $storageText('never') }}</p>
                         @endif
-                    @endif
                     @if ($category === 'backups' || $card['result']->failures === [])
                         <div class="wb-alert wb-alert-info"><div><div class="wb-alert-title">{{ $text('preview') }}</div><div>{{ $text('eligible', ['count' => $card['count'], 'size' => $formatBytes($card['bytes'])]) }}</div></div></div>
                     @endif

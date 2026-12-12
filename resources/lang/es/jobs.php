@@ -1,6 +1,7 @@
 <?php
 
 return [
+  'api' => 'Ejecución manual mediante API',
   'progress_title' => 'Progreso de la operación',
   'keep_open' => 'Mantenga esta pestaña abierta durante la operación. Para salir, use Pausar y salir. Los pasos completados se conservan.',
   'operation' => 'Operación',

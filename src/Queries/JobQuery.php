@@ -17,7 +17,7 @@ final class JobQuery
     $sites = app(JobPolicy::class)->sites($request);
     $ready = JobSchema::ready();
     $jobs = array_filter(app(JobRegistry::class)->all(), fn ($job) => $system || $job->key === 'seo');
-    $runs = JobRun::query()->when(! $system, fn ($q) => $q->where('job_key', 'seo')->whereIn('site_id', $sites));
+    $runs = JobRun::query()->where(fn ($query) => $query->where('job_key', '!=', 'probe')->orWhere('source', 'panel'))->when(! $system, fn ($q) => $q->where('job_key', 'seo')->whereIn('site_id', $sites));
 
     return ['system' => $system, 'ready' => $ready, 'definitions' => $jobs,
       'jobSites' => Site::query()->whereIn('id', $sites)->get(),

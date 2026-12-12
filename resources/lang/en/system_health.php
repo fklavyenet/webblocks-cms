@@ -8,7 +8,7 @@ return [
   'dashboard_missing_help' => 'Open the checks to generate the first report.',
   'dashboard_hide_checks' => 'Hide checks',
   'dashboard_check_failed' => 'The health report could not be saved. Try again.',
-  'snapshot_help' => 'Site checks are cached for five minutes. Storage uses the last completed maintenance report. Refresh checks updates both reports; scheduler evidence is read on each visit.',
+  'snapshot_help' => 'Diagnostic checks are cached for five minutes. Storage uses the last completed maintenance report. Automatic execution evidence is read on each visit.',
   'refresh' => 'Refresh checks',
   'site_filter' => 'Site',
   'all_sites' => 'All sites',
@@ -68,6 +68,13 @@ return [
     'review' => 'Review result',
   ],
   'messages' => [
+    'automation_delayed' => 'Automatic checks were recorded previously, but recent execution is delayed. Review the required connection and waiting jobs.',
+    'automation_not_enabled' => 'No feature currently requires or requests automatic execution. A hosting connection is optional.',
+    'automation_verified' => 'The required execution sources have recent completed automatic checks. Review individual job results separately.',
+    'automation_unverified' => 'Automatic execution is needed by enabled jobs, but a suitable execution source has not been verified.',
+    'automation_failed' => 'An enabled automatic job failed. Review its run history and feature settings.',
+    'automation_policy_disabled' => 'An automatic preference or required feature is blocked by its saved policy. Review the affected job before changing the connection.',
+
     'check_unavailable' => 'This check could not be completed. Open the related screen for details.',
     'no_sites' => 'No sites are available for these checks.',
     'locales_ready' => 'The default language is enabled for this site.',

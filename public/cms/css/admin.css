@@ -1862,7 +1862,7 @@ input.wb-admin-table-grid-input:focus {
 .wb-cms-policy-cell .wb-field { margin: 0; }
 .wb-cms-policy-label { display: none; }
 .wb-cms-policy-budget { max-width: 24rem; }
-.wb-cms-scheduler-command { white-space: pre-wrap; overflow-wrap: anywhere; word-break: break-word; }
+.wb-cms-scheduler-command { color: var(--wb-text); white-space: pre-wrap; overflow-wrap: anywhere; word-break: break-word; }
 @media (max-width: 640px) {
   .wb-cms-policy-table, .wb-cms-policy-table tbody, .wb-cms-policy-table tr,
   .wb-cms-policy-table th, .wb-cms-policy-table td { display: block; width: auto; }
@@ -2195,3 +2195,8 @@ input.wb-admin-table-grid-input:focus {
   padding: 0;
   min-height: 0;
 }
+
+/* Explicit maintenance actions retain readable labels on narrow screens. */
+.wb-cms-maintenance-refresh { max-width: 100%; }
+.wb-cms-maintenance-refresh .wb-btn { max-width: 100%; white-space: normal; text-align: start; }
+.wb-cms-maintenance-refresh [data-wb-busy-text] { min-width: 0; overflow-wrap: anywhere; }

@@ -5,7 +5,11 @@ namespace WebBlocks\Cms\Http\Controllers\Admin;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Routing\Controller;
 use Illuminate\View\View;
+use WebBlocks\Cms\Actions\Jobs\RunMaintenanceCleanup;
+use WebBlocks\Cms\Actions\Jobs\UpdateAutomationSettings;
 use WebBlocks\Cms\Http\Requests\Admin\MaintenanceCleanupSettingsRequest;
+use WebBlocks\Cms\Support\Jobs\JobAutomation;
+use WebBlocks\Cms\Support\Jobs\JobRegistry;
 use WebBlocks\Cms\Support\SiteNotifications\SchedulerHealth;
 use WebBlocks\Cms\Support\System\MaintenanceCleanup;
 use WebBlocks\Cms\Support\System\MaintenanceCleanupState;
@@ -24,14 +28,20 @@ class MaintenanceCleanupController extends Controller
   public function index(): View
   {
     $report = app(SystemMaintenanceReports::class)->read();
+    $registry = app(JobRegistry::class);
+    $effective = [];
+    foreach (array_keys(SystemSettings::CLEANUP_AUTOMATIC_KEYS) as $category) {
+      $effective[$category] = $registry->automatic($registry->get('cleanup-'.$category));
+    }
     $automation = [
-      'enabled' => $this->settings->automaticMaintenanceSettings(),
+      'enabled' => $effective,
+      'status' => app(JobAutomation::class)->status(),
       'scheduler' => app(SchedulerHealth::class)->snapshot(),
       ...app(MaintenanceCleanupState::class)->overview(),
     ];
 
     return view('webblocks-cms::admin.system.cleanup', [
-      'settings' => [...$this->settings->backupCleanupSettings(), ...$this->settings->maintenanceCleanupSettings()],
+      'settings' => [...$this->settings->backupCleanupSettings(), ...$this->settings->maintenanceCleanupSettings(), 'enabled' => $registry->automatic($registry->get('backups-cleanup'))],
       'backupPreview' => $report['backup'],
       'overview' => $report['cleanup'],
       'maintenanceReport' => $report,
@@ -41,7 +51,7 @@ class MaintenanceCleanupController extends Controller
 
   public function update(MaintenanceCleanupSettingsRequest $request): RedirectResponse
   {
-    $this->settings->save($request->settingsPayload());
+    app(UpdateAutomationSettings::class)->maintenance($request->settingsPayload());
 
     return redirect()->route('admin.system.cleanup.index', ['tab' => 'settings'])->with('status', __('webblocks-cms::storage.settings_saved'));
   }
@@ -51,11 +61,11 @@ class MaintenanceCleanupController extends Controller
     abort_unless($category === 'backups' || in_array($category, MaintenanceCleanup::RUNNABLE, true), 404);
 
     if ($category === 'backups') {
-      $result = $this->backupCleanup->run(force: true);
+      $result = app(RunMaintenanceCleanup::class)->execute($category, auth()->id());
       $count = $result->deletedCount();
       $bytes = $result->deletedBytes;
     } else {
-      $result = $this->cleanup->run($category);
+      $result = app(RunMaintenanceCleanup::class)->execute($category, auth()->id());
       $count = $result->deletedCount;
       $bytes = $result->deletedBytes;
     }

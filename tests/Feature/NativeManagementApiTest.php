@@ -6,6 +6,7 @@ use App\Models\User;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Storage;
@@ -73,6 +74,28 @@ class NativeManagementApiTest extends TestCase
     $this->mock(CmsApiTokenAuthenticator::class)->shouldReceive('authenticate')->andReturn($token);
 
     return $token;
+  }
+
+  #[Test]
+  public function maintenance_api_settings_preserve_historical_conflicts_until_an_explicit_automatic_write(): void
+  {
+    Storage::fake('backups');
+    Storage::fake('public');
+    $this->token([Caps::MAINTENANCE_READ, Caps::MAINTENANCE_SETTINGS_WRITE, Caps::BACKUPS_READ, Caps::BACKUPS_SETTINGS_WRITE]);
+    app(SystemSettings::class)->save([SystemSettings::CLEANUP_AUTOMATIC_KEYS['asset-revisions'] => true]);
+    DB::table('wbcms_job_settings')->insert(['job_key' => 'cleanup-asset-revisions', 'automatic' => false]);
+    $policy = $this->getJson('/webadmin/api/system/cleanup')->assertOk()
+      ->assertJsonPath('policy.automatic.asset-revisions', true)->assertJsonPath('effective_automatic.asset-revisions', false)->json('policy');
+    unset($policy['automatic']);
+    $this->putJson('/webadmin/api/system/cleanup', $policy)->assertOk()->assertJsonPath('effective_automatic.asset-revisions', false);
+    $policy['automatic'] = ['asset-revisions' => true];
+    $this->putJson('/webadmin/api/system/cleanup', $policy)->assertOk()->assertJsonPath('effective_automatic.asset-revisions', true);
+    $this->assertDatabaseHas('wbcms_job_settings', ['job_key' => 'cleanup-asset-revisions', 'automatic' => true]);
+    $backup = $this->getJson('/webadmin/api/system/backup-cleanup')->assertOk()->assertJsonPath('effective_automatic', false)->json('policy');
+    $backup['enabled'] = true;
+    $backup['budget_gb'] = null;
+    $this->putJson('/webadmin/api/system/backup-cleanup', $backup)->assertOk()->assertJsonPath('effective_automatic', true);
+    $this->assertDatabaseHas('wbcms_job_settings', ['job_key' => 'backups-cleanup', 'automatic' => true]);
   }
 
   #[Test]

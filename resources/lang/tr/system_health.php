@@ -8,7 +8,7 @@ return [
   'dashboard_missing_help' => 'İlk raporu oluşturmak için kontrolleri görüntüleyin.',
   'dashboard_hide_checks' => 'Kontrolleri gizle',
   'dashboard_check_failed' => 'Sağlık raporu kaydedilemedi. Tekrar deneyin.',
-  'snapshot_help' => 'Site kontrolleri beş dakika önbellekte tutulur. Depolama için son tamamlanan bakım raporu kullanılır. Kontrolleri yenile işlemi iki raporu da günceller; zamanlayıcı kanıtları her ziyarette okunur.',
+  'snapshot_help' => 'Tanı kontrolleri beş dakika önbellekte tutulur. Depolama son tamamlanan bakım raporunu kullanır. Otomatik çalışma kanıtı her ziyarette okunur.',
   'refresh' => 'Kontrolleri yenile',
   'site_filter' => 'Site',
   'all_sites' => 'Tüm siteler',
@@ -68,6 +68,13 @@ return [
     'review' => 'Sonucu inceleyin',
   ],
   'messages' => [
+    'automation_delayed' => 'Önceden otomatik kontroller kaydedilmiş ancak son çalışma gecikmiş. Gerekli bağlantıyı ve bekleyen işleri inceleyin.',
+    'automation_not_enabled' => 'Şu anda hiçbir özellik otomatik çalışma gerektirmiyor veya istemiyor. Hosting bağlantısı isteğe bağlıdır.',
+    'automation_verified' => 'Gerekli yürütme kaynaklarında yakın zamanda tamamlanmış otomatik kontroller var. Her işin sonucunu ayrıca inceleyin.',
+    'automation_unverified' => 'Etkin işler otomatik çalışma gerektiriyor ancak uygun yürütme kaynağı doğrulanmadı.',
+    'automation_failed' => 'Etkin bir otomatik iş başarısız oldu. Çalışma geçmişini ve özellik ayarlarını inceleyin.',
+    'automation_policy_disabled' => 'Bir otomatik çalışma tercihi veya gerekli özellik kayıtlı politika tarafından engelleniyor. Bağlantıyı değiştirmeden önce etkilenen işi inceleyin.',
+
     'check_unavailable' => 'Bu kontrol tamamlanamadı. Ayrıntılar için ilgili ekranı açın.',
     'no_sites' => 'Bu kontroller için site bulunmuyor.',
     'locales_ready' => 'Bu sitenin varsayılan dili etkin.',

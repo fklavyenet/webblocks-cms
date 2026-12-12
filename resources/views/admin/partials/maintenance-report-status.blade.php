@@ -3,7 +3,7 @@
     $reportTranslator = app(\WebBlocks\Cms\Support\Translations\CmsTranslator::class);
     $reportText = static fn (string $key, array $replace = []) => $reportTranslator->get('maintenance_reports.'.$key, $reportLocale, $replace);
 @endphp
-<div class="wb-alert {{ $report['status'] === 'fresh' ? 'wb-alert-info' : 'wb-alert-warning' }} wb-mb-4" data-wb-maintenance-report="{{ $report['status'] }}">
+<div class="wb-alert {{ 'wb-alert-info' }} wb-mb-4" data-wb-maintenance-report="{{ $report['status'] }}">
     <div>
         <p>{{ $reportText($report['status'], ['time' => $report['checked_at'] ? gmdate('Y-m-d H:i:s', $report['checked_at']).' UTC' : '—']) }}</p>
         @if ($report['status'] !== 'fresh')

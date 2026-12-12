@@ -19,6 +19,7 @@ final class BrowserFixtureServer
     'system-picker' => ['CookieSettingsBlockTest', 'WEBBLOCKS_SYSTEM_PICKER_FIXTURE', 'system_picker_uses_the_system_flag'],
     'consent' => ['ConsentBrowserTest', 'WEBBLOCKS_CONSENT_FIXTURE', 'consent_browser_fixture'],
     'retention' => ['SchedulerSetupTest', 'WEBBLOCKS_RETENTION_FIXTURE', 'retention_table_browser_fixture'],
+    'health' => ['SchedulerSetupTest', 'WEBBLOCKS_HEALTH_FIXTURE', 'retention_table_browser_fixture'],
     'scheduler' => ['SchedulerSetupTest', 'WEBBLOCKS_SCHEDULER_FIXTURE', 'retention_table_browser_fixture'],
     'parent' => ['SlotBlockEditorFragmentSafetyTest', 'WEBBLOCKS_PARENT_FIXTURE', 'full_and_fragment_parent_options'],
     'dirty-overlay' => ['SlotBlockEditorFragmentSafetyTest', 'WEBBLOCKS_PARENT_FIXTURE', 'full_and_fragment_parent_options'],
@@ -176,7 +177,7 @@ final class BrowserFixtureServer
       $head .= '<link rel="stylesheet" href="'.$css.'">';
     }
     $head .= '<script src="/cms/webblocks-ui/'.$version.'/webblocks-ui.js" defer></script>';
-    if (! in_array($scenario, ['parent', 'job-progress', 'update-progress', 'update-attention', 'retention', 'scheduler', 'consent', 'asset-picker', 'adjacent-feedback'], true)) {
+    if (! in_array($scenario, ['parent', 'job-progress', 'update-progress', 'update-attention', 'retention', 'scheduler', 'health', 'consent', 'asset-picker', 'adjacent-feedback'], true)) {
       $script = match ($scenario) {
         'consent-admin', 'system-picker' => 'core',
         'dirty-overlay' => 'core',

@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+## 1.155.0
+
+- Consolidate scheduler connection and verification into Maintenance → Jobs and automation → Automatic execution. Preserve the authorized legacy Scheduler URL as a redirect and remove the unrelated cleanup-policy banner from Updates.
+- Share job-aware CLI/HTTP execution status across Jobs, System health and Cleanup. Distinguish manual operation, missing or delayed evidence, failed jobs and blocked policies; an HTTP connection cannot verify CLI-only maintenance.
+- Save maintenance automation preferences consistently through panel and API operations. Preserve historical conflicting settings conservatively until an explicit preference change; updates never silently enable cleanup. API cleanup reads retain saved policy and add effective automation values.
+- Record manual maintenance operations in job history with truthful skipped, busy, empty and failed outcomes. Keep existing CLI commands and exit codes, domain protections and CLI-only generic-runner restrictions.
+- Separate lightweight health-check refresh from explicit storage and maintenance report refresh. Keep the existing unscoped refresh POST compatible, show report age without implying failure, and derive next cleanup times from the registered schedules.
+- Align native controls, command copying, responsive layouts and explanatory copy across all six bundled panel languages. Preserve the UI pin, existing cron times, authorization and database schema.
+
 ## 1.154.2
 
 - Add opt-in shared deployment-group permissions for future public local-disk media writes, using missing defaults of `0660` for files and `02770` for directories. Preserve explicit host permission overrides, private visibility, remote disks and account ownership.

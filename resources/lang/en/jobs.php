@@ -1,6 +1,7 @@
 <?php
 
 return [
+  'api' => 'Manual API execution',
   'progress_title' => 'Operation progress',
   'keep_open' => 'Please keep this tab open while the operation runs. To leave, use Pause and exit. Completed steps are preserved.',
   'operation' => 'Operation',

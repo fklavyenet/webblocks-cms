@@ -2,8 +2,8 @@
 
 namespace WebBlocks\Cms\Http\Controllers\Admin;
 
-use Illuminate\Support\Facades\DB;
 use WebBlocks\Cms\Actions\Jobs\TransitionJobRun;
+use WebBlocks\Cms\Actions\Jobs\UpdateAutomationSettings;
 use WebBlocks\Cms\Http\Requests\Admin\JobRequest;
 use WebBlocks\Cms\Models\JobRun;
 use WebBlocks\Cms\Queries\JobQuery;
@@ -82,7 +82,7 @@ final class JobController
     if ($operation === 'schedule') {
       $definition = app(JobRegistry::class)->get((string) $request->validated('job_key'));
       abort_unless($definition && $definition->key !== 'probe' && $request->has('automatic'), 422);
-      DB::table('wbcms_job_settings')->updateOrInsert(['job_key' => $definition->key], ['automatic' => $request->boolean('automatic')]);
+      app(UpdateAutomationSettings::class)->job($definition->key, $request->boolean('automatic'));
       if (Native::active()) {
       return Native::ok();
       }

@@ -8,7 +8,7 @@ return [
   'dashboard_missing_help' => 'Öffnen Sie die Prüfungen, um den ersten Bericht zu erstellen.',
   'dashboard_hide_checks' => 'Prüfungen ausblenden',
   'dashboard_check_failed' => 'Der Bericht konnte nicht gespeichert werden. Versuchen Sie es erneut.',
-  'snapshot_help' => 'Website-Prüfungen werden fünf Minuten zwischengespeichert. Speicherwerte stammen aus dem letzten abgeschlossenen Wartungsbericht. Prüfungen aktualisieren erneuert beide Berichte; Scheduler-Nachweise werden bei jedem Besuch gelesen.',
+  'snapshot_help' => 'Diagnoseprüfungen werden fünf Minuten zwischengespeichert. Die Speicherübersicht nutzt den letzten abgeschlossenen Wartungsbericht. Nachweise der automatischen Ausführung werden bei jedem Besuch gelesen.',
   'refresh' => 'Prüfungen aktualisieren',
   'site_filter' => 'Website',
   'all_sites' => 'Alle Websites',
@@ -68,6 +68,13 @@ return [
     'review' => 'Ergebnis prüfen',
   ],
   'messages' => [
+    'automation_delayed' => 'Frühere automatische Prüfungen wurden aufgezeichnet, aber die aktuelle Ausführung ist verzögert. Prüfen Sie die erforderliche Verbindung und wartende Aufgaben.',
+    'automation_not_enabled' => 'Derzeit erfordert oder verlangt keine Funktion eine automatische Ausführung. Eine Hosting-Verbindung ist optional.',
+    'automation_verified' => 'Für die erforderlichen Ausführungsquellen liegen kürzlich abgeschlossene automatische Prüfungen vor. Prüfen Sie die Ergebnisse einzelner Aufgaben gesondert.',
+    'automation_unverified' => 'Aktivierte Aufgaben benötigen eine automatische Ausführung, doch eine geeignete Ausführungsquelle wurde noch nicht bestätigt.',
+    'automation_failed' => 'Eine aktivierte automatische Aufgabe ist fehlgeschlagen. Prüfen Sie den Ausführungsverlauf und die Funktionseinstellungen.',
+    'automation_policy_disabled' => 'Eine gespeicherte Richtlinie blockiert eine gewünschte automatische Ausführung oder eine erforderliche Funktion. Prüfen Sie die betroffene Aufgabe, bevor Sie die Verbindung ändern.',
+
     'check_unavailable' => 'Diese Prüfung konnte nicht abgeschlossen werden. Öffnen Sie den zugehörigen Bildschirm.',
     'no_sites' => 'Keine Websites für diese Prüfungen verfügbar.',
     'locales_ready' => 'Die Standardsprache ist für diese Website aktiviert.',

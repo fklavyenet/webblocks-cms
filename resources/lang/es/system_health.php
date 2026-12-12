@@ -8,7 +8,7 @@ return [
   'dashboard_missing_help' => 'Abre las comprobaciones para generar el primer informe.',
   'dashboard_hide_checks' => 'Ocultar comprobaciones',
   'dashboard_check_failed' => 'No se pudo guardar el informe de estado. Inténtalo de nuevo.',
-  'snapshot_help' => 'Las comprobaciones de sitios se guardan en caché cinco minutos. El almacenamiento usa el último informe de mantenimiento completado. Actualizar comprobaciones renueva ambos informes; los datos del programador se leen en cada visita.',
+  'snapshot_help' => 'Los diagnósticos se almacenan en caché durante cinco minutos. El almacenamiento usa el último informe de mantenimiento completado. Las pruebas de ejecución automática se consultan en cada visita.',
   'refresh' => 'Actualizar comprobaciones',
   'site_filter' => 'Sitio',
   'all_sites' => 'Todos los sitios',
@@ -68,6 +68,13 @@ return [
     'review' => 'Revisar resultado',
   ],
   'messages' => [
+    'automation_delayed' => 'Se registraron comprobaciones automáticas anteriormente, pero la ejecución reciente está retrasada. Revise la conexión necesaria y las tareas en espera.',
+    'automation_not_enabled' => 'Actualmente ninguna función necesita ni solicita ejecución automática. La conexión con el alojamiento es opcional.',
+    'automation_verified' => 'Las fuentes de ejecución necesarias tienen comprobaciones automáticas recientes y completadas. Revise por separado los resultados de cada tarea.',
+    'automation_unverified' => 'Las tareas activadas necesitan ejecución automática, pero no se ha verificado una fuente de ejecución compatible.',
+    'automation_failed' => 'Una tarea automática activada ha fallado. Revise su historial de ejecución y la configuración de la función.',
+    'automation_policy_disabled' => 'La política guardada bloquea una preferencia de ejecución automática o una función necesaria. Revise la tarea afectada antes de cambiar la conexión.',
+
     'check_unavailable' => 'No se pudo completar esta comprobación. Abra la pantalla correspondiente.',
     'no_sites' => 'No hay sitios disponibles para estas comprobaciones.',
     'locales_ready' => 'El idioma predeterminado está activo en este sitio.',

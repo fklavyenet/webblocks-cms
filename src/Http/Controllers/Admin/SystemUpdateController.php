@@ -21,7 +21,6 @@ use WebBlocks\Cms\Http\Requests\Admin\ReconcileSystemUpdateRequest;
 use WebBlocks\Cms\Http\Requests\Admin\RunSystemUpdateRequest;
 use WebBlocks\Cms\Policies\SystemUpdateRecoveryPolicy;
 use WebBlocks\Cms\Support\Database\CmsTableCompatibilityViews;
-use WebBlocks\Cms\Support\SiteNotifications\SchedulerHealth;
 use WebBlocks\Cms\Support\System\SystemUpdateInspector;
 use WebBlocks\Cms\Support\System\Updates\AdminUpdateIndicator;
 use WebBlocks\Cms\Support\System\Updates\CmsPublisherClientConfigurator;
@@ -47,7 +46,6 @@ class SystemUpdateController extends Controller
     return view('webblocks-cms::admin.system.updates', [
       'report' => $report,
       'checkResult' => session()->pull('system_updates_check_result'),
-      'schedulerNeedsSetup' => app(SchedulerHealth::class)->snapshot()['scheduler_status'] !== 'healthy',
       'runs' => $this->displayRuns(),
       'updateProgress' => app(CmsUpdateProgress::class)->activePayload(),
       'completedVersion' => $this->completedVersion($request->query('completed_operation'), $report),

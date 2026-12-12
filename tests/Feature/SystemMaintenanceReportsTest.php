@@ -303,7 +303,7 @@ class SystemMaintenanceReportsTest extends TestCase
     $this->assertSame('fresh', app(SystemMaintenanceReports::class)->read()['status']);
     $this->get($response->headers->get('Location'))->assertOk()
       ->assertSee('Checks and maintenance reports refreshed.')
-      ->assertSee('data-wb-busy-label="Refreshing checks…"', false);
+      ->assertSee('data-wb-busy-label="Refreshing health checks"', false);
   }
 
   #[Test]

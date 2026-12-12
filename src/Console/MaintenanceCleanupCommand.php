@@ -4,8 +4,9 @@ namespace WebBlocks\Cms\Console;
 
 use Illuminate\Console\Command;
 use WebBlocks\Cms\Support\Jobs\JobCommandBridge;
+use WebBlocks\Cms\Support\Jobs\JobRegistry;
+use WebBlocks\Cms\Support\Jobs\MaintenanceJobOutcome;
 use WebBlocks\Cms\Support\System\MaintenanceCleanup;
-use WebBlocks\Cms\Support\System\SystemSettings;
 
 class MaintenanceCleanupCommand extends Command
 {
@@ -19,10 +20,10 @@ class MaintenanceCleanupCommand extends Command
     return $this->work($cleanup);
     }
 
-    return JobCommandBridge::run('cleanup-'.(string) $this->argument('category'), fn () => $this->work($cleanup));
+    return JobCommandBridge::run('cleanup-'.(string) $this->argument('category'), fn () => $this->work($cleanup, true));
   }
 
-  private function work(MaintenanceCleanup $cleanup): int
+  private function work(MaintenanceCleanup $cleanup, bool $outcome = false): int|array
   {
     $category = (string) ($this->argument('category') ?: '');
     if ($this->option('scheduled') && $category === '') {
@@ -49,10 +50,10 @@ class MaintenanceCleanupCommand extends Command
       return self::INVALID;
     }
 
-    if ($this->option('scheduled') && ! (app(SystemSettings::class)->automaticMaintenanceSettings()[$category] ?? false)) {
+    if ($this->option('scheduled') && ! app(JobRegistry::class)->automatic(app(JobRegistry::class)->get('cleanup-'.$category))) {
       $this->line(__('webblocks-cms::storage.automatic_disabled'));
 
-      return self::SUCCESS;
+      return $outcome ? MaintenanceJobOutcome::skipped() : self::SUCCESS;
     }
     try {
       $result = $this->option('dry-run') ? $cleanup->preview($category)
@@ -64,6 +65,6 @@ class MaintenanceCleanupCommand extends Command
     }
     $this->line('candidates='.$result->candidateCount.' bytes='.$result->candidateBytes.' deleted='.$result->deletedCount.' freed='.$result->deletedBytes.' failures='.count($result->failures));
 
-    return count($result->failures) > 0 ? self::FAILURE : self::SUCCESS;
+    return $outcome ? MaintenanceJobOutcome::cleanup($result) : (count($result->failures) > 0 ? self::FAILURE : self::SUCCESS);
   }
 }

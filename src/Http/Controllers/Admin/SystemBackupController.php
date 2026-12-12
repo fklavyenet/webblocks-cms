@@ -13,6 +13,7 @@ use Illuminate\View\View;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
 use Symfony\Component\HttpFoundation\Response;
 use Throwable;
+use WebBlocks\Cms\Actions\Jobs\RunMaintenanceCleanup;
 use WebBlocks\Cms\Actions\SystemBackups\RestoreVerifiedBackup;
 use WebBlocks\Cms\Actions\SystemBackups\StartAdminBackup;
 use WebBlocks\Cms\Actions\SystemBackups\UpdateBackupRetention;
@@ -190,7 +191,7 @@ class SystemBackupController extends Controller
 
   public function cleanup(): RedirectResponse
   {
-    $result = $this->backupCleanup->run(force: true);
+    $result = app(RunMaintenanceCleanup::class)->execute('backups', auth()->id());
 
     $message = __('webblocks-cms::storage.execution_result', ['count' => $result->deletedCount(), 'bytes' => number_format($result->deletedBytes), 'failures' => count($result->failures)]);
 

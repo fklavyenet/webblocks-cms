@@ -4,12 +4,14 @@ namespace WebBlocks\Cms\Support\Jobs;
 
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
+use WebBlocks\Cms\Actions\Jobs\UpdateAutomationSettings;
 use WebBlocks\Cms\Models\JobRun;
 use WebBlocks\Cms\Models\SeoAudit;
 use WebBlocks\Cms\Support\Plugins\PluginRegistry;
 use WebBlocks\Cms\Support\Seo\SiteSeoAuditWorker;
 use WebBlocks\Cms\Support\SiteNotifications\SchedulerHealth;
 use WebBlocks\Cms\Support\System\MaintenanceCleanup;
+use WebBlocks\Cms\Support\System\SystemBackupCleanup;
 use WebBlocks\Cms\Support\System\SystemSettings;
 use WebBlocks\Cms\Support\Visitors\VisitorReportRetention;
 
@@ -19,7 +21,16 @@ class JobRegistry
   {
     $value = JobSchema::ready() ? DB::table('wbcms_job_settings')->where('job_key', $job->key)->value('automatic') : null;
 
-    return $value === null ? $job->automatic : (bool) $value;
+    $enabled = $value === null ? $job->automatic : (bool) $value;
+    if ($setting = UpdateAutomationSettings::maintenanceKeys()[$job->key] ?? null) {
+      $settings = app(SystemSettings::class);
+      $domainEnabled = $job->key === 'backups-cleanup' ? $settings->backupCleanupEnabled()
+        : ($settings->automaticMaintenanceSettings()[substr($job->key, 8)] ?? false);
+
+      return $enabled && $domainEnabled;
+    }
+
+    return $enabled;
   }
 
   public function all(): array
@@ -74,7 +85,21 @@ class JobRegistry
   private function command(string $key, string $label, string $command, string $cron, array $arguments = [], bool $effects = false, bool $automatic = false): JobDefinition
   {
     // Existing unbounded commands stay CLI-only until their domain service supports checkpoints.
-    return new JobDefinition($key, $label, function () use ($command, $arguments): array {
+    return new JobDefinition($key, $label, function () use ($key, $command, $arguments): array {
+      if ($key === 'reports') {
+        return MaintenanceJobOutcome::reports();
+      }
+      if ($key === 'backups-cleanup') {
+        return app(SystemSettings::class)->backupCleanupEnabled()
+          ? MaintenanceJobOutcome::cleanup(app(SystemBackupCleanup::class)->run(source: 'scheduled')) : MaintenanceJobOutcome::skipped();
+      }
+      if (str_starts_with($key, 'cleanup-')) {
+        $category = substr($key, 8);
+
+        return (app(SystemSettings::class)->automaticMaintenanceSettings()[$category] ?? false)
+          ? MaintenanceJobOutcome::cleanup(app(MaintenanceCleanup::class)->run($category, 'scheduled')) : MaintenanceJobOutcome::skipped();
+      }
+
       return ['state' => Artisan::call($command, $arguments) === 0 ? 'complete' : 'failed'];
     }, $cron, effects: $effects, automatic: $automatic, destination: match ($key) {
       'notifications' => 'admin.sites.index', 'reports' => 'admin.system.health.index', 'backups-cleanup' => 'admin.system.backups.index',

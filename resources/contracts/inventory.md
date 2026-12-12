@@ -2648,11 +2648,13 @@ measurement time. The transient cache retains the last report for at most seven
 days. Settings remain editable before a report is available. No report cache
 can authorize deletion or restore.
 
-`system:reports:refresh` is scheduled every five minutes and shares a refresh
-lease with the authorized System Health refresh action. It validates at most
+`system:reports:refresh` is optionally scheduled every five minutes through the
+common job worker and shares a refresh lease with the explicit storage and
+maintenance report action on System Health. It validates at most
 eight previously unverified or changed recovery-floor archives per invocation,
 then publishes the shared retention/storage report and Dashboard health summary.
-Installations without a running scheduler can use System Health → Refresh checks;
+Installations without a running scheduler can use System Health → Refresh storage
+and maintenance reports;
 ordinary panel requests never fall back to a synchronous full scan. Cache write
 failure does not recompute a completed health snapshot.
 
@@ -2702,12 +2704,12 @@ state instead of a disabled destructive button; eligible categories retain their
 confirmation modal. Per-category daily/weekly schedule labels use shared
 translation placeholders without changing scheduler execution times.
 
-Laravel Scheduler registers assets at 04:00, obsolete media variants at 04:10 and
+The common job registry schedules assets at 04:00, obsolete media variants at 04:10 and
 temporary workspaces at 04:20 daily; page and Shared Slot revisions run on Sunday
-at 04:30 and 04:45, in the application's scheduling timezone. Each command uses
-`system:cleanup <category> --scheduled`, checks its category flag, and has
-scheduler overlap/single-server protection plus a shared maintenance execution
-lock. Existing age/minimum-count protections and active revision-restore source
+at 04:30 and 04:45, in the application's scheduling timezone. The worker invokes the existing cleanup domain service, checks the effective
+automatic preference, and shares SQL run admission and leases plus the domain
+maintenance execution lock. Existing `system:cleanup <category> --scheduled`
+commands remain compatible and record skipped policies explicitly. Existing age/minimum-count protections and active revision-restore source
 protection remain authoritative. Existing asset-write cleanup and backup,
 visitor and editor-recovery schedules are unchanged. A host scheduler and
 shared atomic-lock cache are required; reads show actual scheduler evidence
@@ -2866,13 +2868,15 @@ old input and stored value. Manual-backup inclusion and the GiB budget retain
 their previous semantics. Revision policy links preserve their focusable row
 anchors. No saved policy, opt-in flag, default or execution time changes.
 
-GET `/webadmin/system/scheduler` requires the existing System Health policy
-(active account with system access). It reads actual scheduler evidence and
-shows installation-specific, shell-quoted CLI/hosting commands; cron percent
-characters are escaped for the hosting command. A configured CLI PHP path can
-be supplied with `WEBBLOCKS_CMS_SCHEDULER_PHP_BINARY`. Web requests neither
-inspect private crontabs nor execute OS setup. Cleanup and System Health link
-to setup; updates show a nonblocking link when scheduler evidence needs review.
+GET `/webadmin/system/scheduler` retains the existing System Health policy
+(active account with system access) and redirects to `/webadmin/jobs?tab=automation`.
+The destination has the same Jobs and automation title as its navigation item.
+Automatic execution shows installation-specific, shell-quoted CLI/hosting
+commands; cron percent characters are escaped for the hosting command. A
+configured CLI PHP path can be supplied with
+`WEBBLOCKS_CMS_SCHEDULER_PHP_BINARY`. Web requests neither inspect private crontabs
+nor execute OS setup. Cleanup and System Health link to this workspace; Updates
+does not show a generic scheduler or cleanup-policy notice.
 
 `webblocks:scheduler:setup` defaults to read-only inspection. `--install`
 requires interactive confirmation, or explicit `--yes` after external scheduler
@@ -3077,7 +3081,9 @@ accepted. This workspace is session-only; content API tokens do not acquire
 execution authority through content.read.
 
 The Jobs tab shows an Active runs card only when queued, running or paused runs
-exist. The Run history tab lists all retained runs, including completed runs.
+exist. The Run history tab lists retained domain runs, including completed runs; automatic
+connection probes are excluded so they do not obscure work, while explicit panel
+probes remain visible.
 Site operators see the site jobs and their actions without system scheduling
 columns or automation help; system setup and update permissions are unchanged.
 
@@ -3115,11 +3121,12 @@ The common command processes bounded selections within a soft 40-second budget;
 a current indivisible CLI operation may run longer. Web steps use a five-second
 soft budget subject to existing render/provider timeout limits.
 
-The automatic setup tab retains installation-specific hosting commands and offers
-an explicit fixed-command CLI setup bridge only for a supported non-root process
-running as the application owner. Unsupported process, account and cron contexts
-retain the hosting instructions. Setup reuses current CLI duplicate/ambiguity,
-lock, context recheck and readback safeguards. Updates never install OS tasks or
+The automatic setup tab retains installation-specific hosting commands and
+optional CLI setup instructions. Native accordions separate hosting and HTTP
+methods without nested tabs. Neutral, wrapping command blocks use native copy
+controls with adjacent feedback. The web process never runs the CLI installer.
+Explicit CLI setup retains duplicate/ambiguity, account, lock, context recheck
+and readback safeguards. Updates never install OS tasks or
 change saved destructive cleanup opt-ins without the operator's action.
 
 An opt-in POST `/webblocks-jobs/tick` accepts HTTPS and a dedicated Bearer key;
@@ -3131,6 +3138,47 @@ leases and short web steps bound execution. Only web-compatible jobs run here.
 Laravel CLI and HTTP ticks are recorded separately from panel execution. Automatic
 health requires completed probes in two distinct recent automatic minutes; manual
 runs, key creation and cron installation never establish runtime health.
+
+From 1.155.0, Jobs, Cleanup and System Health share job-aware automatic status:
+manual operation, verified, unverified, delayed, failed or policy-disabled.
+Only two distinct recent completed automatic probe minutes verify each source;
+CLI evidence covers server and web jobs, while enabled HTTP evidence covers only
+web-compatible jobs. Old notification heartbeats do not verify the common worker.
+Required notification delivery is included without claiming that optional jobs
+require hosting. Health site filters scope notification requirements while
+installation-wide enabled maintenance jobs remain included. The API adds safe
+`automation` metadata without hosting commands or credentials; the older
+`scheduler` object remains notification-scoped for compatibility.
+
+Explicit panel/API maintenance automation writes update the job switch and
+mapped domain flag in one SQL transaction. Reads never migrate conflicting old
+values or enable work: both gates must permit execution. Retention and protected
+counts are independent. Cleanup forms show effective choices; cleanup API reads
+keep `policy` values and add `effective_automatic` (category map, or backup boolean).
+Omitted category flags remain unchanged. Fresh backup policy defaults do not
+implicitly enable the optional backup job; explicit enabling synchronizes both.
+
+Manual panel/API cleanup and report refresh use existing authorized domain actions
+and also record common job history. They do not make CLI-only definitions generic
+web-step capable. Job outcomes retain compatible SQL states and CLI exit codes,
+with explicit reasons and counts for policy skips, held execution leases, no
+eligible records and partial failures. Domain retention, protection and current
+validation remain authoritative. Legacy scheduled CLI entry points also respect
+the effective maintenance gate. Busy outcomes do not assert failed automatic
+execution in health, while cleanup CLI failure codes remain compatible.
+No new tables, schema migration or UI pin change
+is introduced.
+
+System Health exposes two explicit refresh operations. `scope=checks` refreshes
+diagnostics without archive reconciliation or storage traversal;
+`scope=maintenance` refreshes storage/maintenance reports and the health snapshot.
+The legacy unscoped POST retains maintenance-refresh semantics. Reading activity
+never runs either operation. Missing/stale report ages are informational, retain
+the last measurement, and do not prove execution failure. Cleanup next times come
+from registered cron expressions and the application timezone. Missed daily or
+weekly slots wait for the next due time; already admitted unfinished work resumes
+only when a suitable runner returns. The hosting command also invokes the host
+application's other Laravel schedules, beyond CMS-owned work.
 
 Navigation is composed by AdminNavigation with stable group identities and existing
 plugin group aliases. Jobs and automation is under Maintenance; SEO audits has a

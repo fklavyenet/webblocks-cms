@@ -4,7 +4,10 @@ namespace WebBlocks\Cms\Console;
 
 use Illuminate\Console\Command;
 use WebBlocks\Cms\Support\Jobs\JobCommandBridge;
+use WebBlocks\Cms\Support\Jobs\JobRegistry;
+use WebBlocks\Cms\Support\Jobs\MaintenanceJobOutcome;
 use WebBlocks\Cms\Support\System\SystemBackupCleanup;
+use WebBlocks\Cms\Support\System\SystemSettings;
 
 class SystemBackupCleanupCommand extends Command
 {
@@ -18,11 +21,18 @@ class SystemBackupCleanupCommand extends Command
     return $this->work($cleanup);
     }
 
-    return JobCommandBridge::run('backups-cleanup', fn () => $this->work($cleanup));
+    return JobCommandBridge::run('backups-cleanup', fn () => $this->work($cleanup, true));
   }
 
-  private function work(SystemBackupCleanup $cleanup): int
+  private function work(SystemBackupCleanup $cleanup, bool $outcome = false): int|array
   {
+    if ($outcome && ! $this->option('force') && ($this->option('scheduled')
+      ? ! app(JobRegistry::class)->automatic(app(JobRegistry::class)->get('backups-cleanup'))
+      : ! app(SystemSettings::class)->backupCleanupEnabled())) {
+      $this->line(__('webblocks-cms::storage.automatic_disabled'));
+
+      return MaintenanceJobOutcome::skipped();
+    }
     $dryRun = (bool) $this->option('dry-run');
     $result = $dryRun ? $cleanup->preview() : $cleanup->run((bool) $this->option('force'), source: $this->option('scheduled') ? 'scheduled' : 'manual');
     $count = $dryRun ? $result->candidateCount() : $result->deletedCount();
@@ -47,6 +57,6 @@ class SystemBackupCleanupCommand extends Command
       $this->error(__('webblocks-cms::storage.execution_result', ['count' => $result->deletedCount(), 'bytes' => number_format($result->deletedBytes), 'failures' => count($result->failures)]));
     }
 
-    return $result->failures === [] ? self::SUCCESS : self::FAILURE;
+    return $outcome ? MaintenanceJobOutcome::cleanup($result) : ($result->failures === [] ? self::SUCCESS : self::FAILURE);
   }
 }

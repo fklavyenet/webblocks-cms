@@ -5,10 +5,9 @@ namespace WebBlocks\Cms\Http\Controllers\Admin;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Routing\Controller;
 use Illuminate\View\View;
+use WebBlocks\Cms\Actions\Jobs\RefreshMaintenanceReports;
 use WebBlocks\Cms\Http\Requests\Admin\SystemHealthRequest;
 use WebBlocks\Cms\Queries\SystemHealthQuery;
-use WebBlocks\Cms\Support\System\SchedulerSetup;
-use WebBlocks\Cms\Support\System\SystemMaintenanceReports;
 
 class SystemHealthController extends Controller
 {
@@ -17,9 +16,9 @@ class SystemHealthController extends Controller
     return view('webblocks-cms::admin.system.health', ['health' => $health->report($request->siteId()), 'schedulerSetupUrl' => route('admin.system.scheduler.index')]);
   }
 
-  public function scheduler(SystemHealthRequest $request, SchedulerSetup $setup): View
+  public function scheduler(SystemHealthRequest $request): RedirectResponse
   {
-    return view('webblocks-cms::admin.system.scheduler', ['setup' => $setup->instructions()]);
+    return redirect()->route('admin.jobs.index', ['tab' => 'automation']);
   }
 
   public function checkDashboard(SystemHealthRequest $request, SystemHealthQuery $health): RedirectResponse
@@ -47,7 +46,12 @@ class SystemHealthController extends Controller
       : redirect()->route('admin.system.health.index', array_filter(['site_id' => $request->siteId()]));
 
     try {
-      $refreshed = app(SystemMaintenanceReports::class)->refresh();
+      if ($request->validated('scope') === 'checks') {
+        app(SystemHealthQuery::class)->refreshSnapshot();
+
+        return $redirect->with('status', __('webblocks-cms::maintenance_workspace.checks_completed'));
+      }
+      $refreshed = app(RefreshMaintenanceReports::class)->execute(auth()->id());
     } catch (\Throwable) {
       return $redirect->withErrors(['health' => __('webblocks-cms::maintenance_reports.refresh_failed')]);
     }

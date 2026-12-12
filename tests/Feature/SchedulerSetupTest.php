@@ -2,6 +2,7 @@
 
 namespace WebBlocks\Cms\Tests\Feature;
 
+use App\Models\User;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Contracts\Cache\Lock;
 use Illuminate\Foundation\Auth\User as AuthenticatableUser;
@@ -14,11 +15,15 @@ use PHPUnit\Framework\Attributes\Test;
 use WebBlocks\Cms\Http\Controllers\Admin\MaintenanceCleanupController;
 use WebBlocks\Cms\Http\Controllers\Admin\SystemHealthController;
 use WebBlocks\Cms\Http\Requests\Admin\SystemHealthRequest;
+use WebBlocks\Cms\Models\JobRun;
 use WebBlocks\Cms\Queries\SystemHealthQuery;
+use WebBlocks\Cms\Support\Jobs\JobAutomation;
+use WebBlocks\Cms\Support\Jobs\JobRegistry;
 use WebBlocks\Cms\Support\SiteNotifications\SchedulerHealth;
 use WebBlocks\Cms\Support\System\SchedulerHost;
 use WebBlocks\Cms\Support\System\SchedulerSetup;
 use WebBlocks\Cms\Support\System\SystemMaintenanceReports;
+use WebBlocks\Cms\Tests\Support\MaintenanceTestUser;
 use WebBlocks\Cms\Tests\TestCase;
 
 class SchedulerSetupTest extends TestCase
@@ -215,12 +220,9 @@ class SchedulerSetupTest extends TestCase
     $user->shouldReceive('isSuperAdmin')->andReturn(true);
     foreach (['en', 'tr', 'de', 'fr', 'es', 'it'] as $locale) {
       app()->setLocale($locale);
-      $html = $this->get('/test-scheduler')->assertOk()->getContent();
-      $this->assertStringContainsString('artisan webblocks:scheduler:setup --install', $html);
-      $this->assertStringNotContainsString('scheduler.health_', $html);
-      $this->assertStringNotContainsString('scheduler.description', $html);
+      $this->get('/test-scheduler')->assertRedirect(route('admin.jobs.index', ['tab' => 'automation']));
     }
-    $this->assertStringContainsString(route('admin.system.scheduler.index'), app(SystemHealthController::class)->index(app(SystemHealthRequest::class), app(SystemHealthQuery::class))->render());
+    $this->assertStringContainsString(route('admin.jobs.index', ['tab' => 'automation']), app(SystemHealthController::class)->index(app(SystemHealthRequest::class), app(SystemHealthQuery::class))->render());
     $this->assertSame(0, $this->host->reads);
     $this->assertSame([], $this->host->writes);
     $this->assertNull(app(SchedulerHealth::class)->snapshot()['last_seen_at']);
@@ -230,6 +232,10 @@ class SchedulerSetupTest extends TestCase
   #[Test]
   public function retention_table_browser_fixture_keeps_all_field_labels_and_policy_values(): void
   {
+    if (! class_exists('App\\Models\\User')) {
+      class_alias(MaintenanceTestUser::class, 'App\\Models\\User');
+    }
+    $this->actingAs($this->cmsActor(User::forceCreate(['name' => 'Synthetic operator', 'email' => 'operator@example.test', 'password' => 'unused', 'role' => 'super_admin', 'is_active' => true])));
     app(SystemMaintenanceReports::class)->refresh();
     request()->merge(['tab' => 'settings']);
     $html = app(MaintenanceCleanupController::class)->index()->render();
@@ -250,6 +256,9 @@ class SchedulerSetupTest extends TestCase
     if ($path = getenv('WEBBLOCKS_RETENTION_FIXTURE')) {
       file_put_contents($path, $html);
     }
+    if ($path = getenv('WEBBLOCKS_HEALTH_FIXTURE')) {
+      file_put_contents($path, view('webblocks-cms::admin.system.health', ['health' => app(SystemHealthQuery::class)->report(), 'schedulerSetupUrl' => route('admin.system.scheduler.index')])->render());
+    }
     request()->setLaravelSession(session()->driver());
     session()->flashInput(['backup_cleanup_pre_update_days' => '9', 'backup_cleanup_keep_latest_pre_update' => '4', 'automatic' => ['temporary-workspaces' => '1']]);
     $retry = app(MaintenanceCleanupController::class)->index()->render();
@@ -258,7 +267,9 @@ class SchedulerSetupTest extends TestCase
     $this->assertSame('9', $xpath->query('//input[@name="backup_cleanup_pre_update_days"]')->item(0)->getAttribute('value'));
     $this->assertSame('4', $xpath->query('//input[@name="backup_cleanup_keep_latest_pre_update"]')->item(0)->getAttribute('value'));
     $this->assertSame(1, $xpath->query('//input[@name="automatic[temporary-workspaces]" and @type="checkbox" and @checked]')->length);
-    $scheduler = view('webblocks-cms::admin.system.scheduler', ['setup' => $this->service()->instructions()])->render();
+    request()->merge(['tab' => 'automation']);
+    $registry = app(JobRegistry::class);
+    $scheduler = view('webblocks-cms::admin.system.jobs', ['system' => true, 'ready' => true, 'definitions' => $registry->all(), 'jobSites' => collect(), 'runs' => JobRun::query()->paginate(), 'activeRuns' => collect(), 'automation' => app(JobAutomation::class)->status()])->render();
     if ($path = getenv('WEBBLOCKS_SCHEDULER_FIXTURE')) {
       file_put_contents($path, $scheduler);
     }

@@ -1,6 +1,7 @@
 <?php
 
 return [
+  'api' => 'API üzerinden elle çalışma',
   'progress_title' => 'İşlem ilerlemesi',
   'keep_open' => 'İşlem sürerken lütfen bu sekmeyi açık tutun. Ayrılmak için Duraklat ve çık seçeneğini kullanın. Tamamlanan adımlar korunur.',
   'operation' => 'İşlem',

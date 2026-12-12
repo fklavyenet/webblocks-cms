@@ -1,6 +1,7 @@
 <?php
 
 return [
+  'api' => 'Esecuzione manuale tramite API',
   'progress_title' => 'Avanzamento operazione',
   'keep_open' => 'Mantieni aperta questa scheda durante l’operazione. Per uscire usa Sospendi ed esci. I passi completati vengono conservati.',
   'operation' => 'Operazione',

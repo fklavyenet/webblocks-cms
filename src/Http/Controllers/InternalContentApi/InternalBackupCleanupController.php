@@ -4,7 +4,10 @@ namespace WebBlocks\Cms\Http\Controllers\InternalContentApi;
 
 use Illuminate\Http\JsonResponse;
 use Illuminate\Routing\Controller;
+use WebBlocks\Cms\Actions\Jobs\RunMaintenanceCleanup;
+use WebBlocks\Cms\Actions\Jobs\UpdateAutomationSettings;
 use WebBlocks\Cms\Http\Requests\InternalContentApi\BackupCleanupSettingsRequest;
+use WebBlocks\Cms\Support\Jobs\JobRegistry;
 use WebBlocks\Cms\Support\System\CleanupSettingsFields;
 use WebBlocks\Cms\Support\System\SystemBackupCleanup;
 use WebBlocks\Cms\Support\System\SystemSettings;
@@ -18,19 +21,19 @@ class InternalBackupCleanupController extends Controller
 
   public function show(): JsonResponse
   {
-    return response()->json(['ok' => true, 'policy' => $this->settings->backupCleanupSettings(), 'preview' => $this->present($this->cleanup->preview())]);
+    return response()->json(['ok' => true, 'effective_automatic' => app(JobRegistry::class)->automatic(app(JobRegistry::class)->get('backups-cleanup')), 'policy' => $this->settings->backupCleanupSettings(), 'preview' => $this->present($this->cleanup->preview())]);
   }
 
   public function update(BackupCleanupSettingsRequest $request): JsonResponse
   {
-    $this->settings->save(CleanupSettingsFields::backupPayload($request->validated()));
+    app(UpdateAutomationSettings::class)->maintenance(CleanupSettingsFields::backupPayload($request->validated()));
 
     return $this->show();
   }
 
   public function run(): JsonResponse
   {
-    $result = $this->cleanup->run(force: true);
+    $result = app(RunMaintenanceCleanup::class)->execute('backups', request()->attributes->get('cms_api_token')?->creator?->id, 'api');
 
     return response()->json(['ok' => $result->failures === [], 'result' => $this->present($result)]);
   }

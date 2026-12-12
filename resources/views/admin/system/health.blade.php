@@ -22,12 +22,17 @@
 
     <div class="wb-stack wb-stack-4">
         <div class="wb-card">
-            <div class="wb-card-body wb-cluster wb-cluster-between wb-cluster-4 wb-flex-wrap">
+            <div class="wb-card-body wb-stack wb-stack-3">
                 <div class="wb-stack wb-stack-1">
                     <strong>{{ $text('checked_at', ['time' => $date($health['checked_at'])]) }}</strong>
                     <span class="wb-text-sm wb-text-muted">{{ $text('snapshot_help') }}</span>
                 </div>
-                @include('webblocks-cms::admin.partials.maintenance-refresh-form', ['refreshSiteId' => $health['selected_site_id']])
+                <div class="wb-cluster wb-min-w-0">
+                    @include('webblocks-cms::admin.partials.maintenance-refresh-form', ['refreshSiteId' => $health['selected_site_id'], 'refreshScope' => 'checks'])
+                    @include('webblocks-cms::admin.partials.maintenance-refresh-form', ['refreshSiteId' => $health['selected_site_id'], 'refreshScope' => 'maintenance'])
+                </div>
+                <p class="wb-text-sm wb-text-muted">{{ $translator->get('maintenance_workspace.checks_help', $locale) }}</p>
+                <p class="wb-text-sm wb-text-muted">{{ $translator->get('maintenance_workspace.reports_help', $locale) }}</p>
             </div>
         </div>
 
@@ -70,16 +75,16 @@
             @endif
         </section>
 
+        <div id="health-scheduling">@include('webblocks-cms::admin.partials.automation-status', ['automationStatus' => $health['automation'], 'compact' => true])</div>
+
         <div class="wb-grid wb-grid-2 wb-gap-4">
             @foreach ($health['categories'] as $category => $result)
+                @continue($category === 'scheduling')
                 @php($lead = $result['lead'])
                 <section class="wb-card" id="health-{{ $category }}">
                     <div class="wb-card-header wb-cluster wb-cluster-between wb-cluster-2 wb-flex-wrap"><h2 class="wb-card-title">{{ $text('categories.'.$category) }}</h2><span class="wb-status-pill {{ $badge($result['status']) }}">{{ $text('statuses.'.$result['status']) }}</span></div>
                     <div class="wb-card-body wb-stack wb-stack-3">
                         <p>{{ $message($lead) }}</p>
-                        @if ($category === 'scheduling')
-                            @include('webblocks-cms::admin.partials.scheduler-health', ['schedulerHealth' => $health['scheduler']])
-                        @endif
                         <div class="wb-accordion" data-wb-accordion>
                             <details class="wb-accordion-item">
                                 <summary class="wb-accordion-trigger"><span>{{ $text('details') }}</span></summary><div class="wb-accordion-body">

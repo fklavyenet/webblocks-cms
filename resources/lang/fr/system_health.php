@@ -8,7 +8,7 @@ return [
   'dashboard_missing_help' => 'Ouvrez les vérifications pour générer le premier rapport.',
   'dashboard_hide_checks' => 'Masquer les vérifications',
   'dashboard_check_failed' => 'Impossible d’enregistrer le rapport de santé. Réessayez.',
-  'snapshot_help' => 'Les vérifications des sites sont mises en cache cinq minutes. Le stockage utilise le dernier rapport de maintenance terminé. Actualiser les vérifications met à jour les deux rapports ; les données du planificateur sont lues à chaque visite.',
+  'snapshot_help' => 'Les diagnostics sont mis en cache pendant cinq minutes. Le stockage utilise le dernier rapport de maintenance terminé. Les preuves d’exécution automatique sont lues à chaque visite.',
   'refresh' => 'Actualiser les vérifications',
   'site_filter' => 'Site',
   'all_sites' => 'Tous les sites',
@@ -68,6 +68,13 @@ return [
     'review' => 'Vérifier le résultat',
   ],
   'messages' => [
+    'automation_delayed' => 'Des vérifications automatiques ont été enregistrées auparavant, mais l’exécution récente est en retard. Vérifiez la connexion nécessaire et les tâches en attente.',
+    'automation_not_enabled' => 'Aucune fonctionnalité ne nécessite ni ne demande actuellement une exécution automatique. La connexion à l’hébergement est facultative.',
+    'automation_verified' => 'Les sources d’exécution nécessaires présentent des vérifications automatiques récentes et terminées. Consultez séparément les résultats de chaque tâche.',
+    'automation_unverified' => 'Des tâches activées nécessitent une exécution automatique, mais aucune source d’exécution adaptée n’a été vérifiée.',
+    'automation_failed' => 'Une tâche automatique activée a échoué. Consultez son historique d’exécution et les paramètres de la fonctionnalité.',
+    'automation_policy_disabled' => 'La politique enregistrée bloque une préférence d’exécution automatique ou une fonctionnalité nécessaire. Vérifiez la tâche concernée avant de modifier la connexion.',
+
     'check_unavailable' => 'Cette vérification n’a pas pu être terminée. Consultez l’écran associé.',
     'no_sites' => 'Aucun site disponible pour ces vérifications.',
     'locales_ready' => 'La langue par défaut est activée pour ce site.',

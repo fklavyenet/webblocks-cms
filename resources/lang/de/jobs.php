@@ -1,6 +1,7 @@
 <?php
 
 return [
+  'api' => 'Manuelle API-Ausführung',
   'progress_title' => 'Fortschritt der Aufgabe',
   'keep_open' => 'Bitte lassen Sie diesen Tab während der Ausführung geöffnet. Verwenden Sie zum Verlassen Pausieren und schließen. Abgeschlossene Schritte bleiben erhalten.',
   'operation' => 'Aufgabe',

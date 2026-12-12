@@ -8,7 +8,7 @@ return [
   'dashboard_missing_help' => 'Apri i controlli per generare il primo report.',
   'dashboard_hide_checks' => 'Nascondi controlli',
   'dashboard_check_failed' => 'Impossibile salvare il report sullo stato del sistema. Riprova.',
-  'snapshot_help' => 'I controlli dei siti restano in cache per cinque minuti. Lo spazio usa l’ultimo rapporto di manutenzione completato. Aggiorna controlli aggiorna entrambi i rapporti; le informazioni dello scheduler sono lette a ogni visita.',
+  'snapshot_help' => 'I controlli diagnostici restano in cache per cinque minuti. Lo spazio usa l’ultimo rapporto di manutenzione completato. Le prove dell’esecuzione automatica vengono lette a ogni visita.',
   'refresh' => 'Aggiorna controlli',
   'site_filter' => 'Sito',
   'all_sites' => 'Tutti i siti',
@@ -68,6 +68,13 @@ return [
     'review' => 'Verifica risultato',
   ],
   'messages' => [
+    'automation_delayed' => 'Sono stati registrati controlli automatici in precedenza, ma l’esecuzione recente è in ritardo. Verifica il collegamento necessario e le attività in attesa.',
+    'automation_not_enabled' => 'Nessuna funzionalità richiede o prevede attualmente l’esecuzione automatica. Il collegamento all’hosting è facoltativo.',
+    'automation_verified' => 'Le fonti di esecuzione necessarie hanno controlli automatici recenti e completati. Esamina separatamente i risultati delle singole attività.',
+    'automation_unverified' => 'Le attività abilitate richiedono l’esecuzione automatica, ma non è stata verificata una fonte di esecuzione adatta.',
+    'automation_failed' => 'Un’attività automatica abilitata non è riuscita. Esamina la cronologia delle esecuzioni e le impostazioni della funzionalità.',
+    'automation_policy_disabled' => 'I criteri salvati bloccano una preferenza di esecuzione automatica o una funzionalità necessaria. Esamina l’attività interessata prima di modificare il collegamento.',
+
     'check_unavailable' => 'Questo controllo non è stato completato. Apri la schermata relativa.',
     'no_sites' => 'Nessun sito disponibile per questi controlli.',
     'locales_ready' => 'La lingua predefinita è attiva per questo sito.',

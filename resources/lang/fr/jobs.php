@@ -1,6 +1,7 @@
 <?php
 
 return [
+  'api' => 'Exécution manuelle par API',
   'progress_title' => 'Progression de l’opération',
   'keep_open' => 'Gardez cet onglet ouvert pendant l’opération. Pour quitter, utilisez Suspendre et quitter. Les étapes terminées sont conservées.',
   'operation' => 'Opération',

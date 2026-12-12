@@ -2,6 +2,7 @@
 
 namespace WebBlocks\Cms\Tests\Feature;
 
+use Cron\CronExpression;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
@@ -290,7 +291,7 @@ class StorageMaintenanceTest extends TestCase
       $this->assertSame(1, $xpath->query('.//i[contains(@class,"wb-icon-eye")]', $transfer)->length);
       $this->assertSame(0, $xpath->query('//button[@data-wb-toggle="modal" and starts-with(@data-wb-target,"#cleanup-")]')->length);
       $this->assertStringContainsString($locale === 'en' ? 'Nothing to clean' : 'Temizlenecek kayıt yok', $html);
-      $this->assertStringContainsString($locale === 'en' ? 'Sundays at 04:30' : 'Pazar günleri 04:30', $html);
+      $this->assertStringContainsString((new CronExpression(app(JobRegistry::class)->get('cleanup-page-revisions')->cron))->getNextRunDate(now(), 0, false, config('app.timezone'))->format('Y-m-d H:i T'), $html);
 
     }
   }
