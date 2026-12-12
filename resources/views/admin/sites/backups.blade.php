@@ -1,6 +1,10 @@
-@extends('webblocks-cms::layouts.admin', ['title' => __('webblocks-cms::site-backups.title').' · '.$site->name])
+@php
+    use WebBlocks\Cms\Support\Admin\AdminScreenTitle as ScreenTitle;
+    $screenTitle = ScreenTitle::workspace('site_backups', $site);
+@endphp
+@extends('webblocks-cms::layouts.admin', ['title' => $screenTitle])
 @section('content')
-  @include('webblocks-cms::admin.partials.page-header', ['title' => __('webblocks-cms::site-backups.title'), 'description' => $site->name])
+  @include('webblocks-cms::admin.partials.page-header', ['title' => $screenTitle])
   @include('webblocks-cms::admin.partials.flash')
   <div class="wb-stack wb-stack-4">
     <p>{{ __('webblocks-cms::site-backups.help') }}</p>

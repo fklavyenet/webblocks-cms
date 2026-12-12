@@ -1,14 +1,17 @@
 @php
+    use WebBlocks\Cms\Support\Admin\AdminScreenTitle as ScreenTitle;
+
     $dcLocale = app(\WebBlocks\Cms\Support\Translations\AdminLocaleResolver::class)->locale();
     $a = fn ($key, $replace = []) => app(\WebBlocks\Cms\Support\Translations\CmsTranslator::class)->get('dynamic-authoring.'.$key, $dcLocale, $replace);
     $d = fn ($key) => app(\WebBlocks\Cms\Support\Translations\CmsTranslator::class)->get('dynamic-content.'.$key, $dcLocale);
     $isDraft = $page?->status === \WebBlocks\Cms\Models\Page::STATUS_DRAFT;
     $configuration = (array) $block?->setting('content_collection', []);
+    $screenTitle = ScreenTitle::make('connect_dynamic_content', $page ? ScreenTitle::context($page->defaultTranslation()?->name ?: $page->title ?: $page->slug ?: '#'.$page->id, $block?->slotType?->name) : null);
 @endphp
-@extends('webblocks-cms::layouts.admin', ['title' => $a('title'), 'heading' => $a('title')])
+@extends('webblocks-cms::layouts.admin', ['title' => $screenTitle, 'heading' => $screenTitle])
 @section('content')
 @include('webblocks-cms::admin.partials.flash')
-@include('webblocks-cms::admin.partials.page-header', ['title' => $a('title'), 'description' => $a('intro')])
+@include('webblocks-cms::admin.partials.page-header', ['title' => $screenTitle, 'description' => $a('intro')])
 <p><a href="{{ route('admin.dynamic-content.index', ['source' => $source->handle(), 'site' => $siteId]) }}">{{ $d('source_details') }}</a></p>
 <div class="wb-alert wb-alert-info"><strong>{{ $source->labelText() }}</strong><p>{{ $source->contract()['origin'] }}</p><p>{{ $d('source_translation_help') }}</p><p>{{ $a('provider_help') }}</p></div>
 <section class="wb-card wb-mb-4"><div class="wb-card-header"><strong>{{ $a('destination') }}</strong></div><div class="wb-card-body">

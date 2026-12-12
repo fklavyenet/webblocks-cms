@@ -1,10 +1,13 @@
 @php
+  use WebBlocks\Cms\Support\Admin\AdminScreenTitle as ScreenTitle;
+
   $apLocale = app(\WebBlocks\Cms\Support\Translations\AdminLocaleResolver::class)->locale();
   $ap = fn ($key, $replace = []) => app(\WebBlocks\Cms\Support\Translations\CmsTranslator::class)->get('automatic-pages.'.$key, $apLocale, $replace);
+  $screenTitle = ScreenTitle::make('review_transition', $automaticPage->name);
 @endphp
-@extends('webblocks-cms::layouts.admin', ['title' => $ap('transition'), 'heading' => $ap('transition')])
+@extends('webblocks-cms::layouts.admin', ['title' => $screenTitle, 'heading' => $screenTitle])
 @section('content')
-@include('webblocks-cms::admin.partials.page-header', ['title' => $automaticPage->name, 'description' => $ap('transition_intro')])
+@include('webblocks-cms::admin.partials.page-header', ['title' => $screenTitle, 'description' => $ap('transition_intro')])
 <div class="wb-alert wb-alert-info">{{ $ap('transition_notice') }}</div>
 <div class="wb-alert wb-alert-info">{{ $ap('search_discovery') }}</div>
 <div class="wb-cluster wb-cluster-2 wb-mb-4"><span class="wb-badge">{{ $ap('retained_pages', ['count' => $plan['pages']]) }}</span><span class="wb-badge">{{ $ap('detail_urls', ['count' => $plan['urls']]) }}</span><code dir="ltr">{{ $automaticPage->base_path }}/{slug}</code></div>

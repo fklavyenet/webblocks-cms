@@ -1,11 +1,14 @@
 @php
+  use WebBlocks\Cms\Support\Admin\AdminScreenTitle as ScreenTitle;
+
   $apLocale = app(\WebBlocks\Cms\Support\Translations\AdminLocaleResolver::class)->locale();
   $ap = fn ($key, $replace = []) => app(\WebBlocks\Cms\Support\Translations\CmsTranslator::class)->get('automatic-pages.'.$key, $apLocale, $replace);
+  $screenTitle = ScreenTitle::make('source_records', $automaticPage->name);
 @endphp
 
-@extends('webblocks-cms::layouts.admin', ['title' => $ap('records'), 'heading' => $ap('records')])
+@extends('webblocks-cms::layouts.admin', ['title' => $screenTitle, 'heading' => $screenTitle])
 @section('content')
-@include('webblocks-cms::admin.partials.page-header', ['title' => $automaticPage->name, 'description' => $ap('select_record')])
+@include('webblocks-cms::admin.partials.page-header', ['title' => $screenTitle, 'description' => $ap('select_record')])
 <div class="wb-alert wb-alert-info">{{ $ap(in_array(($rule ?? $automaticPage)->status, ['active', 'paused'], true) ? ($rule ?? $automaticPage)->status : 'draft_notice') }}</div>
 <div class="wb-cluster wb-cluster-2 wb-mb-4"><a class="wb-btn wb-btn-secondary" href="{{ route('admin.automatic-pages.edit', $automaticPage) }}">{{ $ap('edit') }}</a><code dir="ltr">{{ $automaticPage->source_handle }}</code></div>
 @if ($inspection['status'] !== 'available')<div class="wb-alert wb-alert-warning">{{ $ap($inspection['status']) }}</div>@else

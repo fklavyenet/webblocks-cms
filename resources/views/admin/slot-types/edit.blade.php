@@ -1,14 +1,17 @@
 @php
+    use WebBlocks\Cms\Support\Admin\AdminScreenTitle as ScreenTitle;
+
     $adminLocale = app(\WebBlocks\Cms\Support\Translations\AdminLocaleResolver::class)->locale();
     $adminTranslator = app(\WebBlocks\Cms\Support\Translations\CmsTranslator::class);
     $adminText = static fn (string $key, array $replace = []) => $adminTranslator->admin('slot_types.'.$key, $adminLocale, $replace);
+    $screenTitle = ScreenTitle::make('edit_slot_type', $slotType->name);
 @endphp
 
-@extends('webblocks-cms::layouts.admin', ['title' => $adminText('edit_title'), 'heading' => $adminText('edit_title')])
+@extends('webblocks-cms::layouts.admin', ['title' => $screenTitle, 'heading' => $screenTitle])
 
 @section('content')
     @include('webblocks-cms::admin.partials.page-header', [
-        'title' => $adminText('edit_title'),
+        'title' => $screenTitle,
         'description' => $adminText('edit_description'),
     ])
 

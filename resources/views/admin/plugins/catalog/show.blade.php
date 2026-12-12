@@ -34,7 +34,7 @@
         ]);
     }
     $sliderText = fn (string $key) => $adminTranslator->get('blocks.a11y.'.$key, $adminLocale);
-    $screenTitle = $catalog->available && $plugin !== null ? $plugin->label : $adminText('title');
+    $screenTitle = $catalog->available && $plugin !== null ? \WebBlocks\Cms\Support\Admin\AdminScreenTitle::make('plugin', $plugin->label) : $adminText('title');
 @endphp
 
 @extends('webblocks-cms::layouts.admin', ['title' => $screenTitle, 'heading' => $screenTitle])
@@ -65,7 +65,7 @@
             <div class="wb-card-body wb-row wb-row-gap-4 wb-items-start wb-p-0">
                 <div class="{{ $slides === [] ? 'wb-col-12' : 'wb-col-md-5' }} wb-promo-copy wb-min-w-0">
                     <header class="wb-stack wb-stack-2">
-                        <h1 class="wb-promo-title wb-text-3xl" id="plugin-catalog-title">{{ $plugin->label }}</h1>
+                        <h1 class="wb-promo-title wb-text-3xl" id="plugin-catalog-title">{{ $screenTitle }}</h1>
                         @if ($description)
                             <p class="wb-promo-text wb-text-sm">{{ $description }}</p>
                         @endif

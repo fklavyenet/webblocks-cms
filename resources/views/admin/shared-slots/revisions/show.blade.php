@@ -1,13 +1,15 @@
 @php
+  use WebBlocks\Cms\Support\Admin\AdminScreenTitle as ScreenTitle;
+
   use WebBlocks\Cms\Support\Translations\AdminLocaleResolver;
   use WebBlocks\Cms\Support\Translations\CmsTranslator;
 
   $adminLocale = app(AdminLocaleResolver::class)->locale();
   $adminTranslator = app(CmsTranslator::class);
   $adminText = static fn (string $key, array $replace = []) => $adminTranslator->admin('shared_slots.'.$key, $adminLocale, $replace);
-  $pageTitle = $adminText('revision_title', ['id' => $revision->id]);
   $historyUrl = route('admin.shared-slots.revisions.index', $sharedSlot);
   ob_start();
+  $screenTitle = ScreenTitle::make('shared_slot_revision', ScreenTitle::context($sharedSlot->name, '#'.$revision->id));
 @endphp
 <div class="wb-cluster wb-cluster-2">
     <a href="{{ $historyUrl }}" class="wb-btn wb-btn-secondary">{{ $adminText('back_to_revision_history') }}</a>
@@ -25,11 +27,11 @@
     $pageHeaderActions = trim(ob_get_clean());
 @endphp
 
-@extends('webblocks-cms::layouts.admin', ['title' => $pageTitle, 'heading' => $pageTitle])
+@extends('webblocks-cms::layouts.admin', ['title' => $screenTitle, 'heading' => $screenTitle])
 
 @section('content')
     @include('webblocks-cms::admin.partials.page-header', [
-        'title' => $pageTitle,
+        'title' => $screenTitle,
         'description' => $adminText('revision_description'),
         'actions' => $pageHeaderActions,
     ])

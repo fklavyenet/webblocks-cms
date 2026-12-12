@@ -1,4 +1,6 @@
 @php
+    use WebBlocks\Cms\Support\Admin\AdminScreenTitle as ScreenTitle;
+
     use WebBlocks\Cms\Support\Translations\AdminLocaleResolver;
     use WebBlocks\Cms\Support\Translations\CmsTranslator;
 
@@ -26,16 +28,17 @@
     $importPageUrl = route('admin.pages.index', array_filter(array_merge($detailsBaseQuery, ['modal' => 'page-import']), fn ($value) => $value !== null && $value !== ''));
     $pageConverterUrl = route('admin.pages.converter.index', array_filter(['site_id' => $activeSite?->id], fn ($value) => $value !== null && $value !== ''));
     $closeImportUrl = route('admin.pages.index', $detailsBaseQuery);
+    $screenTitle = ScreenTitle::workspace('pages', $activeSite, $adminText('pages.all_sites'));
 @endphp
 
-@extends('webblocks-cms::layouts.admin', ['title' => $adminText('pages.list_heading', ['site' => $siteContext]), 'heading' => $adminText('pages.list_heading', ['site' => $siteContext])])
+@extends('webblocks-cms::layouts.admin', ['title' => $screenTitle, 'heading' => $screenTitle])
 
 @section('content')
 @php
     $tableSort = \WebBlocks\Cms\Queries\AdminTableSort::for('pages');
 @endphp
     @include('webblocks-cms::admin.partials.page-header', [
-        'title' => $adminText('pages.list_heading', ['site' => $siteContext]),
+        'title' => $screenTitle,
         'description' => null,
         'count' => $filteredCount,
     ])
@@ -112,7 +115,7 @@
     <div class="wb-card" @if ($pages->isNotEmpty()) data-wb-admin-bulk-listing @endif>
         <div class="wb-card-header wb-cluster wb-cluster-between">
             <div>
-                <div class="wb-cluster wb-cluster-2"><h2 class="wb-card-title">{{ $adminText('pages.list_heading', ['site' => $siteContext]) }}</h2><span class="wb-status-pill wb-status-info" data-admin-list-count>{{ $filteredCount }}</span></div>
+                <div class="wb-cluster wb-cluster-2"><h2 class="wb-card-title">{{ $screenTitle }}</h2><span class="wb-status-pill wb-status-info" data-admin-list-count>{{ $filteredCount }}</span></div>
                 <p class="wb-card-description">{{ __('webblocks-cms::admin_lists.pages') }}</p>
             </div>
             <div class="wb-cluster">

@@ -1,11 +1,12 @@
 @php
+    use WebBlocks\Cms\Support\Admin\AdminScreenTitle as ScreenTitle;
+
     use WebBlocks\Cms\Support\Translations\AdminLocaleResolver;
     use WebBlocks\Cms\Support\Translations\CmsTranslator;
 
     $pageDuplicateLocale = app(AdminLocaleResolver::class)->locale();
     $pageDuplicateTranslator = app(CmsTranslator::class);
     $pageDuplicateText = static fn (string $key, array $replace = []) => $pageDuplicateTranslator->admin('page_duplicate.'.$key, $pageDuplicateLocale, $replace);
-    $pageTitle = $pageDuplicateText('title');
     $siteName = $page->site?->name ?? $pageDuplicateText('site');
     $backUrl = route('admin.pages.edit', $page);
     $defaultTitle = old('title', trim(($defaultTranslation?->name ?? $page->title ?? $pageDuplicateText('page')).' '.$pageDuplicateText('copy_suffix')));
@@ -14,13 +15,14 @@
     $sharedSlotIssues = $sharedSlotCompatibility->whereIn('status', ['missing_source', 'missing_target', 'incompatible_target'])->values();
     $sharedSlotCompatible = $sharedSlotCompatibility->whereIn('status', ['same_site', 'compatible_target'])->values();
     $canDisableIncompatibleSharedSlots = ($sharedSlotValidation?->disableEligibleSharedSlotIds->isNotEmpty() ?? false) && $selectedTargetSite && (int) $selectedTargetSite->id !== (int) $page->site_id;
+    $screenTitle = ScreenTitle::make('duplicate_page', $page->title ?: '#'.$page->id);
 @endphp
 
-@extends('webblocks-cms::layouts.admin', ['title' => $pageTitle, 'heading' => $pageTitle])
+@extends('webblocks-cms::layouts.admin', ['title' => $screenTitle, 'heading' => $screenTitle])
 
 @section('content')
     @include('webblocks-cms::admin.partials.page-header', [
-        'title' => $pageTitle,
+        'title' => $screenTitle,
         'description' => $pageDuplicateText('description'),
         'actions' => '<a href="'.$backUrl.'" class="wb-btn wb-btn-secondary">'.$pageDuplicateText('back_to_page').'</a>',
     ])

@@ -131,6 +131,7 @@ final class ExtensionsCatalogTest extends TestCase
     $installUrl = route('admin.plugins.catalog.install', 'example');
     $response = $this->get('/webadmin/plugins/catalog/example')
       ->assertOk()
+      ->assertSee('<title>Plugin: Example plugin - WebBlocks CMS</title>', false)
       ->assertSeeInOrder(['Manage support conversations from the operator inbox.', 'Compatible', '1.2.3', 'Not installed', 'Free', 'Downloads', '144', 'Install from catalog', 'Documentation', 'Release notes'])
       ->assertSee('action="'.$installUrl.'"', false)
       ->assertSee('href="'.$catalog.'/docs/example'.'"', false)

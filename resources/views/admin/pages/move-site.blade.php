@@ -1,16 +1,18 @@
 @php
+    use WebBlocks\Cms\Support\Admin\AdminScreenTitle as ScreenTitle;
+
     $pageMoveSiteLocale = app(\WebBlocks\Cms\Support\Translations\AdminLocaleResolver::class)->locale();
     $pageMoveSiteText = fn (string $key, array $replace = []) => app(\WebBlocks\Cms\Support\Translations\CmsTranslator::class)->admin('page_move_site.'.$key, $pageMoveSiteLocale, $replace);
-    $pageTitle = $pageMoveSiteText('title');
     $siteName = $page->site?->name ?? $pageMoveSiteText('site_fallback');
     $backUrl = route('admin.pages.edit', $page);
+    $screenTitle = ScreenTitle::make('move_page', $page->title ?: '#'.$page->id);
 @endphp
 
-@extends('webblocks-cms::layouts.admin', ['title' => $pageTitle, 'heading' => $pageTitle])
+@extends('webblocks-cms::layouts.admin', ['title' => $screenTitle, 'heading' => $screenTitle])
 
 @section('content')
     @include('webblocks-cms::admin.partials.page-header', [
-        'title' => $pageTitle,
+        'title' => $screenTitle,
         'description' => $pageMoveSiteText('description'),
         'actions' => '<a href="'.$backUrl.'" class="wb-btn wb-btn-secondary">'.e($pageMoveSiteText('back_to_page')).'</a>',
     ])

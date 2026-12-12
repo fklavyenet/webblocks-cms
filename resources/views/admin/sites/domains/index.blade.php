@@ -1,11 +1,12 @@
 @php
+    use WebBlocks\Cms\Support\Admin\AdminScreenTitle as ScreenTitle;
+
     use WebBlocks\Cms\Support\Translations\AdminLocaleResolver;
     use WebBlocks\Cms\Support\Translations\CmsTranslator;
 
     $adminLocale = app(AdminLocaleResolver::class)->locale();
     $adminTranslator = app(CmsTranslator::class);
     $adminText = static fn (string $key, array $replace = []) => $adminTranslator->admin('site_form.'.$key, $adminLocale, $replace);
-    $localizedPageTitle = $adminText('domains_title');
     $indexUrl = route('admin.sites.domains.index', $site);
     $requestedModal = old('_site_domain_modal', request('modal'));
     $requestedSiteDomainId = (int) old('_site_domain_id', request('site_domain'));
@@ -14,17 +15,18 @@
     $createModalTitleId = $createModalId.'Title';
     $createModalDescriptionId = $createModalId.'Description';
     $showCreateModal = $requestedModal === 'create-domain';
+    $screenTitle = ScreenTitle::workspace('site_domains', $site);
+    $screenBreadcrumb = view('webblocks-cms::admin.partials.screen-breadcrumb', ['label' => $adminText('breadcrumb'), 'parents' => [['label' => $adminText('sites'), 'url' => route('admin.sites.index')], ['label' => $site->name, 'url' => route('admin.sites.edit', $site)]], 'current' => $screenTitle])->render();
 @endphp
 
-@extends('webblocks-cms::layouts.admin', ['title' => $localizedPageTitle, 'heading' => $localizedPageTitle])
+@extends('webblocks-cms::layouts.admin', ['title' => $screenTitle, 'heading' => $screenTitle, 'breadcrumb' => $screenBreadcrumb])
 
 @section('content')
 @php
     $tableSort = \WebBlocks\Cms\Queries\AdminTableSort::for('site-domains');
 @endphp
     @include('webblocks-cms::admin.partials.page-header', [
-        'breadcrumb' => '<nav class="wb-breadcrumb" aria-label="'.e($adminText('breadcrumb')).'"><ol class="wb-breadcrumb-list"><li class="wb-breadcrumb-item"><a class="wb-breadcrumb-link" href="'.route('admin.sites.index').'">'.e($adminText('sites')).'</a></li><li class="wb-breadcrumb-item"><a class="wb-breadcrumb-link" href="'.route('admin.sites.edit', $site).'">'.e($site->name).'</a></li><li class="wb-breadcrumb-item"><span class="wb-breadcrumb-current" aria-current="page">'.e($adminText('domains_title')).'</span></li></ol></nav>',
-        'title' => $adminText('domains_title'),
+        'title' => $screenTitle,
         'description' => null,
         'actions' => '<div class="wb-cluster wb-cluster-2"><a href="'.route('admin.sites.edit', $site).'" class="wb-btn wb-btn-secondary">'.e($adminText('back_to_site')).'</a></div>',
     ])

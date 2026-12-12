@@ -1,18 +1,20 @@
 @php
+  use WebBlocks\Cms\Support\Admin\AdminScreenTitle as ScreenTitle;
+
   use WebBlocks\Cms\Support\Translations\AdminLocaleResolver;
   use WebBlocks\Cms\Support\Translations\CmsTranslator;
 
   $adminLocale = app(AdminLocaleResolver::class)->locale();
   $adminTranslator = app(CmsTranslator::class);
   $adminText = static fn (string $key, array $replace = []) => $adminTranslator->admin('site_form.'.$key, $adminLocale, $replace);
-  $localizedPageTitle = $adminText('clone_site_title');
+  $screenTitle = ScreenTitle::make('clone_site', $sourceSite?->name);
 @endphp
 
-@extends('webblocks-cms::layouts.admin', ['title' => $localizedPageTitle, 'heading' => $localizedPageTitle])
+@extends('webblocks-cms::layouts.admin', ['title' => $screenTitle, 'heading' => $screenTitle])
 
 @section('content')
     @include('webblocks-cms::admin.partials.page-header', [
-        'title' => $localizedPageTitle,
+        'title' => $screenTitle,
         'description' => $adminText('clone_site_description'),
     ])
 

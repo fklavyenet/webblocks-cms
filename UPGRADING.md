@@ -1,5 +1,16 @@
 # Upgrading and Installation Topologies
 
+## 1.154.1: Admin screen titles
+
+This update aligns browser titles, visible headings and current breadcrumbs for
+record screens. Single-site workspace titles omit the redundant site name;
+multi-site workspaces retain it. Site cloning and deletion keep their named
+targets. Archive filenames and page IDs remain available in metadata.
+No database migration, permission grant, UI pin or host configuration change is
+required. Public SEO titles, content, asset history/retention and Super admin
+update access are unchanged. Existing installed language packs need an updated
+pack for the new title keys; until then the normal locale fallback applies.
+
 ## 1.154.0: CSS/JS history retention
 
 Site CSS/JS history now keeps the newest five saved versions per file by default.

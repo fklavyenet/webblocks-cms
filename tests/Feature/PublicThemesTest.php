@@ -73,7 +73,7 @@ final class PublicThemesTest extends TestCase
     $docs->delete();
     $this->get(route('admin.sites.themes.index', [$site, 'version' => $version]))->assertRedirect($comparison);
     $workspace = $this->get(route('admin.sites.themes.comparison', [$site, $version, 'page' => $page->id, 'button_corners' => 'soft']))
-      ->assertOk()->assertSee('Preview: Editorial 1.0.0')->assertSee('Apply')
+      ->assertOk()->assertSee('Theme preview: one — Editorial 1.0.0')->assertSee('Apply')
       ->assertSee('Current appearance')->assertSee('Candidate appearance')->assertSee('Activate on this site');
     $this->get($packages.'?search=1.0.0')->assertOk()->assertSee('data-wb-target="#theme-details-'.$version.'"', false)
       ->assertSee('aria-labelledby="theme-details-'.$version.'-title"', false)

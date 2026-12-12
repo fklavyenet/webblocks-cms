@@ -1,4 +1,6 @@
 @php
+    use WebBlocks\Cms\Support\Admin\AdminScreenTitle as ScreenTitle;
+
     $locale = app(\WebBlocks\Cms\Support\Translations\AdminLocaleResolver::class)->locale();
     $text = fn (string $key) => app(\WebBlocks\Cms\Support\Translations\CmsTranslator::class)->admin('embedded_applications.'.$key, $locale);
     $settingTypeLabels = [
@@ -11,12 +13,13 @@
     $jsAssets = old('js_assets', $application->js_assets ?? []);
     $settings = old('settings', collect($application->settings_schema ?? [])->map(fn ($value, $key) => ['key' => $key, ...$value, 'values' => isset($value['values']) ? implode(', ', $value['values']) : ''])->values()->all());
     $jsAssets = array_pad($jsAssets, max(3, count($jsAssets)), []);
+    $screenTitle = $editing ? ScreenTitle::make('edit_application', $application->name) : $text('create_title');
 @endphp
 
-@extends('webblocks-cms::layouts.admin', ['title' => $editing ? $text('edit_title') : $text('create_title'), 'heading' => $editing ? $text('edit_title') : $text('create_title')])
+@extends('webblocks-cms::layouts.admin', ['title' => $screenTitle, 'heading' => $screenTitle])
 
 @section('content')
-    @include('webblocks-cms::admin.partials.page-header', ['title' => $editing ? $text('edit_title') : $text('create_title'), 'description' => $text('form_description')])
+    @include('webblocks-cms::admin.partials.page-header', ['title' => $screenTitle, 'description' => $text('form_description')])
     @include('webblocks-cms::admin.partials.flash')
     @if ($editing)
         <div class="wb-card wb-mb-4">

@@ -3317,6 +3317,26 @@ error views retain their own identity.
 Profile editing uses localized `Edit profile: :name` from the authenticated
 account, including its current name after an update.
 
+From 1.154.1, record screens use localized `Type/action: {record}` titles;
+secondary record context follows ` — `. `AdminScreenTitle` composes raw titles
+with locale-specific punctuation and preserves record names verbatim. Page
+editing uses `Pages: {page}`; page blocks add the selected slot. Comment titles
+use page name and comment ID, never author names or comment text. Export,
+import and installation-backup details use record IDs; full archive filenames
+remain in metadata. Page IDs remain in page details.
+
+Workspace titles for Pages, site backups, domains, SEO audits and themes omit
+site context on single-site installations. Multi-site workspaces add the selected
+site (or All sites for page lists). Targeted site clone/delete titles always name
+the target when selected. Application-file and theme-preview titles place the
+multi-site parent before the application/theme name. Create/selection screens
+without a record retain a generic action title. Browser title, H1 and current
+breadcrumb share one raw screen title; explicit editor breadcrumbs retain return
+URLs and use the same parent order, list → site → page. Use the shared
+`admin.partials.screen-breadcrumb` for explicit parents; page-header does not
+render breadcrumb arguments. These presentation rules grant no new permissions.
+
+
 The shared product favicon partial serves content-versioned namespaced SVG,
 16/32 PNG, 16/32/48 ICO and 180 Apple touch assets. The existing CMS mark is
 independent of accent settings. No PWA is introduced. The defensive maintenance

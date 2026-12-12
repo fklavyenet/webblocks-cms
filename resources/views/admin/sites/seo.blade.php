@@ -1,15 +1,18 @@
 @php
+  use WebBlocks\Cms\Support\Admin\AdminScreenTitle as ScreenTitle;
+
   $adminLocale = app(\WebBlocks\Cms\Support\Translations\AdminLocaleResolver::class)->locale();
   $adminTranslator = app(\WebBlocks\Cms\Support\Translations\CmsTranslator::class);
   $seoText = static fn (string $key, array $replace = []) => $adminTranslator->get('seo.'.$key, $adminLocale, $replace);
   $workspaceText = static fn (string $key) => $adminTranslator->get('seo_workspace.'.$key, $adminLocale);
   $seoTab = $filters['tab'] ?? 'findings';
   $j = fn ($key) => $adminTranslator->get('jobs.'.$key, $adminLocale);
+  $screenTitle = ScreenTitle::workspace('seo_audits', $site);
 @endphp
-@extends('webblocks-cms::layouts.admin', ['title' => $seoText('audit_title').' · '.$site->name, 'heading' => $seoText('audit_title')])
+@extends('webblocks-cms::layouts.admin', ['title' => $screenTitle, 'heading' => $screenTitle])
 @section('content')
   @include('webblocks-cms::admin.partials.page-header', [
-    'title' => $seoText('audit_title').' · '.$site->name,
+    'title' => $screenTitle,
     'description' => $seoText('nonblocking'),
     'actions' => '<a class="wb-btn wb-btn-secondary" href="'.e(route('admin.sites.edit', $site)).'">'.e($workspaceText('back_to_site')).'</a>',
   ])

@@ -1,11 +1,14 @@
 @php
+  use WebBlocks\Cms\Support\Admin\AdminScreenTitle as ScreenTitle;
+
   $apLocale = app(\WebBlocks\Cms\Support\Translations\AdminLocaleResolver::class)->locale();
   $ap = fn ($key, $replace = []) => app(\WebBlocks\Cms\Support\Translations\CmsTranslator::class)->get('automatic-pages.'.$key, $apLocale, $replace);
+  $screenTitle = ScreenTitle::make($rule->exists ? 'edit_automatic_page' : 'create_automatic_page', $rule->exists ? $rule->name : null);
 @endphp
 
-@extends('webblocks-cms::layouts.admin', ['title' => $ap('title'), 'heading' => $ap('title')])
+@extends('webblocks-cms::layouts.admin', ['title' => $screenTitle, 'heading' => $screenTitle])
 @section('content')
-@include('webblocks-cms::admin.partials.page-header', ['title' => $ap($rule->exists ? 'edit' : 'create'), 'description' => $ap('intro')])
+@include('webblocks-cms::admin.partials.page-header', ['title' => $screenTitle, 'description' => $ap('intro')])
 <div class="wb-alert wb-alert-info">{{ $ap(in_array(($rule ?? $automaticPage)->status, ['active', 'paused'], true) ? ($rule ?? $automaticPage)->status : 'draft_notice') }}</div>
 @if (session('status'))<div class="wb-alert wb-alert-success">{{ session('status') }}</div>@endif
 @if ($errors->any())<div class="wb-alert wb-alert-danger" role="alert"><ul>@foreach ($errors->all() as $error)<li>{{ $error }}</li>@endforeach</ul></div>@endif

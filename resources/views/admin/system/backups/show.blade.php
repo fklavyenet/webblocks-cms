@@ -1,4 +1,6 @@
 @php
+    use WebBlocks\Cms\Support\Admin\AdminScreenTitle as ScreenTitle;
+
     use WebBlocks\Cms\Support\Translations\AdminLocaleResolver;
     use WebBlocks\Cms\Support\Translations\CmsTranslator;
 
@@ -16,9 +18,10 @@
     )->implode(' + ') ?: '-';
     $archiveStatusLabel = static fn ($resolution) => $resolution ? $adminText('backups.archive_statuses.'.$resolution->status) : '';
     $archiveFeedback = static fn ($resolution) => $resolution ? $adminText('backups.archive_feedback.'.$resolution->status) : $adminText('backups.archive_unavailable');
+    $screenTitle = ScreenTitle::make('backup', '#'.$backup->id);
 @endphp
 
-@extends('webblocks-cms::layouts.admin', ['title' => $backup->archive_filename ?? $adminText('backups.backup_number', ['id' => $backup->id]), 'heading' => $backup->archive_filename ?? $adminText('backups.backup_number', ['id' => $backup->id])])
+@extends('webblocks-cms::layouts.admin', ['title' => $screenTitle, 'heading' => $screenTitle])
 
 @section('content')
     @php($archiveResolution = $archiveResolution ?? null)
@@ -31,7 +34,7 @@
     @php($manifest = $inspection?->manifest ?? [])
 
     @include('webblocks-cms::admin.partials.page-header', [
-        'title' => $backup->archive_filename ?? $adminText('backups.backup_number', ['id' => $backup->id]),
+        'title' => $screenTitle,
         'description' => $adminText('backups.details_description'),
         'actions' => '<div class="wb-cluster wb-cluster-2"><a href="'.route('admin.system.backups.index').'" class="wb-btn wb-btn-secondary">'.$adminText('backups.back_to_backups').'</a>'.($canDownload ? '<a href="'.route('admin.system.backups.download', $backup).'" class="wb-btn wb-btn-primary">'.$adminText('common.download').'</a>' : '').'</div>',
     ])

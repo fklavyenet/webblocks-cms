@@ -1,16 +1,19 @@
 @php
+    use WebBlocks\Cms\Support\Admin\AdminScreenTitle as ScreenTitle;
+
     $indexUrl = route('admin.page-layouts.index');
     $adminLocale = app(\WebBlocks\Cms\Support\Translations\AdminLocaleResolver::class)->locale(request()->user());
     $adminTranslator = app(\WebBlocks\Cms\Support\Translations\CmsTranslator::class);
     $pageLayoutsText = fn (string $key, array $replace = []) => $adminTranslator->admin('page_layouts.'.$key, $adminLocale, $replace);
+    $screenTitle = ScreenTitle::make('edit_page_layout', $pageLayout->name);
+    $screenBreadcrumb = view('webblocks-cms::admin.partials.screen-breadcrumb', ['label' => $pageLayoutsText('breadcrumb'), 'parents' => [['label' => $pageLayoutsText('title'), 'url' => $indexUrl]], 'current' => $screenTitle])->render();
 @endphp
 
-@extends('webblocks-cms::layouts.admin', ['title' => $pageLayoutsText('edit_page_layout'), 'heading' => $pageLayoutsText('title')])
+@extends('webblocks-cms::layouts.admin', ['title' => $screenTitle, 'heading' => $screenTitle, 'breadcrumb' => $screenBreadcrumb])
 
 @section('content')
     @include('webblocks-cms::admin.partials.page-header', [
-        'breadcrumb' => '<nav class="wb-breadcrumb" aria-label="'.e($pageLayoutsText('breadcrumb')).'"><ol class="wb-breadcrumb-list"><li class="wb-breadcrumb-item"><a class="wb-breadcrumb-link" href="'.$indexUrl.'">'.e($pageLayoutsText('title')).'</a></li><li class="wb-breadcrumb-item"><span class="wb-breadcrumb-current" aria-current="page">'.e($pageLayout->name).'</span></li></ol></nav>',
-        'title' => $pageLayoutsText('edit_page_layout'),
+        'title' => $screenTitle,
         'context' => '<span><code dir="ltr">'.e($pageLayout->handle).'</code></span>',
         'actions' => '<a href="'.$indexUrl.'" class="wb-btn wb-btn-secondary">'.e($pageLayoutsText('back_to_page_layouts')).'</a>',
     ])

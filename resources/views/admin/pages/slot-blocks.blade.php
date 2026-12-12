@@ -1,4 +1,6 @@
 @php
+  use WebBlocks\Cms\Support\Admin\AdminScreenTitle as ScreenTitle;
+
   use WebBlocks\Cms\Support\Translations\AdminLocaleResolver;
   use WebBlocks\Cms\Support\Translations\CmsTranslator;
 
@@ -8,7 +10,7 @@
   $slotName = $slot->slotType?->name ?? $adminText('fallback_slot');
   $pageName = collect([$page->translationForLocale($activeLocale)?->name, $page->title, ...$page->translations->pluck('name')])
     ->first(static fn ($name) => is_string($name) && trim($name) !== '') ?? '#'.$page->id;
-  $slotTitle = $adminText('title', ['slot' => $slotName]);
+  $slotTitle = ScreenTitle::make('page_blocks', ScreenTitle::context($pageName, $slotName));
   $activePreviewUrl = $page->isPublished() ? $page->publicUrl($activeLocale->code) : null;
   $draftPreviewUrl = $page->translationForLocale($activeLocale)
     ? route('admin.pages.preview', ['page' => $page, 'locale' => $activeLocale->code])
@@ -16,10 +18,10 @@
   $pagesIndexUrl = $pagesIndexUrl ?? session('page_return_url') ?? route('admin.pages.index', ['site' => $page->site_id]);
   $pageReturnUrl = $pageReturnUrl ?? $pagesIndexUrl;
   $siteName = $page->site?->name ?? $adminText('fallback_site');
-  $slotBreadcrumb = '<nav class="wb-breadcrumb" aria-label="'.e($adminText('breadcrumb')).'"><ol class="wb-breadcrumb-list"><li class="wb-breadcrumb-item"><a class="wb-breadcrumb-link" href="'.e($pagesIndexUrl).'">'.e($adminText('pages')).'</a></li><li class="wb-breadcrumb-item"><a class="wb-breadcrumb-link" href="'.e($pagesIndexUrl).'">'.e($siteName).'</a></li><li class="wb-breadcrumb-item"><a class="wb-breadcrumb-link" href="'.e(route('admin.pages.edit', ['page' => $page, 'return_url' => $pageReturnUrl])).'">'.e($pageName).'</a></li><li class="wb-breadcrumb-item"><span class="wb-breadcrumb-current" aria-current="page">'.e($slotName).'</span></li></ol></nav>';
+  $screenBreadcrumb = view('webblocks-cms::admin.partials.screen-breadcrumb', ['label' => $adminText('breadcrumb'), 'parents' => [['label' => $adminText('pages'), 'url' => $pagesIndexUrl], ['label' => $siteName, 'url' => $pagesIndexUrl], ['label' => $pageName, 'url' => route('admin.pages.edit', ['page' => $page, 'return_url' => $pageReturnUrl])]], 'current' => $slotTitle])->render();
 @endphp
 
-@extends('webblocks-cms::layouts.admin', ['title' => $slotTitle, 'heading' => $slotTitle, 'breadcrumb' => $slotBreadcrumb])
+@extends('webblocks-cms::layouts.admin', ['title' => $slotTitle, 'heading' => $slotTitle, 'breadcrumb' => $screenBreadcrumb])
 
 @section('content')
     @include('webblocks-cms::admin.blocks.partials.block-editor-assets')

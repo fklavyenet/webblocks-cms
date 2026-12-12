@@ -1,14 +1,17 @@
 @php
+  use WebBlocks\Cms\Support\Admin\AdminScreenTitle as ScreenTitle;
+
   $apLocale = app(\WebBlocks\Cms\Support\Translations\AdminLocaleResolver::class)->locale();
   $ap = fn ($key, $replace = []) => app(\WebBlocks\Cms\Support\Translations\CmsTranslator::class)->get('automatic-pages.'.$key, $apLocale, $replace);
+  $screenTitle = ScreenTitle::make('automatic_pages');
 @endphp
 
-@extends('webblocks-cms::layouts.admin', ['title' => $ap('title'), 'heading' => $ap('title')])
+@extends('webblocks-cms::layouts.admin', ['title' => $screenTitle, 'heading' => $screenTitle])
 @section('content')
 @php
     $tableSort = \WebBlocks\Cms\Queries\AdminTableSort::for('automatic-pages');
 @endphp
-@include('webblocks-cms::admin.partials.page-header', ['title' => $ap('title'), 'description' => null])
+@include('webblocks-cms::admin.partials.page-header', ['title' => $screenTitle, 'description' => null])
 <div class="wb-alert wb-alert-info">{{ $ap('draft_notice') }}</div>
 <nav class="wb-cluster wb-cluster-2 wb-flex-wrap wb-mb-4" aria-label="{{ $ap('title') }}">
   <a class="wb-btn wb-btn-secondary" href="{{ route('admin.dynamic-content.index', ['site' => $siteId]) }}">{{ app(\WebBlocks\Cms\Support\Translations\CmsTranslator::class)->get('dynamic-content.title', $apLocale) }}</a>

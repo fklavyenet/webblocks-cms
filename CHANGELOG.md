@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+## 1.154.1
+
+- Align 31 admin templates across automatic pages, content connections, applications, comments, layouts, pages, shared slots, transfers, sites, backups and plugins around the same localized browser title, heading and current breadcrumb.
+- Identify record screens by action/type and exact record name or ID. Keep full archive filenames and page IDs in metadata, and retain editor return URLs through consistent breadcrumb parents.
+- Omit redundant site names from single-site workspace titles; distinguish selected sites and All sites on multi-site installations. Preserve named targets for site cloning/deletion and site parents for application files/theme previews.
+- Add reviewed title translations for all six bundled languages and the Russian language-pack source. Keep permissions, public titles, content and update access unchanged.
+
 ## 1.154.0
 
 - Add accessible review/download icons and confirmed bulk deletion to CSS/JS history, retaining site scope, write permissions and current file/font protection.

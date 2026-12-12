@@ -1,4 +1,6 @@
 @php
+    use WebBlocks\Cms\Support\Admin\AdminScreenTitle as ScreenTitle;
+
     use WebBlocks\Cms\Support\Sites\ExportImport\SiteImportPlan;
     use WebBlocks\Cms\Support\Sites\ExportImport\SiteTransferLog;
     use WebBlocks\Cms\Support\Translations\AdminLocaleResolver;
@@ -19,9 +21,10 @@
         ->mapWithKeys(static fn (string $phase) => [$phase => $adminText('site_transfers.import_phases.'.$phase)])
         ->put('starting', $adminText('site_transfers.import_phases.starting'))
         ->all();
+    $screenTitle = ScreenTitle::make('site_import', '#'.$siteImport->id);
 @endphp
 
-@extends('webblocks-cms::layouts.admin', ['title' => $siteImport->source_archive_name ?? $adminText('site_transfers.import_number', ['id' => $siteImport->id]), 'heading' => $siteImport->source_archive_name ?? $adminText('site_transfers.import_number', ['id' => $siteImport->id])])
+@extends('webblocks-cms::layouts.admin', ['title' => $screenTitle, 'heading' => $screenTitle])
 
 @section('content')
     @php
@@ -40,7 +43,7 @@
     @endphp
 
     @include('webblocks-cms::admin.partials.page-header', [
-        'title' => $siteImport->source_archive_name ?? $adminText('site_transfers.import_number', ['id' => $siteImport->id]),
+        'title' => $screenTitle,
         'description' => $adminText('site_transfers.import_details_description'),
         'actions' => '<div class="wb-cluster wb-cluster-2"><a href="'.route('admin.site-transfers.exports.index').'" class="wb-btn wb-btn-secondary">'.$adminText('site_transfers.back_to_export_import').'</a>'.($siteImport->targetSite ? '<a href="'.route('admin.sites.edit', $siteImport->targetSite).'" class="wb-btn wb-btn-secondary">'.$adminText('site_transfers.open_imported_site').'</a>' : '').'</div>',
     ])

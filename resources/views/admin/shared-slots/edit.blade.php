@@ -1,22 +1,24 @@
 @php
+  use WebBlocks\Cms\Support\Admin\AdminScreenTitle as ScreenTitle;
+
   use WebBlocks\Cms\Support\Translations\AdminLocaleResolver;
   use WebBlocks\Cms\Support\Translations\CmsTranslator;
 
   $adminLocale = app(AdminLocaleResolver::class)->locale();
   $adminTranslator = app(CmsTranslator::class);
   $adminText = static fn (string $key, array $replace = []) => $adminTranslator->admin('shared_slots.'.$key, $adminLocale, $replace);
-  $localizedPageTitle = $adminText('edit_title');
   $indexUrl = route('admin.shared-slots.index', ['site' => $sharedSlot->site_id]);
   $blocksUrl = route('admin.shared-slots.blocks.edit', $sharedSlot);
   $revisionsUrl = $canViewRevisions ? route('admin.shared-slots.revisions.index', $sharedSlot) : null;
+  $screenTitle = ScreenTitle::make('edit_shared_slot', $sharedSlot->name);
+  $screenBreadcrumb = view('webblocks-cms::admin.partials.screen-breadcrumb', ['label' => $adminText('breadcrumb'), 'parents' => [['label' => $adminText('title'), 'url' => $indexUrl]], 'current' => $screenTitle])->render();
 @endphp
 
-@extends('webblocks-cms::layouts.admin', ['title' => $localizedPageTitle, 'heading' => $adminText('title')])
+@extends('webblocks-cms::layouts.admin', ['title' => $screenTitle, 'heading' => $screenTitle, 'breadcrumb' => $screenBreadcrumb])
 
 @section('content')
     @include('webblocks-cms::admin.partials.page-header', [
-        'breadcrumb' => '<nav class="wb-breadcrumb" aria-label="'.e($adminText('breadcrumb')).'"><ol class="wb-breadcrumb-list"><li class="wb-breadcrumb-item"><a class="wb-breadcrumb-link" href="'.$indexUrl.'">'.e($adminText('title')).'</a></li><li class="wb-breadcrumb-item"><span class="wb-breadcrumb-current" aria-current="page">'.e($sharedSlot->name).'</span></li></ol></nav>',
-        'title' => $localizedPageTitle,
+        'title' => $screenTitle,
         'context' => '<span>'.e($sharedSlot->site?->name ?? $adminText('fallback_site')).'</span>',
         'actions' => '<div class="wb-cluster wb-cluster-2">'.($revisionsUrl ? '<a href="'.$revisionsUrl.'" class="wb-btn wb-btn-secondary">'.e($adminText('revision_history')).'</a>' : '').'<a href="'.$blocksUrl.'" class="wb-btn wb-btn-secondary">'.e($adminText('edit_blocks')).'</a><a href="'.$indexUrl.'" class="wb-btn wb-btn-secondary">'.e($adminText('back_to_shared_slots')).'</a></div>',
     ])

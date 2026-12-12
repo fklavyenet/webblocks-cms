@@ -1,6 +1,7 @@
 @php
+    use WebBlocks\Cms\Support\Admin\AdminScreenTitle as ScreenTitle;
+
     $text = static fn (string $key) => __('webblocks-cms::themes.'.$key);
-    $title = __('webblocks-cms::themes.preview_heading', ['name' => $candidate->name, 'version' => $candidate->version]);
     $preset = $site->resolvedPublicThemePreset();
     $label = static fn ($change) => $change?->theme_version_id ? $change->name.' · '.$change->version : $text('builtin').' · '.str($preset)->headline();
     $back = '<a class="wb-btn wb-btn-secondary" href="'.e(route('admin.sites.themes.index', $site)).'">'.e($text('back_to_themes')).'</a>';
@@ -13,12 +14,13 @@
     if ($page && ! array_key_exists($page->id, $pageChoices)) {
         $pageChoices = [$page->id => $page->title ?? '#'.$page->id] + $pageChoices;
     }
+    $screenTitle = ScreenTitle::make('theme_preview', ScreenTitle::siteRecord($site, $candidate->name.' '.$candidate->version));
 @endphp
 
-@extends('webblocks-cms::layouts.admin', ['title' => $title, 'heading' => $title])
+@extends('webblocks-cms::layouts.admin', ['title' => $screenTitle, 'heading' => $screenTitle])
 
 @section('content')
-    @include('webblocks-cms::admin.partials.page-header', ['title' => $title, 'actions' => $back])
+    @include('webblocks-cms::admin.partials.page-header', ['title' => $screenTitle, 'actions' => $back])
     @include('webblocks-cms::admin.system.themes.feedback')
 
     <div class="wb-stack wb-gap-4">

@@ -1,13 +1,16 @@
 @php
+    use WebBlocks\Cms\Support\Admin\AdminScreenTitle as ScreenTitle;
+
     $adminLocaleCode = app(\WebBlocks\Cms\Support\Translations\AdminLocaleResolver::class)->locale();
     $adminTranslator = app(\WebBlocks\Cms\Support\Translations\CmsTranslator::class);
     $adminText = static fn (string $key, array $replace = []) => $adminTranslator->admin('engagement.'.$key, $adminLocaleCode, $replace);
     $returnQuery = $returnQuery ?? http_build_query(request()->query());
+    $screenTitle = ScreenTitle::make('comment', $comment->page ? ScreenTitle::context($comment->page->title ?: '#'.$comment->page_id, '#'.$comment->id) : '#'.$comment->id);
 @endphp
-@extends('webblocks-cms::layouts.admin', ['title' => $adminText('view_comment'), 'heading' => $adminText('view_comment')])
+@extends('webblocks-cms::layouts.admin', ['title' => $screenTitle, 'heading' => $screenTitle])
 @section('content')
 <div class="wb-stack wb-gap-4">
-    @include('webblocks-cms::admin.partials.page-header', ['title' => $adminText('view_comment'), 'description' => $adminText('comments_description')])
+    @include('webblocks-cms::admin.partials.page-header', ['title' => $screenTitle, 'description' => $adminText('comments_description')])
     @include('webblocks-cms::admin.partials.flash')
     <a class="wb-btn wb-btn-secondary" href="{{ route('admin.engagement.comments.index').($returnQuery !== '' ? '?'.$returnQuery : '') }}">{{ $adminText('view_comments') }}</a>
     <section class="wb-card">

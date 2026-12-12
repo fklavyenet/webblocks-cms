@@ -1,15 +1,17 @@
 @php
+    use WebBlocks\Cms\Support\Admin\AdminScreenTitle as ScreenTitle;
+
     $text = static fn (string $key) => __('webblocks-cms::themes.'.$key);
-    $title = __('webblocks-cms::themes.site_heading', ['site' => $site->name]);
     $preset = $site->resolvedPublicThemePreset();
     $label = static fn ($change) => $change?->theme_version_id ? $change->name.' · '.$change->version : $text('builtin').' · '.str($preset)->headline();
     $back = '<a class="wb-btn wb-btn-secondary" href="'.e(route('admin.sites.edit', ['site' => $site, 'tab' => 'theme'])).'">'.e($text('back')).'</a>';
+    $screenTitle = ScreenTitle::workspace('site_theme', $site);
 @endphp
 
-@extends('webblocks-cms::layouts.admin', ['title' => $title, 'heading' => $title])
+@extends('webblocks-cms::layouts.admin', ['title' => $screenTitle, 'heading' => $screenTitle])
 
 @section('content')
-    @include('webblocks-cms::admin.partials.page-header', ['title' => $title, 'actions' => $back])
+    @include('webblocks-cms::admin.partials.page-header', ['title' => $screenTitle, 'actions' => $back])
     @include('webblocks-cms::admin.system.themes.feedback')
 
     <div class="wb-stack wb-gap-4">

@@ -1,13 +1,16 @@
 @php
+    use WebBlocks\Cms\Support\Admin\AdminScreenTitle as ScreenTitle;
+
     $pluginSetupLocale = app(\WebBlocks\Cms\Support\Translations\AdminLocaleResolver::class)->locale();
     $pluginSetupText = fn (string $key, array $replace = []) => app(\WebBlocks\Cms\Support\Translations\CmsTranslator::class)->admin('plugin_setup.'.$key, $pluginSetupLocale, $replace);
+    $screenTitle = ScreenTitle::make('plugin_settings', ScreenTitle::context($plugin->labelText(), $settings->labelText()));
 @endphp
 
-@extends('webblocks-cms::layouts.admin', ['title' => $settings->labelText(), 'heading' => $settings->labelText()])
+@extends('webblocks-cms::layouts.admin', ['title' => $screenTitle, 'heading' => $screenTitle])
 
 @section('content')
     @include('webblocks-cms::admin.partials.page-header', [
-        'title' => $settings->labelText(),
+        'title' => $screenTitle,
         'description' => $settings->descriptionText() ?? $pluginSetupText('settings_description'),
     ])
 

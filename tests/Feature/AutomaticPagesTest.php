@@ -68,6 +68,35 @@ class AutomaticPagesTest extends TestCase
   }
 
   #[Test]
+  public function panel_rule_titles_identify_each_operation_and_preserve_the_rule_name(): void
+  {
+    [$site, $page] = $this->fixture();
+    $this->actingAs($this->actor());
+    $rule = app(SaveAutomaticPageRule::class)->handle($this->data($site, $page), auth()->user());
+    Route::middleware('web')->group(function (): void {
+      Route::get('/test/automatic-titles', [AutomaticPageController::class, 'index']);
+      Route::get('/test/automatic-titles/create', [AutomaticPageController::class, 'create']);
+      Route::get('/test/automatic-titles/{automaticPage}/edit', [AutomaticPageController::class, 'edit']);
+      Route::get('/test/automatic-titles/{automaticPage}/transition', [AutomaticPageController::class, 'transition']);
+    });
+    foreach ([
+      ['/test/automatic-titles', 'Automatic pages'],
+      ['/test/automatic-titles/create?site='.$site->id, 'Create automatic page'],
+      ['/test/automatic-titles/'.$rule->id.'/edit', 'Edit automatic page: '.$rule->name],
+      ['/test/automatic-pages/'.$rule->id.'/records', 'Source records: '.$rule->name],
+      ['/test/automatic-titles/'.$rule->id.'/transition', 'Review transition: '.$rule->name],
+    ] as [$url, $title]) {
+      $html = $this->get($url)->assertOk()->getContent();
+      $document = new \DOMDocument;
+      @$document->loadHTML('<?xml encoding="utf-8" ?>'.$html);
+      $xpath = new \DOMXPath($document);
+      $this->assertSame($title.' - WebBlocks CMS', trim($xpath->evaluate('string(//title)')));
+      $this->assertSame($title, trim($xpath->evaluate('string(//h1)')));
+      $this->assertSame($title, trim($xpath->evaluate('string(//nav[contains(@class,"wb-breadcrumb")]//*[@aria-current="page"])')));
+    }
+  }
+
+  #[Test]
   public function bearer_rule_lifecycle_keeps_revision_and_native_preview_contracts(): void
   {
     [$site, $page] = $this->fixture();

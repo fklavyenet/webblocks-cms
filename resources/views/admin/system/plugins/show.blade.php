@@ -1,4 +1,6 @@
 @php
+    use WebBlocks\Cms\Support\Admin\AdminScreenTitle as ScreenTitle;
+
     use WebBlocks\Cms\Support\Translations\AdminLocaleResolver;
     use WebBlocks\Cms\Support\Translations\CmsTranslator;
 
@@ -13,9 +15,10 @@
     };
     $uninstallModalId = 'plugin-uninstall-'.$plugin['handle'];
     $updateModalId = 'plugin-update-'.$plugin['handle'];
+    $screenTitle = ScreenTitle::make('plugin', $plugin['label']);
 @endphp
 
-@extends('webblocks-cms::layouts.admin', ['title' => $plugin['label'], 'heading' => $plugin['label']])
+@extends('webblocks-cms::layouts.admin', ['title' => $screenTitle, 'heading' => $screenTitle])
 
 @section('content')
     @php(ob_start())
@@ -55,7 +58,7 @@
     @php($pageActions = ob_get_clean())
 
     @include('webblocks-cms::admin.partials.page-header', [
-        'title' => $plugin['label'],
+        'title' => $screenTitle,
         'description' => $plugin['description'] ?? $adminText('description'),
         'actions' => $pageActions,
     ])

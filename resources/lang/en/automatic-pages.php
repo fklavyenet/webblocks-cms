@@ -1,7 +1,7 @@
 <?php
 
 return [
-  'title' => 'Automatic Pages',
+  'title' => 'Automatic pages',
   'intro' => 'Configure detail designs for records supplied by a dynamic content source.',
   'draft_notice' => 'Draft configuration only. Saving or previewing never publishes pages or changes existing URLs.',
   'create' => 'New draft rule',

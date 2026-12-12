@@ -1,11 +1,13 @@
 @php
+  use WebBlocks\Cms\Support\Admin\AdminScreenTitle as ScreenTitle;
+
   use WebBlocks\Cms\Support\Translations\AdminLocaleResolver;
   use WebBlocks\Cms\Support\Translations\CmsTranslator;
 
   $adminLocale = app(AdminLocaleResolver::class)->locale();
   $adminTranslator = app(CmsTranslator::class);
   $adminText = static fn (string $key, array $replace = []) => $adminTranslator->admin('page_edit.'.$key, $adminLocale, $replace);
-  $pageTitle = $adminText('title', ['id' => $page->id, 'title' => $page->title]);
+  $pageTitle = ScreenTitle::make('pages', $page->title ?: '#'.$page->id);
   // wb-tabs syncs its active tab into the hidden field below via
   // data-wb-tabs-field, but it writes the tab button's panel id
   // ("page-management-{key}-panel"), not the bare key read here and by
@@ -44,10 +46,10 @@
     $pagePublicUrl ? '<a href="'.$pagePublicUrl.'" class="wb-btn wb-btn-secondary" target="_blank" rel="noopener noreferrer"><i class="wb-icon wb-icon-globe" aria-hidden="true"></i> <span>'.e($adminText('view_page')).'</span></a>' : null,
   ])->filter()->implode('');
   $pageListLabel = parse_url($pagesIndexUrl, PHP_URL_PATH) === route('admin.system-pages.index', [], false) ? $adminTranslator->get('system_pages.title', $adminLocale) : $adminText('pages');
-  $pageBreadcrumb = '<nav class="wb-breadcrumb" aria-label="'.e($adminText('breadcrumb')).'"><ol class="wb-breadcrumb-list"><li class="wb-breadcrumb-item"><a class="wb-breadcrumb-link" href="'.$pagesIndexUrl.'">'.e($siteName).'</a></li><li class="wb-breadcrumb-item"><a class="wb-breadcrumb-link" href="'.$pagesIndexUrl.'">'.e($pageListLabel).'</a></li><li class="wb-breadcrumb-item"><span class="wb-breadcrumb-current" aria-current="page">#'.$page->id.' '.e($page->title).'</span></li></ol></nav>';
+  $screenBreadcrumb = view('webblocks-cms::admin.partials.screen-breadcrumb', ['label' => $adminText('breadcrumb'), 'parents' => [['label' => $pageListLabel, 'url' => $pagesIndexUrl], ['label' => $siteName, 'url' => $pagesIndexUrl]], 'current' => $pageTitle])->render();
 @endphp
 
-@extends('webblocks-cms::layouts.admin', ['title' => $pageTitle, 'heading' => $pageTitle, 'breadcrumb' => $pageBreadcrumb])
+@extends('webblocks-cms::layouts.admin', ['title' => $pageTitle, 'heading' => $pageTitle, 'breadcrumb' => $screenBreadcrumb])
 
 @section('content')
   @include('webblocks-cms::admin.partials.page-header', [

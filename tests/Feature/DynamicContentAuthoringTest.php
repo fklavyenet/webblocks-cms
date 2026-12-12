@@ -264,6 +264,30 @@ class DynamicContentAuthoringTest extends TestCase
   }
 
   #[Test]
+  public function connection_title_distinguishes_the_selected_page_and_slot_without_changing_content(): void
+  {
+    [$page, $grid] = $this->fixture();
+    $this->actingAs($this->cmsActor((new User)->forceFill(['role' => 'super_admin', 'is_active' => true])));
+    $this->withoutMiddleware();
+    \Illuminate\Support\Facades\Route::get('/test/dynamic-title', [DynamicContentAuthoringController::class, 'edit']);
+    $before = $grid->fresh()->settings;
+    foreach ([
+      [[], 'Connect dynamic content'],
+      [['page_id' => $page->id], 'Connect dynamic content: '.($page->title ?: '#'.$page->id)],
+      [['page_id' => $page->id, 'block_id' => $grid->id], 'Connect dynamic content: '.($page->title ?: '#'.$page->id).' — Main'],
+    ] as [$selection, $title]) {
+      $html = $this->get('/test/dynamic-title?'.http_build_query($selection + ['source' => 'authoring::items', 'site' => $page->site_id]))->assertOk()->getContent();
+      $document = new \DOMDocument;
+      @$document->loadHTML('<?xml encoding="utf-8" ?>'.$html);
+      $xpath = new \DOMXPath($document);
+      $this->assertSame($title.' - WebBlocks CMS', trim($xpath->evaluate('string(//title)')));
+      $this->assertSame($title, trim($xpath->evaluate('string(//h1)')));
+      $this->assertSame($title, trim($xpath->evaluate('string(//nav[contains(@class,"wb-breadcrumb")]//*[@aria-current="page"])')));
+    }
+    $this->assertSame($before, $grid->fresh()->settings);
+  }
+
+  #[Test]
   public function preview_view_contains_actual_cards_and_never_replaces_the_yield_with_an_empty_page_shell(): void
   {
     [$page, $grid] = $this->fixture();

@@ -1,12 +1,15 @@
 @php
+    use WebBlocks\Cms\Support\Admin\AdminScreenTitle as ScreenTitle;
+
     $locale = app(\WebBlocks\Cms\Support\Translations\AdminLocaleResolver::class)->locale();
     $text = fn (string $key) => app(\WebBlocks\Cms\Support\Translations\CmsTranslator::class)->admin('embedded_applications.'.$key, $locale);
+    $screenTitle = ScreenTitle::make('application_files', ScreenTitle::siteRecord($site, $application->name));
 @endphp
 
-@extends('webblocks-cms::layouts.admin', ['title' => $text('application_files'), 'heading' => $text('application_files')])
+@extends('webblocks-cms::layouts.admin', ['title' => $screenTitle, 'heading' => $screenTitle])
 
 @section('content')
-    @include('webblocks-cms::admin.partials.page-header', ['title' => $text('application_files'), 'description' => null])
+    @include('webblocks-cms::admin.partials.page-header', ['title' => $screenTitle, 'description' => null])
     @include('webblocks-cms::admin.partials.flash')
     @if ($errors->any())<div class="wb-alert wb-alert-danger wb-mb-4"><div>{{ $errors->first() }}</div></div>@endif
 

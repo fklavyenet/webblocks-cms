@@ -1,4 +1,6 @@
 @php
+    use WebBlocks\Cms\Support\Admin\AdminScreenTitle as ScreenTitle;
+
     use WebBlocks\Cms\Support\Sites\ExportImport\SiteTransferLog;
     use WebBlocks\Cms\Support\Translations\AdminLocaleResolver;
     use WebBlocks\Cms\Support\Translations\CmsTranslator;
@@ -8,16 +10,17 @@
     $adminText = static fn (string $key, array $replace = []) => $adminTranslator->admin($key, $adminLocale, $replace);
     $transferStatusLabel = static fn (?string $status) => $status ? $adminText('site_transfers.statuses.'.$status) : '-';
     $yesNoLabel = static fn (bool $value) => $value ? $adminText('common.yes') : $adminText('common.no');
+    $screenTitle = ScreenTitle::make('site_export', '#'.$siteExport->id);
 @endphp
 
-@extends('webblocks-cms::layouts.admin', ['title' => $siteExport->archive_name ?? $adminText('site_transfers.export_number', ['id' => $siteExport->id]), 'heading' => $siteExport->archive_name ?? $adminText('site_transfers.export_number', ['id' => $siteExport->id])])
+@extends('webblocks-cms::layouts.admin', ['title' => $screenTitle, 'heading' => $screenTitle])
 
 @section('content')
     @php($manifest = $siteExport->manifest_json ?? [])
     @php($counts = $siteExport->summary_json ?? [])
 
     @include('webblocks-cms::admin.partials.page-header', [
-        'title' => $siteExport->archive_name ?? $adminText('site_transfers.export_number', ['id' => $siteExport->id]),
+        'title' => $screenTitle,
         'description' => $adminText('site_transfers.export_details_description'),
         'actions' => '<div class="wb-cluster wb-cluster-2"><a href="'.route('admin.site-transfers.exports.index').'" class="wb-btn wb-btn-secondary">'.$adminText('site_transfers.back_to_exports').'</a>'.($siteExport->isCompleted() && $siteExport->archive_path ? '<a href="'.route('admin.site-transfers.exports.download', $siteExport).'" class="wb-btn wb-btn-primary">'.$adminText('common.download').'</a>' : '').'</div>',
     ])
