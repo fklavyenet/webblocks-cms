@@ -216,7 +216,7 @@ class CmsSqlTestUser extends User
 
   protected $table = 'users';
 
-  public function getForeignKey(): string
+  public function getForeignKey()
   {
     return 'user_id';
   }
