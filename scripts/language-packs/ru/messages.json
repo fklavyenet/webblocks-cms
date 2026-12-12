@@ -5722,6 +5722,7 @@
     "cookie_settings_block.text": ["cfaf0250adfbb1a4e0265c61933f9f7ba8df5f3f8b5cc245ed039b0315634ea7", "Текстовая ссылка"],
     "cookie_settings_block.primary": ["49b65d051367e7f30cf8c8879d9f4da30d0b82ba53cbe6ebfb9156bdeb5e9ea8", "Главная Кнопка"],
     "cookie_settings_block.secondary": ["4d273f527c3b5203ef9a45bf0c07fe7de1679687731e0a7af47639049fad8e9f", "Вторичная кнопка"],
+    "update_cli.publisher_permissions": ["4d963cd2d28155398b90b42d092b0c21ceec68ee0786fb0427fc3eeb2deb5290", "Обновление не может записать необходимые файлы приложения. Перед повторной попыткой попросите администратора хостинга исправить владельцев файлов и права доступа группы."],
     "update_cli.publisher_composer_incompatible": ["5377bebc63c481b818f9fc91bb80550e9efd5cf1a31aa6c2cf562622a11a19eb", "Подписанная версия CMS несовместима с текущей установкой Composer. Подробности об ошибке зависимостей или метаданных приведены в журнале обновления."],
     "update_cli.publisher_test_unavailable": ["8cce413205d3db1976f779218ed87896ef8ebd81a85950f80f906a67476c1e13", "Для доступа к тестовым обновлениям Publisher требуется активная регистрация в Console и авторизованная конечная точка Publisher."],
     "update_cli.publisher_test_pairing_code": ["a872b9982664ba6a93575c690a2db6909fa309b6acf50f4b645b73e70259c597", "Код привязки Console"],

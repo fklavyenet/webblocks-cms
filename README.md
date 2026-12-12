@@ -44,13 +44,16 @@ _The Pages listing combines site and status filters with publishing state, block
 ## Requirements
 
 - PHP `^8.3`
-- Laravel Framework `^12.77 || ^13.46`
+- Production security baseline: Laravel Framework `^12.77 || ^13.46`.
+- CMS `1.153.3` is an update preparation bridge. Its package retains `^12.55 || ^13.0` so existing hosts can install the new updater before the framework security step. This bridge alone does not establish the patched framework baseline.
 - Composer 2
 - PHP extensions: `mbstring`, `sodium`, and `zip`
 - A database supported by the host Laravel application
 - Optional: GD for CMS image and media transformations
 
 The supported ranges come from [`composer.json`](composer.json). CI runs the package suite on PHP 8.3 with Laravel 12 and 13, clean consumer installations for both framework majors, Laravel `12.77.*` and `13.46.*` resolution-floor checks, distribution validation, and documentation checks.
+
+Existing panel installations follow the signed preparation/update chain. When a later CMS release needs a newer Laravel version, the preparation updater resolves Laravel and its dependencies within the host's existing constraints, verifies the isolated plan and downloads before changing the installation. Unrelated root requirements remain locked. An incompatible exact host pin or incorrect file ownership stops before apply and identifies the hosting prerequisite; normal CMS updates do not require root or sudo.
 
 ## Installation
 

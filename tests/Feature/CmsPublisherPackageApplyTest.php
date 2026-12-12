@@ -164,6 +164,101 @@ final class CmsPublisherPackageApplyTest extends TestCase
     $this->assertSame([false], $reported->health);
   }
 
+  public function test_required_framework_upgrade_is_planned_without_changing_host_ranges_or_other_packages(): void
+  {
+    $this->installFrameworkFixture();
+    $before = $this->hostFiles();
+    $manifest = json_decode(File::get($this->host.'/composer.json'), true);
+    $peer = collect($this->lock()['packages'])->firstWhere('name', 'other/peer');
+    [$staged] = $this->stage(['other/peer' => '^1', 'laravel/framework' => '^13.46']);
+    $strategy = app(ApplyStrategy::class);
+    $output = [];
+    $strategy->prepare($staged, $output);
+    $this->assertSame($before, $this->hostFiles(), 'Dependency planning must not mutate the host.');
+    $strategy->apply($staged);
+    $strategy->commit();
+    $after = json_decode(File::get($this->host.'/composer.json'), true);
+    $manifest['require'][self::PACKAGE] = '1.0.1';
+    $this->assertSame($manifest, $after);
+    $this->assertSame('13.46.0', collect($this->lock()['packages'])->firstWhere('name', 'laravel/framework')['version']);
+    $this->assertSame('2.0.0', collect($this->lock()['packages'])->firstWhere('name', 'other/runtime')['version']);
+    $this->assertSame($peer, collect($this->lock()['packages'])->firstWhere('name', 'other/peer'));
+    $this->assertRuntime($this->host, collect($this->lock()['packages'])->firstWhere('name', self::PACKAGE));
+  }
+
+  public function test_exact_host_framework_pin_is_refused_before_any_host_change(): void
+  {
+    $this->installFrameworkFixture(pinned: true);
+    $before = $this->hostFiles();
+    [$staged] = $this->stage(['other/peer' => '^1', 'laravel/framework' => '^13.46']);
+    $output = [];
+    try {
+      app(ApplyStrategy::class)->prepare($staged, $output);
+      $this->fail('A host framework pin was silently widened.');
+    } catch (UpdateException) {
+      $this->assertSame($before, $this->hostFiles());
+    }
+  }
+
+  public function test_unwritable_dependency_is_reported_before_host_files_change(): void
+  {
+    $this->installFrameworkFixture();
+    $path = $this->host.'/vendor/laravel/framework/composer.json';
+    chmod($path, 0444);
+    if (is_writable($path)) {
+      chmod($path, 0644);
+      $this->markTestSkipped('This runtime does not enforce the fixture file permissions.');
+    }
+    $before = $this->hostFiles();
+    [$staged] = $this->stage(['other/peer' => '^1', 'laravel/framework' => '^13.46']);
+    $output = [];
+    try {
+      app(ApplyStrategy::class)->prepare($staged, $output);
+      $this->fail('An unwritable dependency was accepted.');
+    } catch (UpdateException $exception) {
+      $this->assertStringContainsString('hosting administrator', $exception->userMessage());
+      $this->assertSame($before, $this->hostFiles());
+    } finally {
+      chmod($path, 0644);
+    }
+  }
+
+  public function test_failed_framework_update_restores_all_dependencies_and_database_checkpoint(): void
+  {
+    $this->installFrameworkFixture();
+    $before = $this->hostFiles();
+    $archive = $this->zip(self::PACKAGE, '1.0.1', ['other/peer' => '^1', 'laravel/framework' => '^13.46'], $this->commit);
+    $this->offer($archive, false);
+    $this->mock(PostApplyRunner::class)->expects('run')->once()->andReturnUsing(function (): never {
+      $this->assertSame('13.46.0', collect($this->lock()['packages'])->firstWhere('name', 'laravel/framework')['version']);
+      Schema::create('fixture_framework_update', fn ($table) => $table->id());
+      throw new UpdateException('Fixture rejected the framework checkpoint.');
+    });
+    try {
+      app(SystemUpdater::class)->run();
+      $this->fail('A failed framework update was accepted.');
+    } catch (UpdateException $exception) {
+      $this->assertSame('Fixture rejected the framework checkpoint.', $exception->userMessage());
+    }
+    $this->assertSame($before, $this->hostFiles());
+    $this->assertFalse(Schema::hasTable('fixture_framework_update'));
+  }
+
+  private function installFrameworkFixture(bool $pinned = false): void
+  {
+    $root = json_decode(File::get($this->host.'/composer.json'));
+    $root->require->{'laravel/framework'} = $pinned ? '13.11.2' : '^13.8';
+    $packages = [];
+    foreach ([['laravel/framework', '13.11.2', ['other/runtime' => '^1']], ['laravel/framework', '13.46.0', ['other/runtime' => '^2']],
+      ['other/runtime', '1.0.0', []], ['other/runtime', '2.0.0', []]] as [$name, $version, $require]) {
+      $archive = $this->zip($name, $version, $require);
+      $packages[] = $this->package($name, $version, $require, 'file://'.$archive);
+    }
+    $root->repositories[] = ['type' => 'package', 'package' => $packages];
+    $this->writeJsonFile($this->host.'/composer.json', (array) $root);
+    $this->composer($this->host, ['update', '--with=laravel/framework:13.11.2', '--with-dependencies', '--no-audit']);
+  }
+
   private function offer(string $archive, bool $healthy): object
   {
     $keys = sodium_crypto_sign_keypair();
@@ -232,7 +327,7 @@ final class CmsPublisherPackageApplyTest extends TestCase
 
   private function package(string $name, string $version, array $requirements, ?string $url = null): array
   {
-    $data = ['name' => $name, 'version' => $version, 'type' => 'library', 'require' => (object) $requirements];
+    $data = ['name' => $name, 'version' => $version, 'type' => 'library', 'license' => 'MIT', 'require' => (object) $requirements];
     if ($name === self::PACKAGE) {
       $data['autoload'] = ['psr-4' => ['WebBlocks\\Cms\\' => 'src/']];
     }

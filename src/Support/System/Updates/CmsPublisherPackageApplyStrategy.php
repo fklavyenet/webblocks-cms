@@ -20,6 +20,8 @@ final class CmsPublisherPackageApplyStrategy extends ComposerPackageApplyStrateg
 
   private ?string $recovery = null;
 
+  private ?string $dependencyCache = null;
+
   public function __construct(
     ClientCommandRunner $legacyCommands,
     private readonly VersionResolver $versions,
@@ -63,15 +65,37 @@ final class CmsPublisherPackageApplyStrategy extends ComposerPackageApplyStrateg
     }
     $this->artifact->version = $version;
     $plan = new CmsPublisherComposerPlan($root, $stagedRoot, $version, $this->artifact);
+    $this->assertWritable($root, []);
     $preflight = dirname($this->artifact->archive).'/composer-preflight';
     File::ensureDirectoryExists($preflight, 0700);
     try {
       File::replace($preflight.'/composer.json', $plan->manifest);
       File::replace($preflight.'/composer.lock', $plan->localLock);
       $this->composer(['validate', '--no-check-publish', '--no-plugins'], $preflight, $output);
+      if ($plan->frameworkUpdateRequired) {
+        $this->dependencyCache = dirname($this->artifact->archive).'/composer-cache';
+        File::ensureDirectoryExists($this->dependencyCache, 0700);
+        if (File::isFile($root.'/auth.json')) {
+          if (is_link($root.'/auth.json') || ! File::copy($root.'/auth.json', $preflight.'/auth.json')) {
+            throw $plan->incompatible('Composer authentication must be a regular readable host file.');
+          }
+          chmod($preflight.'/auth.json', 0600);
+        }
+        $this->commands->runComposerPlan($this->commands->composerCommand($plan->resolutionArguments()), $preflight, $output, $this->dependencyCache, false);
+        $plan = new CmsPublisherComposerPlan($root, $stagedRoot, $version, $this->artifact, File::get($preflight.'/composer.lock'));
+        $this->assertWritable($root, $plan->changedPackages());
+        File::replace($preflight.'/composer.lock', $plan->localLock);
+        File::ensureDirectoryExists($preflight.'/vendor/composer', 0700);
+        File::copy($root.'/vendor/composer/installed.json', $preflight.'/vendor/composer/installed.json');
+        $this->commands->runComposerPlan($this->commands->composerCommand([...$plan->installArguments(), '--download-only']), $preflight, $output, $this->dependencyCache, false);
+      }
+      $this->assertWritable($root, $plan->changedPackages());
       $this->composer($plan->installArguments(dryRun: true), $preflight, $output);
       $this->composer(['check-platform-reqs', '--lock', '--no-interaction', '--no-plugins', ...($plan->dev ? [] : ['--no-dev'])], $preflight, $output);
     } catch (\Throwable $failure) {
+      if ($failure instanceof CmsUpdatePermissionsException) {
+        throw $failure;
+      }
       throw $plan->incompatible('The existing lock cannot install the candidate without resolving dependencies.', $failure);
     } finally {
       File::deleteDirectory($preflight);
@@ -94,10 +118,13 @@ final class CmsPublisherPackageApplyStrategy extends ComposerPackageApplyStrateg
     if (hash_file('sha256', $this->artifact->archive) !== $this->artifact->checksum) {
       throw new UpdateException(__('webblocks-cms::admin.update_cli.failed'), 'The verified CMS artifact changed during preflight.');
     }
+    $this->assertWritable($plan->root, $plan->changedPackages());
 
     app(CmsUpdateProgress::class)->stage('apply');
     $this->snapshot($plan->root);
-    $this->packageRollback->capture($this->targetRoot());
+    if (! $plan->updatesFramework) {
+      $this->packageRollback->capture($this->targetRoot());
+    }
     $this->artifact->applicationChanged = true;
     if ($plan->manifest !== $plan->original['composer.json']) {
       File::replace($plan->root.'/composer.json', $plan->manifest);
@@ -127,8 +154,10 @@ final class CmsPublisherPackageApplyStrategy extends ComposerPackageApplyStrateg
     }
     if ($this->artifact->applicationChanged) {
       $root = $this->plan->root;
-      $this->packageRollback->restore();
-      foreach (self::DIRECTORIES as $path) {
+      if (! $this->plan->updatesFramework) {
+        $this->packageRollback->restore();
+      }
+      foreach ($this->snapshotDirectories() as $path) {
         $destination = $root.'/'.$path;
         $saved = $this->recovery.'/'.str_replace('/', '-', $path);
         $displaced = $saved.'.failed';
@@ -145,6 +174,13 @@ final class CmsPublisherPackageApplyStrategy extends ComposerPackageApplyStrateg
           touch($file->getPathname());
         }
       }
+      if ($this->plan->updatesFramework) {
+        foreach (new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator($root.'/vendor', \FilesystemIterator::SKIP_DOTS)) as $file) {
+          if (! $file->isLink() && $file->isFile() && $file->getExtension() === 'php') {
+            touch($file->getPathname());
+          }
+        }
+      }
       $output[] = 'Restored the CMS package, Composer metadata, bootstrap cache and CMS assets.';
     }
     $this->commit();
@@ -157,6 +193,7 @@ final class CmsPublisherPackageApplyStrategy extends ComposerPackageApplyStrateg
       $this->recovery = null;
     }
     $this->plan = null;
+    $this->dependencyCache = null;
     parent::commit();
   }
 
@@ -165,10 +202,10 @@ final class CmsPublisherPackageApplyStrategy extends ComposerPackageApplyStrateg
     $recovery = $root.'/.publisher-recovery-'.Str::uuid();
     File::ensureDirectoryExists($recovery, 0700);
     try {
-      foreach (self::DIRECTORIES as $path) {
+      foreach ($this->snapshotDirectories() as $path) {
         $directory = $root.'/'.$path;
-        if (File::isDirectory($directory) && ! File::copyDirectory($directory, $recovery.'/'.str_replace('/', '-', $path))) {
-          throw new UpdateException(__('webblocks-cms::admin.update_cli.failed'), 'The CMS update could not preserve a recovery copy of '.$path);
+        if (File::isDirectory($directory)) {
+          $this->copyTree($directory, $recovery.'/'.str_replace('/', '-', $path));
         }
       }
       foreach (self::FILES as $path) {
@@ -185,6 +222,68 @@ final class CmsPublisherPackageApplyStrategy extends ComposerPackageApplyStrateg
 
   private function composer(array $arguments, string $directory, array &$output): void
   {
-    $this->commands->runOffline($this->commands->composerCommand($arguments), $directory, $output);
+    if ($this->dependencyCache !== null) {
+      $this->commands->runComposerPlan($this->commands->composerCommand($arguments), $directory, $output, $this->dependencyCache, true);
+    } else {
+      $this->commands->runOffline($this->commands->composerCommand($arguments), $directory, $output);
+    }
+  }
+
+  private function snapshotDirectories(): array
+  {
+    return $this->plan?->updatesFramework ? ['vendor', 'bootstrap/cache', 'public/cms'] : self::DIRECTORIES;
+  }
+
+  private function assertWritable(string $root, array $packages): void
+  {
+    foreach ([$root, $root.'/composer.json', $root.'/composer.lock', $root.'/vendor', $root.'/vendor/composer', $root.'/vendor/autoload.php'] as $path) {
+      if (! is_writable($path)) {
+        throw new CmsUpdatePermissionsException(
+          'The application owner cannot write the Composer installation. Ask the hosting administrator to repair ownership before updating.');
+      }
+    }
+    foreach (['composer', ...$packages] as $package) {
+      $path = $root.'/vendor/'.$package;
+      if (! File::exists($path)) {
+        continue;
+      }
+      if (is_link($path) || ! is_writable($path) || (str_contains($package, '/') && is_link(dirname($path)))) {
+        throw new CmsUpdatePermissionsException('An affected dependency is linked or unwritable. Repair its hosting permissions before updating.');
+      }
+      foreach (new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator($path, \FilesystemIterator::SKIP_DOTS), \RecursiveIteratorIterator::SELF_FIRST) as $entry) {
+        if ($entry->isLink() || ! $entry->isWritable()) {
+          throw new CmsUpdatePermissionsException(
+            'An affected dependency contains linked or unwritable entries. Repair its hosting permissions before updating.');
+        }
+      }
+    }
+  }
+
+  private function copyTree(string $source, string $target): void
+  {
+    File::ensureDirectoryExists($target, 0700);
+    foreach (new \FilesystemIterator($source, \FilesystemIterator::SKIP_DOTS) as $entry) {
+      $destination = $target.'/'.$entry->getFilename();
+      if ($entry->isLink()) {
+        $copied = symlink(readlink($entry->getPathname()), $destination);
+      } elseif ($entry->isDir()) {
+        $this->copyTree($entry->getPathname(), $destination);
+        $copied = true;
+      } elseif ($entry->isFile()) {
+        if ($entry->getPerms() & 06000) {
+          throw new UpdateException(__('webblocks-cms::admin.update_cli.failed'), 'Privileged dependency file modes require an operator-managed deployment.');
+        }
+        $copied = copy($entry->getPathname(), $destination);
+        if ($copied) {
+          chmod($destination, $entry->getPerms() & 0777);
+        }
+      } else {
+        $copied = false;
+      }
+      if (! $copied) {
+        throw new UpdateException(__('webblocks-cms::admin.update_cli.failed'), 'The complete dependency recovery copy could not be preserved.');
+      }
+    }
+    chmod($target, fileperms($source) & 07777);
   }
 }

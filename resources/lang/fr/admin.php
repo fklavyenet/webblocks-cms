@@ -4915,6 +4915,7 @@ $translations = [
     'secondary' => 'Bouton secondaire',
   ],
   'update_cli' => [
+    'publisher_permissions' => 'La mise à jour ne peut pas écrire dans les fichiers nécessaires de l’application. Demandez à l’administrateur de l’hébergement de corriger les propriétaires et les autorisations de groupe avant de réessayer.',
     'publisher_composer_incompatible' => 'La version signée du CMS est incompatible avec l’installation Composer actuelle. Consultez le journal de mise à jour pour identifier le problème de dépendance ou de métadonnées.',
     'publisher_test_unavailable' => 'L’accès de test à Publisher nécessite une inscription Console active et un point de terminaison Publisher autorisé.',
     'publisher_test_pairing_code' => 'Code d’association Console',

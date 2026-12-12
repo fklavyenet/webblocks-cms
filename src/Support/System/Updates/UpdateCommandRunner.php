@@ -25,6 +25,17 @@ class UpdateCommandRunner
     ]);
   }
 
+  public function runComposerPlan(array $command, string $workingDirectory, array &$output, string $cache, bool $offline): void
+  {
+    $this->runWithEnvironment($command, $workingDirectory, $output, [
+      'COMPOSER_CACHE_DIR' => $cache,
+      'COMPOSER_DISABLE_NETWORK' => $offline ? '1' : false,
+      'COMPOSER_IGNORE_PLATFORM_REQ' => false,
+      'COMPOSER_IGNORE_PLATFORM_REQS' => false,
+      'COMPOSER_NO_DEV' => false,
+    ]);
+  }
+
   private function runWithEnvironment(array $command, string $workingDirectory, array &$output, array $environment): void
   {
     $output[] = '$ '.$this->formatCommand($command);

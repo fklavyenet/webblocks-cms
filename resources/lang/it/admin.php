@@ -4914,6 +4914,7 @@ $translations = [
     'secondary' => 'Pulsante secondario',
   ],
   'update_cli' => [
+    'publisher_permissions' => 'L’aggiornamento non può scrivere nei file necessari dell’applicazione. Chiedi all’amministratore dell’hosting di correggere la proprietà dei file e i permessi di gruppo prima di riprovare.',
     'publisher_composer_incompatible' => 'La versione firmata del CMS non è compatibile con l’installazione Composer corrente. Consulta il registro degli aggiornamenti per il problema di dipendenze o metadati.',
     'publisher_test_unavailable' => 'L’accesso di test a Publisher richiede una registrazione Console attiva e un endpoint Publisher autorizzato.',
     'publisher_test_pairing_code' => 'Codice di abbinamento Console',

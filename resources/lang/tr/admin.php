@@ -4978,6 +4978,7 @@ $translations = [
     'secondary' => 'İkincil düğme',
   ],
   'update_cli' => [
+    'publisher_permissions' => 'Güncelleme gerekli uygulama dosyalarına yazamıyor. Yeniden denemeden önce barındırma yöneticinizden dosya sahipliğini ve grup izinlerini düzeltmesini isteyin.',
     'publisher_composer_incompatible' => 'İmzalı CMS sürümü mevcut Composer kurulumuyla uyumlu değil. Bağımlılık veya kayıt hatası için güncelleme günlüğünü inceleyin.',
     'publisher_test_unavailable' => 'Publisher test erişimi için etkin bir Console kaydı ve yetkili bir Publisher uç noktası gerekir.',
     'publisher_test_pairing_code' => 'Console eşleştirme kodu',

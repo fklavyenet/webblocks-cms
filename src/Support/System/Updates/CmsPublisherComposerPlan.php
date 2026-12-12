@@ -2,6 +2,7 @@
 
 namespace WebBlocks\Cms\Support\System\Updates;
 
+use Composer\Semver\Semver;
 use Illuminate\Support\Facades\File;
 use WebBlocks\Cms\Support\Updates\Client\Updates\UpdateException;
 
@@ -27,7 +28,11 @@ final class CmsPublisherComposerPlan
 
   private readonly array $peers;
 
-  public function __construct(public readonly string $root, string $staged, string $version, CmsPublisherArtifact $artifact)
+  public readonly bool $frameworkUpdateRequired;
+
+  public readonly bool $updatesFramework;
+
+  public function __construct(public readonly string $root, string $staged, string $version, CmsPublisherArtifact $artifact, ?string $resolvedLock = null)
   {
     $this->original = [
       'composer.json' => File::get($root.'/composer.json'),
@@ -47,9 +52,9 @@ final class CmsPublisherComposerPlan
       throw $this->incompatible('A standard host Composer install and a CMS library artifact are required.');
     }
     $this->dev = ($installed->dev ?? true) === true;
-    $this->peers = $this->peers($installed->packages);
+    $installedPeers = $this->peers($installed->packages);
     $lockedPackages = $this->dev ? [...$lock->packages, ...($lock->{'packages-dev'} ?? [])] : $lock->packages;
-    if ($this->peers !== $this->peers($lockedPackages)) {
+    if ($installedPeers !== $this->peers($lockedPackages)) {
       throw $this->incompatible('Installed dependencies differ from composer.lock. Reconcile the host with Composer first.');
     }
     $entry = collect($installed->packages)->firstWhere('name', $name);
@@ -64,11 +69,19 @@ final class CmsPublisherComposerPlan
       ? $this->advancePin($host, $version)
       : $this->original['composer.json'];
     $lock->{'content-hash'} = $this->contentHash($this->manifest);
+    $framework = collect($lock->packages)->firstWhere('name', 'laravel/framework');
+    $requirement = $candidate->require->{'laravel/framework'} ?? null;
+    $this->frameworkUpdateRequired = is_string($requirement)
+      && (! $framework || ! Semver::satisfies($framework->version, $requirement));
+    $this->updatesFramework = $resolvedLock !== null;
     $package = (object) array_intersect_key((array) $candidate, array_flip([
       'name', 'require', 'require-dev', 'conflict', 'provide', 'replace', 'suggest', 'type', 'extra',
       'autoload', 'autoload-dev', 'include-path', 'license', 'authors', 'description', 'homepage', 'keywords', 'support', 'funding',
     ]));
     $package->version = 'v'.$version;
+    if (isset($package->license) && is_string($package->license)) {
+      $package->license = [$package->license];
+    }
     $package->source = (object) ['type' => 'git', 'url' => self::REPOSITORY, 'reference' => $artifact->commit];
     $test = config('publisher-client.channel') === 'test';
     $distribution = $package->dist = (object) [
@@ -83,8 +96,6 @@ final class CmsPublisherComposerPlan
       }
     }
     unset($record);
-    $this->package = $package;
-    $this->lock = $this->encode($lock);
     $source = $package->source;
     unset($package->source);
     $package->dist = (object) [
@@ -93,9 +104,43 @@ final class CmsPublisherComposerPlan
       'reference' => $artifact->commit,
       'shasum' => sha1_file($artifact->archive),
     ];
+    if ($resolvedLock !== null) {
+      if (! $this->frameworkUpdateRequired) {
+        throw $this->incompatible('A dependency resolution was supplied without a framework requirement change.');
+      }
+      $resolved = $this->decode($resolvedLock);
+      CmsPublisherDependencyResolution::assertScope($lock, $resolved, $host, $package);
+      $lock = $resolved;
+      // Use this same package object for the local and published metadata below.
+      foreach ($lock->packages as &$record) {
+        if ($record->name === $name) {
+          $record = $package;
+        }
+      }
+      unset($record);
+    }
+    $this->peers = $this->peers($this->dev ? [...$lock->packages, ...($lock->{'packages-dev'} ?? [])] : $lock->packages);
     $this->localLock = $this->encode($lock);
     $package->source = $source;
     $package->dist = $distribution;
+    $this->package = $package;
+    $this->lock = $this->encode($lock);
+  }
+
+  public function resolutionArguments(): array
+  {
+    return ['update', 'laravel/framework', '--with-dependencies', '--minimal-changes', '--no-install',
+      '--prefer-dist', '--no-interaction', '--no-progress', '--no-scripts', '--no-plugins',
+      ...($this->dev ? [] : ['--no-dev'])];
+  }
+
+  public function changedPackages(): array
+  {
+    $before = array_column($this->decode($this->original['composer.lock'])->packages, null, 'name');
+    $after = array_column($this->decode($this->lock)->packages, null, 'name');
+
+    return array_values(array_filter(array_unique([...array_keys($before), ...array_keys($after)]),
+      static fn (string $name): bool => ($before[$name] ?? null) != ($after[$name] ?? null)));
   }
 
   public function installArguments(bool $dryRun = false): array

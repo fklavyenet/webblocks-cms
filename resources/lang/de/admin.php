@@ -4917,6 +4917,7 @@ $translations = [
     'secondary' => 'Sekundäre Schaltfläche',
   ],
   'update_cli' => [
+    'publisher_permissions' => 'Die Aktualisierung kann die erforderlichen Anwendungsdateien nicht schreiben. Bitten Sie Ihre Hosting-Administration, Dateieigentümer und Gruppenberechtigungen zu korrigieren, bevor Sie es erneut versuchen.',
     'publisher_composer_incompatible' => 'Die signierte CMS-Version ist mit der vorhandenen Composer-Installation nicht kompatibel. Prüfen Sie das Aktualisierungsprotokoll auf Abhängigkeits- oder Metadatenfehler.',
     'publisher_test_unavailable' => 'Für Publisher-Testzugriff sind eine aktive Console-Registrierung und ein autorisierter Publisher-Endpunkt erforderlich.',
     'publisher_test_pairing_code' => 'Console-Kopplungscode',

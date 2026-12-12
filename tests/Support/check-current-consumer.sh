@@ -69,7 +69,9 @@ php "${CONSUMER}/artisan" package:discover
 php "${CONSUMER}/artisan" about --only=environment
 php "${CONSUMER}/artisan" route:list > /dev/null
 php "${ROOT_DIR}/tests/Support/check-consumer-inventory.php" "${CONSUMER}"
-if [ "${WEBBLOCKS_CMS_CHAIN_ONLY:-0}" = "1" ]; then
+if [ "${WEBBLOCKS_CMS_FRAMEWORK_UPGRADE_PROBE:-0}" = "1" ]; then
+  php "${ROOT_DIR}/tests/Support/check-consumer-framework-update.php" "${CONSUMER}" "${CONSUMER}/vendor/fklavyenet/webblocks-cms"
+elif [ "${WEBBLOCKS_CMS_CHAIN_ONLY:-0}" = "1" ]; then
   mkdir -p "${TEMP_DIR}/chain-fixture"
   php "${ROOT_DIR}/tests/Support/check-consumer-update-chain.php" "${CONSUMER}" "${TEMP_DIR}/chain-fixture"
 else

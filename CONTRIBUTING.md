@@ -498,6 +498,8 @@ continue to use Composer.
 
 The package compatibility fixture uses a disposable Git index and object directory with the checkout's immutable objects as read-only alternates. It includes reviewed untracked runtime sources and tracked edits/deletions, builds the real archive and exercises the installed bridge updater. It does not copy the entire checkout or change its index, object store, branches or tags. Distinct Composer and Git export checks are retained.
 
+Framework requirement changes use the `1.153.3` preparation client before the stricter release. The CMS-owned Composer adapter resolves only Laravel and its dependency graph in an isolated workspace, preserving other root packages and all host requirement/platform declarations. Authenticate Composer through its existing host configuration; never put credentials in the plan or log. Fetch changed distributions into a private workspace cache before offline apply. A framework change requires a complete vendor recovery copy through post-apply verification; CMS-only updates retain their narrower recovery boundary. Check affected file permissions before apply and keep hosting ownership repair separate from CMS content administration.
+
 ## Optional browser fixtures
 
 The browser fixtures use PHP's built-in server and the real Blade fragments exported by their PHP tests. From the package root, start one fixture:

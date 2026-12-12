@@ -5210,6 +5210,7 @@ return [
     'secondary' => 'Secondary button',
   ],
   'update_cli' => [
+    'publisher_permissions' => 'The update cannot write the required application files. Ask your hosting administrator to repair ownership and group permissions before retrying.',
     'publisher_composer_incompatible' => 'The signed CMS release is incompatible with the existing Composer installation. Review the update log for the dependency or metadata error.',
     'publisher_test_unavailable' => 'Publisher test access requires an eligible Console enrollment and an authorized Publisher endpoint.',
     'publisher_test_pairing_code' => 'Console pairing code',

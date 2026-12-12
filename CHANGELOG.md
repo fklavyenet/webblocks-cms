@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+## 1.153.3
+
+- Prepare existing installations for the next framework security release through the normal signed update chain; retain the preceding framework compatibility range only for this preparation step.
+- Plan required Laravel updates in an isolated Composer workspace while preserving host version constraints, platform settings and unrelated root packages. Download dependencies before apply and retain the complete vendor tree until the new runtime is verified.
+- Reject unwritable affected files before changing the application, show localized hosting-permission guidance, and restore dependencies, CMS files, caches, assets and the database checkpoint after a failed apply.
+- Require this preparation updater for subsequent CMS releases so older clients are not offered an update they cannot resolve.
+
 ## 1.153.2
 
 - Require patched Laravel 12.77+ or 13.46+ hosts and update the local dependency graph, preserving Laravel 12/13 support.

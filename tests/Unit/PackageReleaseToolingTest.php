@@ -60,8 +60,17 @@ class PackageReleaseToolingTest extends TestCase
     $this->assertSame('1.112.1', $resolve('1.112.3'));
     $this->assertSame('1.112.3', $resolve('1.112.4'));
     $this->assertSame('1.112.3', $resolve('1.113.0'));
+    $this->assertSame('1.112.3', $resolve('1.153.3'));
+    $this->assertSame('1.153.3', $resolve('1.153.4'));
     $this->expectException(\RuntimeException::class);
     $resolve('1.112.3', '1.98.7');
+  }
+
+  public function test_framework_security_releases_cannot_skip_the_preparation_client(): void
+  {
+    $resolve = require __DIR__.'/../../scripts/release/minimum-updater.php';
+    $this->expectException(\RuntimeException::class);
+    $resolve('1.153.4', '1.112.3');
   }
 
   /**
