@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+## 1.153.4
+
+- Restore the patched Laravel requirement (`^12.77 || ^13.46`) after the 1.153.3 preparation bridge. Require the preparation updater so older installations can reach the security baseline through the normal signed panel chain.
+- Keep host constraints and unrelated root dependencies unchanged while resolving the required framework upgrade. Preserve isolated preflight, dependency downloads, permission checks and full dependency/database recovery from the preparation release.
+
 ## 1.153.3
 
 - Prepare existing installations for the next framework security release through the normal signed update chain; retain the preceding framework compatibility range only for this preparation step.

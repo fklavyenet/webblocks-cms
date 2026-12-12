@@ -44,8 +44,8 @@ _The Pages listing combines site and status filters with publishing state, block
 ## Requirements
 
 - PHP `^8.3`
-- Production security baseline: Laravel Framework `^12.77 || ^13.46`.
-- CMS `1.153.3` is an update preparation bridge. Its package retains `^12.55 || ^13.0` so existing hosts can install the new updater before the framework security step. This bridge alone does not establish the patched framework baseline.
+- Laravel Framework `^12.77 || ^13.46`.
+- Existing installations first receive preparation release `1.153.3` through the signed update chain. CMS `1.153.4` and later require that updater before applying the patched framework baseline.
 - Composer 2
 - PHP extensions: `mbstring`, `sodium`, and `zip`
 - A database supported by the host Laravel application
