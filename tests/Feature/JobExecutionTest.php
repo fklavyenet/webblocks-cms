@@ -82,6 +82,39 @@ class JobExecutionTest extends TestCase
   }
 
   #[Test]
+  public function jobs_panel_names_only_unfinished_runs_and_history_keeps_completed_runs(): void
+  {
+    $this->actor();
+    $headings = function ($response, string $panel): array {
+      $dom = new \DOMDocument;
+      @$dom->loadHTML($response->getContent(), LIBXML_NONET | LIBXML_NOERROR | LIBXML_NOWARNING);
+
+      return array_map(fn ($node) => trim($node->textContent), iterator_to_array((new \DOMXPath($dom))->query('//section[@id="'.$panel.'"]//h2')));
+    };
+    $this->assertSame(['Jobs'], $headings($this->get('/webadmin/jobs')->assertOk(), 'jobs-jobs'));
+    $this->post('/webadmin/jobs', ['job_key' => 'probe'])->assertRedirect();
+    $run = JobRun::latest('id')->firstOrFail();
+    $this->assertSame(['Jobs', 'Active runs'], $headings($this->get('/webadmin/jobs')->assertOk(), 'jobs-jobs'));
+    $run->update(['state' => 'complete']);
+    $response = $this->get('/webadmin/jobs?tab=history')->assertOk()->assertSee('#'.$run->id.' ·');
+    $this->assertSame(['Jobs'], $headings($response, 'jobs-jobs'));
+    $this->assertSame(['Run history'], $headings($response, 'jobs-history'));
+  }
+
+  #[Test]
+  public function site_jobs_hide_system_automation_metadata_without_expanding_permissions(): void
+  {
+    $site = $this->site();
+    $this->actor('editor', [$site->id]);
+    $response = $this->get('/webadmin/jobs')->assertOk()->assertSee('SEO audits')->assertDontSee('Next scheduled check')->assertDontSee('id="jobs-automation"', false);
+    $dom = new \DOMDocument;
+    @$dom->loadHTML($response->getContent(), LIBXML_NONET | LIBXML_NOERROR | LIBXML_NOWARNING);
+    $this->assertSame(2, (new \DOMXPath($dom))->query('//section[@id="jobs-jobs"]//thead/tr/th')->length);
+    $this->post('/webadmin/jobs', ['job_key' => 'probe'])->assertForbidden();
+    $this->get('/webadmin/system/updates')->assertForbidden();
+  }
+
+  #[Test]
   public function seo_completes_from_explicit_panel_steps_without_cron_or_get_side_effects(): void
   {
     $site = $this->site();

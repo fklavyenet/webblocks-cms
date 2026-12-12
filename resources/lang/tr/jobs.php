@@ -93,4 +93,7 @@ return [
     'failed' => 'Hatalı',
     'cancelled' => 'İptal edildi',
   ],
+  'active_runs' => 'Devam eden işler',
+  'active_description' => 'Bekleyen ve tamamlanmamış işleri sürdürün, duraklatın veya iptal edin.',
+  'site_description' => 'Sitelerinizin SEO denetimlerini çalıştırın; kayıtlı ilerlemeyi ve sonuçları inceleyin.',
 ];

@@ -2,6 +2,7 @@
 
 namespace WebBlocks\Cms\Http\Controllers\Admin;
 
+use Carbon\Carbon;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Pagination\LengthAwarePaginator;
@@ -10,16 +11,20 @@ use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 use RuntimeException;
 use Symfony\Component\HttpKernel\Exception\HttpException;
+use WebBlocks\Cms\Actions\Sites\DeleteSiteAssetHistory;
 use WebBlocks\Cms\Actions\Sites\DeleteSiteFont;
+use WebBlocks\Cms\Http\Requests\Admin\SiteAssetHistoryDeleteRequest;
 use WebBlocks\Cms\Http\Requests\Admin\SiteAssetRequest;
 use WebBlocks\Cms\Http\Requests\Admin\SiteAssetRestoreRequest;
 use WebBlocks\Cms\Http\Requests\Admin\SiteFontDeleteRequest;
 use WebBlocks\Cms\Http\Requests\Admin\SiteFontRequest;
 use WebBlocks\Cms\Models\Site;
+use WebBlocks\Cms\Policies\SiteAssetPolicy;
 use WebBlocks\Cms\Support\Admin\AdminPagination;
 use WebBlocks\Cms\Support\Sites\SiteAssetStore;
 use WebBlocks\Cms\Support\Sites\SiteAssetWriteException;
 use WebBlocks\Cms\Support\Sites\SiteFontStore;
+use WebBlocks\Cms\Support\System\SystemSettings;
 use WebBlocks\Cms\Support\Users\AdminAuthorization;
 
 class SiteAssetController extends Controller
@@ -84,9 +89,11 @@ class SiteAssetController extends Controller
       ]);
     }
 
-    return redirect()
+    $response = redirect()
       ->route('admin.site-assets.index', ['site' => $site, 'tab' => $type])
       ->with('status', __('webblocks-cms::admin-feedback.site_assets.saved', ['type' => $asset['label']]));
+
+    return ($asset['history_cleanup_failed'] ?? false) ? $response->withErrors(['history' => __('webblocks-cms::site-assets.history_delete_failed')]) : $response;
   }
 
   public function uploadFont(SiteFontRequest $request, Site $site): RedirectResponse
@@ -124,7 +131,34 @@ class SiteAssetController extends Controller
 
     return view('webblocks-cms::admin.sites.asset-history', [
       'site' => $site, 'asset' => $this->assets->read($site, $type), 'revisions' => $revisions,
+      'screenTitle' => $this->historyTitle($site, $type),
+      'canManageHistory' => app(SiteAssetPolicy::class)->manage($request->user(), $site),
+      'historyLimit' => app(SystemSettings::class)->siteAssetHistoryLimit(),
     ]);
+  }
+
+  public function deleteHistory(SiteAssetHistoryDeleteRequest $request, Site $site, string $type): RedirectResponse
+  {
+    try {
+      $count = app(DeleteSiteAssetHistory::class)->execute($site, $type, $request->validated('revision_ids'));
+    } catch (HttpException $exception) {
+      throw $exception;
+    } catch (RuntimeException $exception) {
+      return redirect()->route('admin.sites.assets.history', [$site, $type])->withErrors(['history' => $exception->getMessage()]);
+    }
+
+    return redirect()->route('admin.sites.assets.history', [$site, $type])
+      ->with('status', __('webblocks-cms::site-assets.history_deleted', ['count' => $count]));
+  }
+
+  private function historyTitle(Site $site, string $type, ?string $savedAt = null): string
+  {
+    $history = __('webblocks-cms::site-assets.history_title', ['type' => strtoupper($type)]);
+    if ($savedAt !== null) {
+      $history = __('webblocks-cms::site-assets.version_title', ['type' => strtoupper($type), 'date' => $savedAt]);
+    }
+
+    return __(Site::query()->count() > 1 ? 'webblocks-cms::site-assets.history_site_screen' : 'webblocks-cms::site-assets.history_screen', ['site' => $site->name, 'history' => $history]);
   }
 
   public function revision(Request $request, Site $site, string $type, string $revision): mixed
@@ -142,6 +176,7 @@ class SiteAssetController extends Controller
 
     return view('webblocks-cms::admin.sites.asset-revision', [
       'site' => $site, 'asset' => $this->assets->read($site, $type), 'snapshot' => $snapshot,
+      'screenTitle' => $this->historyTitle($site, $type, Carbon::createFromFormat('YmdHis', substr($snapshot['id'], 0, 14))->format('Y-m-d H:i:s')),
       'canRestore' => $this->authorization->canMutateSiteSettings($request->user(), $site),
     ]);
   }
@@ -157,13 +192,15 @@ class SiteAssetController extends Controller
   {
     $this->authorization->abortUnlessSiteSettingsMutation($request->user(), $site);
     try {
-      $this->assets->restore($site, $type, $revision, $request->validated('expected_checksum'));
+      $asset = $this->assets->restore($site, $type, $revision, $request->validated('expected_checksum'));
     } catch (HttpException $exception) {
       throw $exception;
     } catch (RuntimeException $exception) {
       throw ValidationException::withMessages(['revision' => $exception->getMessage()]);
     }
 
-    return redirect()->route('admin.site-assets.index', ['site' => $site, 'tab' => $type])->with('status', __('webblocks-cms::site-assets.restored'));
+    $response = redirect()->route('admin.site-assets.index', ['site' => $site, 'tab' => $type])->with('status', __('webblocks-cms::site-assets.restored'));
+
+    return ($asset['history_cleanup_failed'] ?? false) ? $response->withErrors(['history' => __('webblocks-cms::site-assets.history_delete_failed')]) : $response;
   }
 }

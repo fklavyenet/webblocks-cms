@@ -53,10 +53,11 @@ class SystemSettingsRequest extends FormRequest
     $customSmtpRequired = Rule::requiredIf($custom && $this->input('cms_mail_mailer') === 'smtp');
 
     $sectionRules = [
-      'section' => ['required', Rule::in(['general', 'project', 'mail', 'mail_mode', 'mail_custom', 'privacy', 'logging'])],
+      'section' => ['required', Rule::in(['general', 'project', 'mail', 'mail_mode', 'mail_custom', 'privacy', 'logging', 'assets'])],
     ];
 
     return match ($this->input('section')) {
+      'assets' => $sectionRules + ['site_asset_history_limit' => ['required', 'integer', 'min:1', 'max:1000']],
       'logging' => $sectionRules + ['log_format' => ['required', 'string', Rule::in(['compact', 'full'])]],
       'general' => $sectionRules + [
         'default_locale' => [
@@ -129,6 +130,10 @@ class SystemSettingsRequest extends FormRequest
 
   public function settingsPayload(): array
   {
+    if ($this->validated('section') === 'assets') {
+      return [SystemSettings::SITE_ASSET_HISTORY_LIMIT => $this->validated('site_asset_history_limit')];
+    }
+
     if ($this->validated('section') === 'logging') {
       return [SystemSettings::LOG_FORMAT => $this->validated('log_format')];
     }

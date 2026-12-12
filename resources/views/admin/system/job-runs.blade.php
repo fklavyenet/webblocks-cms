@@ -1,4 +1,4 @@
-<section class="wb-card"><div class="wb-card-header"><div><h2 class="wb-card-title">{{ $j('history') }}</h2><p class="wb-card-description">{{ __('webblocks-cms::admin_lists.job_history') }}</p></div></div><div class="wb-card-body">
+<section class="wb-card"><div class="wb-card-header"><div><h2 class="wb-card-title">{{ $runsTitle ?? $j('history') }}</h2><p class="wb-card-description">{{ $runsDescription ?? __('webblocks-cms::admin_lists.job_history') }}</p></div></div><div class="wb-card-body">
 <div class="wb-table-wrap"><table class="wb-table"><thead><tr><th scope="col">{{ $j('jobs') }}</th><th scope="col">{{ $j('state') }}</th><th scope="col">{{ $j('source') }}</th><th scope="col">{{ $j('progress') }}</th><th scope="col">{{ $j('requested') }}</th><th scope="col">{{ $j('last_progress') }}</th><th scope="col">{{ __('webblocks-cms::admin.common.actions') }}</th></tr></thead><tbody>
 @forelse ($jobRuns as $run)
     @php($definition = $definitions[$run->job_key] ?? null)

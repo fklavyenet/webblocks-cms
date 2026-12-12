@@ -3,6 +3,7 @@
 namespace WebBlocks\Cms\Tests\Feature;
 
 use App\Models\User;
+use Carbon\Carbon;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\File;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -14,6 +15,7 @@ use WebBlocks\Cms\Support\InternalApiTokens\CmsApiTokenAuthenticator;
 use WebBlocks\Cms\Support\Sites\SiteAssetStore;
 use WebBlocks\Cms\Support\Sites\SiteFontStore;
 use WebBlocks\Cms\Support\Sites\SitePublicDirectoryManager;
+use WebBlocks\Cms\Support\System\SystemSettings;
 use WebBlocks\Cms\Tests\Support\MaintenanceTestUser;
 use WebBlocks\Cms\Tests\TestCase;
 
@@ -99,6 +101,194 @@ class SiteAssetManagementTest extends TestCase
     $this->store()->write($this->site, 'css', '', $old['checksum']);
 
     return $this->store()->revisions($this->site, 'css')[0]['id'];
+  }
+
+  #[Test]
+  public function newest_five_versions_are_retained_per_file_including_rapid_saves_and_restore(): void
+  {
+    $font = app(SiteFontStore::class)->upload($this->site, $this->font());
+    $js = $this->store()->write($this->site, 'js', 'original js', null);
+    $this->store()->write($this->site, 'js', 'current js', $js['checksum']);
+    $checksum = null;
+    for ($i = 0; $i < 9; $i++) {
+      $this->travelTo(Carbon::parse('2026-12-12 10:00:00')->addMicroseconds($i));
+      $checksum = $this->store()->write($this->site, 'css', 'version '.$i, $checksum)['checksum'];
+    }
+    $revisions = $this->store()->revisions($this->site, 'css');
+    $this->assertCount(5, $revisions);
+    $this->assertSame(['version 7', 'version 6', 'version 5', 'version 4', 'version 3'], array_map(fn ($r) => $this->store()->revision($this->site, 'css', $r['id'])['contents'], $revisions));
+    $this->travelTo(now()->addMicrosecond());
+    $this->store()->restore($this->site, 'css', $revisions[4]['id'], $checksum);
+    $this->assertSame('version 3', $this->store()->read($this->site, 'css')['contents']);
+    $this->assertCount(5, $this->store()->revisions($this->site, 'css'));
+    $latest = $this->store()->revisions($this->site, 'css')[0];
+    $this->assertSame('version 8', $this->store()->revision($this->site, 'css', $latest['id'])['contents']);
+    $this->assertCount(1, $this->store()->revisions($this->site, 'js'));
+    $this->assertSame('current js', $this->store()->read($this->site, 'js')['contents']);
+    $this->assertFileExists($this->publicRoot.$font['public_path']);
+    $this->travelBack();
+  }
+
+  #[Test]
+  public function site_writers_can_confirm_bulk_history_deletion_without_changing_current_files(): void
+  {
+    $revision = $this->savedRevision();
+    $checksum = $this->store()->read($this->site, 'css')['checksum'];
+    $this->actingAs($this->actor());
+    $url = '/webadmin/sites/'.$this->site->id.'/assets/css/history';
+    $html = $this->get($url)->assertOk()->assertSee('wb-icon-eye', false)->assertSee('data-wb-admin-row-select', false)->getContent();
+    $dom = new \DOMDocument;
+    @$dom->loadHTML($html, LIBXML_NONET | LIBXML_NOERROR | LIBXML_NOWARNING);
+    $this->assertSame(1, (new \DOMXPath($dom))->query('//dialog[@id="delete-asset-history"]')->length);
+    $this->delete($url, ['revision_ids' => [$revision]])->assertSessionHasErrors('confirmed');
+    $this->delete($url, ['revision_ids' => [], 'confirmed' => 1])->assertSessionHasErrors('revision_ids');
+    $this->delete($url, ['revision_ids' => [$revision, '../site.css'], 'confirmed' => 1])->assertSessionHasErrors('revision_ids.1');
+    $this->assertCount(1, $this->store()->revisions($this->site, 'css'));
+    $this->delete($url, ['revision_ids' => [$revision], 'confirmed' => 1])->assertRedirect($url)->assertSessionHas('status');
+    $this->assertSame([], $this->store()->revisions($this->site, 'css'));
+    $this->assertSame($checksum, $this->store()->read($this->site, 'css')['checksum']);
+    $this->get($url.'/'.$revision)->assertNotFound();
+  }
+
+  #[Test]
+  public function history_deletion_rejects_readers_foreign_sites_and_wrong_types_before_deleting_anything(): void
+  {
+    $revision = $this->savedRevision();
+    $body = ['revision_ids' => [$revision], 'confirmed' => 1];
+    $base = '/webadmin/sites/'.$this->site->id.'/assets/';
+    $this->actingAs($this->actor('editor'));
+    $this->get($base.'css/history')->assertOk()->assertDontSee('data-wb-admin-row-select', false);
+    $this->delete($base.'css/history', $body)->assertForbidden();
+    $this->actingAs($this->actor());
+    $this->delete('/webadmin/sites/'.$this->other->id.'/assets/css/history', $body)->assertForbidden();
+    $this->delete($base.'js/history', $body)->assertNotFound();
+    $this->delete($base.'css/history', ['confirmed' => 1, 'revision_ids' => [$revision, '20200101000000-'.str_repeat('a', 64).'.css']])->assertNotFound();
+    $this->assertCount(1, $this->store()->revisions($this->site, 'css'));
+  }
+
+  #[Test]
+  public function history_api_bulk_deletion_keeps_the_existing_system_token_and_site_scope_rules(): void
+  {
+    $revision = $this->savedRevision();
+    $body = ['confirmed' => true, 'revision_ids' => [$revision]];
+    $url = '/webadmin/api/sites/'.$this->site->id.'/assets/css/history';
+    $this->token(['site-assets.read']);
+    $this->deleteJson($url, $body)->assertForbidden();
+    $this->token(['site-assets.write'], [$this->other->id]);
+    $this->deleteJson($url, $body)->assertForbidden();
+    $this->token(['site-assets.write'], [$this->site->id]);
+    $this->deleteJson($url, $body)->assertOk()->assertJsonPath('deleted', 1);
+    $this->assertSame([], $this->store()->revisions($this->site, 'css'));
+  }
+
+  #[Test]
+  public function history_limit_settings_are_bounded_system_only_and_apply_on_the_next_save(): void
+  {
+    $this->savedRevision();
+    $this->actingAs($this->actor());
+    $url = '/webadmin/system/settings';
+    $this->put($url, ['section' => 'assets', 'site_asset_history_limit' => 2])->assertForbidden();
+    $this->actingAs($this->actor('super_admin'));
+    $this->get($url.'?tab=assets')->assertOk()->assertSee('settings-history-limit', false)->assertDontSee('admin.common.save_changes');
+    foreach ([0, 1001, 'invalid'] as $limit) {
+      $this->put($url, ['section' => 'assets', 'site_asset_history_limit' => $limit])->assertSessionHasErrors('site_asset_history_limit');
+    }
+    $this->put($url, ['section' => 'assets', 'site_asset_history_limit' => 2])->assertRedirect($url.'?tab=assets');
+    $this->assertSame(2, app(SystemSettings::class)->siteAssetHistoryLimit());
+    $checksum = hash('sha256', '');
+    for ($i = 0; $i < 4; $i++) {
+      $this->travelTo(now()->addSecond());
+      $checksum = $this->store()->write($this->site, 'css', 'setting '.$i, $checksum)['checksum'];
+    }
+    $this->assertCount(2, $this->store()->revisions($this->site, 'css'));
+    $this->travelBack();
+  }
+
+  #[Test]
+  public function history_heading_breadcrumb_and_browser_title_share_one_record_title(): void
+  {
+    $revision = $this->savedRevision();
+    $this->actingAs($this->actor());
+    $url = '/webadmin/sites/'.$this->site->id.'/assets/css/history';
+    $this->get($url)->assertOk()->assertSee('Assets: Alpha — CSS history');
+    $this->other->delete();
+    $html = $this->get($url)->assertOk()->assertSee('<title>Assets: CSS history - WebBlocks CMS</title>', false)->getContent();
+    $this->assertStringContainsString('aria-current="page">Assets: CSS history</span>', $html);
+    $this->assertStringContainsString('<h1 class="wb-page-header-title">Assets: CSS history</h1>', $html);
+    $this->assertStringNotContainsString('class="wb-page-subtitle">Alpha', $html);
+    $this->get($url.'/'.$revision)->assertOk()->assertSee('Assets: CSS version:');
+  }
+
+  #[Test]
+  public function bulk_delete_keeps_legacy_revision_support_and_refuses_symlinked_history(): void
+  {
+    $directory = $this->revisionRoot.'/'.$this->site->id.'/revisions/css';
+    File::ensureDirectoryExists($directory);
+    $ids = [];
+    foreach (['old a', 'old b'] as $contents) {
+      $id = '20200101000000-'.hash('sha256', $contents).'.css';
+      File::put($directory.'/'.$id, $contents);
+      $ids[] = $id;
+    }
+    $this->actingAs($this->actor());
+    $url = '/webadmin/sites/'.$this->site->id.'/assets/css/history';
+    $this->delete($url, ['confirmed' => 1, 'revision_ids' => $ids])->assertRedirect($url);
+    $this->assertSame([], $this->store()->revisions($this->site, 'css'));
+    $outside = $this->publicRoot.'/protected-history';
+    File::ensureDirectoryExists($outside);
+    File::put($outside.'/'.$ids[0], 'old a');
+    File::deleteDirectory($directory);
+    symlink($outside, $directory);
+    try {
+      $this->delete($url, ['confirmed' => 1, 'revision_ids' => [$ids[0]]])->assertRedirect($url)->assertSessionHasErrors('history');
+      $this->assertFileExists($outside.'/'.$ids[0]);
+    } finally {
+      unlink($directory);
+    }
+  }
+
+  #[Test]
+  public function a_history_cleanup_failure_reports_the_saved_file_truthfully(): void
+  {
+    $current = $this->store()->write($this->site, 'css', 'first', null);
+    $current = $this->store()->write($this->site, 'css', 'second', $current['checksum']);
+    app(SystemSettings::class)->save([SystemSettings::SITE_ASSET_HISTORY_LIMIT => 1]);
+    File::partialMock()->shouldReceive('delete')->andReturn(false);
+    $this->actingAs($this->actor());
+    $this->put('/webadmin/sites/'.$this->site->id.'/assets/css', ['contents' => 'saved despite cleanup failure', 'expected_checksum' => $current['checksum']])
+      ->assertRedirect()->assertSessionHas('status')->assertSessionHasErrors('history');
+    $this->assertSame('saved despite cleanup failure', $this->store()->read($this->site, 'css')['contents']);
+    $this->assertCount(2, $this->store()->revisions($this->site, 'css'));
+  }
+
+  #[Test]
+  public function history_writer_selection_and_pagination_are_scoped_to_each_visible_page(): void
+  {
+    $directory = getenv('WEBBLOCKS_HISTORY_FIXTURE');
+    if ($directory) {
+      File::copyDirectory(dirname(__DIR__, 2).'/public/cms', $this->publicRoot.'/cms');
+    }
+    $this->site->update(['name' => 'Northstar Studio']);
+    $this->actingAs($this->actor('super_admin'));
+    $root = $this->revisionRoot.'/'.$this->site->id.'/revisions/css';
+    File::ensureDirectoryExists($root);
+    for ($i = 0; $i < 45; $i++) {
+      $contents = '/* Synthetic saved CSS '.$i.' */';
+      File::put($root.'/'.now()->subSeconds($i)->format('YmdHis').'-'.hash('sha256', $contents).'.css', $contents);
+    }
+    $base = '/webadmin/sites/'.$this->site->id.'/assets/css/history';
+    foreach ([1, 2, 3] as $page) {
+      $html = $this->get($base.'?page='.$page)->assertOk()->getContent();
+      $this->assertSame($page === 3 ? 5 : 20, substr_count($html, 'data-wb-admin-row-select'));
+      $this->assertStringContainsString('Showing '.($page === 1 ? '1-20' : ($page === 2 ? '21-40' : '41-45')).' of 45', $html);
+      if ($directory) {
+        File::put($directory.'/history-'.$page.'.html', $html);
+      }
+    }
+    if ($directory) {
+      File::put($directory.'/settings.html', $this->get('/webadmin/system/settings?tab=assets')->assertOk()->getContent());
+      File::put($directory.'/jobs.html', $this->get('/webadmin/jobs')->assertOk()->getContent());
+    }
   }
 
   #[Test]

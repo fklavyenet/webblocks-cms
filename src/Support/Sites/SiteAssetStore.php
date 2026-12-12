@@ -9,6 +9,7 @@ use RuntimeException;
 use Throwable;
 use WebBlocks\Cms\Models\Site;
 use WebBlocks\Cms\Support\System\MaintenanceCleanup;
+use WebBlocks\Cms\Support\System\SystemSettings;
 
 class SiteAssetStore
 {
@@ -95,12 +96,13 @@ class SiteAssetStore
     try {
       File::ensureDirectoryExists(dirname($path));
       File::replace($path, $contents);
+      $historyPruned = $this->pruneHistory($site, $type);
       $this->pruneRevisions();
     } catch (Throwable $exception) {
       throw $this->writeException($site, $type, $exception);
     }
 
-    return $this->read($site, $type);
+    return [...$this->read($site, $type), 'history_cleanup_failed' => ! $historyPruned];
   }
 
   private function pruneRevisions(): void
@@ -131,7 +133,7 @@ class SiteAssetStore
     $revisions = [];
     foreach (glob($directory.'/*.'.$type) ?: [] as $path) {
       $name = basename($path);
-      if (is_link($path) || ! preg_match('/\A(\d{14})-([a-f0-9]{64})\.'.preg_quote($type, '/').'\z/', $name, $match)) {
+      if (is_link($path) || ! preg_match('/\A(\d{14})(?:\d{6})?-([a-f0-9]{64})\.'.preg_quote($type, '/').'\z/', $name, $match)) {
         continue;
       }
       $revisions[] = ['id' => $name, 'created_at' => $match[1], 'checksum' => $match[2], 'size' => filesize($path)];
@@ -144,7 +146,7 @@ class SiteAssetStore
   public function revision(Site $site, string $type, string $revision): array
   {
     $type = $this->normalizeType($type);
-    abort_unless(preg_match('/\A\d{14}-([a-f0-9]{64})\.'.preg_quote($type, '/').'\z/', $revision, $match), 404);
+    abort_unless(preg_match('/\A\d{14}(?:\d{6})?-([a-f0-9]{64})\.'.preg_quote($type, '/').'\z/', $revision, $match), 404);
     $path = $this->revisionDirectory($site, $type).'/'.$revision;
     abort_unless(is_file($path) && ! is_link($path), 404);
     $contents = (string) file_get_contents($path);
@@ -157,9 +159,57 @@ class SiteAssetStore
 
   public function restore(Site $site, string $type, string $revision, ?string $expectedChecksum): array
   {
-    $snapshot = $this->revision($site, $type, $revision);
+    return $this->mutate($site, function () use ($site, $type, $revision, $expectedChecksum) {
+      $snapshot = $this->revision($site, $type, $revision);
 
-    return $this->write($site, $type, $snapshot['contents'], $expectedChecksum);
+      return $this->writeLocked($site, $type, $snapshot['contents'], $expectedChecksum);
+    });
+  }
+
+  public function deleteRevisions(Site $site, string $type, array $ids): int
+  {
+    return $this->mutate($site, fn () => $this->deleteRevisionsLocked($site, $type, $ids));
+  }
+
+  private function pruneHistory(Site $site, string $type): bool
+  {
+    $excess = array_slice($this->revisions($site, $type), app(SystemSettings::class)->siteAssetHistoryLimit());
+    if ($excess !== []) {
+      try {
+        $this->deleteRevisionsLocked($site, $type, array_column($excess, 'id'));
+      } catch (Throwable) {
+        Log::warning('Site asset history limit cleanup did not complete.', ['site_id' => $site->id, 'type' => $type]);
+
+        return false;
+      }
+    }
+
+    return true;
+  }
+
+  private function deleteRevisionsLocked(Site $site, string $type, array $ids): int
+  {
+    $type = $this->normalizeType($type);
+    $directory = storage_path('app/cms/site-assets');
+    foreach (['', '/'.(int) $site->id, '/revisions', '/'.$type] as $segment) {
+      $directory .= $segment;
+      if (is_link($directory)) {
+        throw new RuntimeException(__('webblocks-cms::site-assets.history_delete_failed'));
+      }
+    }
+    $available = array_column($this->revisions($site, $type), 'id');
+    // Validate the entire selection before removing anything. The current public
+    // asset, fonts, other sites and other asset types are never candidates.
+    foreach ($ids as $id) {
+      abort_unless(is_string($id) && in_array($id, $available, true), 404);
+    }
+    foreach (array_unique($ids) as $id) {
+      if (! File::delete($this->revisionDirectory($site, $type).'/'.$id)) {
+        throw new RuntimeException(__('webblocks-cms::site-assets.history_delete_failed'));
+      }
+    }
+
+    return count(array_unique($ids));
   }
 
   private function revisionDirectory(Site $site, string $type): string
@@ -181,7 +231,7 @@ class SiteAssetStore
 
   private function writeRevision(Site $site, string $type, string $contents, string $checksum): void
   {
-    $timestamp = now()->format('YmdHis');
+    $timestamp = now()->format('YmdHisu');
     $suffix = $type === self::TYPE_CSS ? 'css' : 'js';
     $filename = $timestamp.'-'.$checksum.'.'.$suffix;
     $path = $this->revisionDirectory($site, $type).'/'.$filename;

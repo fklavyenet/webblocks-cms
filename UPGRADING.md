@@ -1,5 +1,20 @@
 # Upgrading and Installation Topologies
 
+## 1.154.0: CSS/JS history retention
+
+Site CSS/JS history now keeps the newest five saved versions per file by default.
+Before editing or restoring assets, a Super admin can change this limit under
+**System settings → CSS/JS history** (1–1000). The next successful save or restore
+permanently removes excess saved versions. Installing the update or saving the
+setting does not itself purge existing history. Existing age-based cleanup rules
+also apply. Current CSS/JS, fonts and independent backups are preserved.
+
+Writers can also select saved versions and explicitly confirm bulk deletion.
+Deleted or automatically pruned versions can no longer be restored through
+history. Keep an independent backup for longer recovery needs. Legacy snapshots
+remain readable; new IDs include microseconds to retain rapid edits in order.
+No database migration, scheduler or additional permission grant is required.
+
 ## 1.153.1: Site asset actions
 
 No schema, credential or UI pin change is required. Font uploads now open from

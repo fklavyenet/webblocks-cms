@@ -10,6 +10,7 @@
     $systemTabs = [
         'general' => $systemText('general'),
         'project' => $systemText('project_identity'),
+        'assets' => __('webblocks-cms::site-assets.history_settings'),
         'appearance' => $systemText('panel_appearance'),
         'mail' => $systemText('mail'),
         'privacy' => $systemText('privacy'),
@@ -164,6 +165,22 @@
 
         </div>
 
+                    <div class="wb-tabs-panel {{ $systemTab === 'assets' ? 'is-active' : '' }}" id="system-settings-assets-panel">
+                        <section class="wb-card wb-card-muted">
+                            <form method="POST" action="{{ route('admin.system.settings.update') }}">
+                                @csrf
+                                @method('PUT')
+                                <input type="hidden" name="section" value="assets">
+                                <div class="wb-card-header"><h2 class="wb-card-title">{{ __('webblocks-cms::site-assets.history_settings') }}</h2></div>
+                                <div class="wb-card-body wb-field">
+                                    <label for="settings-history-limit">{{ __('webblocks-cms::site-assets.history_limit') }}</label>
+                                    <input id="settings-history-limit" class="wb-input" name="site_asset_history_limit" type="number" min="1" max="1000" required value="{{ $settings['site_asset_history_limit'] }}" aria-describedby="settings-history-limit-help">
+                                    <p class="wb-help" id="settings-history-limit-help">{{ __('webblocks-cms::site-assets.history_limit_help') }}</p>
+                                </div>
+                                <div class="wb-card-footer"><button type="submit" class="wb-btn wb-btn-primary">{{ __('webblocks-cms::admin.common.save') }}</button></div>
+                            </form>
+                        </section>
+                    </div>
                     <div class="wb-tabs-panel {{ $systemTab === 'appearance' ? 'is-active' : '' }}" id="system-settings-appearance-panel">
                         @include('webblocks-cms::admin.system.partials.panel-appearance')
                     </div>

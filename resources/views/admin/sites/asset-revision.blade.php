@@ -1,6 +1,6 @@
-@extends('webblocks-cms::layouts.admin', ['title' => __('webblocks-cms::site-assets.history_title', ['type' => $asset['label']]).' · '.$site->name])
+@extends('webblocks-cms::layouts.admin', ['title' => $screenTitle])
 @section('content')
-  @include('webblocks-cms::admin.partials.page-header', ['title' => __('webblocks-cms::site-assets.history_title', ['type' => $asset['label']]), 'description' => $site->name])
+  @include('webblocks-cms::admin.partials.page-header', ['title' => $screenTitle])
   @include('webblocks-cms::admin.partials.flash')
   <section class="wb-card">
     <div class="wb-card-body wb-stack wb-stack-4">

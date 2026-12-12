@@ -60,6 +60,7 @@ class SystemSettingsController extends Controller
         'default_locale' => old('default_locale', $this->systemSettings->defaultLocaleCode()),
         'timezone' => old('timezone', $this->systemSettings->timezone()),
         'admin_listing_per_page' => old('admin_listing_per_page', $this->systemSettings->adminListingPerPage()),
+        'site_asset_history_limit' => old('site_asset_history_limit', $this->systemSettings->siteAssetHistoryLimit()),
         'visitor_consent_banner_enabled' => old('visitor_consent_banner_enabled', $this->systemSettings->visitorConsentBannerEnabled()),
       ],
       'customMail' => $customMail,

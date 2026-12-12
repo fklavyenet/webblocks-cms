@@ -93,4 +93,7 @@ return [
     'failed' => 'Fehlgeschlagen',
     'cancelled' => 'Abgebrochen',
   ],
+  'active_runs' => 'Laufende Aufträge',
+  'active_description' => 'Führen Sie wartende und nicht abgeschlossene Aufträge fort, pausieren Sie sie oder brechen Sie sie ab.',
+  'site_description' => 'Starten Sie SEO-Prüfungen für Ihre Websites und sehen Sie gespeicherte Fortschritte und Ergebnisse ein.',
 ];

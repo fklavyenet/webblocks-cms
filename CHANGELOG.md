@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+## 1.154.0
+
+- Add accessible review/download icons and confirmed bulk deletion to CSS/JS history, retaining site scope, write permissions and current file/font protection.
+- Add System settings → CSS/JS history with a per-file saved-version limit of 5 by default (1–1000). Prune excess snapshots after save or restore without requiring cron; preserve legacy history and order rapid snapshots precisely.
+- Use matching browser, heading and breadcrumb titles for asset history/version screens, omitting redundant site context on single-site installations.
+- Separate active jobs from complete run history, omit empty active-run cards and hide system scheduling metadata from site operators. System updates remain restricted to Super admin.
+
 ## 1.153.6
 
 - Restore the patched Laravel requirement (`^12.77 || ^13.46`) after the corrected 1.153.5 preparation bridge and require that updater before the security step.

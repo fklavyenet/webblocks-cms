@@ -12,8 +12,10 @@ use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use RuntimeException;
 use Symfony\Component\HttpKernel\Exception\HttpException;
+use WebBlocks\Cms\Actions\Sites\DeleteSiteAssetHistory;
 use WebBlocks\Cms\Actions\Sites\DeleteSiteFont;
 use WebBlocks\Cms\Actions\Sites\SaveSite;
+use WebBlocks\Cms\Http\Requests\Admin\SiteAssetHistoryDeleteRequest;
 use WebBlocks\Cms\Http\Requests\Admin\SiteAssetRestoreRequest;
 use WebBlocks\Cms\Http\Requests\Admin\SiteFontDeleteRequest;
 use WebBlocks\Cms\Http\Requests\Admin\SiteFontRequest;
@@ -439,6 +441,19 @@ class InternalSiteController extends Controller
     $page = max(1, $request->integer('page', 1));
 
     return response()->json(['ok' => true, 'revisions' => $all->forPage($page, 20)->values(), 'pagination' => ['page' => $page, 'per_page' => 20, 'total' => $all->count()]]);
+  }
+
+  public function deleteAssetHistory(SiteAssetHistoryDeleteRequest $request, Site $site, string $type): JsonResponse
+  {
+    try {
+      $count = app(DeleteSiteAssetHistory::class)->execute($site, $this->normalizeAssetType($type), $request->validated('revision_ids'));
+    } catch (HttpException $exception) {
+      throw $exception;
+    } catch (RuntimeException $exception) {
+      return $this->validationError([['path' => 'revision_ids', 'message' => $exception->getMessage()]]);
+    }
+
+    return response()->json(['ok' => true, 'deleted' => $count]);
   }
 
   public function assetRevision(Request $request, Site $site, string $type, string $revision): JsonResponse

@@ -93,4 +93,7 @@ return [
     'failed' => 'Failed',
     'cancelled' => 'Cancelled',
   ],
+  'active_runs' => 'Active runs',
+  'active_description' => 'Continue, pause or cancel queued and unfinished runs.',
+  'site_description' => 'Run SEO audits for your sites and review saved progress and results.',
 ];

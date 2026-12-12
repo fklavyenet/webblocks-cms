@@ -93,4 +93,7 @@ return [
     'failed' => 'Fallida',
     'cancelled' => 'Cancelada',
   ],
+  'active_runs' => 'Ejecuciones activas',
+  'active_description' => 'Continúa, pausa o cancela las ejecuciones en espera o sin terminar.',
+  'site_description' => 'Ejecuta auditorías SEO de tus sitios y consulta el progreso y los resultados guardados.',
 ];

@@ -99,6 +99,8 @@ class SystemSettings
 
   public const CLEANUP_KEEP_LATEST_ASSET_REVISIONS = 'system.cleanup_keep_latest_asset_revisions';
 
+  public const SITE_ASSET_HISTORY_LIMIT = 'system.site_asset_history_limit';
+
   public const CLEANUP_TEMPORARY_WORKSPACE_HOURS = 'system.cleanup_temporary_workspace_hours';
 
   public const CLEANUP_PAGE_REVISION_DAYS = 'system.cleanup_page_revision_days';
@@ -159,6 +161,7 @@ class SystemSettings
     self::BACKUP_CLEANUP_CONTENT_APPLY_DAYS,
     self::CLEANUP_ASSET_REVISION_DAYS,
     self::CLEANUP_KEEP_LATEST_ASSET_REVISIONS,
+    self::SITE_ASSET_HISTORY_LIMIT,
     self::CLEANUP_TEMPORARY_WORKSPACE_HOURS,
     self::CLEANUP_PAGE_REVISION_DAYS,
     self::CLEANUP_KEEP_LATEST_PAGE_REVISIONS,
@@ -197,6 +200,7 @@ class SystemSettings
     self::BACKUP_CLEANUP_CONTENT_APPLY_DAYS,
     self::CLEANUP_ASSET_REVISION_DAYS,
     self::CLEANUP_KEEP_LATEST_ASSET_REVISIONS,
+    self::SITE_ASSET_HISTORY_LIMIT,
     self::CLEANUP_TEMPORARY_WORKSPACE_HOURS,
     self::CLEANUP_PAGE_REVISION_DAYS,
     self::CLEANUP_KEEP_LATEST_PAGE_REVISIONS,
@@ -382,6 +386,11 @@ class SystemSettings
       'restore_safety_days' => $this->boundedInt(self::BACKUP_CLEANUP_RESTORE_SAFETY_DAYS, 14, 1, 3650),
       'content_apply_days' => $this->boundedInt(self::BACKUP_CLEANUP_CONTENT_APPLY_DAYS, 7, 1, 3650),
     ];
+  }
+
+  public function siteAssetHistoryLimit(): int
+  {
+    return $this->boundedInt(self::SITE_ASSET_HISTORY_LIMIT, 5, 1, 1000);
   }
 
   /** @return array{asset_revision_days: int, keep_latest_asset_revisions: int, temporary_workspace_hours: int, page_revision_days: int, keep_latest_page_revisions: int, shared_slot_revision_days: int, keep_latest_shared_slot_revisions: int} */

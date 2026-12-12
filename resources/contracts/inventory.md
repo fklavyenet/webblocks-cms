@@ -3076,6 +3076,11 @@ POST again. No general command, class, path or free-form task arguments are
 accepted. This workspace is session-only; content API tokens do not acquire
 execution authority through content.read.
 
+The Jobs tab shows an Active runs card only when queued, running or paused runs
+exist. The Run history tab lists all retained runs, including completed runs.
+Site operators see the site jobs and their actions without system scheduling
+columns or automation help; system setup and update permissions are unchanged.
+
 Code-owned JobDefinition records supply a stable key, translated label, cron,
 owner, allowed scopes, web-batch support and side-effect classification.
 PluginDefinition::jobs accepts definitions owned and prefixed by that plugin.
@@ -3523,6 +3528,27 @@ an empty file) before replacing them, and takes effect immediately. Existing
 timestamp/checksum revision files remain readable. The configured asset revision
 retention policy still applies; this history is not a full site backup.
 
+CSS/JS history row actions use accessible review/download icons and a native
+dialog confirms bulk deletion. The back action belongs to the page header. Bulk
+deletion requires the existing site asset write and site-settings mutation
+permissions; a selection contains 1–100 distinct revision IDs of that site/type.
+All IDs are checked before deletion, symlinked history directories are refused,
+and the current public files and fonts are never deletion candidates. The shared
+site mutation lock serializes deletion, save and the complete restore operation.
+System settings → CSS/JS history owns `system.site_asset_history_limit`, bounded
+to 1–1000 with a default of 5 saved versions per site and per CSS/JS file. On the
+next successful save or restore, excess snapshots are permanently removed;
+saving the setting or installing the update does not itself purge old history.
+Existing age/minimum cleanup remains independent. Cleanup failures after saving
+retain the saved outcome and surface persistent panel errors (the API asset
+payload carries `history_cleanup_failed`). New snapshot IDs include six
+microsecond digits after the original 14-digit timestamp to retain rapid saves
+in order; both timestamp forms are readable and deletable. History and version
+screens share one localized title for browser, heading and current breadcrumb:
+`Assets: CSS history` for one site, adding the named site before the history
+context for multiple sites. A version adds its saved timestamp. Site names are
+not repeated as subtitles on these two screens.
+
 Fonts are immutable WOFF2 binaries, at most 2 MiB each, in the site's own
 `site/{handle}/fonts` directory. Upload validates the extension and bounded WOFF2
 header, derives a safe descriptive filename with a SHA-256 suffix and deduplicates
@@ -3552,6 +3578,11 @@ Restore requires `confirmed: true` and a present nullable
 `expected_checksum`. Missing, foreign-site, wrong-type or invalid revision IDs
 are not readable. The existing CSS/JS PUT also accepts explicit empty contents;
 the 300,000-character editor/API limit remains unchanged.
+
+DELETE `/sites/{site}/assets/{type}/history` uses the same system-token and
+allowed-site rules, requires `site-assets.write`, `confirmed: true` and
+`revision_ids: [...]`, and returns the verified `deleted` count. This does not
+grant site users access to system updates, installation backups or automation.
 
 Site backups are available from the assigned site's overflow menu through
 `/webadmin/sites/{site}/backups`. The panel creates and downloads the existing
