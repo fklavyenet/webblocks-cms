@@ -186,6 +186,31 @@ final class CmsPublisherPackageApplyTest extends TestCase
     $this->assertRuntime($this->host, collect($this->lock()['packages'])->firstWhere('name', self::PACKAGE));
   }
 
+  public function test_framework_resolution_retains_a_renamed_repository_record_for_unchanged_code(): void
+  {
+    $this->installFrameworkFixture(metadataRefresh: true);
+    $before = collect($this->lock()['packages'])->firstWhere('name', 'other/stable');
+    [$staged] = $this->stage(['other/peer' => '^1', 'laravel/framework' => '^13.46']);
+    $probe = $this->temporary.'/resolution-probe';
+    File::ensureDirectoryExists($probe);
+    $plan = new CmsPublisherComposerPlan(realpath($this->host), $staged, '1.0.1', app(CmsPublisherArtifact::class));
+    File::put($probe.'/composer.json', $plan->manifest);
+    File::put($probe.'/composer.lock', $plan->localLock);
+    $this->composer($probe, $plan->resolutionArguments());
+    $resolved = json_decode(File::get($probe.'/composer.lock'), true);
+    $canonical = collect($resolved['packages'])->firstWhere('name', 'other/stable');
+    $this->assertSame('https://canonical.example.test/stable.git', $canonical['source']['url']);
+    $this->assertSame($before['source']['reference'], $canonical['source']['reference']);
+    $strategy = app(ApplyStrategy::class);
+    $output = [];
+    $strategy->prepare($staged, $output);
+    $strategy->apply($staged);
+    $strategy->commit();
+    $this->assertSame($before, collect($this->lock()['packages'])->firstWhere('name', 'other/stable'));
+    $installed = json_decode(File::get($this->host.'/vendor/composer/installed.json'), true);
+    $this->assertSame($before['source'], collect($installed['packages'])->firstWhere('name', 'other/stable')['source']);
+  }
+
   public function test_exact_host_framework_pin_is_refused_before_any_host_change(): void
   {
     $this->installFrameworkFixture(pinned: true);
@@ -244,19 +269,32 @@ final class CmsPublisherPackageApplyTest extends TestCase
     $this->assertFalse(Schema::hasTable('fixture_framework_update'));
   }
 
-  private function installFrameworkFixture(bool $pinned = false): void
+  private function installFrameworkFixture(bool $pinned = false, bool $metadataRefresh = false): void
   {
     $root = json_decode(File::get($this->host.'/composer.json'));
     $root->require->{'laravel/framework'} = $pinned ? '13.11.2' : '^13.8';
     $packages = [];
     foreach ([['laravel/framework', '13.11.2', ['other/runtime' => '^1']], ['laravel/framework', '13.46.0', ['other/runtime' => '^2']],
       ['other/runtime', '1.0.0', []], ['other/runtime', '2.0.0', []]] as [$name, $version, $require]) {
+      if ($metadataRefresh && $name === 'laravel/framework') {
+        $require['other/stable'] = '^1';
+      }
       $archive = $this->zip($name, $version, $require);
       $packages[] = $this->package($name, $version, $require, 'file://'.$archive);
+    }
+    if ($metadataRefresh) {
+      $archive = $this->zip('other/stable', '1.0.0', []);
+      $package = $this->package('other/stable', '1.0.0', [], 'file://'.$archive);
+      $package['source'] = ['type' => 'git', 'url' => 'https://old.example.test/stable.git', 'reference' => str_repeat('a', 40)];
+      $packages[] = $package;
     }
     $root->repositories[] = ['type' => 'package', 'package' => $packages];
     $this->writeJsonFile($this->host.'/composer.json', (array) $root);
     $this->composer($this->host, ['update', '--with=laravel/framework:13.11.2', '--with-dependencies', '--no-audit']);
+    if ($metadataRefresh) {
+      $root->repositories[array_key_last($root->repositories)]['package'][array_key_last($packages)]['source']['url'] = 'https://canonical.example.test/stable.git';
+      $this->writeJsonFile($this->host.'/composer.json', (array) $root);
+    }
   }
 
   private function offer(string $archive, bool $healthy): object

@@ -62,6 +62,8 @@ class PackageReleaseToolingTest extends TestCase
     $this->assertSame('1.112.3', $resolve('1.113.0'));
     $this->assertSame('1.112.3', $resolve('1.153.3'));
     $this->assertSame('1.153.3', $resolve('1.153.4'));
+    $this->assertSame('1.112.3', $resolve('1.153.5'));
+    $this->assertSame('1.153.5', $resolve('1.153.6'));
     $this->expectException(\RuntimeException::class);
     $resolve('1.112.3', '1.98.7');
   }
@@ -71,6 +73,13 @@ class PackageReleaseToolingTest extends TestCase
     $resolve = require __DIR__.'/../../scripts/release/minimum-updater.php';
     $this->expectException(\RuntimeException::class);
     $resolve('1.153.4', '1.112.3');
+  }
+
+  public function test_corrected_security_releases_require_the_metadata_preparation_client(): void
+  {
+    $resolve = require __DIR__.'/../../scripts/release/minimum-updater.php';
+    $this->expectException(\RuntimeException::class);
+    $resolve('1.153.6', '1.153.3');
   }
 
   /**

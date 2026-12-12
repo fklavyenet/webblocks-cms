@@ -109,6 +109,7 @@ final class CmsPublisherComposerPlan
         throw $this->incompatible('A dependency resolution was supplied without a framework requirement change.');
       }
       $resolved = $this->decode($resolvedLock);
+      CmsPublisherDependencyResolution::retainUnchangedPackages($lock, $resolved);
       CmsPublisherDependencyResolution::assertScope($lock, $resolved, $host, $package);
       $lock = $resolved;
       // Use this same package object for the local and published metadata below.

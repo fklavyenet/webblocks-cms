@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+## 1.153.5
+
+- Preserve the complete locked metadata of dependencies whose version, source reference and distribution reference are unchanged. Composer may refresh repository URLs without reinstalling unchanged code; retain the installed record and keep strict final source/metadata verification.
+- Prepare older installations for the corrected security update through the normal signed chain, including hosts whose dependency repositories were renamed. This preparation release retains the preceding framework range; the following security release restores the patched requirement.
+- Keep unrelated root packages, host constraints, signed CMS artifact checks and full recovery protections unchanged. Add regression coverage for metadata refreshes and changed package identities.
+
 ## 1.153.4
 
 - Restore the patched Laravel requirement (`^12.77 || ^13.46`) after the 1.153.3 preparation bridge. Require the preparation updater so older installations can reach the security baseline through the normal signed panel chain.

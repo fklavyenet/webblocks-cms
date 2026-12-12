@@ -3628,7 +3628,7 @@ Plugin publication/install/update APIs remain unchanged.
 
 ## Background system update API (1.145.0)
 
-The `1.153.3` preparation updater supports a later signed CMS release that raises
+The `1.153.5` preparation updater supports a later signed CMS release that raises
 the Laravel requirement. It resolves Laravel and its dependency graph in an
 isolated Composer workspace within the host's existing requirements, preserving
 unrelated root packages and platform settings. Required downloads and permission
@@ -3636,6 +3636,11 @@ checks precede application changes. Framework changes retain the complete vendor
 tree for recovery through runtime verification. An incompatible host pin or
 unwritable affected file blocks apply; no CMS token gains hosting/root authority.
 The normal update chain supplies preparation before the stricter release.
+Dependencies whose versions, source references and distribution references remain
+unchanged retain their complete existing lock records, including repository URLs.
+This preserves the metadata Composer retains for unchanged installed code while
+keeping exact final installed metadata verification; changed identities still
+undergo the same scope and artifact checks.
 
 Installation-wide system tokens with `system-updates.run` can select
 `execution: background` on `POST /system/updates`. The response is HTTP 202

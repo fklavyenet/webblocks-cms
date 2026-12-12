@@ -7,6 +7,27 @@ use WebBlocks\Cms\Support\Updates\Client\Updates\UpdateException;
 /** Limits an isolated Composer resolution to the required framework dependency graph. */
 final class CmsPublisherDependencyResolution
 {
+  public static function retainUnchangedPackages(object $before, object $after): void
+  {
+    $previous = array_column([...$before->packages, ...($before->{'packages-dev'} ?? [])], null, 'name');
+    foreach (['packages', 'packages-dev'] as $group) {
+      foreach ($after->{$group} ?? [] as $index => $package) {
+        $old = $previous[$package->name] ?? null;
+        if ($package->name !== CmsPublisherComposerPlan::PACKAGE && $old !== null
+          && $old->version === $package->version
+          && ($old->source->type ?? null) === ($package->source->type ?? null)
+          && ($old->source->reference ?? null) === ($package->source->reference ?? null)
+          && ($old->dist->type ?? null) === ($package->dist->type ?? null)
+          && ($old->dist->reference ?? null) === ($package->dist->reference ?? null)) {
+          // Composer keeps installed metadata for unchanged code, even when its
+          // resolver refreshes repository URLs. Keep the existing lock record,
+          // then validate the resulting graph and exact installed metadata.
+          $after->{$group}[$index] = $old;
+        }
+      }
+    }
+  }
+
   public static function assertScope(object $before, object $after, object $host, object $candidate): void
   {
     $left = array_column([...$before->packages, ...($before->{'packages-dev'} ?? [])], null, 'name');

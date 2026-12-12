@@ -5,7 +5,12 @@ declare(strict_types=1);
 return static function (string $version, ?string $requested = null): string {
   // The bridge itself must remain reachable by archive-based updaters.
   $floor = version_compare($version, '1.112.3', '>') ? '1.112.3' : '1.112.1';
-  if (version_compare($version, '1.153.3', '>')) {
+  if (version_compare($version, '1.153.5', '>')) {
+    $floor = '1.153.5';
+  } elseif ($version === '1.153.5') {
+    // This replacement preparation bridge is reachable without a framework upgrade.
+    $floor = '1.112.3';
+  } elseif (version_compare($version, '1.153.3', '>')) {
     $floor = '1.153.3';
   }
   $minimum = $requested ?: $floor;

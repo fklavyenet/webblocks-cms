@@ -9,6 +9,54 @@ use WebBlocks\Cms\Tests\TestCase;
 
 final class CmsPublisherDependencyResolutionTest extends TestCase
 {
+  public function test_repository_metadata_refresh_keeps_the_complete_unchanged_installed_record(): void
+  {
+    $package = (object) ['name' => 'other/runtime', 'version' => 'v1.0.0',
+      'source' => (object) ['type' => 'git', 'url' => 'https://old.example.test/runtime.git', 'reference' => str_repeat('a', 40)],
+      'dist' => (object) ['type' => 'zip', 'url' => 'https://old.example.test/runtime.zip', 'reference' => str_repeat('a', 40), 'shasum' => ''],
+      'require' => (object) ['php' => '^8.3'],
+    ];
+    $before = (object) ['packages' => [$package], 'packages-dev' => [clone $package]];
+    $after = unserialize(serialize($before));
+    foreach (['packages', 'packages-dev'] as $group) {
+      $after->{$group}[0]->source->url = 'https://canonical.example.test/runtime.git';
+      $after->{$group}[0]->dist->url = 'https://canonical.example.test/runtime.zip';
+      $after->{$group}[0]->support = (object) ['issues' => 'https://canonical.example.test/issues'];
+    }
+    CmsPublisherDependencyResolution::retainUnchangedPackages($before, $after);
+    $this->assertEquals($before, $after);
+  }
+
+  #[DataProvider('changedIdentities')]
+  public function test_changed_code_identity_and_the_signed_cms_candidate_are_never_replaced(string $change): void
+  {
+    $package = (object) ['name' => 'other/runtime', 'version' => '1.0.0',
+      'source' => (object) ['type' => 'git', 'reference' => str_repeat('a', 40)],
+      'dist' => (object) ['type' => 'zip', 'reference' => str_repeat('a', 40)],
+    ];
+    if ($change === 'cms') {
+      $package->name = 'fklavyenet/webblocks-cms';
+    }
+    $before = (object) ['packages' => [$package]];
+    $after = unserialize(serialize($before));
+    if ($change === 'version') {
+      $after->packages[0]->version = '1.0.1';
+    } elseif ($change === 'cms') {
+      $after->packages[0]->description = 'Changed candidate';
+    } else {
+      [$kind, $field] = explode('-', $change);
+      $after->packages[0]->{$kind}->{$field} = $field === 'type' ? 'different' : str_repeat('b', 40);
+    }
+    $expected = unserialize(serialize($after));
+    CmsPublisherDependencyResolution::retainUnchangedPackages($before, $after);
+    $this->assertEquals($expected, $after);
+  }
+
+  public static function changedIdentities(): array
+  {
+    return [['version'], ['source-reference'], ['dist-reference'], ['source-type'], ['dist-type'], ['cms']];
+  }
+
   #[DataProvider('outsideScope')]
   public function test_resolution_refuses_changes_outside_the_framework_graph(string $change): void
   {
@@ -32,6 +80,7 @@ final class CmsPublisherDependencyResolutionTest extends TestCase
       $after->packages[2]->version = '8.7.0';
     }
     $this->expectException(UpdateException::class);
+    CmsPublisherDependencyResolution::retainUnchangedPackages($before, $after);
     CmsPublisherDependencyResolution::assertScope($before, $after, $host, $cms);
   }
 

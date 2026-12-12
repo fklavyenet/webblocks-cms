@@ -27,7 +27,7 @@
     "ext-sodium": "*",
     "ext-zip": "*",
     "composer/semver": "^3.4",
-    "laravel/framework": "^12.77 || ^13.46"
+    "laravel/framework": "^12.55 || ^13.0"
   },
   "require-dev": {
     "laravel/pint": "^1.29",
