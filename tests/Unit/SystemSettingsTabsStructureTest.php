@@ -43,7 +43,7 @@ class SystemSettingsTabsStructureTest extends TestCase
     $this->assertStringContainsString('data-wb-target="#settings-mail-test-modal"', $view);
     $this->assertStringContainsString('id="settings-mail-diagnostics-modal" role="dialog"', $view);
     $this->assertStringContainsString('id="settings-mail-test-modal" role="dialog"', $view);
-    $this->assertStringContainsString("\$errors->has('recipient_email') ? 'is-open' : ''", $view);
+    $this->assertStringContainsString("@if (\$errors->has('recipient_email')) data-wb-admin-autoload-overlay @endif", $view);
   }
 
   #[Test]

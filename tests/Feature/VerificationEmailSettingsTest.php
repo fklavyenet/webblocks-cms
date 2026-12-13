@@ -13,6 +13,7 @@ use WebBlocks\Cms\Models\Site;
 use WebBlocks\Cms\Models\SystemSetting;
 use WebBlocks\Cms\Notifications\System\TwoFactorEmail;
 use WebBlocks\Cms\Queries\PanelNotificationQuery;
+use WebBlocks\Cms\Support\Mail\CmsTestEmailSender;
 use WebBlocks\Cms\Support\Mail\VerificationEmailTemplates;
 use WebBlocks\Cms\Support\System\SystemSettings;
 use WebBlocks\Cms\Support\Translations\AdminLocaleResolver;
@@ -104,6 +105,31 @@ class VerificationEmailSettingsTest extends TestCase
     $this->assertSame('custom', $settings->cmsMailMode());
     $this->assertSame('smtp.example.test', $settings->cmsMailSettings()['host']);
     $this->assertTrue($settings->cmsMailPasswordConfigured());
+  }
+
+  public function test_failed_mail_test_reopens_a_runtime_managed_dialog_and_preserves_the_error(): void
+  {
+    $this->actingAs($this->actor());
+    $mailUrl = route('admin.system.settings.edit', ['tab' => 'mail']);
+    $this->mock(CmsTestEmailSender::class)->shouldReceive('send')->once()
+      ->with('recipient@example.test')->andThrow(new \RuntimeException('Synthetic SMTP failure'));
+
+    $this->get($mailUrl)->assertOk();
+    $this->post(route('admin.system.settings.mail.test'), ['recipient_email' => 'recipient@example.test'])
+      ->assertRedirect($mailUrl)->assertSessionHasErrors('recipient_email')
+      ->assertSessionHasInput('recipient_email', 'recipient@example.test');
+
+    $response = $this->get($mailUrl)->assertOk();
+    $document = new \DOMDocument;
+    @$document->loadHTML('<?xml encoding="UTF-8">'.$response->getContent());
+    $xpath = new \DOMXPath($document);
+    $modal = $xpath->query('//*[@id="settings-mail-test-modal"]')->item(0);
+
+    $this->assertTrue($modal->hasAttribute('data-wb-admin-autoload-overlay'));
+    $this->assertNotContains('is-open', explode(' ', $modal->getAttribute('class')));
+    $this->assertSame(2, $xpath->query('.//button[@data-wb-dismiss="modal"]', $modal)->length);
+    $this->assertSame('recipient@example.test', $xpath->query('.//input[@name="recipient_email"]', $modal)->item(0)->getAttribute('value'));
+    $this->assertSame(1, $xpath->query('.//*[@id="settings_mail_test_recipient_email_error"]', $modal)->length);
   }
 
   public function test_only_active_super_admins_with_system_access_can_save_preview_or_reset(): void

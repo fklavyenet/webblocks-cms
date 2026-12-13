@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+## 1.156.5
+
+- Reopen a failed test-email dialog through the shared modal runtime so Close, Cancel, Escape and backdrop dismissal work after a delivery error. Preserve the recipient address and inline failure message.
+
 ## 1.156.4
 
 - Update the bundled WebBlocks UI runtime to 2.44.1 so success, info, warning and error alerts remain readable in automatic system-dark mode, including the public contact form confirmation title.

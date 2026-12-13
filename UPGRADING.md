@@ -1,5 +1,13 @@
 # Upgrading and Installation Topologies
 
+## 1.156.5: Failed test-email dialog dismissal
+
+Apply the normal package update. After a test-email delivery error, the dialog
+reopens with its recipient and error message preserved and can be dismissed
+using Close, Cancel, Escape or the backdrop. No schema migration or mail-setting
+change is required. SMTP authentication failures still require valid mail-server
+credentials; this patch repairs the dialog lifecycle.
+
 ## 1.156.4: Notification colors in dark mode
 
 This patch bundles WebBlocks UI v2.44.1. Publish the package assets through the

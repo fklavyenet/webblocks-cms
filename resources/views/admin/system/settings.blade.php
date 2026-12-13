@@ -394,7 +394,7 @@
         </div>
     </div>
 
-    <div class="wb-modal {{ $errors->has('recipient_email') ? 'is-open' : '' }}" id="settings-mail-test-modal" role="dialog" aria-modal="true" aria-labelledby="settings-mail-test-title">
+    <div class="wb-modal" id="settings-mail-test-modal" role="dialog" aria-modal="true" aria-labelledby="settings-mail-test-title" @if ($errors->has('recipient_email')) data-wb-admin-autoload-overlay @endif>
         <div class="wb-modal-dialog">
             <form method="POST" action="{{ route('admin.system.settings.mail.test') }}" data-wb-action-progress="false" data-wb-action-label="{{ __('webblocks-cms::modal-submit.sending') }}">
                 @csrf
