@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+## 1.156.2
+
+- Anchor the admin notification count badge to the bell icon so it stays above the bell instead of the dropdown chevron.
+
 ## 1.156.1
 
 - Add the missing upgrade migration for Image purpose in both live media settings and revision snapshot tables. Existing installations can save the Logo role without an unknown-column error.
