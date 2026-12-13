@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+## 1.156.3
+
+- Reduce the admin notification count badge to 16 pixels and position it above the bell's outer corner so the bell and dropdown chevron remain visible. Preserve readable counts, including `99+`, in left-to-right and right-to-left layouts.
+
 ## 1.156.2
 
 - Anchor the admin notification count badge to the bell icon so it stays above the bell instead of the dropdown chevron.
