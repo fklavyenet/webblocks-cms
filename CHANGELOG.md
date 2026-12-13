@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+## 1.156.4
+
+- Update the bundled WebBlocks UI runtime to 2.44.1 so success, info, warning and error alerts remain readable in automatic system-dark mode, including the public contact form confirmation title.
+- Keep all four semantic callout titles readable in explicit and automatic dark modes. Preserve light-mode colors, existing markup, form submission behavior and package-local asset delivery.
+
 ## 1.156.3
 
 - Reduce the admin notification count badge to 16 pixels and position it above the bell's outer corner so the bell and dropdown chevron remain visible. Preserve readable counts, including `99+`, in left-to-right and right-to-left layouts.

@@ -132,10 +132,17 @@ runtime; slide and caption copy retain their content direction. Authored images,
 focal coordinates, code and logos are not mirrored. Host overrides, custom HTML,
 themes and plugin-owned documents remain their owners' responsibility.
 
-The pinned WebBlocks UI v2.44.0 owns horizontal tab-keyboard navigation: Left
+The pinned WebBlocks UI v2.44.1 owns horizontal tab-keyboard navigation: Left
 advances in RTL and Right advances in LTR, following the navigation row's
 computed direction. CMS does not patch its vendored runtime or install a second
 tab handler.
+
+From CMS 1.156.4, bundled WebBlocks UI v2.44.1 keeps info, success, warning
+and danger alert text readable in automatic system-dark mode. The same four
+semantic callout titles use light colors in explicit and automatic dark modes.
+System-light mode retains the light palette. This shared presentation fix
+includes the public Contact Form confirmation title; it changes no form
+submission, notification delivery, authoring fields, API or persistence behavior.
 
 The Internal Content API at `/webadmin/api/system/panel-languages` requires an
 installation-wide system token with `panel-languages.manage` owned by an

@@ -1,6 +1,6 @@
 @charset "UTF-8";
 /*!
- * WebBlocks UI v2.44.0 (https://webblocksui.com/)
+ * WebBlocks UI v2.44.1 (https://webblocksui.com/)
  * Copyright 2026 WebBlocks UI
  * Licensed under MIT
  */
@@ -2426,8 +2426,7 @@ background: var(--wb-info-soft);
 border-color: transparent;
 color: var(--wb-info-dark);
 }
-html[data-mode="dark"] .wb-alert-info,
-html[data-theme="auto"]:not([data-mode="light"]) .wb-alert-info {
+html[data-mode="dark"] .wb-alert-info {
 color: var(--wb-info-light);
 }
 .wb-alert-success {
@@ -2435,8 +2434,7 @@ background: var(--wb-success-soft);
 border-color: transparent;
 color: var(--wb-success-dark);
 }
-html[data-mode="dark"] .wb-alert-success,
-html[data-theme="auto"]:not([data-mode="light"]) .wb-alert-success {
+html[data-mode="dark"] .wb-alert-success {
 color: var(--wb-success-light);
 }
 .wb-alert-warning {
@@ -2444,8 +2442,7 @@ background: var(--wb-warning-soft);
 border-color: transparent;
 color: var(--wb-warning-dark);
 }
-html[data-mode="dark"] .wb-alert-warning,
-html[data-theme="auto"]:not([data-mode="light"]) .wb-alert-warning {
+html[data-mode="dark"] .wb-alert-warning {
 color: var(--wb-warning-light);
 }
 .wb-alert-danger {
@@ -2453,9 +2450,22 @@ background: var(--wb-danger-soft);
 border-color: transparent;
 color: var(--wb-danger-dark);
 }
-html[data-mode="dark"] .wb-alert-danger,
-html[data-theme="auto"]:not([data-mode="light"]) .wb-alert-danger {
+html[data-mode="dark"] .wb-alert-danger {
 color: var(--wb-danger-light);
+}
+@media (prefers-color-scheme: dark) {
+html[data-mode="auto"] .wb-alert-info {
+color: var(--wb-info-light);
+}
+html[data-mode="auto"] .wb-alert-success {
+color: var(--wb-success-light);
+}
+html[data-mode="auto"] .wb-alert-warning {
+color: var(--wb-warning-light);
+}
+html[data-mode="auto"] .wb-alert-danger {
+color: var(--wb-danger-light);
+}
 }
 .wb-alert-dismiss {
 display: flex;
@@ -2548,6 +2558,32 @@ border-left-color: var(--wb-info);
 }
 .wb-callout-info .wb-callout-title {
 color: var(--wb-info-dark);
+}
+html[data-mode="dark"] .wb-callout-info .wb-callout-title {
+color: var(--wb-info-light);
+}
+html[data-mode="dark"] .wb-callout-success .wb-callout-title {
+color: var(--wb-success-light);
+}
+html[data-mode="dark"] .wb-callout-warning .wb-callout-title {
+color: var(--wb-warning-light);
+}
+html[data-mode="dark"] .wb-callout-danger .wb-callout-title {
+color: var(--wb-danger-light);
+}
+@media (prefers-color-scheme: dark) {
+html[data-mode="auto"] .wb-callout-info .wb-callout-title {
+color: var(--wb-info-light);
+}
+html[data-mode="auto"] .wb-callout-success .wb-callout-title {
+color: var(--wb-success-light);
+}
+html[data-mode="auto"] .wb-callout-warning .wb-callout-title {
+color: var(--wb-warning-light);
+}
+html[data-mode="auto"] .wb-callout-danger .wb-callout-title {
+color: var(--wb-danger-light);
+}
 }
 .wb-section-heading {
 display: flex;
