@@ -1,5 +1,18 @@
 # Upgrading and Installation Topologies
 
+## 1.156.1: Existing-installation Image purpose schema
+
+Run the normal package update and its database migrations. This patch adds the
+three nullable Image purpose scalar columns to both live media settings and
+revision snapshots. Version 1.156.0 fresh installs had the columns, but existing
+installations could fail to save the Logo role because the upgrade migration
+was missing. The failed write rolls back; apply this patch before retrying it.
+
+The migration checks each column independently and safely completes a partial
+DDL application. Existing content, settings, history and foreign keys remain;
+rollback retains authored values. No upload or re-selection of originals is
+needed. Favicon generation is unaffected.
+
 ## 1.156.0: Logo and favicon preparation
 
 Publish the package assets through the normal update workflow. New system image

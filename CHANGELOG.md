@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+## 1.156.1
+
+- Add the missing upgrade migration for Image purpose in both live media settings and revision snapshot tables. Existing installations can save the Logo role without an unknown-column error.
+- Reconcile each nullable scalar column independently so retries complete a partially applied migration without replacing data. Preserve existing settings, revision snapshots and ownership foreign keys; rollback retains authored values.
+- Add fresh-install, existing-schema and interrupted-DDL regression coverage, including an isolated MySQL-compatible database run. Image generation and selection behavior remain unchanged.
+
 ## 1.156.0
 
 - Prepare purpose-specific logo and favicon copies from public PNG, JPEG and WebP media while retaining the original file and media identity. Favicon outputs use transparent square padding at 16, 32, 48 and 180 pixels without cropping or enlarging source pixels.

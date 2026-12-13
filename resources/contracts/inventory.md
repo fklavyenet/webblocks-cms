@@ -4037,4 +4037,4 @@ required for saved selection. New raster assignments require valid public
 PNG/JPEG/WebP up to 16 megapixels, supported GD codecs and writable storage;
 failures preserve saved bindings. Existing SVG records remain vectors without
 enabling SVG uploads. New system variants merge into older published maps
-without overwriting configured entries. No schema migration or UI pin change.
+without overwriting configured entries. Image purpose upgrades require the additive 1.156.1 live/snapshot scalar-column migration; each column is checked independently for safe partial-DDL retries. No UI pin change.
