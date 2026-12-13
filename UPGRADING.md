@@ -1,5 +1,18 @@
 # Upgrading and Installation Topologies
 
+## 1.156.4: Notification colors in dark mode
+
+This patch bundles WebBlocks UI v2.44.1. Publish the package assets through the
+normal update workflow so CSS, icons and JavaScript stay on the same local
+version. For a manual Composer update, republish `webblocks-cms-assets` with
+`--force` as part of the existing upgrade procedure.
+
+Success, info, warning and error alerts now remain readable when automatic
+mode follows a dark system preference, including the public contact form's
+confirmation title. Semantic callout titles also remain readable in explicit
+and automatic dark modes. No schema migration, markup change, API-client
+migration or site-specific color override is required.
+
 ## 1.156.1: Existing-installation Image purpose schema
 
 Run the normal package update and its database migrations. This patch adds the
