@@ -23,6 +23,7 @@ final class BrowserFixtureServer
     'scheduler' => ['SchedulerSetupTest', 'WEBBLOCKS_SCHEDULER_FIXTURE', 'retention_table_browser_fixture'],
     'parent' => ['SlotBlockEditorFragmentSafetyTest', 'WEBBLOCKS_PARENT_FIXTURE', 'full_and_fragment_parent_options'],
     'dirty-overlay' => ['SlotBlockEditorFragmentSafetyTest', 'WEBBLOCKS_PARENT_FIXTURE', 'full_and_fragment_parent_options'],
+    'brand-media' => ['BrandMediaTest', 'WEBBLOCKS_BRAND_MEDIA_FIXTURE', 'picker_exports_brand_role'],
     'asset-picker' => ['AssetPickerViewTest', 'WEBBLOCKS_ASSET_PICKER_FIXTURE', 'picker_results_remain_inert'],
     'rich-text' => ['RichTextEditorViewTest', 'WEBBLOCKS_RICH_TEXT_FIXTURE', 'editor_controls_and_shared_dialogs'],
     'editor-preview' => ['EditorPreviewTest', 'WEBBLOCKS_EDITOR_PREVIEW_FIXTURE', 'editor_panel_browser_fixture'],
@@ -93,7 +94,7 @@ final class BrowserFixtureServer
       'consent-admin', 'system-picker' => '/cms/js/admin/core.js',
       'consent' => '/cms/js/privacy-consent-sync.js',
       'dirty-overlay' => '/cms/js/admin/core.js',
-      'asset-picker' => '/cms/js/admin/asset-picker.js',
+      'asset-picker', 'brand-media' => '/cms/js/admin/asset-picker.js',
       'rich-text' => '/cms/js/admin/rich-text-editor.js',
       'editor-save' => '/cms/js/admin/editor-recovery.js',
       'editor-preview' => '/cms/js/admin/editor-preview.js',
@@ -102,6 +103,9 @@ final class BrowserFixtureServer
     };
     if ($script !== null) {
       $assets[] = $script;
+    }
+    if ($scenario === 'brand-media') {
+    $assets[] = '/cms/js/admin/core.js';
     }
     if ($scenario === 'consent-admin') {
       $assets[] = '/cms/js/admin/consent.js';
@@ -116,6 +120,7 @@ final class BrowserFixtureServer
       $assets[] = '/cms/js/admin/editor-preview-frame.js';
     }
     $file = match (true) {
+      $path === '/fixture.js' && $scenario === 'brand-media' => $root.'/tests/Browser/brand-media-fixture.js',
       $path === '/fixture.js' && $scenario === 'job-progress' => $root.'/tests/Browser/job-progress-fixture.js',
       $path === '/fixture.js' && $scenario === 'two-factor-policy' => $root.'/tests/Browser/two-factor-policy-fixture.js',
       $path === '/fixture.js' && $scenario === 'adjacent-feedback' => $root.'/tests/Browser/adjacent-feedback-fixture.js',
@@ -135,6 +140,9 @@ final class BrowserFixtureServer
       return new BinaryFileResponse($file, 200, [
         'Content-Type' => str_ends_with($file, '.css') ? 'text/css; charset=UTF-8' : 'application/javascript; charset=UTF-8',
       ]);
+    }
+    if ($scenario === 'brand-media' && str_starts_with($path, '/storage/')) {
+      return new Response('<svg xmlns="http://www.w3.org/2000/svg" width="400" height="200"><rect width="400" height="200" fill="steelblue"/></svg>', 200, ['Content-Type' => 'image/svg+xml']);
     }
     if ($scenario === 'asset-picker' && preg_match('~^/storage/media/image-([1-9][0-9]{0,2})\.jpg$~', $path, $match) && (int) $match[1] <= 250) {
       return new Response('<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100"><rect width="100" height="100" fill="lightblue"/></svg>', 200, ['Content-Type' => 'image/svg+xml']);
@@ -177,7 +185,7 @@ final class BrowserFixtureServer
       $head .= '<link rel="stylesheet" href="'.$css.'">';
     }
     $head .= '<script src="/cms/webblocks-ui/'.$version.'/webblocks-ui.js" defer></script>';
-    if (! in_array($scenario, ['parent', 'job-progress', 'update-progress', 'update-attention', 'retention', 'scheduler', 'health', 'consent', 'asset-picker', 'adjacent-feedback'], true)) {
+    if (! in_array($scenario, ['parent', 'job-progress', 'update-progress', 'update-attention', 'retention', 'scheduler', 'health', 'consent', 'asset-picker', 'brand-media', 'adjacent-feedback'], true)) {
       $script = match ($scenario) {
         'consent-admin', 'system-picker' => 'core',
         'dirty-overlay' => 'core',
@@ -198,6 +206,9 @@ final class BrowserFixtureServer
     if ($scenario === 'editor-save') {
       $head .= '<script src="/cms/js/admin/rich-text-editor.js" defer></script>';
     }
+    if ($scenario === 'brand-media') {
+    $head .= '<script src="/cms/js/admin/core.js" defer></script>';
+    }
     $head .= '<script src="/fixture.js" defer></script></head>';
     if ($scenario === 'job-progress') {
       $head = str_replace('</head>', '<script src="/cms/js/admin/jobs.js" defer></script><script src="/cms/js/admin/block-list-actions.js" defer></script></head>', $head);
@@ -209,7 +220,7 @@ final class BrowserFixtureServer
       $head = str_replace('</head>', '<script src="/progress.js" defer></script></head>', $head);
     }
     $html = str_replace('<body', $head.'<body data-fixture-scenario="'.$scenario.'"', $html);
-    $html = $scenario === 'asset-picker'
+    $html = in_array($scenario, ['asset-picker', 'brand-media'], true)
       ? str_replace('http://localhost/', '/', $html)
       : str_replace('http://localhost/storage/', '/storage/', $html);
 

@@ -206,6 +206,10 @@ class MediaTransformService
     $configuredWidth = max(1, (int) ($definition['width'] ?? $sourceWidth));
     $configuredHeight = isset($definition['height']) ? max(1, (int) $definition['height']) : null;
 
+    if (($definition['fit'] ?? 'contain') === 'pad' && $configuredHeight) {
+      return [$configuredWidth, $configuredHeight];
+    }
+
     if (($definition['fit'] ?? 'contain') === 'crop' && $configuredHeight) {
       $scale = min(1, $sourceWidth / $configuredWidth, $sourceHeight / $configuredHeight);
 
@@ -268,7 +272,19 @@ class MediaTransformService
         imagesavealpha($target, true);
       }
 
-      if (! imagecopyresampled($target, $source, 0, 0, $sourceX, $sourceY, $targetWidth, $targetHeight, $copyWidth, $copyHeight)) {
+      $drawWidth = $targetWidth;
+      $drawHeight = $targetHeight;
+      $targetX = 0;
+      $targetY = 0;
+      if (($definition['fit'] ?? 'contain') === 'pad') {
+        $scale = min(1, $targetWidth / $sourceWidth, $targetHeight / $sourceHeight);
+        $drawWidth = max(1, (int) round($sourceWidth * $scale));
+        $drawHeight = max(1, (int) round($sourceHeight * $scale));
+        $targetX = (int) floor(($targetWidth - $drawWidth) / 2);
+        $targetY = (int) floor(($targetHeight - $drawHeight) / 2);
+        imagefill($target, 0, 0, imagecolorallocatealpha($target, 0, 0, 0, 127));
+      }
+      if (! imagecopyresampled($target, $source, $targetX, $targetY, $sourceX, $sourceY, $drawWidth, $drawHeight, $copyWidth, $copyHeight)) {
         return null;
       }
 

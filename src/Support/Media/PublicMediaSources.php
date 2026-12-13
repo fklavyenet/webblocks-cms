@@ -8,7 +8,7 @@ final class PublicMediaSources
 {
   public function __construct(private readonly MediaTransformService $transforms) {}
 
-  public function forImage(?Media $media, bool $logo = false): array
+  public function forImage(?Media $media, bool $logo = false, bool $largeLogo = false): array
   {
     if (! $media?->isImage() || $media->url() === null) {
       return ['url' => null, 'srcset' => null, 'webp' => null];
@@ -17,8 +17,9 @@ final class PublicMediaSources
       return ['url' => $media->url(), 'srcset' => null, 'webp' => null];
     }
 
-    $variants = $logo ? ['logo'] : ['content-small', 'content', 'content-large'];
-    $fallback = $this->transforms->result($media, $logo ? 'logo' : 'content');
+    $logoVariant = $largeLogo ? 'logo-large' : 'logo';
+    $variants = $logo ? [$logoVariant] : ['content-small', 'content', 'content-large'];
+    $fallback = $this->transforms->result($media, $logo ? $logoVariant : 'content');
     $candidates = $this->transforms->responsiveCandidates($media, $variants);
     // A failed or unsupported conversion returns the original. Never label that
     // fallback as WebP: the next source / img must remain usable on its own.

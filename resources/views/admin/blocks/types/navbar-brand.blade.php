@@ -26,6 +26,7 @@
             'replaceLabel' => $adminText('replace_logo'),
             'clearLabel' => $adminText('remove'),
             'accept' => 'image',
+            'purpose' => 'logo',
         ])
     </div>
 

@@ -307,6 +307,7 @@ class WebBlocksCmsServiceProvider extends ServiceProvider
     'layouts/admin.blade.php',
     'layouts/public.blade.php',
     'partials/product-favicons.blade.php',
+    'partials/site-favicons.blade.php',
     'pages/show.blade.php',
     'pages/partials/block.blade.php',
     'pages/partials/slot.blade.php',
@@ -1396,6 +1397,12 @@ class WebBlocksCmsServiceProvider extends ServiceProvider
     foreach ($this->configFiles() as $file) {
       $this->mergeConfigFrom($file, pathinfo($file, PATHINFO_FILENAME));
     }
+
+    // Older published maps must receive newly shipped system variants.
+    $mediaDefaults = require __DIR__.'/../config/media_transforms.php';
+    $this->app['config']->set('media_transforms.variants', array_replace(
+      $mediaDefaults['variants'], $this->app['config']->get('media_transforms.variants', []),
+    ));
 
     SiteTransferDisk::registerDefaultConfigIfMissing();
   }

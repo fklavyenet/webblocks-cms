@@ -8,6 +8,7 @@ use WebBlocks\Cms\Models\BlockMedia;
 use WebBlocks\Cms\Models\Locale;
 use WebBlocks\Cms\Models\Media;
 use WebBlocks\Cms\Models\Page;
+use WebBlocks\Cms\Support\Media\BrandMedia;
 use WebBlocks\Cms\Support\Media\GalleryLayout;
 
 class BlockPayloadWriter
@@ -63,12 +64,21 @@ class BlockPayloadWriter
 
     unset($canonicalData['_block_media'], $canonicalData['_block_assets'], $canonicalData['locale']);
 
+    $before = $isCreating ? null : clone $block;
+    if ($before) {
+    $before->settings = $before->decodedSettings();
+    if ($before->supportsMobileMedia()) {
+    $before->loadMissing('blockAssets.asset');
+    }
+    }
     $block->fill($canonicalData);
+    app(BrandMedia::class)->validateBlock($block, $before);
     $block->save();
 
     $this->blockTranslationWriter->sync($block, $data, $localeCode, $isCreating, $translationSourceBlock);
     $syncedGalleryItems = $this->syncAssets($block, $blockAssets, $galleryItems);
     $this->syncGalleryItemTranslations($block, $syncedGalleryItems, $galleryItems, $localeCode);
+    app(BrandMedia::class)->validateBlock($block, $before);
 
     return $block;
   }

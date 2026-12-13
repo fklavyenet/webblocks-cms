@@ -41,13 +41,7 @@
         <link rel="alternate" hreflang="{{ $hreflangCode }}" href="{{ $hreflangUrl }}">
     @endforeach
 @endif
-@if ($faviconUrl !== '')
-    <link rel="icon" href="{{ $faviconUrl }}">
-    <link rel="shortcut icon" href="{{ $faviconUrl }}">
-    <link rel="apple-touch-icon" href="{{ $faviconUrl }}">
-@else
-    @include('webblocks-cms::partials.product-favicons')
-@endif
+@include('webblocks-cms::partials.site-favicons')
 @if ($ogTitle !== '')
     <meta property="og:title" content="{{ $ogTitle }}">
 @endif

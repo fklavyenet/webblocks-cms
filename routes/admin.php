@@ -315,6 +315,7 @@ Route::middleware(['web', 'install.required', 'throttle:internal-content-api', '
     Route::get('/media/folders', [InternalContentResourceController::class, 'mediaFolders'])->name('media.folders.index');
     Route::post('/media/folders', [InternalContentResourceController::class, 'storeMediaFolder'])->middleware('internal-api.capability:media.write')->name('media.folders.store');
     Route::patch('/media/{media}', [InternalContentResourceController::class, 'updateMedia'])->middleware('internal-api.capability:media.write')->name('media.update');
+    Route::post('/media/{media}/prepare-branding', [InternalContentResourceController::class, 'prepareBranding'])->middleware(['internal-api.capability:media.read', 'throttle:30,1'])->name('media.prepare-branding');
     Route::get('/media/{media}', [InternalContentResourceController::class, 'showMedia'])->name('media.show');
     Route::post('/media/{media}/replace', [InternalContentResourceController::class, 'replaceMedia'])->middleware('internal-api.capability:media.replace')->name('media.replace');
     Route::post('/media/{media}/move', [InternalContentResourceController::class, 'moveMedia'])->middleware('internal-api.capability:media.move')->name('media.move');
@@ -521,6 +522,7 @@ Route::middleware(['web', 'install.required', UseCmsAuthenticationRedirect::clas
     Route::delete('media/bulk', [MediaController::class, 'bulkDestroy'])->name('media.bulk-destroy');
     Route::get('media/{media}', [MediaController::class, 'show'])->name('media.show');
     Route::get('media/{media}/edit', [MediaController::class, 'edit'])->name('media.edit');
+    Route::post('media/{media}/prepare-branding', [MediaController::class, 'prepareBranding'])->middleware('throttle:30,1')->name('media.prepare-branding');
     Route::post('media/{media}/transforms/regenerate', [MediaController::class, 'regenerateTransforms'])->name('media.transforms.regenerate');
     Route::put('media/{media}', [MediaController::class, 'update'])->name('media.update');
     Route::delete('media/{media}', [MediaController::class, 'destroy'])->name('media.destroy');

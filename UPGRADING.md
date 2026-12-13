@@ -1,5 +1,26 @@
 # Upgrading and Installation Topologies
 
+## 1.156.0: Logo and favicon preparation
+
+Publish the package assets through the normal update workflow. New system image
+variants are merged into older published variant maps while existing entries
+keep their configured values. No schema migration or UI pin change is required.
+
+New favicon selections prepare square 16/32/48/180-pixel PNG copies before the
+binding is saved. Navbar/Sidebar logos retain their small variant; a foreground
+Image block can explicitly select **Image purpose → Logo** for a larger compact
+copy. Existing Image blocks remain content images until an editor changes that
+purpose. Originals, media IDs, Shared Slot ownership and workflow states remain
+unchanged. Existing favicons gain cached outputs on first public use where GD
+and storage permit; unsupported historical selections retain their original URL.
+
+New branding selections require valid public PNG/JPEG/WebP media (up to 16
+megapixels), GD's corresponding codec and writable media storage. Existing public
+SVG selections remain vectors; this update does not enable SVG uploading.
+Preparation errors keep saved selections intact. For large libraries, prepare
+only the images being assigned rather than regenerating the entire library.
+See the [media guide](https://cms.webblocksui.com/docs/media-image-variants).
+
 ## 1.154.2: Shared-group media storage
 
 Existing storage permissions remain unchanged by default. Hosts whose web and

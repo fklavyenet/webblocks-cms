@@ -6,6 +6,7 @@ use App\Models\User;
 use Closure;
 use WebBlocks\Cms\Models\Block;
 use WebBlocks\Cms\Models\Page;
+use WebBlocks\Cms\Support\Media\BrandMedia;
 
 final class UpdateBlockContent
 {
@@ -15,7 +16,13 @@ final class UpdateBlockContent
     app(MutatePageBlocks::class)->execute($page, function () use ($block, $write): void {
       $locked = Block::query()->lockForUpdate()->findOrFail($block->id);
       abort_unless($locked->page_id === $block->page_id, 409);
+      $before = clone $locked;
+      $before->settings = $before->decodedSettings();
+      if ($before->supportsMobileMedia()) {
+      $before->loadMissing('blockAssets.asset');
+      }
       $write($locked);
+      app(BrandMedia::class)->validateBlock($locked, $before);
     }, $actor, $source, $event, $beforeEvent);
     $block->refresh();
   }

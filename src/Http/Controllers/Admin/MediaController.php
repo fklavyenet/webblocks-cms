@@ -15,11 +15,13 @@ use WebBlocks\Cms\Http\Requests\Admin\MediaFolderRequest;
 use WebBlocks\Cms\Http\Requests\Admin\MediaRemoteFetchRequest;
 use WebBlocks\Cms\Http\Requests\Admin\MediaUpdateRequest;
 use WebBlocks\Cms\Http\Requests\Admin\MediaUploadRequest;
+use WebBlocks\Cms\Http\Requests\Admin\PrepareBrandMediaRequest;
 use WebBlocks\Cms\Models\Media;
 use WebBlocks\Cms\Models\MediaFolder;
 use WebBlocks\Cms\Queries\AdminTableSort;
 use WebBlocks\Cms\Support\Admin\AdminPagination;
 use WebBlocks\Cms\Support\ListingViews\ListingViewState;
+use WebBlocks\Cms\Support\Media\BrandMedia;
 use WebBlocks\Cms\Support\Media\MediaBulkDeleter;
 use WebBlocks\Cms\Support\Media\MediaDeleter;
 use WebBlocks\Cms\Support\Media\MediaIndexState;
@@ -261,12 +263,23 @@ class MediaController extends Controller
     return $redirect;
   }
 
+  public function prepareBranding(PrepareBrandMediaRequest $request, Media $media): JsonResponse
+  {
+    $this->authorization->abortUnlessMediaAccess($request->user(), $media);
+    $data = $request->validated();
+    try {
+      return response()->json(['preparation' => app(BrandMedia::class)->prepare($media, $data['purpose'])]);
+    } catch (\Throwable) {
+      return response()->json(['code' => 'brand_media_unavailable', 'message' => __('webblocks-cms::brand-media.failed')], 422);
+    }
+  }
+
   public function store(MediaUploadRequest $request): RedirectResponse|JsonResponse
   {
-    $this->mediaUploader->upload($request->file('file'), $request->validated(), $request->user()?->id);
+    $media = $this->mediaUploader->upload($request->file('file'), $request->validated(), $request->user()?->id);
 
     if ($request->expectsJson()) {
-      return response()->json(['uploaded' => true], 201);
+      return response()->json(['uploaded' => true, 'media' => $media->pickerPayload()], 201);
     }
 
     return redirect()

@@ -6,6 +6,147 @@
         return String(value || '');
     };
 
+    function brandText(root, key) {
+        return parseAssetPayload(root.dataset.wbBrandText)[key] || '';
+    }
+
+    function brandPurpose(root) {
+        var field = root.dataset.wbBrandPurposeField;
+        if (field) return root.closest('form')?.elements.namedItem(field)?.value === 'logo' ? 'logo-large' : '';
+        return root.dataset.wbBrandPurpose || '';
+    }
+
+    function brandFeedback(root, key, danger) {
+        [root.querySelector('[data-wb-brand-feedback]'), pickerContext(root)?.querySelector('[data-wb-brand-panel-feedback]')].forEach(function (node) {
+            if (!node) return;
+            node.textContent = key ? brandText(root, key) : '';
+            node.hidden = !key;
+            node.classList.toggle('wb-alert-danger', !!danger);
+            node.classList.toggle('wb-alert-info', !danger);
+        });
+    }
+
+    function updateBrandRole(root) {
+        var purpose = brandPurpose(root);
+        var help = root.querySelector('[data-wb-brand-help]');
+        var button = root.querySelector('[data-wb-brand-preview]');
+        if (help) {
+            help.hidden = !purpose;
+            help.textContent = brandText(root, purpose === 'favicon' ? 'help_favicon' : 'help_logo');
+        }
+        if (button) button.hidden = !purpose || !readSingleSelection(root.querySelector('[data-wb-picker-selected-input]'));
+        var result = root.querySelector('[data-wb-brand-result]');
+        if (result) { result.replaceChildren(); result.hidden = true; }
+    }
+
+    function renderBrandResult(root, result) {
+        var region = root.querySelector('[data-wb-brand-result]');
+        if (!region) return;
+        region.replaceChildren();
+        var table = document.createElement('table');
+        table.className = 'wb-table';
+        var body = document.createElement('tbody');
+        function row(label, item) {
+            var tr = document.createElement('tr');
+            var th = document.createElement('th');
+            th.scope = 'row'; th.textContent = label;
+            var td = document.createElement('td');
+            td.textContent = [item.width && item.height ? item.width + ' × ' + item.height + ' px' : '', item.type || '', Number.isFinite(Number(item.size)) ? Math.ceil(Number(item.size) / 1024) + ' KB' : ''].filter(Boolean).join(' · ');
+            tr.append(th, td); body.append(tr);
+        }
+        row(brandText(root, 'original'), result.original);
+        result.outputs.forEach(function (item) { row(item.name, item); });
+        table.append(body); region.append(table);
+        var previews = document.createElement('div');
+        previews.className = 'wb-cluster wb-cluster-3';
+        ['light', 'dark'].forEach(function (mode) {
+            var card = document.createElement('div');
+            card.className = 'wb-card'; card.setAttribute('data-mode', mode);
+            var content = document.createElement('div');
+            content.className = 'wb-card-body wb-stack wb-gap-2';
+            var label = document.createElement('strong');
+            label.textContent = brandText(root, 'preview_' + mode); content.append(label);
+            var items = result.purpose === 'favicon' ? result.outputs : [result.outputs[result.outputs.length - 1]];
+            items.forEach(function (item) {
+                var img = document.createElement('img');
+                img.src = item.url; img.alt = brandText(root, 'preview');
+                var ratio = Math.min(1, 180 / (item.width || 180), 96 / (item.height || 96));
+                img.width = Math.max(1, Math.round((item.width || 96) * ratio));
+                img.height = Math.max(1, Math.round((item.height || 96) * ratio));
+                if (result.purpose === 'favicon') { img.width = item.width || 32; img.height = item.height || 32; }
+                content.append(img);
+            });
+            card.append(content); previews.append(card);
+        });
+        region.append(previews);
+        if (result.small || result.vector) {
+            var note = document.createElement('p'); note.className = 'wb-alert wb-alert-info';
+            note.textContent = brandText(root, result.vector ? 'vector' : 'small'); region.append(note);
+        }
+        region.hidden = false;
+    }
+
+    async function selectPreparedAsset(root, asset, button, uploaded, previewOnly) {
+        if (!root || !asset?.id) return;
+        var purpose = brandPurpose(root);
+        var sequence = (root._brandSequence || 0) + 1;
+        root._brandSequence = sequence;
+        if (!purpose) {
+            if (root.dataset.wbPickerMode === 'multiple') appendMultiSelection(root, asset);
+            else setSinglePickerSelection(root, asset);
+            updateBrandRole(root);
+            brandFeedback(root, uploaded ? 'uploaded' : 'selected');
+            closePickerPanel(root); return;
+        }
+        var finish = window.WBActionFeedback?.begin(pickerContext(root) || root, button, { label: brandText(root, 'preparing'), progress: false, native: false });
+        if (!finish) return;
+        brandFeedback(root, 'preparing');
+        try {
+            var token = document.querySelector('meta[name="csrf-token"]');
+            var response = await fetch(root.dataset.wbBrandMediaBase + '/' + encodeURIComponent(asset.id) + '/prepare-branding', {
+                method: 'POST', credentials: 'same-origin', redirect: 'error',
+                headers: { 'Accept': 'application/json', 'Content-Type': 'application/json', 'X-CSRF-TOKEN': token?.content || '' },
+                body: JSON.stringify({ purpose: purpose })
+            });
+            if (!response.ok) throw new Error();
+            var payload = await response.json();
+            if (!payload.preparation?.outputs?.length) throw new Error();
+            if (!root.isConnected || root._brandSequence !== sequence || brandPurpose(root) !== purpose) return;
+            if (!previewOnly) setSinglePickerSelection(root, asset);
+            updateBrandRole(root);
+            renderBrandResult(root, payload.preparation);
+            brandFeedback(root, uploaded ? 'uploaded' : 'prepared');
+            closePickerPanel(root);
+        } catch (error) {
+            if (root.isConnected && root._brandSequence === sequence) brandFeedback(root, uploaded ? 'upload_prepare_failed' : 'failed', true);
+        } finally { finish(); }
+    }
+
+    function addUploadedAsset(root, asset) {
+        var context = pickerContext(root);
+        var template = context?.querySelector('[data-wb-picker-assets-template]');
+        if (template) template.replaceWith(template.content.cloneNode(true));
+        var grid = context?.querySelector('[data-wb-picker-grid]');
+        if (!grid) return;
+        var card = document.createElement('div'); card.className = 'wb-card wb-card-muted';
+        card.setAttribute('data-wb-asset-card', '');
+        card.dataset.wbAssetKind = asset.kind || ''; card.dataset.wbAssetMimeType = asset.mime_type || '';
+        card.dataset.wbAssetFolderId = asset.folder_id || '';
+        card.dataset.wbAssetSearch = [asset.title, asset.filename, asset.original_name].join(' ').toLowerCase();
+        var content = document.createElement('div'); content.className = 'wb-card-body wb-stack wb-gap-2';
+        if (asset.previewable) {
+            var img = document.createElement('img'); img.src = asset.thumbnail_url || asset.url;
+            img.alt = asset.title || asset.filename; img.width = 160; img.height = 112; content.append(img);
+        }
+        var title = document.createElement('strong'); title.textContent = asset.title || asset.filename; content.append(title);
+        var meta = document.createElement('span'); meta.className = 'wb-text-sm wb-text-muted';
+        meta.textContent = [asset.original_name, asset.meta_label].filter(Boolean).join(' · '); content.append(meta);
+        var button = document.createElement('button'); button.type = 'button'; button.className = 'wb-btn wb-btn-primary';
+        button.setAttribute(root.dataset.wbPickerMode === 'multiple' ? 'data-wb-asset-toggle' : 'data-wb-asset-select', '');
+        button.setAttribute('data-wb-asset', JSON.stringify(asset)); button.textContent = i18n('select'); content.append(button);
+        card.append(content); grid.prepend(card); filterPickerAssets(root); syncPickerSelection(root);
+    }
+
     function parseAssetPayload(value) {
         try {
             return JSON.parse(value || '{}');
@@ -45,6 +186,7 @@
             filename: input.getAttribute('data-wb-picker-selected-filename') || '',
             original_name: input.getAttribute('data-wb-picker-selected-original-name') || '',
             kind: input.getAttribute('data-wb-picker-selected-kind') || '',
+            meta_label: input.getAttribute('data-wb-picker-selected-meta') || '',
             url: input.getAttribute('data-wb-picker-selected-url') || '',
             alt: input.getAttribute('data-wb-picker-selected-alt') || '',
             previewable: input.getAttribute('data-wb-picker-selected-previewable') === 'true'
@@ -57,11 +199,12 @@
         }
 
         input.value = asset && asset.id ? String(asset.id) : '';
+        input.setAttribute('data-wb-picker-selected-meta', asset?.meta_label || '');
         input.setAttribute('data-wb-picker-selected-title', asset && asset.title ? String(asset.title) : '');
         input.setAttribute('data-wb-picker-selected-filename', asset && asset.filename ? String(asset.filename) : '');
         input.setAttribute('data-wb-picker-selected-original-name', asset && asset.original_name ? String(asset.original_name) : '');
         input.setAttribute('data-wb-picker-selected-kind', asset && asset.kind ? String(asset.kind) : '');
-        input.setAttribute('data-wb-picker-selected-url', asset && asset.url ? String(asset.url) : '');
+        input.setAttribute('data-wb-picker-selected-url', asset ? String(asset.thumbnail_url || asset.url || '') : '');
         input.setAttribute('data-wb-picker-selected-alt', asset && (asset.alt || asset.title || asset.filename)
             ? String(asset.alt || asset.title || asset.filename)
             : '');
@@ -174,7 +317,7 @@
         }
 
         html += '<strong>' + escapeHtml(selectedAsset.title || selectedAsset.filename || i18n('selected-asset')) + '</strong>';
-        html += '<div class="wb-text-sm wb-text-muted">' + escapeHtml([selectedAsset.kind, selectedAsset.original_name].filter(Boolean).join(' | ')) + '</div>';
+        html += '<div class="wb-text-sm wb-text-muted">' + escapeHtml([selectedAsset.kind, selectedAsset.original_name, selectedAsset.meta_label].filter(Boolean).join(' | ')) + '</div>';
 
         if (summary) {
             summary.innerHTML = html;
@@ -525,11 +668,15 @@
             return;
         }
 
+        root._brandSequence = (root._brandSequence || 0) + 1;
         clearSinglePickerSelection(root);
+        updateBrandRole(root);
+        brandFeedback(root, '');
     }
 
     function initializePicker(root) {
         updatePickerSummary(root);
+        updateBrandRole(root);
         // Initializing a hidden picker must not close a runtime modal or move
         // focus to its trigger, which scrolls the enclosing block editor.
         var panel = pickerPanelElement(root);
@@ -583,6 +730,12 @@
     window.WebBlocksCmsAdminAssetPicker = { init: initializePickers };
 
     document.addEventListener('click', function (event) {
+        var previewButton = event.target.closest('[data-wb-brand-preview]');
+        if (previewButton) {
+            var previewRoot = pickerRootFromChild(previewButton);
+            selectPreparedAsset(previewRoot, readSingleSelection(previewRoot.querySelector('[data-wb-picker-selected-input]')), previewButton, false, true);
+            return;
+        }
         var openButton = event.target.closest('[data-wb-picker-open]');
         var closeButton = event.target.closest('[data-wb-picker-close]');
         var clearButton = event.target.closest('[data-wb-picker-clear]');
@@ -611,8 +764,7 @@
             var pickerRoot = pickerRootFromChild(selectButton);
             var asset = parseAssetPayload(selectButton.getAttribute('data-wb-asset'));
 
-            setSinglePickerSelection(pickerRoot, asset);
-            closePickerPanel(pickerRoot);
+            selectPreparedAsset(pickerRoot, asset, selectButton, false, false);
             return;
         }
 
@@ -664,6 +816,8 @@
 
         var formData = new FormData();
         formData.append('file', fileInput.files[0]);
+        var uploadRoot = pickerRootFromChild(uploadButton);
+        if (uploadRoot?.dataset.wbPickerAccept === 'image') formData.append('picker_kind', 'image');
 
         if (titleInput && titleInput.value.trim() !== '') {
             formData.append('title', titleInput.value.trim());
@@ -708,9 +862,13 @@
                     showFailure(failure.dataset.rejected);
                     return;
                 }
-                if (response.status !== 201 || (await response.json())?.uploaded !== true) throw new Error();
+                var receipt = await response.json();
+                if (response.status !== 201 || receipt?.uploaded !== true || !receipt.media?.id) throw new Error();
                 releaseUpload();
-                window.location.reload();
+                fileInput.value = '';
+                if (titleInput) titleInput.value = '';
+                addUploadedAsset(uploadRoot, receipt.media);
+                await selectPreparedAsset(uploadRoot, receipt.media, uploadButton, true, false);
             })
             .catch(function () {
                 showFailure(failure.dataset.unknown);
@@ -726,6 +884,11 @@
     });
 
     document.addEventListener('change', function (event) {
+        event.target.closest('form')?.querySelectorAll('[data-wb-brand-purpose-field]').forEach(function (root) {
+            if (event.target.name !== root.dataset.wbBrandPurposeField) return;
+            root._brandSequence = (root._brandSequence || 0) + 1;
+            updateBrandRole(root); brandFeedback(root, '');
+        });
         var pickerFolder = event.target.closest('[data-wb-picker-folder]');
         var pickerKind = event.target.closest('[data-wb-picker-kind]');
 

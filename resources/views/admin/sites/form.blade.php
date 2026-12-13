@@ -214,6 +214,7 @@
                       @if ($canManageSiteSettings)
                         @include('webblocks-cms::admin.media.asset-picker-panel', [
                           'name' => 'site-favicon',
+                          'purpose' => 'favicon',
                           'title' => $adminText('favicon'),
                           'inputId' => 'favicon_media_id',
                           'fieldName' => 'favicon_media_id',
@@ -232,7 +233,7 @@
                           </div>
                         </div>
                       @endif
-                      <div class="wb-text-sm wb-text-muted">{{ $adminText('favicon_help') }}</div>
+                      <div class="wb-text-sm wb-text-muted">{{ $adminTranslator->get('brand-media.help_favicon', $adminLocale) }}</div>
                     </div>
 
                     <div class="wb-stack wb-gap-2 wb-field">

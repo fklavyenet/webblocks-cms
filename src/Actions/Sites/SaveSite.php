@@ -4,9 +4,11 @@ namespace WebBlocks\Cms\Actions\Sites;
 
 use Illuminate\Support\Facades\DB;
 use WebBlocks\Cms\Models\Locale;
+use WebBlocks\Cms\Models\Media;
 use WebBlocks\Cms\Models\Site;
 use WebBlocks\Cms\Support\Locales\SiteLocaleAssignments;
 use WebBlocks\Cms\Support\Locales\SiteLocaleSelection;
+use WebBlocks\Cms\Support\Media\BrandMedia;
 use WebBlocks\Cms\Support\SiteNotifications\SiteNotificationPolicy;
 
 final class SaveSite
@@ -16,6 +18,10 @@ final class SaveSite
   {
     if ($localeIds !== null && $selection === null) {
       throw new \LogicException('A locale selection policy is required.');
+    }
+
+    if (! empty($data['favicon_media_id']) && (int) $data['favicon_media_id'] !== (int) $existing?->favicon_media_id) {
+      app(BrandMedia::class)->validateSelection(Media::find($data['favicon_media_id']), 'favicon', 'favicon_media_id');
     }
 
     return DB::transaction(function () use ($data, $existing, $localeIds, $selection): Site {

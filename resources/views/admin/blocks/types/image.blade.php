@@ -11,8 +11,18 @@
         </div>
     @endif
 
+    <div class="wb-field">
+        <label for="image_usage">{{ $adminTranslator->get('brand-media.usage_label', $adminLocale) }}</label>
+        <select id="image_usage" name="image_usage" class="wb-select">
+            <option value="content" @selected(old('image_usage', $block->setting('image_usage', 'content')) === 'content')>{{ $adminTranslator->get('brand-media.usage_content', $adminLocale) }}</option>
+            <option value="logo" @selected(old('image_usage', $block->setting('image_usage', 'content')) === 'logo')>{{ $adminTranslator->get('brand-media.usage_logo', $adminLocale) }}</option>
+        </select>
+    </div>
+
     @include('webblocks-cms::admin.media.asset-picker-panel', [
         'name' => 'image-asset',
+        'purpose' => $block->setting('image_usage', 'content') === 'logo' ? 'logo-large' : '',
+        'purposeField' => 'image_usage',
         'inputId' => 'asset_id',
         'fieldName' => 'asset_id',
         'selectedAsset' => session()->hasOldInput('asset_id') ? ($selectedAsset ?? null) : ($selectedAsset ?? $block->asset),
@@ -24,7 +34,7 @@
         'panelTitle' => $adminText('choose_image'),
         'compactControls' => true,
         'resultsVariant' => 'compact-list',
-        'showUpload' => false,
+        'showUpload' => true,
         'selectorCard' => true,
         'selectorCardTitle' => $adminText('asset_title'),
         'selectorHelperText' => $adminText('asset_help'),

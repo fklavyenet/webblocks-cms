@@ -5,6 +5,9 @@
   $assetPickerAdminLocale = app(AdminLocaleResolver::class)->locale();
   $assetPickerTranslator = app(CmsTranslator::class);
   $assetPickerText = static fn (string $key, array $replace = []) => $assetPickerTranslator->admin('media_asset_picker.'.$key, $assetPickerAdminLocale, $replace);
+  $brandText = static fn (string $key) => $assetPickerTranslator->get('brand-media.'.$key, $assetPickerAdminLocale);
+  $brandKeys = ['help_logo', 'help_favicon', 'preparing', 'prepared', 'uploaded', 'upload_prepare_failed', 'failed', 'small', 'vector', 'original', 'outputs', 'preview_light', 'preview_dark', 'preview', 'selected'];
+  $brandMessages = collect($brandKeys)->mapWithKeys(fn ($key) => [$key => $brandText($key)])->all();
   $pickerName = $name ?? 'asset-picker';
   $pickerMode = $mode ?? 'single';
   $pickerAccept = $accept ?? null;
@@ -106,6 +109,10 @@
   class="wb-stack wb-gap-2"
   id="{{ $pickerOverlayOwnerId }}"
   data-wb-asset-picker-panel
+  data-wb-brand-purpose="{{ $purpose ?? '' }}"
+  data-wb-brand-purpose-field="{{ $purposeField ?? '' }}"
+  data-wb-brand-text='@json($brandMessages)'
+  data-wb-brand-media-base="{{ route('admin.media.index') }}"
   data-wb-picker-mode="{{ $pickerMode }}"
   data-wb-picker-name="{{ $pickerName }}"
   data-wb-picker-accept="{{ $pickerAccept ?? '' }}"
@@ -135,6 +142,10 @@
       data-wb-picker-selected-kind="{{ $pickerSelectedAsset?->kind ?? '' }}"
       data-wb-picker-selected-url="{{ $pickerSelectedAsset?->isImage() ? $pickerSelectedAsset->transformUrl('thumbnail') : ($pickerSelectedAsset?->url() ?? '') }}"
       data-wb-picker-selected-alt="{{ $pickerSelectedAsset?->alt_text ?: $pickerSelectedAsset?->title ?: $pickerSelectedAsset?->filename ?? '' }}"
+      data-wb-picker-selected-meta="{{ $pickerSelectedAsset?->compactMetaLabel() ?? '' }}"
+      data-wb-picker-selected-width="{{ $pickerSelectedAsset?->width ?? '' }}"
+      data-wb-picker-selected-height="{{ $pickerSelectedAsset?->height ?? '' }}"
+      data-wb-picker-selected-size="{{ $pickerSelectedAsset?->size ?? '' }}"
       data-wb-picker-selected-previewable="{{ $pickerSelectedAsset?->canPreview() ? 'true' : 'false' }}"
     >
   @endif
@@ -374,7 +385,10 @@
               <div class="wb-empty-text">{{ $pickerEmptyText }}</div>
             </div>
 
-            <div class="wb-empty" data-wb-picker-error hidden>
+            <div class="wb-alert wb-alert-info" role="status" data-wb-brand-panel-feedback hidden></div>
+            <div class="wb-alert wb-alert-info" role="status" data-wb-brand-panel-feedback hidden></div>
+
+        <div class="wb-empty" data-wb-picker-error hidden>
               <div class="wb-empty-title">{{ $assetPickerText('unable_to_load_media') }}</div>
               <div class="wb-empty-text" data-wb-picker-error-text>{{ $assetPickerText('close_picker_try_again') }}</div>
             </div>
@@ -386,7 +400,7 @@
                   <div class="wb-grid wb-grid-2">
                     <div class="wb-stack wb-gap-1">
                       <label for="{{ $pickerInputId }}_inline_upload">{{ $assetPickerText('file') }}</label>
-                      <input id="{{ $pickerInputId }}_inline_upload" type="file" class="wb-file" data-wb-picker-upload-input>
+                      <input id="{{ $pickerInputId }}_inline_upload" type="file" class="wb-file" data-wb-picker-upload-input @if ($pickerAccept === 'image') accept="image/*" @endif>
                     </div>
                     <div class="wb-stack wb-gap-1">
                       <label for="{{ $pickerInputId }}_inline_upload_title">{{ $assetPickerText('title') }}</label>
@@ -458,6 +472,8 @@
           <div class="wb-empty-text">{{ $pickerEmptyText }}</div>
         </div>
 
+        <div class="wb-alert wb-alert-info" role="status" data-wb-brand-panel-feedback hidden></div>
+
         <div class="wb-empty" data-wb-picker-error hidden>
           <div class="wb-empty-title">{{ $assetPickerText('unable_to_load_media') }}</div>
           <div class="wb-empty-text" data-wb-picker-error-text>{{ $assetPickerText('close_picker_try_again') }}</div>
@@ -470,7 +486,7 @@
               <div class="wb-grid wb-grid-2">
                 <div class="wb-stack wb-gap-1">
                   <label for="{{ $pickerInputId }}_inline_upload">{{ $assetPickerText('file') }}</label>
-                  <input id="{{ $pickerInputId }}_inline_upload" type="file" class="wb-file" data-wb-picker-upload-input>
+                  <input id="{{ $pickerInputId }}_inline_upload" type="file" class="wb-file" data-wb-picker-upload-input @if ($pickerAccept === 'image') accept="image/*" @endif>
                 </div>
                 <div class="wb-stack wb-gap-1">
                   <label for="{{ $pickerInputId }}_inline_upload_title">{{ $assetPickerText('title') }}</label>
@@ -495,4 +511,8 @@
       </div>
     </div>
   @endif
+  <p class="wb-text-sm wb-text-muted" data-wb-brand-help hidden></p>
+  <button type="button" class="wb-btn wb-btn-secondary" data-wb-brand-preview hidden>{{ $brandText('preview') }}</button>
+  <div class="wb-alert wb-alert-info" role="status" data-wb-brand-feedback hidden></div>
+  <div class="wb-stack wb-gap-3" data-wb-brand-result hidden></div>
 </div>

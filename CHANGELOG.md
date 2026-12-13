@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+## 1.156.0
+
+- Prepare purpose-specific logo and favicon copies from public PNG, JPEG and WebP media while retaining the original file and media identity. Favicon outputs use transparent square padding at 16, 32, 48 and 180 pixels without cropping or enlarging source pixels.
+- Add an optional Image purpose selector for compact footer and foreground logos, using a 1024×320 contain box with WebP when available. Existing content images, small Navbar/Sidebar logos, mobile precedence and original Gallery Viewer links retain their behavior.
+- Show purpose guidance, prepared light/dark previews, dimensions, bytes and small-source warnings in Media pickers. Inline uploads add and select media without reloading or losing unrelated form edits; upload, preparation and parent save have distinct feedback.
+- Prepare newly assigned branding media through shared panel/API write paths. Failed preparation preserves saved bindings; expose an authorized, throttled preparation endpoint without granting editorial write permissions. Existing legacy public selections retain safe fallbacks.
+- Include new system variants in older published configuration maps, preserve existing overrides, and update bundled/Russian language sources and the runtime inventory. No database migration or UI dependency change is required.
+
 ## 1.155.0
 
 - Consolidate scheduler connection and verification into Maintenance → Jobs and automation → Automatic execution. Preserve the authorized legacy Scheduler URL as a redirect and remove the unrelated cleanup-policy banner from Updates.

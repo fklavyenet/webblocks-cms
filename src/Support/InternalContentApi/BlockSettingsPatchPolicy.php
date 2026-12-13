@@ -150,6 +150,7 @@ final class BlockSettingsPatchPolicy
     ],
     'card_media' => [],
     'image' => [
+      'image_usage' => ['enum', ['content', 'logo']],
       'viewer_enabled' => ['bool'],
       'viewer_group' => ['viewer_group'],
     ],

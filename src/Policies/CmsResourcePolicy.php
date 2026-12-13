@@ -267,7 +267,7 @@ final class CmsResourcePolicy
     $verb = match ($group) {
       'revisions' => str_contains($name, 'apply') ? 'apply' : 'prepare',
       'media' => match ($action) {
-      'store', 'fetch' => 'upload', 'replace' => 'replace', 'move' => 'move', 'destroy', 'delete', 'bulk-destroy' => 'delete', default => 'update'
+      'prepare-branding' => 'read', 'store', 'fetch' => 'upload', 'replace' => 'replace', 'move' => 'move', 'destroy', 'delete', 'bulk-destroy' => 'delete', default => 'update'
       },
       'navigation' => in_array($action, ['destroy', 'delete'], true) ? 'delete' : 'update',
       'shared-slots' => (str_contains($name, 'revision') || str_contains($name, 'candidate') || str_contains($name, 'restore')) ? 'restore' : (str_starts_with($name, 'shared-slots.') && in_array($action, ['store', 'update', 'destroy', 'delete'], true) && ! str_contains($name, '.blocks.') ? 'manage' : 'update-content'),
@@ -348,7 +348,7 @@ final class CmsResourcePolicy
     if ($this->acl->usesLegacyRoles($user)) {
     return;
     }
-    if ($request->isMethodSafe()) {
+    if ($request->isMethodSafe() || str_ends_with((string) $request->route()?->getName(), 'media.prepare-branding')) {
     return;
     }
     $action = last(explode('.', (string) $request->route()?->getName()));

@@ -37,6 +37,7 @@ class MediaContractRegistry
     'media.move' => 'move folders',
     'media.folders.store' => 'create media folders',
     'media.update' => 'edit media metadata',
+    'media.prepare-branding' => 'prepare logo and favicon copies',
   ];
 
   /**

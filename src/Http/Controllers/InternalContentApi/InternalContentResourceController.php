@@ -19,6 +19,7 @@ use WebBlocks\Cms\Actions\Blocks\UpdateBlockContent;
 use WebBlocks\Cms\Actions\Locales\SaveLocale;
 use WebBlocks\Cms\Actions\Media\CreateMediaFolder;
 use WebBlocks\Cms\Actions\Pages\SavePageSettings;
+use WebBlocks\Cms\Http\Requests\Admin\PrepareBrandMediaRequest;
 use WebBlocks\Cms\Http\Requests\InternalContentApi\BlockMobileMediaRequest;
 use WebBlocks\Cms\Models\Block;
 use WebBlocks\Cms\Models\BlockType;
@@ -55,6 +56,7 @@ use WebBlocks\Cms\Support\InternalContentApi\MediaContractRegistry;
 use WebBlocks\Cms\Support\Locales\LocaleAuthoring;
 use WebBlocks\Cms\Support\Locales\LocaleOptionCatalog;
 use WebBlocks\Cms\Support\Locales\LocaleResolver;
+use WebBlocks\Cms\Support\Media\BrandMedia;
 use WebBlocks\Cms\Support\Media\MediaDeleter;
 use WebBlocks\Cms\Support\Media\MediaInUseException;
 use WebBlocks\Cms\Support\Media\MediaSearchMode;
@@ -958,6 +960,19 @@ class InternalContentResourceController extends Controller
     $media->refresh();
 
     return $this->ok(['media' => $this->presenter->media($media)]);
+  }
+
+  public function prepareBranding(PrepareBrandMediaRequest $request, Media $media): JsonResponse
+  {
+    if ($user = $request->attributes->get('cms_api_user')) {
+      $this->adminAuthorization->abortUnlessMediaAccess($user, $media);
+    }
+    $data = $request->validated();
+    try {
+      return $this->ok(['preparation' => app(BrandMedia::class)->prepare($media, $data['purpose'])]);
+    } catch (\Throwable) {
+      return $this->validationError('media', __('webblocks-cms::brand-media.failed'), 'brand_media_unavailable');
+    }
   }
 
   public function showMedia(Request $request, Media $media): JsonResponse

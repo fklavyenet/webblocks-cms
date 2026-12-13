@@ -32,7 +32,7 @@ class AdminMediaUploadFeedbackTest extends TestCase
     $this->assertSame(0, Media::query()->count());
 
     $this->post($url, ['file' => UploadedFile::fake()->image('picker.png')], ['Accept' => 'application/json'])
-      ->assertCreated()->assertExactJson(['uploaded' => true]);
+      ->assertCreated()->assertJsonPath('uploaded', true)->assertJsonPath('media.original_name', 'picker.png')->assertJsonStructure(['media' => ['id', 'width', 'height', 'size', 'meta_label', 'url']]);
     $disk->assertExists(Media::query()->where('original_name', 'picker.png')->sole()->path);
 
     $this->post($url, ['file' => UploadedFile::fake()->image('library.png')])

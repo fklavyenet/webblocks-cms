@@ -815,7 +815,7 @@ Use `plain` for qualities, principles, benefits, process summaries, and other co
 | Contract area | Source-backed behavior |
 | --- | --- |
 | Editable content | Locale-owned image `alt_text` and `caption`; shared optional URL. Content plans and page/shared-slot block creation accept these native names, with `title` (caption) and `subtitle` (alt text) aliases; native names take precedence. Admin saves and existing-block PATCH preserve omitted image translation fields; an explicitly blank or null field clears only that locale's stored value. Clearing a caption removes the editorial figcaption; the existing Media/dynamic-source alt-text fallback still applies. Clearing editorial text does not remove bindings or their explicit fallback configuration. |
-| Settings and variants | `viewer_enabled` opts an unlinked image into the CMS Gallery Viewer; `viewer_group` joins independently placed Image blocks into one browsable viewer set. Focal point and generated variants belong to the Media record. |
+| Settings and variants | `image_usage` defaults to `content`; opt-in `logo` uses a 1024×320 contain copy and WebP when available, retaining primary/mobile media ownership and the original viewer target. `viewer_enabled` opts an unlinked image into the CMS Gallery Viewer; `viewer_group` joins independently placed Image blocks into one browsable viewer set. Focal point and generated variants belong to the Media record. |
 | Children/media | Direct image `media_id`; no children. |
 | HTML | Root-owning `<figure class="wb-stack wb-gap-2">` with responsive `<img>` output, optional linked or `wb-gallery-trigger` image, and `<figcaption>`. Enabled groups register one existing gallery-viewer modal under the canonical overlay root. |
 | Example appearance | Product or editorial image with an editable caption. |
@@ -4008,3 +4008,33 @@ writes, inadequate shared-group modes or failed cleanup. It does not disclose
 paths, credentials or application data. The command checks its invoking account;
 a hosting provider must separately verify the actual web identity. Local tests
 with one account do not establish Linux cross-user ACL behavior.
+
+
+## Brand media preparation (1.156.0)
+
+Site Branding favicon selection prepares transparent PNG canvases at 16, 32, 48
+and 180 pixels before saving. Complete source proportions are fitted without
+cropping or enlarging source pixels. Public heads, including the package 404,
+use the prepared sizes/types; existing unsupported selections retain their
+original-URL fallback. Navbar/Sidebar Brand keep the 1024×128 logo box. Generic
+Image blocks opt into the 1024×320 logo box through declared typed relational
+`image_usage` (`content` default, `logo` opt-in), including Shared Slot sources.
+No automatic reclassification, original replacement or workflow transition occurs.
+
+The native picker adds purpose guidance, prepared light/dark previews, original
+and output dimensions/bytes, vector and small-source notices. Opening a form
+does not prepare brand outputs; explicit preparation/selection does. Inline
+uploads return the stored media payload, add/select without reloading, and
+retain unrelated form values. An upload is not a parent-form save. A failed
+preparation retains the existing selection, while a confirmed upload remains
+available in the library. Image-only pickers enforce image MIME types server-side.
+
+Panel and API expose POST `media/{media}/prepare-branding` with `purpose` in
+`logo`, `logo-large`, `favicon`. API requires `media.read`; delegated/session
+requests retain record/site read scope, with 30 requests per minute. Preparation
+writes derived cache only. Normal branding/block write permissions remain
+required for saved selection. New raster assignments require valid public
+PNG/JPEG/WebP up to 16 megapixels, supported GD codecs and writable storage;
+failures preserve saved bindings. Existing SVG records remain vectors without
+enabling SVG uploads. New system variants merge into older published maps
+without overwriting configured entries. No schema migration or UI pin change.

@@ -248,6 +248,7 @@ class BlockRequest extends FormRequest
       'image_align' => ['prohibited', Rule::in(['start', 'center', 'end', 'stretch'])],
       'image_aspect' => ['prohibited', Rule::in(['auto', 'square', 'wide', 'portrait'])],
       ...($selectedBlockType?->slug === 'card_media' ? collect(CardMedia::rules())->mapWithKeys(fn ($rule, $key) => [$key => ['nullable', ...($rule[0] === 'enum' ? [Rule::in($rule[1])] : ($rule[0] === 'int' ? ['integer', 'min:'.$rule[1], 'max:'.$rule[2]] : []))]])->all() : []),
+      'image_usage' => [$selectedBlockType?->slug === 'image' ? 'nullable' : 'prohibited', Rule::in(['content', 'logo'])],
       'image_viewer_enabled' => [$isImage ? 'nullable' : 'prohibited', 'boolean'],
       'image_viewer_group' => [$isImage ? 'nullable' : 'prohibited', 'string', 'max:64', 'regex:/^[a-z0-9][a-z0-9_-]*$/'],
       'alert_variant' => [$isAlert ? 'nullable' : 'prohibited', Rule::in(['info', 'success', 'warning', 'danger'])],
@@ -1245,6 +1246,9 @@ class BlockRequest extends FormRequest
         $settings = $existingSettings;
 
         if (! $isTranslatedImageEdit) {
+          if ($blockType?->slug === 'image' && array_key_exists('image_usage', $data)) {
+            $settings['image_usage'] = $data['image_usage'];
+          }
           $settings['viewer_enabled'] = (bool) ($data['image_viewer_enabled'] ?? false);
           $settings['viewer_group'] = trim((string) ($data['image_viewer_group'] ?? '')) ?: null;
         }
@@ -2638,7 +2642,7 @@ class BlockRequest extends FormRequest
     unset($data['toc_position'], $data['toc_hide_title'], $data['include_in_toc']);
     unset($data['rating_data_scope'], $data['rating_scale'], $data['rating_allow_change'], $data['rating_show_summary'], $data['rating_title']);
     unset($data['comments_data_scope'], $data['comments_form_enabled'], $data['comments_show_approved'], $data['comments_show_author_name'], $data['comments_sort_order']);
-    unset($data['label'], $data['target'], $data['action_label'], $data['card_url'], $data['card_target'], $data['card_variant'], $data['image_position'], $data['image_align'], $data['image_aspect'], $data['image_viewer_enabled'], $data['image_viewer_group'], $data['alert_variant']);
+    unset($data['image_usage'], $data['label'], $data['target'], $data['action_label'], $data['card_url'], $data['card_target'], $data['card_variant'], $data['image_position'], $data['image_align'], $data['image_aspect'], $data['image_viewer_enabled'], $data['image_viewer_group'], $data['alert_variant']);
     unset($data['header_actions_show_mode_toggle'], $data['header_actions_show_accent_toggle']);
     unset($data['sticky_navbar_mode'], $data['navbar_brand_aria_label'], $data['navbar_navigation_menu_key']);
     unset($data['navbar_navigation_active_indicator'], $data['navbar_navigation_active_matching']);

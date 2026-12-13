@@ -62,13 +62,7 @@
         {{-- Same favicon resolution as head-meta: the site's own icon wins,
              the packaged brand icons are the fallback — the tab keeps its
              identity on error pages too. --}}
-        @if ($notFoundFaviconUrl !== '')
-            <link rel="icon" href="{{ $notFoundFaviconUrl }}">
-            <link rel="shortcut icon" href="{{ $notFoundFaviconUrl }}">
-            <link rel="apple-touch-icon" href="{{ $notFoundFaviconUrl }}">
-        @else
-            @include('webblocks-cms::partials.product-favicons')
-        @endif
+        @include('webblocks-cms::partials.site-favicons', ['faviconMedia' => $notFoundSite?->faviconAsset, 'faviconUrl' => $notFoundFaviconUrl])
         <link rel="stylesheet" href="{{ WebBlocks::uiCssUrl() }}">
         @if (is_file($notFoundPublicCssPath))
             <link rel="stylesheet" href="{{ asset('cms/css/public.css') }}?v={{ filemtime($notFoundPublicCssPath) }}">

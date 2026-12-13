@@ -410,14 +410,14 @@ class BlockTypeContractRegistry
         'known_gaps' => [],
       ],
       'image' => [
-        'admin_form_fields' => ['Media', 'Alt text', 'Link URL', 'Caption', 'Open in Gallery Viewer', 'Viewer Group'],
+        'admin_form_fields' => ['Image purpose', 'Media', 'Alt text', 'Link URL', 'Caption', 'Open in Gallery Viewer', 'Viewer Group'],
         'translatable_fields' => ['title', 'subtitle'],
-        'shared_settings_fields' => ['media_id', 'url', 'settings.viewer_enabled', 'settings.viewer_group'],
+        'shared_settings_fields' => ['media_id', 'url', 'settings.image_usage', 'settings.viewer_enabled', 'settings.viewer_group'],
         'storage_fields' => [
           'Translated caption and alt text live in block image translation rows.',
           'Shared media ownership stays on the canonical block media_id column.',
           'Shared link URL stays on the canonical block url column.',
-          'Viewer enablement and the page-local group key stay in shared block settings.',
+          'Image purpose (content or logo), viewer enablement and the page-local group key use declared typed relational settings.',
         ],
         'media_relationship_fields' => ['Primary image media is owned through the direct block media_id relation.'],
         'child_container_behavior' => ['Not a container. Historical child rows may still exist, but new child placement is not supported and the public renderer ignores child trees.'],

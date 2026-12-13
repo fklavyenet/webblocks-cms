@@ -4,7 +4,10 @@
   $imageSource = is_string($boundImageSource) && preg_match('/^(https?:\/\/|\/)/i', $boundImageSource)
     ? $boundImageSource
     : $image?->transformUrl('content');
-  $responsiveCandidates = $image?->responsiveCandidates() ?? [];
+  $logoImage = $block->setting('image_usage', 'content') === 'logo' && ! (is_string($boundImageSource) && preg_match('/^(https?:\/\/|\/)/i', $boundImageSource));
+  $logoImageSources = $logoImage ? app(\WebBlocks\Cms\Support\Media\PublicMediaSources::class)->forImage($image, logo: true, largeLogo: true) : null;
+  if ($logoImage) { $imageSource = $logoImageSources['url']; }
+  $responsiveCandidates = $logoImage ? [] : ($image?->responsiveCandidates() ?? []);
   $srcset = count($responsiveCandidates) >= 2
     ? collect($responsiveCandidates)->map(fn ($candidate) => $candidate->url.' '.$candidate->width.'w')->implode(', ')
     : null;
@@ -63,9 +66,13 @@
         @endif
       >
     @endif
-    @if ($block->publicMobileMediaUrl('content') !== null)
+    @php($imageMobileVariant = $logoImage ? 'logo-large' : 'content')
+    @if (($logoImage && $logoImageSources['webp']) || $block->publicMobileMediaUrl($imageMobileVariant) !== null)
       <picture>
-        @include('webblocks-cms::pages.partials.blocks._mobile-image-source', ['mobileVariant' => 'content'])
+        @if ($block->publicMobileMediaUrl($imageMobileVariant) !== null)
+          @include('webblocks-cms::pages.partials.blocks._mobile-image-source', ['mobileVariant' => $imageMobileVariant])
+        @endif
+        @if ($logoImage && $logoImageSources['webp'])<source type="image/webp" srcset="{{ $logoImageSources['webp'] }}">@endif
     @endif
     <img
       src="{{ $imageSource }}"
@@ -76,7 +83,7 @@
       @if ($image?->width) width="{{ $image->width }}" @endif
       @if ($image?->height) height="{{ $image->height }}" @endif
     >
-    @if ($block->publicMobileMediaUrl('content') !== null)
+    @if (($logoImage && $logoImageSources['webp']) || $block->publicMobileMediaUrl($imageMobileVariant) !== null)
       </picture>
     @endif
     @if ($href !== '' || $opensViewer)

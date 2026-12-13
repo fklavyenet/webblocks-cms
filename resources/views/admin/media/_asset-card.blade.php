@@ -22,6 +22,7 @@
             <div class="wb-picker-asset-row__main">
                 <strong>{{ $assetLabel }}</strong>
                 <div class="wb-text-sm wb-text-muted">{{ $asset->original_name }}</div>
+                <div class="wb-text-sm wb-text-muted">{{ $asset->compactMetaLabel() }}</div>
             </div>
 
             <div class="wb-picker-asset-row__meta wb-text-sm wb-text-muted">
@@ -53,6 +54,7 @@
 
                 <strong>{{ $assetLabel }}</strong>
                 <span class="wb-text-sm wb-text-muted">{{ $asset->original_name }}</span>
+                <span class="wb-text-sm wb-text-muted">{{ $asset->compactMetaLabel() }}</span>
                 <span class="wb-text-sm wb-text-muted">{{ $asset->folder?->name ?? $pickerText('no_folder') }}</span>
             </div>
 

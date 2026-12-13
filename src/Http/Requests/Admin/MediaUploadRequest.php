@@ -3,6 +3,7 @@
 namespace WebBlocks\Cms\Http\Requests\Admin;
 
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 use WebBlocks\Cms\Support\Media\MediaUploadRules;
 
 class MediaUploadRequest extends FormRequest
@@ -16,7 +17,8 @@ class MediaUploadRequest extends FormRequest
   {
     return [
       'folder_id' => ['nullable', 'integer', 'exists:wbcms_media_folders,id'],
-      'file' => MediaUploadRules::file(),
+      'picker_kind' => ['nullable', Rule::in(['image'])],
+      'file' => [...MediaUploadRules::file(), ...($this->input('picker_kind') === 'image' ? ['mimetypes:image/*'] : [])],
     ] + MediaUploadRules::metadata();
   }
 
