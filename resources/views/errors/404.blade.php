@@ -46,9 +46,12 @@
     $notFoundSiteCssPath = app(\WebBlocks\Cms\Support\PublicRendering\SiteAssetResolver::class)->cssPathFor($notFoundSite);
     $notFoundPublicCssPath = public_path('cms/css/public.css');
 
+    $notFoundFaviconMedia = null;
     try {
-        $notFoundFaviconUrl = trim((string) $notFoundSite?->faviconAsset?->url());
+        $notFoundFaviconMedia = $notFoundSite?->faviconAsset;
+        $notFoundFaviconUrl = trim((string) $notFoundFaviconMedia?->url());
     } catch (\Throwable) {
+        $notFoundFaviconMedia = null;
         $notFoundFaviconUrl = '';
     }
 @endphp
@@ -62,7 +65,7 @@
         {{-- Same favicon resolution as head-meta: the site's own icon wins,
              the packaged brand icons are the fallback — the tab keeps its
              identity on error pages too. --}}
-        @include('webblocks-cms::partials.site-favicons', ['faviconMedia' => $notFoundSite?->faviconAsset, 'faviconUrl' => $notFoundFaviconUrl])
+        @include('webblocks-cms::partials.site-favicons', ['faviconMedia' => $notFoundFaviconMedia, 'faviconUrl' => $notFoundFaviconUrl])
         <link rel="stylesheet" href="{{ WebBlocks::uiCssUrl() }}">
         @if (is_file($notFoundPublicCssPath))
             <link rel="stylesheet" href="{{ asset('cms/css/public.css') }}?v={{ filemtime($notFoundPublicCssPath) }}">

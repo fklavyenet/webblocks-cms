@@ -22,6 +22,7 @@ use WebBlocks\Cms\Support\InternalApiTokens\CmsApiTokenIssuer;
 use WebBlocks\Cms\Support\Media\BrandMedia;
 use WebBlocks\Cms\Support\Media\MediaTransformResult;
 use WebBlocks\Cms\Support\Media\MediaTransformService;
+use WebBlocks\Cms\Support\Sites\SiteResolver;
 use WebBlocks\Cms\Tests\Support\MaintenanceTestUser;
 use WebBlocks\Cms\Tests\TestCase;
 use WebBlocks\Cms\WebBlocksCmsServiceProvider;
@@ -239,6 +240,23 @@ class BrandMediaTest extends TestCase
     $this->assertTrue($vector['vector']);
     $this->assertSame('image/svg+xml', $vector['outputs'][0]['type']);
     $this->assertSame('original', $vector['outputs'][0]['name']);
+  }
+
+  public function test_public_404_keeps_its_fallback_when_the_site_favicon_relationship_cannot_be_read(): void
+  {
+    $site = new class extends Site
+    {
+      public function getFaviconAssetAttribute($value): never
+      {
+        throw new \RuntimeException('Synthetic inaccessible media relation.');
+      }
+    };
+    $site->fill(['name' => 'Synthetic studio', 'handle' => 'synthetic']);
+    $this->mock(SiteResolver::class)->shouldReceive('current')->andReturn($site);
+    $html = view('webblocks-cms::errors.404')->render();
+    $this->assertStringContainsString('404', $html);
+    $this->assertStringContainsString('rel="icon"', $html);
+    $this->assertStringNotContainsString('Synthetic inaccessible', $html);
   }
 
   public function test_picker_exports_brand_role_metadata_and_localized_feedback(): void
