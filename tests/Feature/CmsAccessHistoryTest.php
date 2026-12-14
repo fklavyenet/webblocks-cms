@@ -58,6 +58,22 @@ class CmsAccessHistoryTest extends TestCase
   }
 
   #[Test]
+  public function an_audit_timestamp_is_available_in_both_the_row_and_its_details(): void
+  {
+    config(['app.timezone' => 'UTC']);
+    $id = $this->event(['created_at' => '2026-12-01 10:11:12']);
+    $html = $this->get(route('admin.access.roles.index'))->assertOk()->getContent();
+    $document = new DOMDocument;
+    @$document->loadHTML($html, LIBXML_NONET);
+    $xpath = new DOMXPath($document);
+    $this->assertSame(1, $xpath->query('//table/thead/tr/th[contains(., "Occurred on")]')->length);
+    $row = '//table/tbody/tr[td//button[@data-wb-target="#acl-event-'.$id.'"]]';
+    $this->assertSame('2026-12-01T10:11:12+00:00', $xpath->evaluate('string('.$row.'/td[1]/time/@datetime)'));
+    $modal = '//*[@id="acl-event-'.$id.'"]';
+    $this->assertSame('2026-12-01T10:11:12+00:00', $xpath->evaluate('string('.$modal.'//table/tbody/tr[1]/td/time/@datetime)'));
+  }
+
+  #[Test]
   public function new_accounts_record_absent_previous_states_and_failed_changes_leave_no_events(): void
   {
     $writer = app(WriteCmsAccess::class);

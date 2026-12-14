@@ -152,7 +152,6 @@
                         <tbody>
                             @foreach ($history as $event)
                                 @php
-
                                     $eventAction = __('webblocks-cms::acl.events.'.str_replace('.', '_', $event->action));
                                     $eventActor = $event->actor_name ?? ($event->actor_id ? '#'.$event->actor_id : (($event->source ?? null) === 'console' ? __('webblocks-cms::two-factor.console_actor') : __('webblocks-cms::acl.unknown_actor')));
                                     $eventContext = collect([$event->role_name ?? ($event->action === 'role.deleted' ? $event->before_value : null), $event->user_name, $event->site_name])->filter()->implode(' · ');
