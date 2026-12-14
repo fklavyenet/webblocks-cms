@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+## 1.156.6
+
+- Use the shared outlined selection-card standard for page layouts, Card Media settings and gallery choices: neutral surfaces, an accent border and the selected check indicator.
+- Bundle WebBlocks UI 2.45.0 and remove duplicated CMS selection styling. Keep layout diagrams, native keyboard/focus/disabled behavior, option values, validation recovery and form saving unchanged.
+- Document the common selection standard and refresh the reviewed runtime inventory. No database migration or content publication is required.
+
 ## 1.156.5
 
 - Reopen a failed test-email dialog through the shared modal runtime so Close, Cancel, Escape and backdrop dismissal work after a delivery error. Preserve the recipient address and inline failure message.

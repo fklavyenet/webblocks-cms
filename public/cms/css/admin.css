@@ -1933,36 +1933,6 @@ input.wb-admin-table-grid-input:focus {
     overflow-wrap: anywhere;
 }
 
-.wb-page-layout-choices {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
-}
-
-.wb-page-layout-choices .wb-radio-card-body {
-    flex: 1;
-    min-width: 0;
-}
-
-.wb-page-layout-choices .wb-radio-card:hover .wb-radio-card-body,
-.wb-page-layout-choices .wb-radio-card input:checked + .wb-radio-card-body {
-    background: var(--wb-surface);
-}
-
-.wb-page-layout-choices .wb-radio-card input:checked + .wb-radio-card-body {
-    border-color: var(--wb-accent);
-    box-shadow: none;
-    color: var(--wb-text);
-}
-
-.wb-page-layout-selected {
-    color: var(--wb-accent);
-    visibility: hidden;
-}
-
-.wb-page-layout-choices input:checked + .wb-radio-card-body .wb-page-layout-selected {
-    visibility: visible;
-}
-
 .wb-page-layout-diagram {
     display: grid;
     grid-template: 1fr 2fr 1fr / repeat(4, minmax(0, 1fr));
@@ -2015,16 +1985,6 @@ input.wb-admin-table-grid-input:focus {
 
 .wb-page-layout-picker:not(:has([name="public_shell"][value="columns"]:checked)) .wb-page-layout-sidebars {
     display: none;
-}
-
-.wb-cms-gallery-layout-choices {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr));
-}
-
-.wb-cms-gallery-layout-choices .wb-radio-card-body {
-    flex: 1;
-    min-width: 0;
 }
 
 .wb-cms-gallery-diagram {

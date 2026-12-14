@@ -4045,3 +4045,14 @@ PNG/JPEG/WebP up to 16 megapixels, supported GD codecs and writable storage;
 failures preserve saved bindings. Existing SVG records remain vectors without
 enabling SVG uploads. New system variants merge into older published maps
 without overwriting configured entries. Image purpose upgrades require the additive 1.156.1 live/snapshot scalar-column migration; each column is checked independently for safe partial-DDL retries. No UI pin change.
+
+### Outlined administration selections
+
+From CMS 1.156.6, page-layout, Card Media and gallery radio-card choices use
+WebBlocks UI 2.45.0's `wb-radio-card--outline`, shared title and check indicator,
+and responsive choice grid. Selected cards retain the normal surface and text
+color; domain-specific layout/media diagrams remain CMS-owned. Native inputs,
+accessible labelled groups, disabled choices, submitted values, recovery and
+the owning form's save operation are unchanged. The check identifies selection,
+not persistence, workflow publication or active runtime configuration. No
+project-owned outline/check styles or choice-state JavaScript are introduced.

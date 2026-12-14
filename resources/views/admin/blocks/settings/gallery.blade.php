@@ -28,12 +28,12 @@
 
     <div class="wb-stack wb-gap-2">
         <strong id="{{ $idPrefix }}gallery-layout">{{ $adminText('layout') }}</strong>
-        <div class="wb-radio-group wb-cms-gallery-layout-choices" role="radiogroup" aria-labelledby="{{ $idPrefix }}gallery-layout">
+        <div class="wb-radio-group wb-radio-group--grid wb-cms-gallery-layout-choices" role="radiogroup" aria-labelledby="{{ $idPrefix }}gallery-layout">
             @foreach (\WebBlocks\Cms\Support\Media\GalleryLayout::VARIANTS as $option)
-                <label class="wb-radio-card">
+                <label class="wb-radio-card wb-radio-card--outline">
                     <input type="radio" name="{{ $name('gallery_variant') }}" value="{{ $option }}" data-cms-gallery-variant @checked($layout === $option)>
                     <span class="wb-radio-card-body">
-                        <strong>{{ $adminText('layout_'.$option) }}</strong>
+                        <span class="wb-radio-card-title">{{ $adminText('layout_'.$option) }}</span><i class="wb-icon wb-icon-check wb-radio-card-indicator" aria-hidden="true"></i>
                         <span class="wb-cms-gallery-diagram" data-layout="{{ $option }}" aria-hidden="true">
                             <span></span><span></span><span></span><span></span><span></span><span></span>
                         </span>
@@ -175,9 +175,9 @@
             <strong id="{{ $idPrefix }}gallery-preview">{{ $adminText('preview') }}</strong>
             <div class="wb-radio-group" role="radiogroup" aria-labelledby="{{ $idPrefix }}gallery-preview">
                 @foreach (['wide', 'narrow'] as $width)
-                    <label class="wb-radio-card">
+                    <label class="wb-radio-card wb-radio-card--outline">
                         <input type="radio" name="{{ $name('gallery_preview_width') }}" value="{{ $width }}" data-cms-gallery-preview-width @checked($width === 'wide')>
-                        <span class="wb-radio-card-body">{{ $adminText('preview_'.$width) }}</span>
+                        <span class="wb-radio-card-body"><span class="wb-radio-card-title">{{ $adminText('preview_'.$width) }}</span><i class="wb-icon wb-icon-check wb-radio-card-indicator" aria-hidden="true"></i></span>
                     </label>
                 @endforeach
             </div>

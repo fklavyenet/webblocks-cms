@@ -1,6 +1,6 @@
 @charset "UTF-8";
 /*!
- * WebBlocks UI v2.44.1 (https://webblocksui.com/)
+ * WebBlocks UI v2.45.0 (https://webblocksui.com/)
  * Copyright 2026 WebBlocks UI
  * Licensed under MIT
  */
@@ -6773,6 +6773,45 @@ outline-offset: -2px;
 opacity: 0.5;
 cursor: not-allowed;
 pointer-events: none;
+}
+.wb-radio-group--grid {
+display: grid;
+grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+}
+.wb-radio-card--outline .wb-radio-card-body {
+position: relative;
+flex: 1;
+min-inline-size: 0;
+gap: var(--wb-s2);
+}
+.wb-radio-card--outline:hover .wb-radio-card-body,
+.wb-radio-card--outline input:checked + .wb-radio-card-body {
+background: var(--wb-surface);
+color: var(--wb-text);
+box-shadow: none;
+}
+.wb-radio-card-title {
+display: flex;
+align-items: center;
+gap: var(--wb-s2);
+padding-inline-end: var(--wb-s5);
+min-inline-size: 0;
+font-weight: 600;
+}
+.wb-radio-card--outline .wb-radio-card-indicator {
+position: absolute;
+inset-block-start: var(--wb-s3);
+inset-inline-end: var(--wb-s4);
+color: var(--wb-accent);
+visibility: hidden;
+}
+.wb-radio-card--outline input:checked + .wb-radio-card-body .wb-radio-card-indicator {
+visibility: visible;
+}
+.wb-radio-card-value {
+color: var(--wb-text);
+overflow-wrap: anywhere;
+white-space: normal;
 }
 .wb-rating {
 --wb-rating-color: #f59e0b;

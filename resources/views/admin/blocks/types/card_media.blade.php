@@ -6,12 +6,12 @@
 <div class="wb-stack wb-gap-3" data-cms-card-media>
     <div class="wb-stack wb-gap-2">
         <strong id="card-media-layout-label">{{ $mediaText('layout') }}</strong>
-        <div class="wb-radio-group wb-page-layout-choices" role="radiogroup" aria-labelledby="card-media-layout-label">
+        <div class="wb-radio-group wb-radio-group--grid wb-page-layout-choices" role="radiogroup" aria-labelledby="card-media-layout-label">
             @foreach (\WebBlocks\Cms\Support\Blocks\CardMedia::LAYOUTS as $option)
-                <label class="wb-radio-card">
+                <label class="wb-radio-card wb-radio-card--outline">
                     <input type="radio" name="card_media_layout" value="{{ $option }}" @checked($mediaLayout === $option) @disabled($sharedMediaDisabled)>
                     <span class="wb-radio-card-body">
-                        <span class="wb-cluster wb-cluster-between"><strong>{{ $mediaText('layout_'.$option) }}</strong><i class="wb-icon wb-icon-check wb-page-layout-selected" aria-hidden="true"></i></span>
+                        <span class="wb-radio-card-title"><strong>{{ $mediaText('layout_'.$option) }}</strong><i class="wb-icon wb-icon-check wb-radio-card-indicator" aria-hidden="true"></i></span>
                         <span class="wb-cms-card-media-diagram" data-layout="{{ $option }}" aria-hidden="true"><span data-part="header"></span><span data-part="media"></span><span data-part="body"></span><span data-part="footer"></span></span>
                     </span>
                 </label>
@@ -30,9 +30,9 @@
             <div class="wb-radio-group" role="radiogroup" aria-labelledby="{{ $field }}-label">
                 @foreach($options as $option)
                     @php($default = ['card_media_fit' => 'contain', 'card_media_aspect' => 'wide', 'card_media_surface' => 'default', 'card_media_size' => 'md'][$field])
-                    <label class="wb-radio-card">
+                    <label class="wb-radio-card wb-radio-card--outline">
                         <input type="radio" name="{{ $field }}" value="{{ $option }}" @checked(old($field, $block->setting($field, $default)) === $option) @disabled($sharedMediaDisabled)>
-                        <span class="wb-radio-card-body"><span class="wb-cms-card-media-option" data-option="{{ $field }}-{{ $option }}" aria-hidden="true"><span></span></span><span>{{ $mediaText($field.'_'.$option) }}</span></span>
+                        <span class="wb-radio-card-body"><span class="wb-radio-card-title">{{ $mediaText($field.'_'.$option) }}</span><i class="wb-icon wb-icon-check wb-radio-card-indicator" aria-hidden="true"></i><span class="wb-cms-card-media-option" data-option="{{ $field }}-{{ $option }}" aria-hidden="true"><span></span></span></span>
                     </label>
                 @endforeach
             </div>

@@ -21,19 +21,19 @@
         <strong id="public-shell-label">{{ $translator->admin('page_form.page_layout', $pageFormLocale) }}</strong>
     </div>
     <div class="wb-card-body wb-stack wb-gap-2">
-        <div class="wb-radio-group wb-page-layout-choices" role="radiogroup" aria-labelledby="public-shell-label">
+        <div class="wb-radio-group wb-radio-group--grid wb-page-layout-choices" role="radiogroup" aria-labelledby="public-shell-label">
             @foreach ($pageLayoutOptions as $layoutOption)
                 @php
                     $value = $layoutOption['value'];
                     $diagram = $layoutDiagrams[$value] ?? [];
                     $label = isset($layoutDiagrams[$value]) ? $layoutText($value) : $layoutOption['label'];
                 @endphp
-                <label class="wb-radio-card">
+                <label class="wb-radio-card wb-radio-card--outline">
                     <input type="radio" name="public_shell" value="{{ $value }}" @checked($selectedLayout === $value) @disabled(! $canEditContent)>
                     <span class="wb-radio-card-body">
-                        <span class="wb-cluster wb-cluster-between wb-cluster-2">
+                        <span class="wb-radio-card-title">
                             <strong>{{ $label }}</strong>
-                            <i class="wb-icon wb-icon-check wb-page-layout-selected" aria-hidden="true"></i>
+                            <i class="wb-icon wb-icon-check wb-radio-card-indicator" aria-hidden="true"></i>
                         </span>
                         @if ($diagram !== [])
                             <span class="wb-page-layout-diagram" dir="ltr" data-layout="{{ $value }}" aria-hidden="true">
