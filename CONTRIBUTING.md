@@ -674,3 +674,14 @@ silently enable new destructive or sending automation. Mark unsupported large
 workloads clearly and provide the existing CLI/hosting path.
 
 Security releases require `composer check:security` against the current lockfile before local push, artifact preparation and publication. Advisory lookup failures stop the release; do not silently ignore advisory records. Update the host application to the supported patched Laravel floor before installing a package security update.
+
+### Outlined administration selections
+
+From CMS 1.156.6, page-layout, Card Media and gallery radio-card choices use
+WebBlocks UI 2.45.0's `wb-radio-card--outline`, shared title and check indicator,
+and responsive choice grid. Selected cards retain the normal surface and text
+color; domain-specific layout/media diagrams remain CMS-owned. Native inputs,
+accessible labelled groups, disabled choices, submitted values, recovery and
+the owning form's save operation are unchanged. The check identifies selection,
+not persistence, workflow publication or active runtime configuration. No
+project-owned outline/check styles or choice-state JavaScript are introduced.

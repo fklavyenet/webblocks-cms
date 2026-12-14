@@ -36,6 +36,7 @@ _The operator dashboard brings recent visitor activity, publishing state, common
 - **Local submission protection** — signed form proof, honeypots, content and burst scoring, site-local learned reputation, quarantine, delivery suppression, and privacy-preserving 30-day metrics shared with compatible plugins—without CAPTCHA or an external service.
 - **User-delegated AI and trusted automation APIs** — personal AI tokens inherit the user's live role and selected-site boundaries, while separate system tokens cover explicitly authorized installation-level tools.
 - **Static package assets** — no Node, npm, Vite, or frontend build chain is required by the CMS package.
+- **Consistent administration choices** — shared outlined selection cards distinguish the selected option from saved or active state, with native keyboard behavior and product-owned previews.
 
 ![WebBlocks CMS Pages listing](.github/assets/webblocks-cms-pages.png)
 
