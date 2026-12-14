@@ -417,6 +417,25 @@ class SystemUpdatesScreenTest extends TestCase
     $this->assertStringNotContainsString('data-pc-update-form', $html);
   }
 
+  #[Test]
+  public function history_keeps_start_and_finish_as_distinct_events_with_seconds(): void
+  {
+    config(['app.timezone' => 'UTC']);
+    $finished = $this->makeRun(71, '1.39.0', '1.40.0', 'success');
+    $unfinished = $this->makeRun(72, '1.40.0', '1.40.1', 'failed');
+    $unfinished->finished_at = null;
+    $html = $this->renderScreen($this->upToDateReport(), collect([$finished, $unfinished]));
+    $xpath = $this->xpath($html);
+    $table = '//div[@id="wb-update-history"]//table';
+    $this->assertSame('Started on', trim($xpath->evaluate('string('.$table.'/thead/tr/th[5])')));
+    $this->assertSame('Finished on', trim($xpath->evaluate('string('.$table.'/thead/tr/th[6])')));
+    $this->assertSame('2026-07-20T09:00:00+00:00', $xpath->evaluate('string('.$table.'/tbody/tr[1]/td[5]/time/@datetime)'));
+    $this->assertSame('2026-07-20T09:02:00+00:00', $xpath->evaluate('string('.$table.'/tbody/tr[1]/td[6]/time/@datetime)'));
+    $this->assertSame('Not finished', trim($xpath->evaluate('string('.$table.'/tbody/tr[2]/td[6])')));
+    $this->assertSame(0, $xpath->query($table.'/tbody/tr[2]/td[6]/time')->length);
+    $this->assertStringContainsString('Time zone: UTC', $html);
+  }
+
   private function renderScreen(array $report, $runs): string
   {
     return view('webblocks-cms::admin.system.updates', [

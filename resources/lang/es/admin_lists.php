@@ -10,4 +10,5 @@ return [
   'imports' => 'Revise los paquetes importados y los sitios resultantes.',
   'slot_blocks' => 'Revise y ordene los bloques de este slot.',
   'job_history' => 'Revise el progreso guardado y los resultados de las tareas.',
+  'matching_records' => 'Registros coincidentes: :matching de :total',
 ];

@@ -47,7 +47,7 @@ return [
   'new' => 'Crea ruolo', 'copy' => 'Copia ruolo', 'edit' => 'Modifica', 'name' => 'Nome', 'details' => 'Descrizione',
   'save' => 'Salva ruolo', 'cancel' => 'Annulla', 'delete' => 'Elimina ruolo', 'delete_help' => 'Eliminare questo ruolo inutilizzato? Questa azione non può essere annullata.',
   'saved' => 'Ruolo salvato.', 'deleted' => 'Ruolo eliminato.', 'protected' => 'Ruolo di compatibilità predefinito', 'custom' => 'Ruolo personalizzato',
-  'assignments' => 'Assegnazioni ai siti', 'history' => 'Cronologia degli accessi', 'actor' => 'Autore', 'action' => 'Azione', 'time' => 'Data e ora',
+  'assignments' => 'Assegnazioni ai siti', 'history' => 'Cronologia degli accessi', 'actor' => 'Autore', 'action' => 'Azione', 'time' => 'Data dell’evento',
   'site_role' => 'Ruolo per', 'default_role' => 'Usa il ruolo predefinito selezionato',
   'inspect' => 'Esamina i permessi effettivi', 'user' => 'Utente', 'site' => 'Sito', 'show' => 'Esamina',
   'allowed' => 'Consentito dal ruolo assegnato', 'denied' => 'Permesso non concesso, account inattivo o nessuna assegnazione al sito',

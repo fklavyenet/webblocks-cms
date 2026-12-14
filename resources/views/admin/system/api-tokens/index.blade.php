@@ -14,7 +14,6 @@
     @include('webblocks-cms::admin.partials.page-header', [
         'title' => $adminText('title'),
         'description' => null,
-        'count' => $totalCount,
     ])
 
     @include('webblocks-cms::admin.partials.flash')
@@ -150,6 +149,7 @@ WEBBLOCKS_CMS_API_TOKEN={{ $createdToken }}</textarea>
                     <span class="wb-status-pill wb-status-info" data-admin-list-count>{{ $tokens->total() }}</span>
                 </div>
                 <p class="wb-card-description">{{ $adminText('description') }}</p>
+                @include('webblocks-cms::admin.partials.listing-count-scope', ['totalRecords' => $totalCount, 'matchingRecords' => $tokens->total()])
             </div>
         </div>
 
@@ -160,6 +160,7 @@ WEBBLOCKS_CMS_API_TOKEN={{ $createdToken }}</textarea>
                     <div class="wb-empty-text">{{ $adminText('empty_text') }}</div>
                 </div>
             @else
+                @include('webblocks-cms::admin.partials.date-timezone')
                 <div class="wb-table-wrap">
                     <table class="wb-table wb-table-striped wb-table-hover" @include('webblocks-cms::admin.partials.table-sort-attributes')>
                         <thead>
@@ -186,10 +187,10 @@ WEBBLOCKS_CMS_API_TOKEN={{ $createdToken }}</textarea>
                                     </td>
                                     <td><span class="wb-status-pill {{ $token->statusBadgeClass() }}">{{ $token->statusLabel() }}</span></td>
                                     <td><code dir="ltr">{{ $token->token_preview }}</code></td>
-                                    <td>{{ $token->createdAtLabel() }}</td>
+                                    <td>@include('webblocks-cms::admin.partials.date-time', ['dateValue' => $token->created_at])</td>
                                     <td>
                                         <div class="wb-stack wb-gap-1">
-                                            <span>{{ $token->lastUsedAtLabel() }}</span>
+                                            <span>@include('webblocks-cms::admin.partials.date-time', ['dateValue' => $token->last_used_at, 'dateMissing' => 'never'])</span>
                                             @if ($token->last_used_ip)
                                                 <span class="wb-text-sm wb-text-muted">{{ $token->last_used_ip }}</span>
                                             @endif

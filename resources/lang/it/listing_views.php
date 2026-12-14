@@ -30,12 +30,14 @@ return [
     'view' => 'Apri / anteprima',
     'blocks' => 'Numero di blocchi',
     'status' => 'Stato',
-    'updated' => 'Ultima modifica',
+    'created' => 'Data di creazione',
+    'updated' => 'Data di aggiornamento',
   ],
   'media' => [
     'preview' => 'Anteprima',
     'folder' => 'Cartella e tipo',
     'usage' => 'Utilizzo',
-    'updated' => 'Aggiornamento',
+    'created' => 'Data di creazione',
+    'updated' => 'Data di aggiornamento',
   ],
 ];

@@ -95,7 +95,7 @@ return [
   ],
   'page_revisions' => [
     'version_history' => 'Sürüm geçmişi',
-    'saved_at' => 'Kurtarın',
+    'saved_at' => 'Kaydedilme tarihi',
     'saved_by' => 'Kaydeden',
     'changes' => 'Değişiklikler Değişiklikler Değişiklikler Değişiklikler Değişiklikler Değişiklikler Değişiklikler Değişiklikler',
     'page_state' => 'Sayfa durumu',

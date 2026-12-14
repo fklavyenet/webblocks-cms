@@ -18,12 +18,13 @@
       </section>
     @endif
     <section class="wb-card">
-      <div class="wb-card-body"><div class="wb-table-wrap"><table class="wb-table">
+      <div class="wb-card-body">@include('webblocks-cms::admin.partials.date-timezone')
+<div class="wb-table-wrap"><table class="wb-table">
         <caption class="wb-sr-only">{{ __('webblocks-cms::site-backups.title') }}</caption>
         <thead><tr><th scope="col">{{ __('webblocks-cms::site-backups.created_at') }}</th><th scope="col">{{ __('webblocks-cms::site-backups.status') }}</th><th scope="col">{{ __('webblocks-cms::site-backups.size') }}</th><th scope="col">{{ __('webblocks-cms::site-backups.actions') }}</th></tr></thead>
         <tbody>
           @forelse ($backups as $backup)
-            <tr><th scope="row"><bdi dir="ltr">{{ $backup->created_at?->format('Y-m-d H:i:s') }}</bdi></th><td>{{ __('webblocks-cms::site-backups.status_'.$backup->status) }}</td><td>{{ $backup->humanArchiveSize() }}</td><td class="wb-table-actions"><div class="wb-action-group">@if ($backup->isCompleted())<a class="wb-btn wb-btn-secondary wb-btn-sm" href="{{ route('admin.sites.backups.download', [$site, $backup]) }}">{{ __('webblocks-cms::site-backups.download') }}</a>@endif</div></td></tr>
+            <tr><th scope="row">@include('webblocks-cms::admin.partials.date-time', ['dateValue' => $backup->created_at, 'dateSeconds' => true, 'dateMissing' => 'not_recorded'])</th><td>{{ __('webblocks-cms::site-backups.status_'.$backup->status) }}</td><td>{{ $backup->humanArchiveSize() }}</td><td class="wb-table-actions"><div class="wb-action-group">@if ($backup->isCompleted())<a class="wb-btn wb-btn-secondary wb-btn-sm" href="{{ route('admin.sites.backups.download', [$site, $backup]) }}">{{ __('webblocks-cms::site-backups.download') }}</a>@endif</div></td></tr>
           @empty
             <tr><td colspan="4">{{ __('webblocks-cms::site-backups.empty') }}</td></tr>
           @endforelse

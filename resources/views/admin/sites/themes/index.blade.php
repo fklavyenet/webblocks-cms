@@ -102,7 +102,7 @@
                                 <tr>
                                     <th scope="row">{{ $label($change) }}</th>
                                     <td>{{ $text($change->button_corners) }}</td>
-                                    <td>{{ $change->created_at }}</td>
+                                    <td>@include('webblocks-cms::admin.partials.date-time', ['dateValue' => $change->created_at, 'dateSeconds' => true])</td>
                                     <td>
                                         @if ((int) $change->id === (int) $current?->id)
                                             {{ $text('current') }}

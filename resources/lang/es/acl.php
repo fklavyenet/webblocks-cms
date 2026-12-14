@@ -47,7 +47,7 @@ return [
   'new' => 'Crear rol', 'copy' => 'Copiar rol', 'edit' => 'Editar', 'name' => 'Nombre', 'details' => 'Descripción',
   'save' => 'Guardar rol', 'cancel' => 'Cancelar', 'delete' => 'Eliminar rol', 'delete_help' => '¿Eliminar este rol sin uso? Esta acción no se puede deshacer.',
   'saved' => 'Rol guardado.', 'deleted' => 'Rol eliminado.', 'protected' => 'Rol de compatibilidad predefinido', 'custom' => 'Rol personalizado',
-  'assignments' => 'Asignaciones de sitio', 'history' => 'Historial de acceso', 'actor' => 'Autor', 'action' => 'Acción', 'time' => 'Fecha y hora',
+  'assignments' => 'Asignaciones de sitio', 'history' => 'Historial de acceso', 'actor' => 'Autor', 'action' => 'Acción', 'time' => 'Fecha del evento',
   'site_role' => 'Rol para', 'default_role' => 'Usar el rol predefinido seleccionado',
   'inspect' => 'Inspeccionar permisos efectivos', 'user' => 'Usuario', 'site' => 'Sitio', 'show' => 'Inspeccionar',
   'allowed' => 'Permitido por el rol asignado', 'denied' => 'Permiso no concedido, cuenta inactiva o sin asignación de sitio',

@@ -3,6 +3,7 @@
 namespace WebBlocks\Cms\Models;
 
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use WebBlocks\Cms\Support\Admin\AdminDate;
 
 class CmsApiTokenActivityLog extends CmsModel
 {
@@ -32,7 +33,7 @@ class CmsApiTokenActivityLog extends CmsModel
 
   public function occurredAtLabel(): string
   {
-    return $this->occurred_at?->format('Y-m-d H:i:s') ?? 'Unknown';
+    return AdminDate::label($this->occurred_at, seconds: true);
   }
 
   public function statusLabel(): string

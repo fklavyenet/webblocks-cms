@@ -30,12 +30,14 @@ return [
     'view' => 'Ouvrir / aperçu',
     'blocks' => 'Nombre de blocs',
     'status' => 'État',
-    'updated' => 'Dernière modification',
+    'created' => 'Date de création',
+    'updated' => 'Date de mise à jour',
   ],
   'media' => [
     'preview' => 'Aperçu',
     'folder' => 'Dossier et type',
     'usage' => 'Utilisation',
-    'updated' => 'Mise à jour',
+    'created' => 'Date de création',
+    'updated' => 'Date de mise à jour',
   ],
 ];

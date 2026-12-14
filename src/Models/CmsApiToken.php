@@ -6,6 +6,7 @@ use App\Models\User;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use WebBlocks\Cms\Support\Admin\AdminDate;
 
 class CmsApiToken extends CmsModel
 {
@@ -87,11 +88,11 @@ class CmsApiToken extends CmsModel
 
   public function createdAtLabel(): string
   {
-    return $this->created_at?->format('Y-m-d H:i') ?? 'Unknown';
+    return AdminDate::label($this->created_at);
   }
 
   public function lastUsedAtLabel(): string
   {
-    return $this->last_used_at?->format('Y-m-d H:i') ?? __('webblocks-cms::admin-feedback.token_status.not_used');
+    return AdminDate::label($this->last_used_at, missing: 'never');
   }
 }

@@ -75,6 +75,21 @@ class PersonalListingViewsTest extends TestCase
   }
 
   #[Test]
+  public function creation_dates_can_be_saved_without_expanding_older_personal_views(): void
+  {
+    foreach (['pages', 'media'] as $listing) {
+      $legacy = $this->createView($listing, [...$this->payload($listing, columns: 'updated'), 'name' => 'Legacy']);
+      $created = $this->createView($listing, [...$this->payload($listing, ['sort' => 'created_at'], 'created,updated'), 'name' => 'Dates']);
+      foreach ([$legacy => ['updated'], $created => ['created', 'updated']] as $id => $expected) {
+        $redirect = $this->get($this->applyUrl($id, $listing))->assertRedirect();
+        $response = $this->get($redirect->headers->get('Location'))->assertOk();
+        $this->assertSame($expected, $response->viewData('listingColumns'));
+        $this->assertSame($expected, DB::table('wbcms_listing_view_columns')->where('view_id', $id)->orderBy('position')->pluck('column_name')->all());
+      }
+    }
+  }
+
+  #[Test]
   public function invoked_form_actions_keep_localized_meaning_and_external_submitter_payload(): void
   {
     foreach (['en', 'de', 'es', 'fr', 'it', 'tr'] as $locale) {
@@ -161,7 +176,7 @@ BLADE);
     $heading = '//div[contains(@class, "wb-page-header-main")]';
 
     $this->assertSame('Pages', trim($xpath->evaluate('string('.$heading.'//h1)')));
-    $this->assertSame('1', trim($xpath->evaluate('string('.$heading.'//*[@data-admin-page-count])')));
+    $this->assertSame('1', trim($xpath->evaluate('string(//div[contains(@class, "wb-card-header")]//*[@data-admin-list-count])')));
     $this->assertSame(1, $xpath->query($table.'/thead/tr/th[1]//input[@data-wb-admin-select-all-visible]')->length);
     $this->assertSame(1, $xpath->query($row.'/td[1]//input[@data-wb-admin-row-select]')->length);
     $this->assertSame('ID', trim($xpath->evaluate('string('.$table.'/thead/tr/th[2])')));
@@ -213,7 +228,7 @@ BLADE);
       $this->assertSame(1, $xpath->query('//div[contains(@class, "wb-card-header")]//button[@data-wb-target="#personal-views-modal" and @aria-haspopup="dialog"]')->length);
       $this->assertSame(0, $xpath->query('//*[@data-wb-listing-views and not(self::dialog)]')->length);
       $this->assertSame(1, $xpath->query($modal.'//input[@id="listing_view_new_name"]')->length);
-      $this->assertSame(4, $xpath->query($modal.'//select[starts-with(@id, "listing_column_")]')->length);
+      $this->assertSame(5, $xpath->query($modal.'//select[starts-with(@id, "listing_column_")]')->length);
     }
   }
 
@@ -553,7 +568,7 @@ BLADE);
     $redirect = $this->get($this->applyUrl($id))->assertRedirect();
     $this->get($redirect->headers->get('Location'))->assertOk();
     $this->index(['reset' => 1])->assertRedirect(route('admin.pages.index'));
-    $this->index()->assertOk()->assertViewHas('listingColumns', ['view', 'blocks', 'status', 'updated']);
+    $this->index()->assertOk()->assertViewHas('listingColumns', ['view', 'blocks', 'status', 'created', 'updated']);
     $response = $this->index(['site' => 'all', 'columns' => ['status', 'updated', '', '', '']])->assertOk();
     $this->assertSame(['status', 'updated'], $response->viewData('listingColumns'));
     $this->assertStringContainsString('name="columns" value="status,updated"', $response->getContent());

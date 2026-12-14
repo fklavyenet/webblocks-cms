@@ -1,6 +1,12 @@
 # Changelog
 
-## Unreleased
+## 1.159.0
+
+- Standardize administration date headings as Created on, Updated on, Installed on and their actual event names, with consistent German, Turkish, French, Spanish, Italian and Russian source translations. Keep technical field names and installation-date semantics intact.
+- Show a sortable creation date on Sites and Users, and selectable Created on columns on Pages and Media. Preserve saved views, filters, permissions and default sorting. Keep Add/New, import and upload actions beside their list/card heading; show collection counts once and label matching/total counts explicitly when they differ.
+- Share panel-time-zone date rendering with native time/datetime and LTR isolation. Normal lists show minutes; operation, revision and security histories show seconds. Display the time zone once per date-bearing table and use translated absence states without inventing timestamps.
+- Separate Started on and Finished on in update history, and replace ambiguous history and revision headings with the event they record. Align token, job, theme, backup and transfer timestamps with the shared presentation.
+- Record the approved list, date and heading standards in the administration UI rules. No schema migration, UI pin change or live installation update is required.
 
 ## 1.158.0
 

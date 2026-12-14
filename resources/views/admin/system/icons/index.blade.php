@@ -18,7 +18,6 @@
     @include('webblocks-cms::admin.partials.page-header', [
         'title' => $adminText('title'),
         'description' => null,
-        'count' => $totalCount,
         'actions' => '<form method="POST" action="'.e(route('admin.system.icons.sync-webblocks-ui')).'">'.csrf_field().'<button type="submit" class="wb-btn wb-btn-primary" data-wb-action-label="'.e(__('webblocks-cms::modal-submit.synchronizing')).'">'.e($adminText('sync_manifest')).'</button></form><a href="'.e($defaultManifest).'" class="wb-btn wb-btn-secondary" target="_blank" rel="noopener noreferrer">'.e($adminText('open_manifest')).'</a>',
     ])
 
@@ -75,6 +74,7 @@
                     <span class="wb-status-pill wb-status-info" data-admin-list-count>{{ $filteredCount }}</span>
                 </div>
                 <p class="wb-card-description">{{ $adminText('description') }}</p>
+                @include('webblocks-cms::admin.partials.listing-count-scope', ['totalRecords' => $totalCount, 'matchingRecords' => $filteredCount])
             </div>
         </div>
         @if ($icons->isEmpty())

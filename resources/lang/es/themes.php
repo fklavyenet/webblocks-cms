@@ -59,7 +59,7 @@ return [
   'candidate' => 'Apariencia propuesta',
   'preview' => 'Vista previa',
   'history' => 'Historial de temas',
-  'changed_at' => 'Fecha del cambio',
+  'changed_at' => 'Fecha de modificación',
   'button_corners' => 'Esquinas de botones',
   'default' => 'Valor del tema',
   'sharp' => 'Rectas',

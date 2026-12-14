@@ -137,11 +137,11 @@
                                             </tr>
                                             <tr>
                                                 <th scope="row" class="wb-table-key">{{ $pageDetailsText('created') }}</th>
-                                                <td><bdi dir="ltr">{{ $page->created_at?->format('Y-m-d H:i') }}</bdi></td>
+                                                <td>@include('webblocks-cms::admin.partials.date-time', ['dateValue' => $page->created_at])</td>
                                             </tr>
                                             <tr>
                                                 <th scope="row" class="wb-table-key">{{ $pageDetailsText('updated') }}</th>
-                                                <td><bdi dir="ltr">{{ $page->updated_at?->format('Y-m-d H:i') }}</bdi></td>
+                                                <td>@include('webblocks-cms::admin.partials.date-time', ['dateValue' => $page->updated_at])</td>
                                             </tr>
                                         </tbody>
                                     </table>

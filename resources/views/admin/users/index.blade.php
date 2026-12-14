@@ -17,7 +17,6 @@
     @include('webblocks-cms::admin.partials.page-header', [
         'title' => $adminText('title'),
         'description' => null,
-        'count' => $totalCount,
     ])
 
     @include('webblocks-cms::admin.partials.flash')
@@ -73,6 +72,7 @@
                         <span class="wb-status-pill wb-status-info" data-admin-list-count>{{ $filteredCount }}</span>
                     </div>
                     <p class="wb-card-description">{{ $adminText('description') }}</p>
+                @include('webblocks-cms::admin.partials.listing-count-scope', ['totalRecords' => $totalCount, 'matchingRecords' => $filteredCount])
                 </div>
 
                 <a href="{{ route('admin.users.create') }}" class="wb-btn wb-btn-primary">{{ $adminText('add_user') }}</a>
@@ -102,6 +102,7 @@
                         <span class="wb-status-pill wb-status-info" data-admin-list-count>{{ $filteredCount }}</span>
                     </div>
                     <p class="wb-card-description">{{ $adminText('description') }}</p>
+                @include('webblocks-cms::admin.partials.listing-count-scope', ['totalRecords' => $totalCount, 'matchingRecords' => $filteredCount])
                 </div>
 
                 <a href="{{ route('admin.users.create') }}" class="wb-btn wb-btn-primary">{{ $adminText('add_user') }}</a>
@@ -113,6 +114,8 @@
                     'deleteTarget' => '#bulk-delete-users-modal',
                     'deleteLabel' => $adminText('delete_selected'),
                 ])
+
+                @include('webblocks-cms::admin.partials.date-timezone')
 
                 <div class="wb-table-wrap">
                     <table class="wb-table wb-table-striped wb-table-hover" @include('webblocks-cms::admin.partials.table-sort-attributes')>
@@ -129,7 +132,8 @@
                                 @include('webblocks-cms::admin.partials.table-sort-heading', ['key' => 'email', 'label' => $adminText('email')])
                                 <th>{{ $adminText('role') }}</th>
                                 <th>{{ $adminText('site_access') }}</th>
-                                @include('webblocks-cms::admin.partials.table-sort-heading', ['key' => 'last_login_at', 'label' => $adminText('last_login')])
+                                @include('webblocks-cms::admin.partials.table-sort-heading', ['key' => 'created_at', 'label' => __('webblocks-cms::dates.created')])
+                                @include('webblocks-cms::admin.partials.table-sort-heading', ['key' => 'last_login_at', 'label' => __('webblocks-cms::dates.last_sign_in')])
                                 <th>{{ $adminText('actions') }}</th>
                             </tr>
                         </thead>
@@ -168,7 +172,8 @@
                                     <td><a href="mailto:{{ $managedUser->email }}" class="wb-link">{{ $managedUser->email }}</a></td>
                                     <td><span class="wb-status-pill {{ $managedUser->roleBadgeClass() }}">{{ $managedUser->roleLabel() }}</span></td>
                                     <td>{{ $managedUser->siteAccessSummary() }}</td>
-                                    <td>{{ $managedUser->lastLoginLabel() }}</td>
+                                    <td>@include('webblocks-cms::admin.partials.date-time', ['dateValue' => $managedUser->created_at])</td>
+                                    <td>@include('webblocks-cms::admin.partials.date-time', ['dateValue' => $managedUser->last_login_at, 'dateMissing' => 'never'])</td>
                                     <td class="wb-table-actions">
                                         <div class="wb-action-group">
                                             <a href="{{ $editUrl }}" class="wb-action-btn wb-action-btn-edit" data-wb-tooltip="{{ $adminText('edit_user') }}" aria-label="{{ $adminText('edit_user') }}">

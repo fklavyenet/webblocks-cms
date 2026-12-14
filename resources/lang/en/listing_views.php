@@ -30,12 +30,14 @@ return [
     'view' => 'Open / preview',
     'blocks' => 'Block count',
     'status' => 'Status',
-    'updated' => 'Last edited',
+    'created' => 'Created on',
+    'updated' => 'Updated on',
   ],
   'media' => [
     'preview' => 'Preview',
     'folder' => 'Folder and kind',
     'usage' => 'Usage',
-    'updated' => 'Updated',
+    'created' => 'Created on',
+    'updated' => 'Updated on',
   ],
 ];

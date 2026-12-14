@@ -17,7 +17,6 @@
     @include('webblocks-cms::admin.partials.page-header', [
         'title' => $blocksIndexTitle,
         'description' => null,
-        'count' => $totalCount,
         'actions' => $currentPage && ! $currentPage->isSharedSlotSourcePage() ? '<a href="'.route('admin.pages.edit', $currentPage).'" class="wb-btn wb-btn-primary">'.$blocksIndexText('manage_slots').'</a>' : null,
     ])
 
@@ -100,6 +99,7 @@
         <div class="wb-card"><div class="wb-card-header wb-cluster wb-cluster-between wb-cluster-2 wb-flex-wrap"><div>
 <div class="wb-cluster wb-cluster-2 wb-flex-wrap"><strong>{{ $blocksIndexTitle }}</strong><span class="wb-status-pill wb-status-info" data-admin-list-count>{{ $filteredCount }}</span></div>
 <p class="wb-card-description">{{ $currentPage ? $blocksIndexText('page_description') : $blocksIndexText('description') }}</p>
+                @include('webblocks-cms::admin.partials.listing-count-scope', ['totalRecords' => $totalCount, 'matchingRecords' => $filteredCount])
 </div></div><div class="wb-card-body"><div class="wb-empty"><div class="wb-empty-title">{{ $blocksIndexText('empty_title') }}</div><div class="wb-empty-text">{{ $hasActiveFilters ? $blocksIndexText('empty_filtered_text') : $blocksIndexText('empty_text') }}</div>@if ($hasActiveFilters)<div class="wb-empty-action"><a href="{{ route('admin.blocks.index') }}" class="wb-btn wb-btn-secondary">{{ __('webblocks-cms::admin.common.reset') }}</a></div>@endif</div></div></div>
     @else
         <div class="wb-card">
@@ -110,6 +110,7 @@
                         <span class="wb-status-pill wb-status-info" data-admin-list-count>{{ $filteredCount }}</span>
                     </div>
                     <p class="wb-card-description">{{ $currentPage ? $blocksIndexText('page_description') : $blocksIndexText('description') }}</p>
+                @include('webblocks-cms::admin.partials.listing-count-scope', ['totalRecords' => $totalCount, 'matchingRecords' => $filteredCount])
                 </div>
             </div>
             <div class="wb-card-body">

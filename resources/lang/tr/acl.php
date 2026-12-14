@@ -47,7 +47,7 @@ return [
   'new' => 'Rol oluştur', 'copy' => 'Rolü kopyala', 'edit' => 'Düzenle', 'name' => 'Ad', 'details' => 'Açıklama',
   'save' => 'Rolü kaydet', 'cancel' => 'İptal', 'delete' => 'Rolü sil', 'delete_help' => 'Kullanılmayan bu rol silinsin mi? Bu işlem geri alınamaz.',
   'saved' => 'Rol kaydedildi.', 'deleted' => 'Rol silindi.', 'protected' => 'Yerleşik uyumluluk rolü', 'custom' => 'Özel rol',
-  'assignments' => 'Site atamaları', 'history' => 'Erişim geçmişi', 'actor' => 'İşlemi yapan', 'action' => 'İşlem', 'time' => 'Zaman',
+  'assignments' => 'Site atamaları', 'history' => 'Erişim geçmişi', 'actor' => 'İşlemi yapan', 'action' => 'İşlem', 'time' => 'Olay tarihi',
   'site_role' => 'Şu site için rol:', 'default_role' => 'Seçili yerleşik rolü kullan',
   'inspect' => 'Etkin izinleri incele', 'user' => 'Kullanıcı', 'site' => 'Site', 'show' => 'İncele',
   'allowed' => 'Atanan rol izin veriyor', 'denied' => 'İzin verilmemiş, hesap etkin değil veya site ataması yok',

@@ -3,7 +3,7 @@
         <div class="wb-stack wb-gap-2">
             <div class="wb-cluster wb-gap-2 wb-flex-wrap">
                 <span class="wb-status-pill {{ $activity->statusBadgeClass() }}">{{ $activity->statusLabel() }}</span>
-                <span class="wb-text-sm wb-text-muted">{{ $activity->occurredAtLabel() }}</span>
+                <span class="wb-text-sm wb-text-muted">@include('webblocks-cms::admin.partials.date-time', ['dateValue' => $activity->occurred_at, 'dateSeconds' => true])</span>
             </div>
 
             <code class="wb-api-token-activity-request" dir="ltr">

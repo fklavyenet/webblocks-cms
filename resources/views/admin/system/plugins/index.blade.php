@@ -77,6 +77,7 @@
                     @endif
                 </div>
             @else
+                @include('webblocks-cms::admin.partials.date-timezone')
                 <div class="wb-table-wrap">
                     <table class="wb-table wb-plugins-table">
                         <thead>

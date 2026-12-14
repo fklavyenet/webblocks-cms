@@ -100,7 +100,7 @@ return [
   ],
   'page_revisions' => [
     'version_history' => '▁Historique de la version',
-    'saved_at' => 'Enregistré à',
+    'saved_at' => 'Date d’enregistrement',
     'saved_by' => '▁Sauvé par',
     'changes' => '▁Changements',
     'page_state' => '▁État de la page',
@@ -324,7 +324,7 @@ return [
     'filename' => '▁Nom du▁fichier',
     'public_path' => '▁Voie▁publique',
     'size' => '▁Taille',
-    'updated_at' => '▁Mise à▁jour',
+    'updated_at' => 'Date de mise à jour',
     'edit_file' => '▁Éditer le▁fichier',
     'save_file' => '▁Enregistrer le▁fichier',
     'delete_file' => '▁Supprimer le▁fichier',

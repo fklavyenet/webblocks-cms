@@ -30,12 +30,14 @@ return [
     'view' => 'Aç / önizle',
     'blocks' => 'Blok sayısı',
     'status' => 'Durum',
-    'updated' => 'Son düzenleme',
+    'created' => 'Oluşturulma tarihi',
+    'updated' => 'Güncellenme tarihi',
   ],
   'media' => [
     'preview' => 'Önizleme',
     'folder' => 'Klasör ve tür',
     'usage' => 'Kullanım',
-    'updated' => 'Güncelleme',
+    'created' => 'Oluşturulma tarihi',
+    'updated' => 'Güncellenme tarihi',
   ],
 ];

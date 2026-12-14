@@ -99,7 +99,7 @@ return [
   ],
   'page_revisions' => [
     'version_history' => 'Versionsgeschichte',
-    'saved_at' => 'Gespeichert in',
+    'saved_at' => 'Gespeichert am',
     'saved_by' => 'Gerettet von',
     'changes' => 'Änderungen',
     'page_state' => 'Seitenstand',
@@ -320,7 +320,7 @@ return [
     'filename' => 'Dateiname',
     'public_path' => 'Öffentlicher Pfad',
     'size' => 'Größe',
-    'updated_at' => 'Aktualisiert',
+    'updated_at' => 'Aktualisiert am',
     'edit_file' => 'Datei bearbeiten',
     'save_file' => 'Speicherdatei',
     'delete_file' => 'Datei löschen',

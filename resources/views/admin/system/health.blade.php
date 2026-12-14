@@ -130,9 +130,10 @@
                         @if ($health['operations'] === [])
                             <p class="wb-text-muted">{{ $text('no_operations') }}</p>
                         @else
+                            @include('webblocks-cms::admin.partials.date-timezone')
                             <div class="wb-table-wrap"><table class="wb-table"><thead><tr><th scope="col">{{ $text('operation') }}</th><th scope="col">{{ $text('status') }}</th><th scope="col">{{ $text('date') }}</th><th scope="col" class="wb-table-actions">{{ $translator->admin('common.actions', $locale) }}</th></tr></thead><tbody>
                                 @foreach ($health['operations'] as $operation)
-                                    <tr><td>{{ $text('operations.'.$operation['type']) }}</td><td><span class="wb-status-pill {{ $badge($operation['status']) }}">{{ $text('outcomes.'.$operation['outcome']) }}</span></td><td>{{ $date($operation['at']) }}</td><td class="wb-table-actions"><div class="wb-action-group"><a href="{{ route($operation['route']) }}" class="wb-action-btn wb-action-btn-view" data-wb-tooltip="{{ $text('review') }}" aria-label="{{ $text('review') }}"><i class="wb-icon wb-icon-eye" aria-hidden="true"></i></a></div></td></tr>
+                                    <tr><td>{{ $text('operations.'.$operation['type']) }}</td><td><span class="wb-status-pill {{ $badge($operation['status']) }}">{{ $text('outcomes.'.$operation['outcome']) }}</span></td><td>@include('webblocks-cms::admin.partials.date-time', ['dateValue' => $operation['at'], 'dateSeconds' => true])</td><td class="wb-table-actions"><div class="wb-action-group"><a href="{{ route($operation['route']) }}" class="wb-action-btn wb-action-btn-view" data-wb-tooltip="{{ $text('review') }}" aria-label="{{ $text('review') }}"><i class="wb-icon wb-icon-eye" aria-hidden="true"></i></a></div></td></tr>
                                 @endforeach
                             </tbody></table></div>
                         @endif

@@ -17,7 +17,6 @@
     @include('webblocks-cms::admin.partials.page-header', [
         'title' => $localizedPageTitle,
         'description' => null,
-        'count' => $totalCount,
     ])
 
     @include('webblocks-cms::admin.partials.flash')
@@ -30,6 +29,7 @@
                     <span class="wb-status-pill wb-status-info" data-admin-list-count>{{ $filteredCount }}</span>
                 </div>
                 <p class="wb-card-description">{{ $adminText('description') }}</p>
+                @include('webblocks-cms::admin.partials.listing-count-scope', ['totalRecords' => $totalCount, 'matchingRecords' => $filteredCount])
             </div>
         </div>
         <div class="wb-card-body">

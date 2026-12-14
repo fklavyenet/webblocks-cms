@@ -21,13 +21,14 @@
         @if ($connections === null || $connections->isEmpty())
             <div class="wb-card-body">{{ $text('no_connections') }}</div>
         @else
+            @include('webblocks-cms::admin.partials.date-timezone')
             <div class="wb-table-wrap">
                 <table class="wb-table">
                     <thead><tr>
                         <th scope="col">{{ $text('client') }}</th>
                         <th scope="col">{{ $text('site') }}</th>
                         <th scope="col">{{ $text('connection_permissions') }}</th>
-                        <th scope="col">{{ $text('expires') }}</th>
+                        <th scope="col">{{ __('webblocks-cms::dates.expires') }}</th>
                         <th scope="col">{{ $text('actions') }}</th>
                     </tr></thead>
                     <tbody>
@@ -52,7 +53,7 @@
                                         @endforeach
                                     </ul>
                                 </td>
-                                <td>{{ \Illuminate\Support\Carbon::parse($connection->expires_at)->isoFormat('lll') }}</td>
+                                <td>@include('webblocks-cms::admin.partials.date-time', ['dateValue' => $connection->expires_at])</td>
                                 <td>
                                     <button type="button" class="wb-btn wb-btn-danger wb-btn-sm" data-wb-toggle="modal"
                                         data-wb-target="#revoke-mcp-{{ $connection->row_id }}">{{ $text('revoke') }}</button>
@@ -78,7 +79,7 @@
             'pendingOperation' => 'revoking', 'submitLabel' => $text('revoke'),
         ])
             <p><strong>{{ $connection->client_name }}</strong></p>
-            <p>{{ $connection->site_name }} · {{ \Illuminate\Support\Carbon::parse($connection->expires_at)->isoFormat('lll') }}</p>
+            <p>{{ $connection->site_name }} · @include('webblocks-cms::admin.partials.date-time', ['dateValue' => $connection->expires_at])</p>
         @endcomponent
     @endforeach
 @endpush

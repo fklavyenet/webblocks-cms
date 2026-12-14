@@ -10,4 +10,5 @@ return [
   'imports' => 'Esamina i pacchetti importati e i siti risultanti.',
   'slot_blocks' => 'Esamina e ordina i blocchi in questo slot.',
   'job_history' => 'Esamina l’avanzamento salvato e i risultati delle attività.',
+  'matching_records' => 'Record corrispondenti: :matching di :total',
 ];

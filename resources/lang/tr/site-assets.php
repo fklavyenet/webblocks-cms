@@ -17,7 +17,7 @@ return [
   'history_title' => ':type geçmişi',
   'history_help' => 'Dosyayı boşaltmak dahil her değişiklikten önce önceki içerik saklanır. Geçmiş, ayarlanmış revizyon saklama politikasına tabidir; tam site yedeği değildir.',
   'no_history' => 'Henüz kayıtlı sürüm yok. Bir sonraki değişiklikten önce mevcut içerik saklanacak.',
-  'saved_at' => 'Kayıt zamanı',
+  'saved_at' => 'Kaydedilme tarihi',
   'actions' => 'İşlemler',
   'review' => 'Sürümü incele',
   'download' => 'İndir',

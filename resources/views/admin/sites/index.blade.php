@@ -21,7 +21,6 @@
     @include('webblocks-cms::admin.partials.page-header', [
         'title' => $adminText('sites.title'),
         'description' => null,
-        'count' => $totalCount,
     ])
 
     @include('webblocks-cms::admin.partials.flash')
@@ -34,6 +33,7 @@
                     <span class="wb-status-pill wb-status-info" data-admin-list-count>{{ $sites->total() }}</span>
                 </div>
                 <p class="wb-card-description">{{ $adminText('sites.description') }}</p>
+                @include('webblocks-cms::admin.partials.listing-count-scope', ['totalRecords' => $totalCount, 'matchingRecords' => $sites->total()])
             </div>
 
             @if ($canManageSites)
@@ -44,6 +44,7 @@
         </div>
 
         <div class="wb-card-body">
+            @include('webblocks-cms::admin.partials.date-timezone')
             <div class="wb-table-wrap">
                 <table class="wb-table wb-table-striped wb-table-hover" @include('webblocks-cms::admin.partials.table-sort-attributes')>
                     <thead>
@@ -54,6 +55,7 @@
                             <th>{{ $adminText('sites.columns.domains') }}</th>
                             <th>{{ $adminText('sites.columns.locales') }}</th>
                             @include('webblocks-cms::admin.partials.table-sort-heading', ['key' => 'pages_count', 'label' => $adminText('sites.columns.pages')])
+                            @include('webblocks-cms::admin.partials.table-sort-heading', ['key' => 'created_at', 'label' => $adminText('sites.columns.created_at'), 'headerClass' => 'wb-table-nowrap'])
                             <th class="wb-table-actions">{{ $adminText('sites.columns.actions') }}</th>
                         </tr>
                     </thead>
@@ -89,6 +91,9 @@
                                     </div>
                                 </td>
                                 <td data-column="pages">{{ $site->pages_count }}</td>
+                                <td class="wb-table-nowrap">
+                                    @include('webblocks-cms::admin.partials.date-time', ['dateValue' => $site->created_at])
+                                </td>
                                 <td class="wb-table-actions">
                                     <div class="wb-action-group">
                                         <a

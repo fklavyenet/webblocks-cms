@@ -1459,7 +1459,7 @@ class RemoteMcpTest extends TestCase
     $this->post($panel.'/'.$match.'?audience=general&status=unread')->assertStatus(303)
       ->assertRedirect($panel.'/'.$match.'?audience=general&status=unread');
     $readModal = $this->get($panel.'/'.$match.'?audience=general&status=unread')->assertOk()
-      ->assertSee('data-admin-page-count>2</span>', false)
+      ->assertSee('data-admin-list-count>2</span>', false)
       ->assertSee('<td class="wb-cms-note-title">', false)
       ->assertSee('id="notes-read"', false);
     $document = new DOMDocument;

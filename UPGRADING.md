@@ -1,5 +1,26 @@
 # Upgrading and Installation Topologies
 
+## 1.159.0: Administration list date standards
+
+Use the normal signed package update. For a manual Composer upgrade, clear
+compiled views through the existing upgrade procedure. There is no new database
+migration, UI runtime change or required configuration change in this release.
+WebBlocks UI remains pinned to 2.45.1.
+
+Sites and Users expose sortable creation dates. Pages and Media include Created
+on in their standard view and Personal views options. Existing saved views keep
+their chosen fields, order and filters; add the new column explicitly if wanted.
+Generic update timestamps are labeled Updated on. Update history now shows start
+and finish separately rather than selecting one for When.
+
+Panel dates use the application time zone, labeled beside the date-bearing table;
+normal lists show minutes and operation/revision/security history shows seconds.
+Stored timestamps, API formats and first-installation date ownership are unchanged.
+Unknown historical dates display Not recorded; Never and Not applicable retain
+their distinct meanings. Add/New, import and upload actions remain in their
+list/card header. Repeated page-title counts are removed; the list header retains
+its count and explicitly identifies matching versus total records when filtered.
+
 ## 1.158.0: Extension installation dates and private catalog connection
 
 Use the normal signed package update. For a manual Composer upgrade, run the

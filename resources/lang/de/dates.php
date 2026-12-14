@@ -1,0 +1,26 @@
+<?php
+
+return [
+  'created' => 'Erstellt am',
+  'updated' => 'Aktualisiert am',
+  'installed' => 'Installiert am',
+  'published' => 'Veröffentlicht am',
+  'saved' => 'Gespeichert am',
+  'received' => 'Empfangen am',
+  'submitted' => 'Übermittelt am',
+  'occurred' => 'Ereigniszeitpunkt',
+  'started' => 'Gestartet am',
+  'finished' => 'Beendet am',
+  'expires' => 'Läuft ab am',
+  'changed' => 'Geändert am',
+  'requested' => 'Angefordert am',
+  'not_recorded' => 'Nicht erfasst',
+  'never' => 'Nie',
+  'not_applicable' => 'Nicht zutreffend',
+  'not_finished' => 'Nicht beendet',
+  'not_started' => 'Nicht gestartet',
+  'last_used' => 'Zuletzt verwendet',
+  'last_sign_in' => 'Letzte Anmeldung',
+  'last_progress' => 'Letzter Fortschritt',
+  'timezone' => 'Zeitzone: :timezone',
+];

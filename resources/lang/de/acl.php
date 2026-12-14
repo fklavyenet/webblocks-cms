@@ -47,7 +47,7 @@ return [
   'new' => 'Rolle erstellen', 'copy' => 'Rolle kopieren', 'edit' => 'Bearbeiten', 'name' => 'Name', 'details' => 'Beschreibung',
   'save' => 'Rolle speichern', 'cancel' => 'Abbrechen', 'delete' => 'Rolle löschen', 'delete_help' => 'Diese ungenutzte Rolle löschen? Diese Aktion kann nicht rückgängig gemacht werden.',
   'saved' => 'Rolle gespeichert.', 'deleted' => 'Rolle gelöscht.', 'protected' => 'Integrierte Kompatibilitätsrolle', 'custom' => 'Benutzerdefinierte Rolle',
-  'assignments' => 'Website-Zuweisungen', 'history' => 'Zugriffsverlauf', 'actor' => 'Ausgeführt von', 'action' => 'Aktion', 'time' => 'Zeit',
+  'assignments' => 'Website-Zuweisungen', 'history' => 'Zugriffsverlauf', 'actor' => 'Ausgeführt von', 'action' => 'Aktion', 'time' => 'Ereigniszeitpunkt',
   'site_role' => 'Rolle für', 'default_role' => 'Ausgewählte integrierte Rolle verwenden',
   'inspect' => 'Effektive Berechtigungen prüfen', 'user' => 'Benutzer', 'site' => 'Website', 'show' => 'Prüfen',
   'allowed' => 'Durch die zugewiesene Rolle erlaubt', 'denied' => 'Nicht erteilt, Konto inaktiv oder keine Website-Zuweisung',

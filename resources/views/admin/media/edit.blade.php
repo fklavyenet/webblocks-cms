@@ -245,6 +245,7 @@
                         <div class="wb-card wb-card-muted wb-flex-shrink-0">
                             <div class="wb-card-header"><strong>{{ $adminText('storage') }}</strong></div>
                             <div class="wb-card-body">
+                                @include('webblocks-cms::admin.partials.date-timezone')
                                 <div class="wb-table-wrap">
                                     <table class="wb-table wb-table-sm wb-table-striped wb-table-break wb-cms-detail-table" aria-label="{{ $adminText('storage') }}">
                                         <tbody>
@@ -272,8 +273,8 @@
                                                     @endif
                                                 </td>
                                             </tr>
-                                            <tr><th scope="row">{{ rtrim($adminText('created_label'), ': ') }}</th><td><bdi dir="ltr">{{ $asset->created_at?->format('Y-m-d H:i') ?? '-' }}</bdi></td></tr>
-                                            <tr><th scope="row">{{ rtrim($adminText('updated_label'), ': ') }}</th><td><bdi dir="ltr">{{ $asset->updated_at?->format('Y-m-d H:i') ?? '-' }}</bdi></td></tr>
+                                            <tr><th scope="row">{{ rtrim($adminText('created_label'), ': ') }}</th><td>@include('webblocks-cms::admin.partials.date-time', ['dateValue' => $asset->created_at])</td></tr>
+                                            <tr><th scope="row">{{ rtrim($adminText('updated_label'), ': ') }}</th><td>@include('webblocks-cms::admin.partials.date-time', ['dateValue' => $asset->updated_at])</td></tr>
                                         </tbody>
                                     </table>
                                 </div>

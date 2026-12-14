@@ -10,4 +10,5 @@ return [
   'imports' => 'Review imported packages and their resulting sites.',
   'slot_blocks' => 'Review and order the blocks in this slot.',
   'job_history' => 'Review saved job progress and outcomes.',
+  'matching_records' => 'Matching records: :matching of :total',
 ];

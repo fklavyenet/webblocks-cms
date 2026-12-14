@@ -38,7 +38,6 @@
     @include('webblocks-cms::admin.partials.page-header', [
         'title' => $adminText('title'),
         'description' => null,
-        'count' => $totalMediaCount,
     ])
 
     @include('webblocks-cms::admin.partials.flash')
@@ -136,6 +135,7 @@
                     <span class="wb-status-pill wb-status-info" data-admin-list-count>{{ $filteredMediaCount }}</span>
                 </div>
                 <p class="wb-card-description">{{ $adminText('description') }}</p>
+                @include('webblocks-cms::admin.partials.listing-count-scope', ['totalRecords' => $totalMediaCount, 'matchingRecords' => $filteredMediaCount])
             </div>
 
             <div class="wb-cluster">
@@ -246,6 +246,7 @@
                     @endforeach
                 </div>
             @else
+                @include('webblocks-cms::admin.partials.date-timezone')
                 <div class="wb-table-wrap">
                     <table class="wb-table wb-table-striped wb-table-hover wb-media-table" @include('webblocks-cms::admin.partials.table-sort-attributes')>
                         <thead>

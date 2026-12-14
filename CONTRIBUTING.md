@@ -727,3 +727,47 @@ Extension installation dates are nullable UTC SQL values from successful native
 installation, not file, activation or upgrade timestamps. Preserve unknown and
 known dates during updates, show Unknown when evidence is unavailable, and use
 the panel time zone for display. Record a new date after uninstall/reinstall.
+
+### Administration list dates and labels
+
+Use **Created on**, **Updated on**, **Installed on**, **Published on**,
+**Saved on**, **Received on**, **Submitted on**, **Occurred on**, **Started on**,
+**Finished on** and **Expires on** for their actual events. Generic record
+`updated_at` means Updated on; Edited is reserved for a separately recorded
+human content-editing event. Keep technical field names and API formats intact.
+Use Name for named configuration records, Title for authored content, Subject
+for messages and Label for actual short labels. Use **Actions** for an actions
+column; retain meaningful domain distinctions such as Status versus State.
+
+Normal record dates use `YYYY-MM-DD HH:mm`; operation, revision and security
+histories use `YYYY-MM-DD HH:mm:ss`. Show date and time together on one line
+inside native `time[datetime]` with an ISO 8601 offset and LTR-isolated `bdi`.
+Use `admin.partials.date-time` and `Support\Admin\AdminDate` rather than local
+formatters. Convert to the panel/application time zone without mutating the
+source object. Label that zone once beside each date-bearing list through
+`admin.partials.date-timezone`. Genuine daily statistics retain date-only
+values and their explicitly named reporting zone. Storage and API dates are
+not presentation values and must not be rewritten for this rule.
+
+Display a translated **Not recorded** when a historical timestamp is unknown,
+**Never** when an event has not happened, and **Not applicable** only when the
+field does not apply. In operation history, distinguish **Not started** and
+**Not finished**. Never invent dates from file times, update times or the
+current clock. A file modification timestamp may be shown as Updated on for
+that file, but cannot establish a package installation date.
+
+A primary record list exposes a useful lifecycle date, visible or selectable.
+Keep saved filters, sort order and column visibility; new selectable columns do
+not rewrite existing personal views. Keep separate start and finish sources;
+do not coalesce them under When or silently substitute one event for another.
+Settings matrices, ordered definitions, comparisons and live external datasets
+need no artificial Created on column. Last sign-in, Last used, Last activity,
+Last progress and Next check remain valid when they name the actual event.
+
+Keep one H1 for the page and the list/card heading for the collection.
+**Add/New, import, upload and other collection-creation controls stay in that
+list/card header**, beside its title. Do not move them to the page H1. Navigation
+such as Browse plugins and Private catalog connection may stay in the page
+header. Keep record actions in the Actions cell. Show each collection count once
+beside its list title; preserve distinct total/filtered counts with explicit
+scope rather than duplicating an unexplained badge.

@@ -37,7 +37,7 @@ return [
   'recent_operations' => 'Operaciones recientes',
   'no_operations' => 'No hay operaciones recientes registradas.',
   'operation' => 'Operación',
-  'date' => 'Fecha',
+  'date' => 'Fecha del evento',
   'system_details' => 'Detalles del sistema',
   'statuses' => [
     'healthy' => 'Correcto',

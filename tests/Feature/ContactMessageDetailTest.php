@@ -97,7 +97,7 @@ class ContactMessageDetailTest extends TestCase
     $rows = $dom->query('//details//section[@aria-labelledby="contact-consent-heading"]//tbody/tr');
 
     $this->assertSame(2, $rows->length);
-    $this->assertSame('2026-10-26 08:15:30', $dom->query('./td', $rows->item(0))->item(0)->textContent);
+    $this->assertSame('2026-10-26 08:15:30', trim($dom->query('./td', $rows->item(0))->item(0)->textContent));
     $this->assertSame($message->consent_label, $dom->query('./td', $rows->item(1))->item(0)->textContent);
     $this->assertStringContainsString(e($message->consent_label), $html);
     $this->assertStringNotContainsString('<script>alert(1)</script>', $html);
@@ -116,7 +116,7 @@ class ContactMessageDetailTest extends TestCase
     $cells = $dom->query('//section[@aria-labelledby="contact-consent-heading"]//tbody/tr/td');
     $missing = app(CmsTranslator::class)->admin('contact_messages_show.consent_not_recorded', 'en');
 
-    $this->assertSame($acceptedAt ?? $missing, $cells->item(0)->textContent);
+    $this->assertSame($acceptedAt ?? $missing, trim($cells->item(0)->textContent));
     $this->assertSame(filled($notice) ? $notice : $missing, $cells->item(1)->textContent);
     $this->assertSame($original, $message->getAttributes());
   }

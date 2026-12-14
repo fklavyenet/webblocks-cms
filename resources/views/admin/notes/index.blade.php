@@ -16,7 +16,7 @@
 @extends('webblocks-cms::layouts.admin', ['title' => $text('title'), 'heading' => $text('title')])
 
 @section('content')
-    @include('webblocks-cms::admin.partials.page-header', ['title' => $text('title'), 'description' => null, 'count' => $notes->total()])
+    @include('webblocks-cms::admin.partials.page-header', ['title' => $text('title'), 'description' => null])
     @include('webblocks-cms::admin.notes.feedback')
     @if ($errors->getBag('notesBulk')->any())
         <div class="wb-alert wb-alert-danger" role="alert">{{ $errors->getBag('notesBulk')->first() }}</div>
@@ -42,7 +42,7 @@
             <div>
                 <div class="wb-cluster wb-cluster-2">
                     <strong>{{ $text($administration ? 'administration' : 'title') }}</strong>
-                    <span class="wb-status-pill wb-status-info">{{ $notes->total() }}</span>
+                    <span class="wb-status-pill wb-status-info" data-admin-list-count>{{ $notes->total() }}</span>
                 </div>
                 <p class="wb-card-description">{{ $text('description') }}</p>
             </div>
@@ -69,6 +69,7 @@
                         @endslot
                     @endcomponent
                 @endunless
+                @include('webblocks-cms::admin.partials.date-timezone')
                 <div class="wb-table-wrap">
                     <table class="wb-table wb-table-striped wb-table-hover">
                         <thead>
@@ -120,7 +121,7 @@
                                         <td><span class="wb-status-pill {{ $note->is_read ? 'wb-status-neutral' : 'wb-status-info' }}">{{ $text($note->is_read ? 'read' : 'unread') }}</span></td>
                                         <td>{{ $note->author?->name ?? $text('unavailable_account') }}</td>
                                         <td>{{ $note->is_private ? ($note->recipient?->name ?? $text('author_only')) : $text('everyone') }}</td>
-                                        <td><time datetime="{{ $note->created_at->toIso8601String() }}"><bdi dir="ltr">{{ $note->created_at->format('Y-m-d H:i') }}</bdi></time></td>
+                                        <td>@include('webblocks-cms::admin.partials.date-time', ['dateValue' => $note->created_at])</td>
                                     @endunless
                                     <td class="wb-table-actions">
                                         <div class="wb-action-group">

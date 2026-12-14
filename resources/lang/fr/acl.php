@@ -47,7 +47,7 @@ return [
   'new' => 'Créer un rôle', 'copy' => 'Copier le rôle', 'edit' => 'Modifier', 'name' => 'Nom', 'details' => 'Description',
   'save' => 'Enregistrer le rôle', 'cancel' => 'Annuler', 'delete' => 'Supprimer le rôle', 'delete_help' => 'Supprimer ce rôle inutilisé ? Cette action est irréversible.',
   'saved' => 'Rôle enregistré.', 'deleted' => 'Rôle supprimé.', 'protected' => 'Rôle de compatibilité prédéfini', 'custom' => 'Rôle personnalisé',
-  'assignments' => 'Attributions par site', 'history' => 'Historique des accès', 'actor' => 'Auteur', 'action' => 'Action', 'time' => 'Date et heure',
+  'assignments' => 'Attributions par site', 'history' => 'Historique des accès', 'actor' => 'Auteur', 'action' => 'Action', 'time' => 'Date de l’événement',
   'site_role' => 'Rôle pour', 'default_role' => 'Utiliser le rôle prédéfini sélectionné',
   'inspect' => 'Examiner les autorisations effectives', 'user' => 'Utilisateur', 'site' => 'Site', 'show' => 'Examiner',
   'allowed' => 'Autorisé par le rôle attribué', 'denied' => 'Autorisation non accordée, compte inactif ou aucune attribution au site',

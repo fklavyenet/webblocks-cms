@@ -29,7 +29,7 @@ return [
   'status' => 'État de lecture',
   'read' => 'Lue',
   'unread' => 'Non lue',
-  'created' => 'Créée',
+  'created' => 'Date de création',
   'actions' => 'Actions',
   'empty' => 'Aucune note trouvée.',
   'saved' => 'Note enregistrée.',

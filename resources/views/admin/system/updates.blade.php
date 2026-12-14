@@ -276,6 +276,7 @@
             <div class="wb-accordion-body">
             <div id="wb-update-history">
               <div>
+                @include('webblocks-cms::admin.partials.date-timezone')
                 <div class="wb-table-wrap wb-mt-3">
                   <table class="wb-table">
                     <thead>
@@ -284,7 +285,8 @@
                         <th>{{ $adminText('updates.history.to') }}</th>
                         <th>{{ $adminText('updates.history.status') }}</th>
                         <th>{{ $adminText('updates.duration') }}</th>
-                        <th>{{ $adminText('updates.history.when') }}</th>
+                        <th>{{ __('webblocks-cms::dates.started') }}</th>
+                        <th>{{ __('webblocks-cms::dates.finished') }}</th>
                         <th class="wb-table-actions">{{ $adminText('updates.history.actions') }}</th>
                       </tr>
                     </thead>
@@ -299,7 +301,8 @@
                           @endphp
                           <td><span class="wb-status-pill {{ $run->statusBadgeClass() }}">{{ $needsReview ? __('webblocks-cms::update_recovery.attention') : $adminText('updates.statuses.'.$run->status) }}</span></td>
                           <td class="wb-text-sm">{{ $run->durationLabel() }}</td>
-                          <td class="wb-text-sm"><bdi dir="ltr">{{ optional($run->finished_at)->format('Y-m-d H:i') ?? optional($run->started_at)->format('Y-m-d H:i') ?? '—' }}</bdi></td>
+                          <td class="wb-text-sm">@include('webblocks-cms::admin.partials.date-time', ['dateValue' => $run->started_at, 'dateSeconds' => true, 'dateMissing' => 'not_started'])</td>
+                          <td class="wb-text-sm">@include('webblocks-cms::admin.partials.date-time', ['dateValue' => $run->finished_at, 'dateSeconds' => true, 'dateMissing' => 'not_finished'])</td>
                           <td class="wb-table-actions">
                             <div class="wb-action-group">
                               @if ($run->output)

@@ -20,15 +20,15 @@ final class ListingViewDefinition
 
   public function columns(string $listing): array
   {
-    return $listing === 'pages' ? ['view', 'blocks', 'status', 'updated'] : ['preview', 'folder', 'usage', 'updated'];
+    return $listing === 'pages' ? ['view', 'blocks', 'status', 'created', 'updated'] : ['preview', 'folder', 'usage', 'created', 'updated'];
   }
 
   /** Keep saved column visibility while presenting each list in its canonical order. */
   public function presentationColumns(string $listing, array $columns): array
   {
     $order = $listing === 'pages'
-      ? ['status', 'blocks', 'updated']
-      : ['preview', 'folder', 'usage', 'updated'];
+      ? ['status', 'blocks', 'created', 'updated']
+      : ['preview', 'folder', 'usage', 'created', 'updated'];
 
     return array_values(array_intersect($order, $columns));
   }

@@ -19,7 +19,6 @@
     @include('webblocks-cms::admin.partials.page-header', [
         'title' => $adminText('title'),
         'description' => null,
-        'count' => $totalCount,
     ])
 
     @include('webblocks-cms::admin.partials.flash')
@@ -115,6 +114,7 @@
                         <span class="wb-status-pill wb-status-info" data-admin-list-count>{{ $messages->total() }}</span>
                     </div>
                     <p class="wb-card-description">{{ $adminText('description') }}</p>
+                @include('webblocks-cms::admin.partials.listing-count-scope', ['totalRecords' => $totalCount, 'matchingRecords' => $messages->total()])
                 </div>
             </div>
             <div class="wb-card-body">
@@ -135,6 +135,8 @@
                         @endslot
                     @endif
                 @endcomponent
+
+                @include('webblocks-cms::admin.partials.date-timezone')
 
                 <div class="wb-table-wrap">
                     <table class="wb-table wb-table-striped wb-table-hover">
@@ -199,7 +201,7 @@
                                             <span class="wb-sr-only">{{ $adminText('legacy_notification_state') }}</span>
                                         @endif
                                     </td>
-                                    <td><bdi dir="ltr">{{ $message->created_at?->format('Y-m-d H:i') }}</bdi></td>
+                                    <td>@include('webblocks-cms::admin.partials.date-time', ['dateValue' => $message->created_at])</td>
                                     <td class="wb-table-actions">
                                         <div class="wb-action-group">
                                             <a href="{{ route('admin.contact-messages.show', $message) }}" class="wb-action-btn wb-action-btn-view" data-wb-tooltip="{{ $adminText('view_message') }}" aria-label="{{ $adminText('view_message') }}">

@@ -47,11 +47,13 @@
       <section class="wb-card" aria-labelledby="seo-audit-progress" data-wb-job-summary>
         <div class="wb-card-header"><h2 id="seo-audit-progress" class="wb-m-0 wb-text-base">{{ $workspaceText('progress') }} #{{ $audit['id'] }}</h2></div>
         <div class="wb-card-body wb-stack wb-gap-2">
-          <div class="wb-table-wrap"><table class="wb-table"><tbody>
+          @include('webblocks-cms::admin.partials.date-timezone')
+@include('webblocks-cms::admin.partials.date-timezone')
+<div class="wb-table-wrap"><table class="wb-table"><tbody>
             <tr><th scope="row">{{ $j('state') }}</th><td data-wb-job-state>{{ $workspaceText('states.'.$audit['state']) }} · {{ $workspaceText('phases.'.$audit['phase']) }}</td></tr>
             <tr><th scope="row">{{ $j('progress') }}</th><td data-wb-job-progress>{{ $audit['phase'] === 'inventory' ? $j('preparing') : $audit['processed'].' / '.$audit['total'] }}</td></tr>
-            <tr><th scope="row">{{ $j('requested') }}</th><td><time datetime="{{ $audit['created_at'] }}">{{ \Illuminate\Support\Carbon::parse($audit['created_at'])->setTimezone(config('app.timezone'))->format('Y-m-d H:i T') }}</time></td></tr>
-            <tr><th scope="row">{{ $workspaceText('completed_at') }}</th><td>{{ $audit['completed_at'] ? \Illuminate\Support\Carbon::parse($audit['completed_at'])->setTimezone(config('app.timezone'))->format('Y-m-d H:i T') : '—' }}</td></tr>
+            <tr><th scope="row">{{ $j('requested') }}</th><td>@include('webblocks-cms::admin.partials.date-time', ['dateValue' => $audit['created_at'], 'dateSeconds' => true, 'dateMissing' => 'not_recorded'])</td></tr>
+            <tr><th scope="row">{{ $workspaceText('completed_at') }}</th><td>@include('webblocks-cms::admin.partials.date-time', ['dateValue' => $audit['completed_at'], 'dateSeconds' => true, 'dateMissing' => 'not_finished'])</td></tr>
             <tr><th scope="row">{{ $seoText('language') }}</th><td>{{ $audit['locales']->implode(', ') }}</td></tr>
           </tbody></table></div>
           <details class="wb-collapse-panel"><summary class="wb-collapse-trigger">{{ $j('details') }}</summary><div class="wb-collapse-body"><p>{{ $workspaceText('task_scope') }}</p><p>{{ $workspaceText('version') }}: {{ $audit['cms_version'] }}</p><textarea class="wb-textarea" readonly rows="2" aria-label="{{ $workspaceText('version') }}">{{ $audit['source_version'] }}</textarea></div></details>

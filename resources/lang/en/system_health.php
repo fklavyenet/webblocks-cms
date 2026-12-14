@@ -37,7 +37,7 @@ return [
   'recent_operations' => 'Recent operations',
   'no_operations' => 'No recent operations are recorded.',
   'operation' => 'Operation',
-  'date' => 'Date',
+  'date' => 'Occurred on',
   'system_details' => 'System details',
   'statuses' => [
     'healthy' => 'Healthy',

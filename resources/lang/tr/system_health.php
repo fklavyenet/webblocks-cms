@@ -37,7 +37,7 @@ return [
   'recent_operations' => 'Son işlemler',
   'no_operations' => 'Kayıtlı son işlem bulunmuyor.',
   'operation' => 'İşlem',
-  'date' => 'Tarih',
+  'date' => 'Olay tarihi',
   'system_details' => 'Sistem ayrıntıları',
   'statuses' => [
     'healthy' => 'Sağlıklı',

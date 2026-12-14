@@ -42,8 +42,8 @@ class AdminTableSortingTest extends TestCase
     $this->actingAs($actor);
     Models\Locale::create(['code' => 'en', 'name' => 'English', 'is_enabled' => true, 'is_default' => true]);
     foreach (['Z', 'A'] as $i => $letter) {
-      $editor = User::forceCreate(['name' => $letter.' editor', 'email' => strtolower($letter).'-sort@example.test', 'password' => 'unused', 'role' => 'editor', 'is_active' => true]);
-      $site = Models\Site::create(['name' => $letter.' studio', 'handle' => strtolower($letter).'-studio']);
+      $editor = User::forceCreate(['name' => $letter.' editor', 'email' => strtolower($letter).'-sort@example.test', 'created_at' => now()->subDays($i + 1), 'password' => 'unused', 'role' => 'editor', 'is_active' => true]);
+      $site = Models\Site::create(['name' => $letter.' studio', 'handle' => strtolower($letter).'-studio', 'created_at' => now()->subDays($i + 1)]);
       $this->cmsActor($editor, [$site->id]);
       $this->site ??= $site;
       Models\SiteDomain::create(['site_id' => $this->site->id, 'domain' => strtolower($letter).'.example.test', 'status' => 'active']);
@@ -79,6 +79,7 @@ class AdminTableSortingTest extends TestCase
       'blocks' => ['blocks', 'admin.blocks.index', 'id', 'blocks', 'id'],
       'automatic pages' => ['automatic-pages', 'admin.automatic-pages.index', 'name', 'rules', 'name'],
       'sites' => ['sites', 'admin.sites.index', 'name', 'sites', 'name'],
+      'site creation date' => ['sites', 'admin.sites.index', 'created_at', 'sites', 'created_at'],
       'domains' => ['domains', 'admin.domains.index', 'name', 'sites', 'name'],
       'site domains' => ['site-domains', 'admin.sites.domains.index', 'domain', 'domains', 'domain'],
       'locales' => ['locales', 'admin.locales.index', 'name', 'locales', 'name'],
@@ -88,6 +89,7 @@ class AdminTableSortingTest extends TestCase
       'icons' => ['icons', 'admin.system.icons.index', 'label', 'icons', 'label'],
       'applications' => ['embedded-applications', 'admin.embedded-applications.index', 'name', 'applications', 'name'],
       'users' => ['users', 'admin.users.index', 'name', 'users', 'name'],
+      'user creation date' => ['users', 'admin.users.index', 'created_at', 'users', 'created_at'],
       'roles' => ['roles', 'admin.access.roles.index', 'name', 'roles', 'name'],
       'system tokens' => ['api-tokens', 'admin.system.api-tokens.index', 'name', 'tokens', 'name'],
       'personal tokens' => ['personal-api-tokens', 'admin.profile.api-tokens.index', 'name', 'tokens', 'name'],
@@ -124,9 +126,9 @@ class AdminTableSortingTest extends TestCase
       $header = $xpath->query('//table[@data-wb-sort-param="'.$sort->sortParam().'"]//th[@data-wb-sort="'.$key.'"]')->item(0);
       $this->assertNotNull($header);
       $expectedHeadings = [
-        'pages' => ['id', 'title', 'status', 'blocks_count', 'updated_at'],
-        'media' => ['title', 'folder', 'usage', 'updated_at'],
-        'sites' => ['name', 'is_primary', 'handle', 'pages_count'],
+        'pages' => ['id', 'title', 'status', 'blocks_count', 'created_at', 'updated_at'],
+        'media' => ['title', 'folder', 'usage', 'created_at', 'updated_at'],
+        'sites' => ['name', 'is_primary', 'handle', 'pages_count', 'created_at'],
         'shared-slots' => ['name', 'handle', 'slot_name', 'public_shell', 'updated_at'],
         'blocks' => ['id', 'status', 'sort_order'],
         'automatic-pages' => ['name', 'status', 'source_handle', 'base_path'],
@@ -136,7 +138,7 @@ class AdminTableSortingTest extends TestCase
         'block-types' => ['name', 'status', 'category'],
         'icons' => ['label', 'is_active', 'source', 'sort_order'],
         'embedded-applications' => ['name', 'is_enabled', 'handle', 'render_mode'],
-        'users' => ['name', 'is_active', 'email', 'last_login_at'],
+        'users' => ['name', 'is_active', 'email', 'created_at', 'last_login_at'],
         'backups' => ['archive_filename', 'status', 'archive_size_bytes', 'created_at'],
       ];
       if (isset($expectedHeadings[$listing])) {

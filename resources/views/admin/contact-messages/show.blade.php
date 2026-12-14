@@ -89,13 +89,14 @@
         <div class="wb-stack wb-gap-3">
             <section class="wb-stack wb-gap-2" aria-labelledby="contact-submission-heading">
                 <h3 id="contact-submission-heading" class="wb-contact-message-subject">{{ $adminText('submission_details') }}</h3>
+                @include('webblocks-cms::admin.partials.date-timezone')
                 <div class="wb-table-wrap">
                     <table class="wb-table">
                         <tbody>
                             <tr><th scope="row" class="wb-table-key">{{ $adminText('page_label') }}</th><td>{{ $message->page?->title ?? '-' }}</td></tr>
                             <tr><th scope="row" class="wb-table-key">{{ $adminText('source_url_label') }}</th><td>@if ($message->source_url)<a href="{{ $message->source_url }}" target="_blank" rel="noopener noreferrer" class="wb-link">{{ $message->sourcePath() }}</a>@else - @endif</td></tr>
                             <tr><th scope="row" class="wb-table-key">{{ $adminText('referrer_label') }}</th><td>{{ $message->referer ?? '-' }}</td></tr>
-                            <tr><th scope="row" class="wb-table-key">{{ $adminText('received_at_label') }}</th><td><bdi dir="ltr">{{ $message->created_at?->format('Y-m-d H:i:s') }}</bdi></td></tr>
+                            <tr><th scope="row" class="wb-table-key">{{ $adminText('received_at_label') }}</th><td>@include('webblocks-cms::admin.partials.date-time', ['dateValue' => $message->created_at, 'dateSeconds' => true])</td></tr>
                             <tr><th scope="row" class="wb-table-key">{{ $adminText('block_slot_label') }}</th><td>{{ $message->block?->adminTypeName() ?? '-' }} / {{ $message->block?->slotType?->name ?? $message->block?->slotName() ?? '-' }}</td></tr>
                             <tr><th scope="row" class="wb-table-key">{{ $adminText('ip_address_label') }}</th><td>{{ $message->ip_address ?? '-' }}</td></tr>
                             <tr><th scope="row" class="wb-table-key">{{ $adminText('user_agent_label') }}</th><td>{{ $message->user_agent ?? '-' }}</td></tr>
@@ -108,10 +109,11 @@
 
             <section class="wb-stack wb-gap-2" aria-labelledby="contact-consent-heading">
                 <h3 id="contact-consent-heading" class="wb-contact-message-subject">{{ $adminText('consent_record') }}</h3>
+                @include('webblocks-cms::admin.partials.date-timezone')
                 <div class="wb-table-wrap">
                     <table class="wb-table">
                         <tbody>
-                            <tr><th scope="row" class="wb-table-key">{{ $adminText('consent_accepted_at_label') }}</th><td><bdi dir="ltr">{{ $message->consent_accepted_at?->format('Y-m-d H:i:s') ?? $adminText('consent_not_recorded') }}</bdi></td></tr>
+                            <tr><th scope="row" class="wb-table-key">{{ $adminText('consent_accepted_at_label') }}</th><td>@include('webblocks-cms::admin.partials.date-time', ['dateValue' => $message->consent_accepted_at, 'dateSeconds' => true])</td></tr>
                             <tr><th scope="row" class="wb-table-key">{{ $adminText('consent_notice_label') }}</th><td><div class="wb-contact-message-consent-notice">{{ filled($message->consent_label) ? $message->consent_label : $adminText('consent_not_recorded') }}</div></td></tr>
                         </tbody>
                     </table>
@@ -120,13 +122,14 @@
 
             <section class="wb-stack wb-gap-2" aria-labelledby="contact-notification-heading">
                 <h3 id="contact-notification-heading" class="wb-contact-message-subject">{{ $adminText('email_notification') }}</h3>
+                @include('webblocks-cms::admin.partials.date-timezone')
                 <div class="wb-table-wrap">
                     <table class="wb-table">
                         <tbody>
                             <tr><th scope="row" class="wb-table-key">{{ $adminText('status_label') }}</th><td><span class="wb-status-pill {{ $message->notificationClass() }}">{{ $notificationLabel }}</span></td></tr>
                             <tr><th scope="row" class="wb-table-key">{{ $adminText('recipient_label') }}</th><td>{{ $message->notification_recipient ?? '-' }}</td></tr>
                             <tr><th scope="row" class="wb-table-key">{{ $adminText('recipient_source_label') }}</th><td>{{ $message->notificationSourceLabel() }}</td></tr>
-                            <tr><th scope="row" class="wb-table-key">{{ $adminText('attempted_sent_at_label') }}</th><td><bdi dir="ltr">{{ $message->notification_sent_at?->format('Y-m-d H:i:s') ?? '-' }}</bdi></td></tr>
+                            <tr><th scope="row" class="wb-table-key">{{ $adminText('attempted_sent_at_label') }}</th><td>@include('webblocks-cms::admin.partials.date-time', ['dateValue' => $message->notification_sent_at, 'dateSeconds' => true])</td></tr>
                             @if (filled($message->notificationDetail()))
                                 <tr><th scope="row" class="wb-table-key">{{ $adminText('failure_or_skipped_reason_label') }}</th><td>{{ $message->notificationDetail() }}</td></tr>
                             @endif

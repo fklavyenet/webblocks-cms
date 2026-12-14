@@ -1,0 +1,26 @@
+<?php
+
+return [
+  'created' => 'Oluşturulma tarihi',
+  'updated' => 'Güncellenme tarihi',
+  'installed' => 'Kurulum tarihi',
+  'published' => 'Yayın tarihi',
+  'saved' => 'Kaydedilme tarihi',
+  'received' => 'Alınma tarihi',
+  'submitted' => 'Gönderilme tarihi',
+  'occurred' => 'Olay tarihi',
+  'started' => 'Başlama tarihi',
+  'finished' => 'Bitiş tarihi',
+  'expires' => 'Sona erme tarihi',
+  'changed' => 'Değiştirilme tarihi',
+  'requested' => 'Talep tarihi',
+  'not_recorded' => 'Kaydedilmemiş',
+  'never' => 'Hiçbir zaman',
+  'not_applicable' => 'Uygulanamaz',
+  'not_finished' => 'Tamamlanmadı',
+  'not_started' => 'Başlamadı',
+  'last_used' => 'Son kullanım',
+  'last_sign_in' => 'Son oturum açma',
+  'last_progress' => 'Son ilerleme',
+  'timezone' => 'Saat dilimi: :timezone',
+];

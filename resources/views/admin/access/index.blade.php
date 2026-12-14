@@ -6,7 +6,6 @@
     @include('webblocks-cms::admin.partials.page-header', [
         'title' => __('webblocks-cms::acl.title'),
         'description' => null,
-        'count' => $totalCount,
     ])
 
     @include('webblocks-cms::admin.partials.flash')
@@ -45,6 +44,7 @@
                     <span class="wb-status-pill wb-status-info" data-admin-list-count>{{ $roles->total() }}</span>
                 </div>
                 <p class="wb-card-description">{{ __('webblocks-cms::acl.description') }}</p>
+                @include('webblocks-cms::admin.partials.listing-count-scope', ['totalRecords' => $totalCount, 'matchingRecords' => $roles->total()])
             </div>
             <div class="wb-cluster wb-flex-wrap">
                 <a class="wb-btn wb-btn-secondary" href="{{ route('admin.access.inspect') }}">{{ __('webblocks-cms::acl.inspect') }}</a>
@@ -139,6 +139,7 @@
                     <div class="wb-empty-text">{{ __('webblocks-cms::acl.'.($historyFiltered ? 'history_no_matches_help' : 'history_empty_help')) }}</div>
                 </div>
             @else
+                @include('webblocks-cms::admin.partials.date-timezone')
                 <div class="wb-table-wrap">
                     <table class="wb-table wb-table-striped wb-table-hover">
                         <thead><tr>
@@ -151,13 +152,13 @@
                         <tbody>
                             @foreach ($history as $event)
                                 @php
-                                    $eventTime = \Carbon\CarbonImmutable::parse($event->created_at)->format('Y-m-d H:i');
+
                                     $eventAction = __('webblocks-cms::acl.events.'.str_replace('.', '_', $event->action));
                                     $eventActor = $event->actor_name ?? ($event->actor_id ? '#'.$event->actor_id : (($event->source ?? null) === 'console' ? __('webblocks-cms::two-factor.console_actor') : __('webblocks-cms::acl.unknown_actor')));
                                     $eventContext = collect([$event->role_name ?? ($event->action === 'role.deleted' ? $event->before_value : null), $event->user_name, $event->site_name])->filter()->implode(' · ');
                                 @endphp
                                 <tr>
-                                    <td class="wb-nowrap wb-text-sm">{{ $eventTime }}</td>
+                                    <td class="wb-nowrap wb-text-sm">@include('webblocks-cms::admin.partials.date-time', ['dateValue' => $event->created_at, 'dateSeconds' => true])</td>
                                     <td>{{ $eventActor }}</td>
                                     <td><div class="wb-stack wb-stack-1">
                                         <span>{{ $eventAction }}</span>

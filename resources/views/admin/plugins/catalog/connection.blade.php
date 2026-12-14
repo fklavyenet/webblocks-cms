@@ -33,6 +33,7 @@
                 </div>
                 <div class="wb-card-body wb-stack wb-stack-4">
                     @if ($connection['configured'])
+                        @include('webblocks-cms::admin.partials.date-timezone')
                         <div class="wb-table-wrap">
                             <table class="wb-table" aria-label="{{ $connectionText('connection') }}">
                                 <tbody>
@@ -41,8 +42,7 @@
                                             <th scope="row" class="wb-table-key">{{ $connectionText($field) }}</th>
                                             <td class="wb-table-wrap-text">
                                                 @if (in_array($field, ['expires_at', 'checked_at'], true) && $connection[$field])
-                                                    @php($connectionDate = \Illuminate\Support\Carbon::parse($connection[$field])->setTimezone(config('app.timezone')))
-                                                    <time datetime="{{ $connectionDate->toIso8601String() }}"><bdi dir="ltr">{{ $connectionDate->format('Y-m-d H:i T') }}</bdi></time>
+                                                    @include('webblocks-cms::admin.partials.date-time', ['dateValue' => $connection[$field]])
                                                 @else
                                                     {{ $connection[$field] ?? $connectionText('never') }}
                                                 @endif

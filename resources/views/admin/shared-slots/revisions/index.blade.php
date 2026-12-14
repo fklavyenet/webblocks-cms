@@ -50,6 +50,7 @@
                     <div class="wb-empty-text">{{ $adminText('no_revisions_help') }}</div>
                 </div>
             @else
+                @include('webblocks-cms::admin.partials.date-timezone')
                 <div class="wb-table-wrap">
                     <table class="wb-table wb-table-striped wb-table-hover">
                         <thead>
@@ -64,7 +65,7 @@
                         <tbody>
                             @foreach ($revisions as $revision)
                                 <tr>
-                                    <td><bdi dir="ltr">{{ $revision->created_at?->format('Y-m-d H:i') ?? '-' }}</bdi></td>
+                                    <td>@include('webblocks-cms::admin.partials.date-time', ['dateValue' => $revision->created_at, 'dateSeconds' => true])</td>
                                     <td>
                                         <div class="wb-stack wb-gap-1">
                                             <strong><a class="wb-link" href="{{ route('admin.shared-slots.revisions.show', [$sharedSlot, $revision]) }}">{{ $revision->labelText() }}</a></strong>

@@ -29,7 +29,7 @@ return [
   'status' => 'Lesestatus',
   'read' => 'Gelesen',
   'unread' => 'Ungelesen',
-  'created' => 'Erstellt',
+  'created' => 'Erstellt am',
   'actions' => 'Aktionen',
   'empty' => 'Keine Notizen gefunden.',
   'saved' => 'Notiz gespeichert.',

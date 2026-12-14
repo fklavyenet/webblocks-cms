@@ -40,7 +40,6 @@
     @include('webblocks-cms::admin.partials.page-header', [
         'title' => $screenTitle,
         'description' => null,
-        'count' => $filteredCount,
     ])
 
     @include('webblocks-cms::admin.partials.flash')
@@ -117,6 +116,7 @@
             <div>
                 <div class="wb-cluster wb-cluster-2"><h2 class="wb-card-title">{{ $screenTitle }}</h2><span class="wb-status-pill wb-status-info" data-admin-list-count>{{ $filteredCount }}</span></div>
                 <p class="wb-card-description">{{ __('webblocks-cms::admin_lists.pages') }}</p>
+                @include('webblocks-cms::admin.partials.listing-count-scope', ['totalRecords' => $totalCount, 'matchingRecords' => $filteredCount])
             </div>
             <div class="wb-cluster">
                 @if ($canCreatePage)
@@ -159,6 +159,8 @@
                     'deleteTarget' => $deletablePageIds !== [] ? '#bulk-delete-pages-modal' : null,
                     'deleteLabel' => $adminText('common.delete_selected'),
                 ])
+
+                @include('webblocks-cms::admin.partials.date-timezone')
 
                 <div class="wb-table-wrap wb-admin-pages-table-wrap">
                     <table class="wb-table wb-table-striped wb-table-hover wb-admin-pages-table" @include('webblocks-cms::admin.partials.table-sort-attributes')>

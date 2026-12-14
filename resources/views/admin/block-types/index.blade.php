@@ -21,7 +21,6 @@
     @include('webblocks-cms::admin.partials.page-header', [
         'title' => $blockTypesIndexText('block_types'),
         'description' => null,
-        'count' => $totalCount,
     ])
 
     @include('webblocks-cms::admin.partials.flash')
@@ -88,6 +87,7 @@
                     <span class="wb-status-pill wb-status-info" data-admin-list-count>{{ $filteredCount }}</span>
                 </div>
                 <p class="wb-card-description">{{ $blockTypesIndexText('description') }}</p>
+                @include('webblocks-cms::admin.partials.listing-count-scope', ['totalRecords' => $totalCount, 'matchingRecords' => $filteredCount])
             </div>
 
             <a href="{{ route('admin.block-types.create') }}" class="wb-btn wb-btn-primary">{{ $blockTypesIndexText('new_custom_block_type') }}</a>

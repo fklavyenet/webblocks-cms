@@ -3906,12 +3906,54 @@ checks, enable/disable and source-compatible language-pack refreshes preserve
 the date, including an unknown date. Successful removal clears the plugin date
 or removes the language-pack row; a later fresh installation records a new date.
 Failed installation does not record a success date. Application-registered or
-historical installations without evidence show Unknown; no file/activation/
+historical installations without evidence show Not recorded; no file/activation/
 upgrade time is inferred. The language-pack list API adds nullable ISO 8601
 `installed_at`. SQL datetime values are parsed explicitly as UTC before panel
 time-zone conversion, independently of the host's default PHP time zone.
 Fresh and update migration paths add each column independently
 and preserve data on partial DDL retry. Migration rollback retains recorded dates.
+
+The installation-date heading is Installed on for themes, plugins and language
+packs, with matching bundled translations. Technical `installed_at` identifiers
+are unchanged. Theme rows describe an installed version and use that version's
+existing creation timestamp; plugin and language-pack rows retain their existing
+first-installation date semantics.
+
+The Sites index also shows Created on from the existing site `created_at`
+timestamp, with an explicit unrecorded state when it is absent. Known dates use
+the panel time zone and native `time`/`datetime` markup. The shared server-side
+sorting allowlist includes `created_at`; the existing primary-first/name default,
+access scope and pagination are preserved. No schema change or inferred date is
+introduced. The shared administration list-date convention below governs presentation.
+
+
+### Administration list dates and labels (1.159.0)
+
+Administration dates share `AdminDate` and native `time[datetime]` rendering,
+with the panel/application zone labeled once beside each date-bearing table.
+Normal records show YYYY-MM-DD HH:mm; operation, revision and security history
+shows seconds. Values are LTR-isolated without mutating their source timestamps.
+Created on, Updated on, Installed on, Saved on and event-specific headings name
+the actual source. A generic updated_at is not a separate human editing event.
+Missing data is Not recorded, an event that never happened is Never, and a field
+that does not apply is Not applicable; operation history also distinguishes Not
+started and Not finished. Update history uses separate started_at and finished_at
+columns without coalescing them. Storage, date inputs and API formats are unchanged.
+
+Sites and Users add sortable Created on columns using existing created_at fields.
+Pages and Media offer created alongside updated as optional personal-view columns;
+the standard view includes both. Existing stored views retain visibility and
+filters without adding fields to their saved configuration. Normal list sorting,
+authorization and pagination remain server-owned. Ordered definition/settings
+matrices and daily statistics retain their domain meanings rather than synthetic
+lifecycle dates. No new schema or JSON persistence is introduced.
+
+Collection creation actions (Add/New, import and upload) stay beside the list/card
+title. Navigation can stay in the page header. Each collection count appears once
+beside its list title, with matching/total scope stated when different. Native
+row actions remain in Actions. Name, Title, Subject and Label retain distinct
+record meanings. CONTRIBUTING.md and the separate documentation repository's
+administration UI ownership rules record this contract.
 
 
 ## Shared structural mutation and metadata lifecycle (1.151.8)

@@ -77,9 +77,10 @@
                     @if ($summary = $backup->panelSummary($adminLocale))
                         <div><strong>{{ $summary }}</strong></div>
                     @endif
+                    @include('webblocks-cms::admin.partials.date-timezone')
                     <div class="wb-table-wrap"><table class="wb-table"><tbody>
-                        <tr><th scope="row">{{ $adminText('backups.started') }}</th><td><bdi dir="ltr">{{ $backup->started_at?->format('Y-m-d H:i:s') ?? '-' }}</bdi></td></tr>
-                        <tr><th scope="row">{{ $adminText('backups.finished') }}</th><td><bdi dir="ltr">{{ $backup->finished_at?->format('Y-m-d H:i:s') ?? '-' }}</bdi></td></tr>
+                        <tr><th scope="row">{{ $adminText('backups.started') }}</th><td>@include('webblocks-cms::admin.partials.date-time', ['dateValue' => $backup->started_at, 'dateSeconds' => true])</td></tr>
+                        <tr><th scope="row">{{ $adminText('backups.finished') }}</th><td>@include('webblocks-cms::admin.partials.date-time', ['dateValue' => $backup->finished_at, 'dateSeconds' => true])</td></tr>
                         <tr><th scope="row">{{ $adminText('backups.duration') }}</th><td>{{ $backup->durationLabel() }}</td></tr>
                         <tr><th scope="row">{{ $adminText('backups.triggered_by') }}</th><td>{{ $backup->triggeredBy?->name ?? '-' }}</td></tr>
                     </tbody></table></div>
@@ -206,6 +207,7 @@
                 <div class="wb-card-header"><strong>{{ $adminText('backups.restore_history') }}</strong></div>
 
                 <div class="wb-card-body">
+                    @include('webblocks-cms::admin.partials.date-timezone')
                     <div class="wb-table-wrap">
                         <table class="wb-table wb-table-striped wb-table-hover">
                             <thead>
@@ -222,7 +224,7 @@
                             <tbody>
                                 @foreach ($restoreRuns as $restoreRun)
                                     <tr>
-                                        <td><bdi dir="ltr">{{ $restoreRun->started_at?->format('Y-m-d H:i:s') ?? '-' }}</bdi></td>
+                                        <td>@include('webblocks-cms::admin.partials.date-time', ['dateValue' => $restoreRun->started_at, 'dateSeconds' => true])</td>
                                         <td><span class="wb-status-pill {{ $restoreRun->statusBadgeClass() }}">{{ $restoreStatusLabel($restoreRun->status) }}</span></td>
                                         <td>{{ $restorePartsLabel($restoreRun) }}</td>
                                         <td>
@@ -324,7 +326,7 @@
             'method' => 'DELETE',
             'submitLabel' => $adminText('backups.delete_restore_history'),
         ])
-            <p>{{ $adminText('backups.delete_restore_history_confirm_prefix') }} <strong>#{{ $restoreRun->id }}</strong> (<bdi dir="ltr">{{ $restoreRun->started_at?->format('Y-m-d H:i:s') ?? '-' }}</bdi>)? {{ $adminText('backups.delete_restore_history_note') }}</p>
+            <p>{{ $adminText('backups.delete_restore_history_confirm_prefix') }} <strong>#{{ $restoreRun->id }}</strong> (@include('webblocks-cms::admin.partials.date-time', ['dateValue' => $restoreRun->started_at, 'dateSeconds' => true]))? {{ $adminText('backups.delete_restore_history_note') }}</p>
         @endcomponent
     @endforeach
 @endpush

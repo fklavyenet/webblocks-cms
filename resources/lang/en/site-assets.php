@@ -17,7 +17,7 @@ return [
   'history_title' => ':type history',
   'history_help' => 'Previous contents are saved before each change, including clearing the file. Availability follows the configured revision retention policy; this history is not a full site backup.',
   'no_history' => 'No saved versions yet. The current contents will be saved before the next change.',
-  'saved_at' => 'Saved at',
+  'saved_at' => 'Saved on',
   'actions' => 'Actions',
   'review' => 'Review version',
   'download' => 'Download',

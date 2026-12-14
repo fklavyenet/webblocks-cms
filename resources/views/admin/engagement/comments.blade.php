@@ -29,6 +29,7 @@
                 <button class="wb-btn wb-btn-secondary" type="submit" data-wb-action-label="{{ __('webblocks-cms::modal-submit.applying') }}" @disabled($comments->isEmpty())>{{ $adminText('apply_selected') }}</button>
             </form>
             <p class="wb-text-sm wb-text-muted">{{ $adminText('spam_help') }}</p>
+            @include('webblocks-cms::admin.partials.date-timezone')
             <div class="wb-table-wrap"><table class="wb-table" @include('webblocks-cms::admin.partials.table-sort-attributes')>
                 <thead><tr><th>{{ $adminText('select') }}</th><th>{{ $adminText('comment') }}</th>@include('webblocks-cms::admin.partials.table-sort-heading', ['key' => 'status', 'label' => $adminText('status')])<th>{{ $adminText('source') }}</th>@include('webblocks-cms::admin.partials.table-sort-heading', ['key' => 'spam_score', 'label' => $adminText('spam')])@include('webblocks-cms::admin.partials.table-sort-heading', ['key' => 'created_at', 'label' => $adminText('submitted')])<th>{{ $adminText('actions') }}</th></tr></thead>
                 <tbody>@forelse ($comments as $comment)
@@ -36,7 +37,7 @@
                         <td><div class="wb-stack wb-gap-1"><strong><a class="wb-link" href="{{ route('admin.engagement.comments.show', ['commentEntry' => $comment] + request()->query()) }}">{{ $comment->author_name ?: $adminText('anonymous') }}</a></strong><span>{{ \Illuminate\Support\Str::limit($comment->body, 140) }}</span></div></td>
                         <td><span class="wb-status-pill {{ $comment->statusClass() }}">{{ $adminText('status_'.$comment->status) }}</span></td>
                         <td><div class="wb-stack wb-gap-1"><span>{{ $comment->sourceLabel() }}</span><span class="wb-text-sm wb-text-muted">{{ $comment->site?->name }}</span>@if (! $comment->block_id)<span class="wb-text-sm wb-text-muted">{{ $adminText('previous_block') }}</span>@endif</div></td>
-                        <td>{{ $comment->spam_score }}</td><td><bdi dir="ltr">{{ $comment->created_at?->format('Y-m-d H:i') }}</bdi></td>
+                        <td>{{ $comment->spam_score }}</td><td>@include('webblocks-cms::admin.partials.date-time', ['dateValue' => $comment->created_at])</td>
                         <td class="wb-table-actions">@include('webblocks-cms::admin.engagement.comment-actions')</td>
                     </tr>
                 @empty

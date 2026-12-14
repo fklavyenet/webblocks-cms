@@ -42,11 +42,12 @@
         <div class="wb-card wb-card-muted">
             <div class="wb-card-header"><strong>{{ $adminText('revision_metadata') }}</strong></div>
             <div class="wb-card-body wb-stack wb-gap-2 wb-text-sm">
+                @include('webblocks-cms::admin.partials.date-timezone')
                 <div class="wb-table-wrap">
                     <table class="wb-table wb-table-sm wb-table-striped wb-table-break wb-cms-detail-table" aria-label="{{ $adminText('revision_metadata') }}">
                         <tbody>
                             <tr><th scope="row">{{ rtrim($adminText('shared_slot'), ': ') }}</th><td>{{ $sharedSlot->name }}</td></tr>
-                            <tr><th scope="row">{{ $adminText('created') }}</th><td><bdi dir="ltr">{{ $revision->created_at?->format('Y-m-d H:i') ?? '-' }}</bdi></td></tr>
+                            <tr><th scope="row">{{ $adminText('created') }}</th><td>@include('webblocks-cms::admin.partials.date-time', ['dateValue' => $revision->created_at, 'dateSeconds' => true])</td></tr>
                             <tr><th scope="row">{{ $adminText('source') }}</th><td>{{ $revision->sourceText() }}</td></tr>
                             <tr><th scope="row">{{ $adminText('event') }}</th><td>{{ $revision->eventText() }}</td></tr>
                             <tr><th scope="row">{{ $adminText('user') }}</th><td>@include('webblocks-cms::admin.partials.audit-actor', ['actor' => $revision->createdByUser])</td></tr>

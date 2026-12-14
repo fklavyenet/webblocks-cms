@@ -29,7 +29,7 @@ return [
   'status' => 'Okunma durumu',
   'read' => 'Okundu',
   'unread' => 'Okunmadı',
-  'created' => 'Oluşturulma',
+  'created' => 'Oluşturulma tarihi',
   'actions' => 'İşlemler',
   'empty' => 'Not bulunamadı.',
   'saved' => 'Not kaydedildi.',

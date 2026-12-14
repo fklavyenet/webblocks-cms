@@ -47,7 +47,7 @@ return [
   'new' => 'Create role', 'copy' => 'Copy role', 'edit' => 'Edit', 'name' => 'Name', 'details' => 'Description',
   'save' => 'Save role', 'cancel' => 'Cancel', 'delete' => 'Delete role', 'delete_help' => 'Delete this unused role? This action cannot be undone.',
   'saved' => 'Role saved.', 'deleted' => 'Role deleted.', 'protected' => 'Built-in compatibility role', 'custom' => 'Custom role',
-  'assignments' => 'Site assignments', 'history' => 'Access history', 'actor' => 'Actor', 'action' => 'Action', 'time' => 'Time',
+  'assignments' => 'Site assignments', 'history' => 'Access history', 'actor' => 'Actor', 'action' => 'Action', 'time' => 'Occurred on',
   'site_role' => 'Role for', 'default_role' => 'Use the selected built-in role',
   'inspect' => 'Inspect effective permissions', 'user' => 'User', 'site' => 'Site', 'show' => 'Inspect',
   'allowed' => 'Allowed by the assigned role', 'denied' => 'Not granted, inactive account or no site assignment',

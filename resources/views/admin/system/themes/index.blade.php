@@ -41,6 +41,7 @@
                     <p class="wb-empty-title">{{ $search === '' ? $text('empty') : __('webblocks-cms::admin.extensions_ui.no_matches') }}</p>
                 </div>
             @else
+                @include('webblocks-cms::admin.partials.date-timezone')
                 <div class="wb-table-wrap">
                     <table class="wb-table">
                         <thead>
@@ -84,7 +85,7 @@
                                         @endif
                                     </td>
                                     <td>{{ implode(', ', $version->layouts) }}</td>
-                                    <td><time datetime="{{ $uploaded->toIso8601String() }}"><bdi dir="ltr">{{ $uploaded->format('Y-m-d H:i') }}</bdi></time></td>
+                                    <td>@include('webblocks-cms::admin.partials.date-time', ['dateValue' => $uploaded])</td>
                                     <td class="wb-table-actions">
                                         <div class="wb-action-group">
                                             @include('webblocks-cms::admin.partials.package-update-action', ['packageType' => 'theme', 'identifier' => $version->handle, 'packageName' => $version->name, 'currentVersion' => $version->version])

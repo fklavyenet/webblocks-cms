@@ -8,7 +8,7 @@ return [
   'creating' => 'Yedek oluşturuluyor…',
   'created' => 'Site paketi oluşturuldu. Aşağıdan indirebilirsiniz.',
   'failed' => 'Site paketi oluşturulamadı. Yöneticinizden dışa aktarma kaydını kontrol etmesini isteyin.',
-  'created_at' => 'Oluşturulma zamanı',
+  'created_at' => 'Oluşturulma tarihi',
   'status' => 'Durum',
   'size' => 'Boyut',
   'actions' => 'İşlemler',

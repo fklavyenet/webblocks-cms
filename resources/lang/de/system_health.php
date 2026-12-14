@@ -37,7 +37,7 @@ return [
   'recent_operations' => 'Letzte Vorgänge',
   'no_operations' => 'Keine letzten Vorgänge aufgezeichnet.',
   'operation' => 'Vorgang',
-  'date' => 'Datum',
+  'date' => 'Ereigniszeitpunkt',
   'system_details' => 'Systemdetails',
   'statuses' => [
     'healthy' => 'In Ordnung',

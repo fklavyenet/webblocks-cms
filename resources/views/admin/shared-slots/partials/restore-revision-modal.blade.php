@@ -19,7 +19,7 @@
     <div class="wb-table-wrap"><table class="wb-table"><tbody>
 
             <tr><th scope="row">{{ $adminText('created') }}</th>
-            <td><bdi dir="ltr">{{ $revision->created_at?->format('Y-m-d H:i') }}</bdi></td></tr>
+            <td>@include('webblocks-cms::admin.partials.date-time', ['dateValue' => $revision->created_at, 'dateSeconds' => true, 'dateMissing' => 'not_recorded'])</td></tr>
 
 
             <tr><th scope="row">{{ $adminText('event') }}</th>

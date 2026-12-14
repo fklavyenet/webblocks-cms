@@ -10,4 +10,5 @@ return [
   'imports' => 'İçe aktarılan paketleri ve oluşturdukları siteleri inceleyin.',
   'slot_blocks' => 'Bu slottaki blokları inceleyin ve sıralayın.',
   'job_history' => 'Kaydedilen iş ilerlemesini ve sonuçlarını inceleyin.',
+  'matching_records' => 'Eşleşen kayıtlar: :matching / :total',
 ];

@@ -27,7 +27,6 @@
     @include('webblocks-cms::admin.partials.page-header', [
         'title' => $localizedPageTitle,
         'context' => '<span>'.e($siteContextDescription).'</span>',
-        'count' => $sharedSlotsReady ? $totalCount : null,
     ])
 
     @include('webblocks-cms::admin.partials.flash')
@@ -112,6 +111,7 @@
                         <span class="wb-status-pill wb-status-info" data-admin-list-count>{{ $filteredCount }}</span>
                     </div>
                     <p class="wb-card-description">{{ $adminText('form_help') }}</p>
+                @include('webblocks-cms::admin.partials.listing-count-scope', ['totalRecords' => $totalCount, 'matchingRecords' => $filteredCount])
                 </div>
 
                 @if ($canCreateSharedSlots)
@@ -149,6 +149,7 @@
                         <span class="wb-status-pill wb-status-info" data-admin-list-count>{{ $filteredCount }}</span>
                     </div>
                     <p class="wb-card-description">{{ $adminText('form_help') }}</p>
+                @include('webblocks-cms::admin.partials.listing-count-scope', ['totalRecords' => $totalCount, 'matchingRecords' => $filteredCount])
                 </div>
 
                 @if ($canCreateSharedSlots)
@@ -157,6 +158,7 @@
             </div>
 
             <div class="wb-card-body">
+                @include('webblocks-cms::admin.partials.date-timezone')
                 <div class="wb-table-wrap">
                     <table class="wb-table wb-table-striped wb-table-hover" @include('webblocks-cms::admin.partials.table-sort-attributes')>
                         <thead>
@@ -192,7 +194,7 @@
                                     <td>
                                         <span class="wb-status-pill {{ $usageCount > 0 ? 'wb-status-active' : 'wb-status-info' }}">{{ $adminText('usage_count', ['count' => $usageCount]) }}</span>
                                     </td>
-                                    <td><bdi dir="ltr">{{ $sharedSlot->updated_at?->format('Y-m-d H:i') }}</bdi></td>
+                                    <td>@include('webblocks-cms::admin.partials.date-time', ['dateValue' => $sharedSlot->updated_at])</td>
                                     <td>
                                         <div class="wb-action-group">
                                             <a href="{{ $editUrl }}" class="wb-action-btn wb-action-btn-edit" data-wb-tooltip="{{ $adminText('edit_shared_slot') }}" aria-label="{{ $adminText('edit_shared_slot') }}"><i class="wb-icon wb-icon-pencil" aria-hidden="true"></i></a>

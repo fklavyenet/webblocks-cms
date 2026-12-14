@@ -59,7 +59,7 @@ return [
   'candidate' => 'Aday görünüm',
   'preview' => 'Önizle',
   'history' => 'Tema geçmişi',
-  'changed_at' => 'Değişiklik zamanı',
+  'changed_at' => 'Değiştirilme tarihi',
   'button_corners' => 'Buton köşeleri',
   'default' => 'Tema varsayılanı',
   'sharp' => 'Keskin',

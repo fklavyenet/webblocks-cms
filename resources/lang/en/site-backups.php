@@ -8,7 +8,7 @@ return [
   'creating' => 'Creating backup…',
   'created' => 'Site package created. You can download it below.',
   'failed' => 'The site package could not be created. Ask your administrator to check the export record.',
-  'created_at' => 'Created at',
+  'created_at' => 'Created on',
   'status' => 'Status',
   'size' => 'Size',
   'actions' => 'Actions',
