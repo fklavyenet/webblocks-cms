@@ -110,6 +110,26 @@ Installation-defined and plugin-defined labels, including renamed core catalog
 rows, remain authored names. Stored catalog names, type slugs, API catalog values
 and public rendering remain unchanged. No schema migration is required.
 
+### Illustrated block type choices
+
+Page and Shared Slot slot editors use the same illustrated block-type picker.
+Each whole-card link shows the existing localized name, category badges and
+description and opens the existing creation form directly. Search results use
+the same cards. Eligibility, parent context, content locale and search state
+are preserved; tab cards carry their own category back to the editor. Diagrams
+do not make child-only, draft or disallowed types available for placement.
+
+All 65 core catalog types have individual text-free SVG diagrams, including
+legacy compatibility types. Package-owned sources live in
+`public/cms/block-previews/` and are published through the normal asset flow.
+Same-origin, content-versioned SVG references inherit the panel accent and
+theme. They are decorative and hidden from assistive technology; the localized
+card name and description supply the link's accessible name and explanation.
+Custom and plugin types retain authored labels and use bundled category
+diagrams, with a generic content fallback for unknown categories. Preview
+selection does not read URLs or filesystem paths from catalog metadata. No
+Media Library records, persistence change or public renderer change is involved.
+
 ### Text direction
 
 CMS-owned document roots declare both `lang` and `dir`. Panel, authentication

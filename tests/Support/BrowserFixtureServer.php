@@ -80,6 +80,9 @@ final class BrowserFixtureServer
       return new Response('window.syntheticConsentScriptLoads = (window.syntheticConsentScriptLoads || 0) + 1;', 200, ['Content-Type' => 'application/javascript']);
     }
     $root = dirname(__DIR__, 2);
+    if ($scenario === 'system-picker' && preg_match('~^/cms/block-previews/[a-z0-9-]+\.svg$~', $path) && is_file($root.'/public'.$path)) {
+      return new BinaryFileResponse($root.'/public'.$path, 200, ['Content-Type' => 'image/svg+xml']);
+    }
     $version = WebBlocks::UI_VERSION;
     $assets = [
       "/cms/webblocks-ui/{$version}/webblocks-ui.css",

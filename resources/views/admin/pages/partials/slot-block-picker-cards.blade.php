@@ -1,0 +1,32 @@
+<div class="wb-grid wb-grid-3 wb-gap-3">
+  @foreach ($cardBlockTypes as $blockType)
+    @php
+      $cardId = 'slot-block-picker-'.$cardScope.'-'.$blockType->id;
+    @endphp
+    <a
+      href="{{ $slotBlockRoute($cardStateRouteParams + ['block_type_id' => $blockType->id]) }}"
+      class="wb-card wb-slot-block-picker-card"
+      aria-labelledby="{{ $cardId }}-name"
+      aria-describedby="{{ $cardId }}-description"
+      data-block-type-slug="{{ $blockType->slug }}"
+      data-wb-slot-block-link
+      data-base-url="{{ $slotBlockBaseRoute($cardStateRouteParams + ['block_type_id' => $blockType->id]) }}"
+    >
+      <div class="wb-slot-block-picker-preview" aria-hidden="true">
+        <svg viewBox="0 0 240 120" focusable="false" aria-hidden="true">
+          <use href="{{ $blockTypePreviews->url($blockType) }}"></use>
+        </svg>
+      </div>
+      <div class="wb-card-body wb-stack wb-gap-2">
+        <strong id="{{ $cardId }}-name">{{ $blockType->displayName($slotBlockPickerAdminLocale) }}</strong>
+        <div class="wb-cluster wb-cluster-2 wb-flex-wrap">
+          <span class="wb-badge {{ $kindBadgeClass($blockType) }}">{{ $kindText($blockType) }}</span>
+          @if ($blockType->is_system && in_array($blockType->category, ['layout', 'content', 'navigation', 'advanced'], true))
+            <span class="wb-badge">{{ $slotBlockPickerText('tabs.'.$blockType->category) }}</span>
+          @endif
+        </div>
+        <span class="wb-text-sm wb-text-muted" id="{{ $cardId }}-description">{{ $localizedBlockTypeText($blockType, 'description', $descriptionFor($blockType)) }}</span>
+      </div>
+    </a>
+  @endforeach
+</div>

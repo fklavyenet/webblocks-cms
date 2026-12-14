@@ -1,5 +1,20 @@
 # Upgrading and Installation Topologies
 
+## 1.157.0: Illustrated block choices
+
+Run the normal package update, including asset publication and compiled-view
+refresh. Manual Composer upgrades must republish `webblocks-cms-assets` with
+`--force` through the existing upgrade procedure. The chooser's SVG diagrams
+ship in `public/cms/block-previews/` and are served from the same origin at
+`/cms/block-previews/`; keep this static path available even when ordinary
+application assets use a CDN. Their URLs include content checksums for caching.
+
+Page and Shared Slot block-type dialogs now show illustrated cards. Existing
+names, descriptions, search, eligibility, permissions and editing forms remain
+available. Core types have individual diagrams; custom and plugin types use
+category diagrams. No database migration, Media Library upload, public-site
+change or UI runtime upgrade is required.
+
 ## 1.156.5: Failed test-email dialog dismissal
 
 Apply the normal package update. After a test-email delivery error, the dialog

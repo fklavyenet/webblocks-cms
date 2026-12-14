@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+## 1.157.0
+
+- Choose block types from illustrated cards in the existing page and Shared Slot dialogs. Each card shows the localized name, category and description and opens the same editor in one click.
+- Bundle individual, text-free SVG diagrams for all 65 core types, including child and legacy types, and category illustrations for custom or plugin blocks. Previews inherit the panel theme and accent and ship as package assets without Media Library records or external requests.
+- Preserve search results, eligible child types, content locale and parent context. Card links retain their category when opening the editor; narrow screens stack cards without hiding descriptions.
+- No schema migration, UI runtime change or content publication is required. Manual Composer upgrades must republish package assets through the normal upgrade procedure.
+
 ## 1.156.7
 
 - Show core block type names in the selected panel language throughout block lists, pickers, editing dialogs, parent choices and slot previews, independently of the page content language.

@@ -1594,8 +1594,43 @@ input.wb-admin-table-grid-input:focus {
     }
 }
 
-.wb-slot-block-picker-table-wrap {
-    overflow: auto;
+/* Only the preview anatomy is product-owned; cards, grids, tabs and overlays
+   keep the bundled WebBlocks UI structure and behavior. */
+.wb-slot-block-picker-card {
+    min-inline-size: 0;
+    color: var(--wb-text);
+    text-decoration: none;
+    overflow-wrap: anywhere;
+}
+
+.wb-slot-block-picker-card:hover {
+    border-color: var(--wb-accent);
+    color: var(--wb-text);
+    text-decoration: none;
+}
+
+.wb-slot-block-picker-card:focus-visible {
+    outline: 2px solid var(--wb-accent);
+    outline-offset: 3px;
+}
+
+.wb-slot-block-picker-preview {
+    display: grid;
+    place-items: center;
+    padding: var(--wb-s3);
+    background: var(--wb-surface-2);
+    color: var(--wb-accent);
+    border-block-end: 1px solid var(--wb-border);
+    border-start-start-radius: inherit;
+    border-start-end-radius: inherit;
+}
+
+.wb-slot-block-picker-preview > svg {
+    display: block;
+    inline-size: 100%;
+    max-inline-size: 15rem;
+    block-size: 7.5rem;
+    pointer-events: none;
 }
 
 .wb-admin-dirty-close-modal {
@@ -1827,14 +1862,6 @@ input.wb-admin-table-grid-input:focus {
 
 .wb-text-end {
     text-align: end;
-}
-
-.wb-slot-block-picker-name-column {
-    width: 18rem;
-}
-
-.wb-slot-block-picker-category-column {
-    width: 9rem;
 }
 
 .wb-revision-depth-1 { padding-inline-start: 1.25rem; }

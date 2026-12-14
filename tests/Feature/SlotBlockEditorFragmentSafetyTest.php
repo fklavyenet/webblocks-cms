@@ -111,6 +111,62 @@ use WebBlocks\Cms\Tests\TestCase;
     }
 
     #[Test]
+    #[DataProvider('imageSummaryEditors')]
+    public function visual_picker_cards_keep_native_links_accessible_labels_and_the_owning_context(bool $shared): void
+    {
+      if ($shared) {
+        [$sharedSlot, $page, $slot, $parent] = $this->seedSharedSlotBlockContext();
+        $routeName = 'admin.shared-slots.blocks.edit';
+        $parameters = ['shared_slot' => $sharedSlot];
+      } else {
+        [$page, $slot, $parent] = $this->seedPageBlockContext();
+        $routeName = 'admin.pages.slots.blocks';
+        $parameters = ['page' => $page, 'slot' => $slot];
+      }
+
+      app(CoreBlockTypeCatalogSyncer::class)->sync();
+      $parent->update(['block_type_id' => BlockType::where('slug', 'section')->value('id')]);
+      $german = Locale::query()->create(['code' => 'de', 'name' => 'German', 'is_default' => false, 'is_enabled' => true]);
+      $page->site->locales()->syncWithoutDetaching([$german->id => ['is_enabled' => true]]);
+      $parameters += ['picker' => 1, 'parent_id' => $parent->id, 'locale' => 'de'];
+      $response = $this->get(route($routeName, $parameters))->assertOk();
+      $xpath = $this->formXPath($response);
+      $cards = $xpath->query('//*[@id="slot-block-picker-modal"]//a[@data-block-type-slug]');
+      $this->assertGreaterThan(0, $cards->length);
+      $this->assertSame(0, $xpath->query('//*[@id="slot-block-picker-modal"]//table')->length);
+      $this->assertSame(0, $xpath->query('//*[@id="slot-block-picker-modal"]//a[@data-block-type-slug]//*[self::a or self::button or self::input]')->length);
+      $ids = [];
+      foreach ($xpath->query('//*[@id="slot-block-picker-modal"]//*[@id]') as $element) {
+        $ids[] = $element->getAttribute('id');
+      }
+      $this->assertSame(count($ids), count(array_unique($ids)));
+
+      foreach ($cards as $card) {
+        $this->assertSame(1, $xpath->query('.//*[local-name()="svg"][@aria-hidden="true" and @focusable="false"]/*[local-name()="use"]', $card)->length);
+        $nameId = $card->getAttribute('aria-labelledby');
+        $descriptionId = $card->getAttribute('aria-describedby');
+        $this->assertSame(1, $xpath->query('//*[@id="'.$nameId.'"]')->length);
+        $this->assertSame(1, $xpath->query('//*[@id="'.$descriptionId.'"]')->length);
+        parse_str(parse_url($card->getAttribute('href'), PHP_URL_QUERY) ?? '', $query);
+        $this->assertSame((string) $parent->id, $query['parent_id']);
+        $this->assertSame('de', $query['locale']);
+        $this->assertSame((string) BlockType::where('slug', $card->getAttribute('data-block-type-slug'))->value('id'), $query['block_type_id']);
+        $panel = $xpath->query('ancestor::*[contains(concat(" ", normalize-space(@class), " "), " wb-tabs-panel ")]', $card)->item(0);
+        $tab = str_replace('slot-block-picker-panel-', '', $panel->getAttribute('id'));
+        $this->assertSame($tab, $query['block_type_tab'] ?? 'common');
+      }
+
+      $search = $this->get(route($routeName, $parameters + ['block_type_search' => 'rich-text']))->assertOk();
+      $searchXPath = $this->formXPath($search);
+      $searchCards = $searchXPath->query('//*[@id="slot-block-picker-modal"]//a[@data-block-type-slug]');
+      $this->assertSame(1, $searchCards->length);
+      $this->assertSame('rich-text', $searchCards->item(0)->getAttribute('data-block-type-slug'));
+      parse_str(parse_url($searchCards->item(0)->getAttribute('href'), PHP_URL_QUERY), $searchQuery);
+      $this->assertSame('rich-text', $searchQuery['block_type_search']);
+      $this->getFragment($searchCards->item(0)->getAttribute('href'))->assertOk()->assertSee('id="slot-block-editor-form"', false);
+    }
+
+    #[Test]
     public function block_index_search_reads_relational_metadata_and_preserves_locale_filters(): void
     {
       [$page, $slot, $block] = $this->seedPageBlockContext();

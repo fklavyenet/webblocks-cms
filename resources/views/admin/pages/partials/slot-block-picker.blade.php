@@ -2,6 +2,7 @@
   use WebBlocks\Cms\Support\Translations\AdminLocaleResolver;
   use WebBlocks\Cms\Support\Translations\CmsTranslator;
 
+  $blockTypePreviews = app(\WebBlocks\Cms\Support\Blocks\BlockTypePreviews::class);
   $slotBlockPickerAdminLocale = app(AdminLocaleResolver::class)->locale();
   $slotBlockPickerAdminTranslator = app(CmsTranslator::class);
   $slotBlockPickerText = static fn (string $key, array $replace = []) => $slotBlockPickerAdminTranslator->admin('page_slot_block_picker.'.$key, $slotBlockPickerAdminLocale, $replace);
@@ -271,45 +272,11 @@
             </div>
 
             @if ($visibleBlockTypes->isNotEmpty())
-              <div class="wb-table-wrap wb-slot-block-picker-table-wrap">
-                <table class="wb-table wb-table-striped wb-table-hover">
-                  <colgroup>
-                    <col class="wb-slot-block-picker-name-column">
-                    <col class="wb-slot-block-picker-category-column">
-                    <col>
-                  </colgroup>
-                  <thead>
-                    <tr>
-                      <th class="wb-nowrap">{{ $slotBlockPickerText('name') }}</th>
-                      <th>{{ $slotBlockPickerText('category') }}</th>
-                      <th>{{ $slotBlockPickerText('table_description') }}</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    @foreach ($visibleBlockTypes as $blockType)
-                      <tr data-block-type-slug="{{ $blockType->slug }}">
-                        <td class="wb-nowrap">
-                          <a
-                            href="{{ $slotBlockRoute($pickerStateRouteParams + ['block_type_id' => $blockType->id]) }}"
-                            class="wb-link"
-                            data-wb-slot-block-link
-                            data-base-url="{{ $slotBlockBaseRoute($pickerStateRouteParams + ['block_type_id' => $blockType->id]) }}"
-                          >
-                            <strong>{{ $blockType->displayName($slotBlockPickerAdminLocale) }}</strong>
-                          </a>
-                        </td>
-                        <td>
-                          <span class="wb-badge {{ $kindBadgeClass($blockType) }}">{{ $kindText($blockType) }}</span>
-                          @if ($blockType->is_system && in_array($blockType->category, ['layout', 'content', 'navigation', 'advanced'], true))
-                            <span class="wb-badge">{{ $slotBlockPickerText('tabs.'.$blockType->category) }}</span>
-                          @endif
-                        </td>
-                        <td>{{ $localizedBlockTypeText($blockType, 'description', $descriptionFor($blockType)) }}</td>
-                      </tr>
-                    @endforeach
-                  </tbody>
-                </table>
-              </div>
+              @include('webblocks-cms::admin.pages.partials.slot-block-picker-cards', [
+                'cardBlockTypes' => $visibleBlockTypes,
+                'cardScope' => 'search',
+                'cardStateRouteParams' => $pickerStateRouteParams,
+              ])
             @else
               <div class="wb-empty">
                 <div class="wb-empty-title">{{ $tabDefinitions[$activeTab]['emptyTitle'] }}</div>
@@ -338,45 +305,11 @@
                 @foreach ($tabBlockTypes as $tabKey => $blockTypes)
                   <div class="wb-tabs-panel {{ $pickerClientTab === $tabKey ? 'is-active' : '' }} wb-stack wb-gap-0" id="slot-block-picker-panel-{{ $tabKey }}" @if ($pickerClientTab !== $tabKey) hidden aria-hidden="true" @else aria-hidden="false" @endif>
                     @if ($blockTypes->isNotEmpty())
-                      <div class="wb-table-wrap wb-slot-block-picker-table-wrap">
-                        <table class="wb-table wb-table-striped wb-table-hover">
-                          <colgroup>
-                            <col class="wb-slot-block-picker-name-column">
-                            <col class="wb-slot-block-picker-category-column">
-                            <col>
-                          </colgroup>
-                          <thead>
-                            <tr>
-                              <th class="wb-nowrap">{{ $slotBlockPickerText('name') }}</th>
-                              <th>{{ $slotBlockPickerText('category') }}</th>
-                              <th>{{ $slotBlockPickerText('table_description') }}</th>
-                            </tr>
-                          </thead>
-                          <tbody>
-                            @foreach ($blockTypes as $blockType)
-                              <tr data-block-type-slug="{{ $blockType->slug }}">
-                                <td class="wb-nowrap">
-                                  <a
-                                    href="{{ $slotBlockRoute($pickerStateRouteParams + ['block_type_id' => $blockType->id]) }}"
-                                    class="wb-link"
-                                    data-wb-slot-block-link
-                                    data-base-url="{{ $slotBlockBaseRoute($pickerStateRouteParams + ['block_type_id' => $blockType->id]) }}"
-                                  >
-                                    <strong>{{ $blockType->displayName($slotBlockPickerAdminLocale) }}</strong>
-                                  </a>
-                                </td>
-                                <td>
-                                  <span class="wb-badge {{ $kindBadgeClass($blockType) }}">{{ $kindText($blockType) }}</span>
-                          @if ($blockType->is_system && in_array($blockType->category, ['layout', 'content', 'navigation', 'advanced'], true))
-                            <span class="wb-badge">{{ $slotBlockPickerText('tabs.'.$blockType->category) }}</span>
-                          @endif
-                                </td>
-                                <td>{{ $localizedBlockTypeText($blockType, 'description', $descriptionFor($blockType)) }}</td>
-                              </tr>
-                            @endforeach
-                          </tbody>
-                        </table>
-                      </div>
+                      @include('webblocks-cms::admin.pages.partials.slot-block-picker-cards', [
+                        'cardBlockTypes' => $blockTypes,
+                        'cardScope' => $tabKey,
+                        'cardStateRouteParams' => array_replace($pickerStateRouteParams, ['block_type_tab' => $tabKey !== 'common' ? $tabKey : null]),
+                      ])
                     @else
                       <div class="wb-empty">
                         <div class="wb-empty-title">{{ $tabDefinitions[$tabKey]['emptyTitle'] }}</div>

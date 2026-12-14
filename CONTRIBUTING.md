@@ -643,6 +643,24 @@ generation, hashes and application key. Deploying it over the email-based
 implementation requires no data migration. The historical TOTP conversion,
 role policy, middleware, routes and audit events live in the CMS integration.
 
+### Block type picker diagrams
+
+Page and Shared Slot dialogs share `admin.pages.partials.slot-block-picker-cards`.
+Use the shipped `wb-card`, responsive grid and tabs; the whole-card native link
+opens the existing editor. Keep localized names, descriptions, child eligibility,
+parent/content-locale context and search/category state intact. Diagrams are
+decorative, text-free SVGs in `public/cms/block-previews/`, with a `preview` group
+and a `0 0 240 120` viewBox. Geometry uses `currentColor` so the owning preview
+region supplies the theme and accent. Keep SVGs free of scripts, external
+references, embedded images and interface text.
+
+Adding a core type requires an individual SVG named after its slug with
+underscores replaced by hyphens; `BlockTypePreviewsTest` verifies complete,
+distinct core coverage and safe assets. Unknown and plugin types use bundled
+category diagrams; catalog metadata is not an asset URL or path extension point.
+Serve versioned SVG references from the same origin, publish them with the
+other CMS assets and retain the standard shared modal/focus behavior.
+
 ## Runtime inventory review
 
 `resources/contracts/inventory.md` is the product-owned source of truth for AI authoring. Update it in the same product change as supported block fields, variants, enums, media, children, render behavior, editor behavior, API permissions, or plugin lifecycle changes. The copy in the documentation repository is a generated version snapshot; never fix product behavior by editing that copy first.
