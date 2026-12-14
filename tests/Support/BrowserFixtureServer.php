@@ -17,6 +17,7 @@ final class BrowserFixtureServer
     'two-factor-policy' => ['TwoFactorAuthenticationTest', 'WEBBLOCKS_TWO_FACTOR_POLICY_FIXTURE', 'policy_card_keeps_delivery_with_confirmation'],
     'consent-admin' => ['ConsentManagementTest', 'WEBBLOCKS_CONSENT_ADMIN_FIXTURE', 'authorized_panel_users_can_open_all_three_screens_and_preview'],
     'system-picker' => ['CookieSettingsBlockTest', 'WEBBLOCKS_SYSTEM_PICKER_FIXTURE', 'system_picker_uses_the_system_flag'],
+    'block-picker' => ['CookieSettingsBlockTest', 'WEBBLOCKS_SYSTEM_PICKER_FIXTURE', 'system_picker_uses_the_system_flag'],
     'consent' => ['ConsentBrowserTest', 'WEBBLOCKS_CONSENT_FIXTURE', 'consent_browser_fixture'],
     'retention' => ['SchedulerSetupTest', 'WEBBLOCKS_RETENTION_FIXTURE', 'retention_table_browser_fixture'],
     'health' => ['SchedulerSetupTest', 'WEBBLOCKS_HEALTH_FIXTURE', 'retention_table_browser_fixture'],
@@ -80,7 +81,7 @@ final class BrowserFixtureServer
       return new Response('window.syntheticConsentScriptLoads = (window.syntheticConsentScriptLoads || 0) + 1;', 200, ['Content-Type' => 'application/javascript']);
     }
     $root = dirname(__DIR__, 2);
-    if ($scenario === 'system-picker' && preg_match('~^/cms/block-previews/scenes/[a-z0-9-]+\.webp$~', $path) && is_file($root.'/public'.$path)) {
+    if (in_array($scenario, ['system-picker', 'block-picker'], true) && preg_match('~^/cms/block-previews/scenes/[a-z0-9-]+\.webp$~', $path) && is_file($root.'/public'.$path)) {
       return new BinaryFileResponse($root.'/public'.$path, 200, ['Content-Type' => 'image/webp']);
     }
     $version = WebBlocks::UI_VERSION;
@@ -94,7 +95,7 @@ final class BrowserFixtureServer
     ];
     $script = match ($scenario) {
       'job-progress' => '/cms/js/admin/jobs.js',
-      'consent-admin', 'system-picker' => '/cms/js/admin/core.js',
+      'consent-admin', 'system-picker', 'block-picker' => '/cms/js/admin/core.js',
       'consent' => '/cms/js/privacy-consent-sync.js',
       'dirty-overlay' => '/cms/js/admin/core.js',
       'asset-picker', 'brand-media' => '/cms/js/admin/asset-picker.js',
@@ -113,6 +114,9 @@ final class BrowserFixtureServer
     if ($scenario === 'consent-admin') {
       $assets[] = '/cms/js/admin/consent.js';
     }
+    if ($scenario === 'block-picker') {
+      $assets[] = '/cms/js/admin/page-builder-modals.js';
+    }
     if ($scenario === 'job-progress') {
       $assets[] = '/cms/js/admin/block-list-actions.js';
     }
@@ -123,6 +127,7 @@ final class BrowserFixtureServer
       $assets[] = '/cms/js/admin/editor-preview-frame.js';
     }
     $file = match (true) {
+      $path === '/fixture.js' && $scenario === 'block-picker' => $root.'/tests/Browser/block-picker-fixture.js',
       $path === '/fixture.js' && $scenario === 'brand-media' => $root.'/tests/Browser/brand-media-fixture.js',
       $path === '/fixture.js' && $scenario === 'job-progress' => $root.'/tests/Browser/job-progress-fixture.js',
       $path === '/fixture.js' && $scenario === 'two-factor-policy' => $root.'/tests/Browser/two-factor-policy-fixture.js',
@@ -176,7 +181,7 @@ final class BrowserFixtureServer
       unlink($fixture);
     }
 
-    if ($scenario === 'consent-admin') {
+    if (in_array($scenario, ['consent-admin', 'block-picker'], true)) {
       $html = preg_replace('~<head>.*?</head>|<script\b[^>]*>.*?</script>~s', '', $html);
     }
     if (in_array($scenario, ['parent', 'dirty-overlay'], true)) {
@@ -190,7 +195,7 @@ final class BrowserFixtureServer
     $head .= '<script src="/cms/webblocks-ui/'.$version.'/webblocks-ui.js" defer></script>';
     if (! in_array($scenario, ['parent', 'job-progress', 'update-progress', 'update-attention', 'retention', 'scheduler', 'health', 'consent', 'asset-picker', 'brand-media', 'adjacent-feedback'], true)) {
       $script = match ($scenario) {
-        'consent-admin', 'system-picker' => 'core',
+        'consent-admin', 'system-picker', 'block-picker' => 'core',
         'dirty-overlay' => 'core',
         'asset-picker' => 'asset-picker',
         'editor-save' => 'editor-recovery',
@@ -202,6 +207,9 @@ final class BrowserFixtureServer
     }
     if ($scenario === 'consent-admin') {
       $head .= '<script src="/cms/js/admin/consent.js" defer></script>';
+    }
+    if ($scenario === 'block-picker') {
+      $head .= '<script src="/cms/js/admin/page-builder-modals.js" defer></script>';
     }
     if ($scenario === 'consent') {
       $head .= '<link rel="stylesheet" href="/cms/css/public.css">';

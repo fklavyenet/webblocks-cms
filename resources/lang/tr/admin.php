@@ -1659,6 +1659,8 @@ $translations = [
     'search_results_help' => 'Tüm uygun katalogdaki eşleşmeler gösteriliyor.',
     'result_count_singular' => ':count sonuç',
     'result_count_plural' => ':count sonuç',
+    'count_total' => ':total uygun blok türü',
+    'count_filtered' => ':total uygun blok türünden :count tanesi bulundu',
     'name' => 'Ad',
     'category' => 'Kategöri',
     'table_description' => 'Açıklama',
@@ -1744,6 +1746,8 @@ $translations = [
       'all' => 'Tümu',
     ],
     'empty' => [
+      'search_title' => 'Eşleşen blok türü yok',
+      'search_text' => 'Farklı bir ad, açıklama, kategori veya slug deneyin.',
       'common_title' => 'Yaygin blok türü yok',
       'common_text' => 'Bu seçici bağlamı için yaygın kısayol yok.',
       'layout_title' => 'Layout blok türü yok',

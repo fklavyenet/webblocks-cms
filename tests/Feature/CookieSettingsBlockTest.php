@@ -220,7 +220,7 @@ class CookieSettingsBlockTest extends TestCase
   #[Test]
   public function system_picker_uses_the_system_flag_and_preserves_functional_tabs_and_eligibility(): void
   {
-    $plugin = BlockType::create(['slug' => 'synthetic-system', 'name' => 'Synthetic system utility', 'category' => 'content', 'is_system' => true, 'is_container' => false, 'status' => 'published']);
+    $plugin = BlockType::create(['slug' => 'synthetic-system', 'name' => 'Synthetic system utility', 'description' => 'Überblick İÇERİK', 'category' => 'content', 'is_system' => true, 'is_container' => false, 'status' => 'published']);
     $html = $this->picker(BlockType::where('status', 'published')->get()->all());
     $doc = new \DOMDocument;
     @$doc->loadHTML($html);

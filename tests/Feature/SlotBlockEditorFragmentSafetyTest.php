@@ -104,12 +104,12 @@ use WebBlocks\Cms\Tests\TestCase;
       $descriptions = require dirname(__DIR__, 2).'/resources/lang/de/admin.php';
       $description = $descriptions['page_slot_block_picker']['block_types']['image']['description'];
       $localizedSearch = $this->get(route($routeName, $parameters + ['picker' => 1, 'block_type_search' => 'Alternativtext']))->assertOk();
-      $this->assertSame(1, $this->formXPath($localizedSearch)->query('//*[@id="slot-block-picker-modal"]//a[@data-block-type-slug="image"]')->length);
+      $this->assertSame(1, $this->formXPath($localizedSearch)->query('//*[@data-wb-slot-block-picker-results]//a[@data-block-type-slug="image" and not(@hidden)]')->length);
       $localizedSearch->assertSee($description);
 
       BlockType::where('slug', 'image')->update(['description' => 'Eigene Bildbeschreibung']);
       $customSearch = $this->get(route($routeName, $parameters + ['picker' => 1, 'block_type_search' => 'Eigene Bildbeschreibung']))->assertOk();
-      $this->assertSame(1, $this->formXPath($customSearch)->query('//*[@id="slot-block-picker-modal"]//a[@data-block-type-slug="image"]')->length);
+      $this->assertSame(1, $this->formXPath($customSearch)->query('//*[@data-wb-slot-block-picker-results]//a[@data-block-type-slug="image" and not(@hidden)]')->length);
       $customSearch->assertSee('Eigene Bildbeschreibung')->assertDontSee($description);
       $this->getFragment(route($routeName, $parameters + ['edit' => $block->id]))
         ->assertOk()->assertSee('Abschnitt');
@@ -141,7 +141,7 @@ use WebBlocks\Cms\Tests\TestCase;
       $parameters += ['picker' => 1, 'parent_id' => $parent->id, 'locale' => 'de'];
       $response = $this->get(route($routeName, $parameters))->assertOk();
       $xpath = $this->formXPath($response);
-      $cards = $xpath->query('//*[@id="slot-block-picker-modal"]//a[@data-block-type-slug]');
+      $cards = $xpath->query('//*[@data-wb-slot-block-picker-tabs]//a[@data-block-type-slug]');
       $this->assertGreaterThan(0, $cards->length);
       $this->assertSame(0, $xpath->query('//*[@id="slot-block-picker-modal"]//table')->length);
       $this->assertSame(0, $xpath->query('//*[@id="slot-block-picker-modal"]//a[@data-block-type-slug]//*[self::a or self::button or self::input]')->length);
@@ -168,11 +168,33 @@ use WebBlocks\Cms\Tests\TestCase;
 
       $search = $this->get(route($routeName, $parameters + ['block_type_search' => 'rich-text']))->assertOk();
       $searchXPath = $this->formXPath($search);
-      $searchCards = $searchXPath->query('//*[@id="slot-block-picker-modal"]//a[@data-block-type-slug]');
+      $searchCards = $searchXPath->query('//*[@data-wb-slot-block-picker-results]//a[@data-block-type-slug and not(@hidden)]');
       $this->assertSame(1, $searchCards->length);
       $this->assertSame('rich-text', $searchCards->item(0)->getAttribute('data-block-type-slug'));
       parse_str(parse_url($searchCards->item(0)->getAttribute('href'), PHP_URL_QUERY), $searchQuery);
       $this->assertSame('rich-text', $searchQuery['block_type_search']);
+
+      $allResults = $searchXPath->query('//*[@data-wb-slot-block-picker-results]//a[@data-wb-slot-block-picker-search-text]');
+      $total = $allResults->length;
+      $this->assertGreaterThan(1, $total, 'A prefilled search must retain the full eligible catalog for clearing and further searches.');
+      $count = $searchXPath->query('//*[@data-slot-block-picker-count]')->item(0);
+      $this->assertSame((string) $total, $count->getAttribute('data-total'));
+      $this->assertSame('1/'.$total, trim($searchXPath->query('.//*[@data-wb-slot-block-picker-count-value]', $count)->item(0)->textContent));
+      $this->assertSame(1, $searchXPath->query('//*[@data-slot-block-picker-count]')->length);
+      $this->assertSame(0, $searchXPath->query('//*[@data-wb-slot-block-picker-search-form]//button')->length);
+      $this->assertSame(1, $searchXPath->query('//*[@data-wb-slot-block-picker-search-form]//input[@type="search" and @name="block_type_search"]')->length);
+      $this->assertSame(1, $searchXPath->query('//*[@data-wb-slot-block-picker-search-form]//input[@name="parent_id" and @value="'.$parent->id.'"]')->length);
+      $this->assertSame(1, $searchXPath->query('//*[@data-wb-slot-block-picker-search-form]//input[@name="locale" and @value="de"]')->length);
+      $this->assertSame(1, $searchXPath->query('//*[@data-wb-slot-block-picker-tabs and @hidden]')->length);
+      $this->assertSame($total, count(array_unique(array_map(static fn ($card) => $card->getAttribute('data-block-type-slug'), iterator_to_array($allResults)))));
+      $search->assertDontSee('Showing matches across the full eligible catalog.');
+
+      $missing = $this->get(route($routeName, $parameters + ['block_type_search' => 'no-such-block-xyz', 'block_type_tab' => 'layout']))->assertOk();
+      $missingXPath = $this->formXPath($missing);
+      $this->assertSame('0/'.$total, trim($missingXPath->query('//*[@data-wb-slot-block-picker-count-value]')->item(0)->textContent));
+      $this->assertSame(1, $missingXPath->query('//*[@data-wb-slot-block-picker-empty and not(@hidden)]')->length);
+      $this->assertSame(1, $missingXPath->query('//*[@data-wb-slot-block-picker-tab-input and @value="layout"]')->length);
+      $this->assertSame(1, $missingXPath->query('//*[@id="slot-block-picker-panel-layout" and @aria-hidden="false"]')->length);
       $this->getFragment($searchCards->item(0)->getAttribute('href'))->assertOk()->assertSee('id="slot-block-editor-form"', false);
     }
 

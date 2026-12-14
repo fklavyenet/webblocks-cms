@@ -99,7 +99,81 @@
         });
     }
 
+    function pickerStateUrl(value, query, tab) {
+        var url = new URL(value, window.location.href);
+
+        if (query) {
+            url.searchParams.set('block_type_search', query);
+        } else {
+            url.searchParams.delete('block_type_search');
+        }
+
+        if (tab && tab !== 'common') {
+            url.searchParams.set('block_type_tab', tab);
+        } else {
+            url.searchParams.delete('block_type_tab');
+        }
+
+        return url.href;
+    }
+
+    function syncPickerState(picker) {
+        var query = picker.querySelector('[data-wb-slot-block-picker-search]').value.trim();
+        var tab = picker.querySelector('[data-wb-slot-block-picker-tab-input]').value;
+
+        picker.querySelectorAll('[data-wb-slot-block-link]').forEach(function (link) {
+            var panel = link.closest('[data-wb-slot-block-picker-tabs] .wb-tabs-panel');
+            var linkTab = panel ? panel.id.replace('slot-block-picker-panel-', '') : tab;
+
+            link.href = pickerStateUrl(link.getAttribute('href'), query, linkTab);
+            link.setAttribute('data-base-url', pickerStateUrl(link.getAttribute('data-base-url'), query, linkTab));
+        });
+
+        if (window.history && window.history.replaceState) {
+            window.history.replaceState(window.history.state, '', pickerStateUrl(window.location.href, query, tab));
+        }
+    }
+
+    function searchPicker(picker) {
+        var query = picker.querySelector('[data-wb-slot-block-picker-search]').value.trim().toLowerCase();
+        var results = picker.querySelector('[data-wb-slot-block-picker-results]');
+        var count = picker.querySelector('[data-slot-block-picker-count]');
+        var total = count.getAttribute('data-total');
+        var matches = 0;
+
+        results.querySelectorAll('[data-wb-slot-block-picker-search-text]').forEach(function (card) {
+            var visible = !query || card.getAttribute('data-wb-slot-block-picker-search-text').indexOf(query) !== -1;
+
+            card.hidden = !visible;
+            if (visible) matches += 1;
+        });
+
+        results.hidden = query === '';
+        picker.querySelector('[data-wb-slot-block-picker-tabs]').hidden = query !== '';
+        results.querySelector('[data-wb-slot-block-picker-empty]').hidden = matches !== 0;
+        count.querySelector('[data-wb-slot-block-picker-count-value]').textContent = query ? matches + '/' + total : total;
+        count.querySelector('[data-wb-slot-block-picker-count-label]').textContent = count.getAttribute(query ? 'data-filtered-label' : 'data-total-label')
+            .replace(':count', String(matches)).replace(':total', total);
+    }
+
+    var picker = document.getElementById('slot-block-picker-modal');
+    if (picker) searchPicker(picker);
+
     openAutoloadModal();
+
+    document.addEventListener('input', function (event) {
+        if (event.target.matches('[data-wb-slot-block-picker-search]')) {
+            var picker = event.target.closest('#slot-block-picker-modal');
+            searchPicker(picker);
+            syncPickerState(picker);
+        }
+    });
+
+    document.addEventListener('submit', function (event) {
+        if (event.target.matches('[data-wb-slot-block-picker-search-form]')) {
+            event.preventDefault();
+        }
+    });
 
     document.addEventListener('click', function (event) {
         var link = event.target.closest('[data-wb-slot-block-link]');
@@ -123,9 +197,11 @@
         var container = event.target;
 
         if (container && container.matches('[data-wb-slot-block-picker-tabs]')) {
-            var pickerTabInput = document.querySelector('[data-wb-slot-block-picker-tab-input]');
+            var picker = container.closest('#slot-block-picker-modal');
+            var pickerTabInput = picker.querySelector('[data-wb-slot-block-picker-tab-input]');
             if (pickerTabInput && event.detail && event.detail.tabId) {
                 pickerTabInput.value = event.detail.tabId.replace('slot-block-picker-panel-', '');
+                syncPickerState(picker);
             }
 
             return;

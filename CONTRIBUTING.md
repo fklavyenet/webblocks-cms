@@ -650,6 +650,21 @@ Use the shipped `wb-card`, responsive grid and tabs; the whole-card native link
 opens the existing editor. Keep child eligibility, parent/content-locale context
 and search/category state intact.
 
+The picker filters its complete eligible catalog locally as the user types.
+Search canonical and localized names/descriptions, categories and slugs using
+case-insensitive substring matching. Search results contain one card per type,
+independently of overlapping categories. Keep one live matching/total badge
+beside the dialog title, with an explicit localized accessible meaning; show
+only the eligible total when search is empty. Do not add a Search results card
+or Filter/Reset actions. The native search clear control restores the preceding
+category through the existing tabs runtime. Preserve search and category state
+in editor links and URLs; keep the underlying GET form and server search fallback.
+
+For browser verification, serve the real Blade picker and production scripts
+with `php -S 127.0.0.1:8089 tests/Browser/block-picker-fixture.php`. It checks
+local filtering, unique counts, Unicode casing, zero results, Enter, category
+restoration and editor URL state, without creating content or launching a browser.
+
 All 65 core types have individual miniature webpage scenes. English example
 content fills the page; the target component is teal and its context is gray.
 The artwork has a fixed light palette and remains LTR in every panel language.

@@ -119,6 +119,17 @@ the same cards. Eligibility, parent context, content locale and search state
 are preserved; tab cards carry their own category back to the editor. Diagrams
 do not make child-only, draft or disallowed types available for placement.
 
+The picker searches the complete eligible catalog locally as the user types,
+including canonical and localized names/descriptions, categories and slugs.
+Results contain each type once even when it belongs to multiple categories.
+One live title badge shows matching/total while searching and the eligible total
+otherwise, with a localized accessible description. There is no separate Search
+results summary card or Filter/Reset action. The native search clear control
+restores the preceding category. Search/category state stays in editor links
+and the current URL. Direct search URLs retain server-rendered results and the
+underlying form keeps GET submission. Page and Shared Slot editors share this
+behavior.
+
 All 65 core catalog types have distinct miniature webpage scenes, including
 legacy compatibility types. Package-owned WebP sheets live in
 `public/cms/block-previews/scenes/`; a static allowlisted frame map and scoped

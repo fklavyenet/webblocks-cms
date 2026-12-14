@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.159.1
+
+- Search block types as you type in page and Shared Slot dialogs without reloading the page or requesting search results from the server. Match the complete eligible catalog by canonical/localized names and descriptions, category or slug.
+- Show one live count badge beside Block types: matching/total while searching and the eligible total otherwise. Remove Filter, Reset and the separate Search results summary card; use the search input's native clear control.
+- Restore the preceding category when search is cleared. Preserve parent/content-locale context, search/category state in editor links, localized accessible result counts and an inline empty state. Direct search URLs retain server-rendered results and query/category state.
+- Republish package assets and clear compiled views during manual upgrades. No schema migration, UI pin change or live installation update is required.
+
 ## 1.159.0
 
 - Standardize administration date headings as Created on, Updated on, Installed on and their actual event names, with consistent German, Turkish, French, Spanish, Italian and Russian source translations. Keep technical field names and installation-date semantics intact.

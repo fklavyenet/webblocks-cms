@@ -1727,6 +1727,8 @@ $translations = [
     'search_results_help' => 'Zeigt Treffer aus dem gesamten geeigneten Katalog.',
     'result_count_singular' => ':count Ergebnis',
     'result_count_plural' => ':count Ergebnisse',
+    'count_total' => ':total verfügbare Blocktypen',
+    'count_filtered' => ':count von :total verfügbaren Blocktypen gefunden',
     'name' => 'Name',
     'category' => 'Kategorie',
     'table_description' => 'Beschreibung',
@@ -1745,6 +1747,8 @@ $translations = [
       'all' => 'Alle',
     ],
     'empty' => [
+      'search_title' => 'Keine passenden Blocktypen',
+      'search_text' => 'Versuchen Sie einen anderen Namen, eine andere Beschreibung, Kategorie oder einen anderen Slug.',
       'common_title' => 'Keine häufigen Block-Typen',
       'common_text' => 'Für diesen Picker-Kontext sind keine häufigen Shortcuts verfügbar.',
       'layout_title' => 'Keine Layout-Block-Typen',

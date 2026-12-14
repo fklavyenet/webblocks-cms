@@ -36,7 +36,6 @@
   };
 
   $closeUrl = $slotBlockRoute();
-  $resetUrl = $slotBlockRoute(['picker' => 1, 'parent_id' => $pickerParentId ?: null]);
 
   $eligibleBlockTypes = ($pickerBlockTypes ?? $blockTypes)->values();
 
@@ -65,6 +64,15 @@
     })
     ->values();
   };
+
+  $searchTextFor = fn ($blockType) => mb_strtolower(implode("\n", [
+    $blockType->name,
+    (string) $blockType->description,
+    $blockType->displayName($slotBlockPickerAdminLocale),
+    $blockType->displayDescription($slotBlockPickerAdminLocale),
+    (string) $blockType->category,
+    $blockType->slug,
+  ]));
 
   $slugMatches = function ($blockType, array $slugs): bool {
     $normalizedSlug = strtolower(str_replace('_', '-', (string) $blockType->slug));
@@ -149,13 +157,10 @@
   $showSearchResults = $pickerSearchTerm !== '';
   $matchingBlockTypes = $sortBlockTypes($eligibleBlockTypes->filter($matchesSearch));
 
-  $visibleBlockTypes = $showSearchResults
-    ? $matchingBlockTypes
-    : ($tabBlockTypes->get($pickerTab) ?? collect());
   $pickerBlockTypeCount = $showSearchResults ? $matchingBlockTypes->count() : $eligibleBlockTypes->count();
 
-  $activeTab = $showSearchResults ? 'all' : $pickerTab;
-  $pickerClientTab = $activeTab;
+  $activeTab = $pickerTab;
+  $pickerClientTab = $pickerTab;
 
   $kindLabel = function ($blockType) {
     if ($blockType->is_system) {
@@ -189,15 +194,6 @@
         : $slotBlockPickerText('content_block_description'));
   };
 
-  $tabUrl = function (string $tabKey) use ($slotBlockRoute, $pickerParentId, $pickerSearch) {
-    return $slotBlockRoute([
-      'picker' => 1,
-      'parent_id' => $pickerParentId ?: null,
-      'block_type_tab' => $tabKey !== 'common' ? $tabKey : null,
-      'block_type_search' => $pickerSearch ?: null,
-    ]);
-  };
-
   $pickerStateRouteParams = [
     'picker' => 1,
     'parent_id' => $pickerParentId ?: null,
@@ -205,8 +201,10 @@
     'block_type_search' => $pickerSearch ?: null,
   ];
 
-  $showPickerReset = $pickerSearch !== ''
-    || $pickerTab !== 'common';
+  $pickerTotal = $eligibleBlockTypes->count();
+  $pickerCountLabel = $showSearchResults
+    ? $slotBlockPickerText('count_filtered', ['count' => $pickerBlockTypeCount, 'total' => $pickerTotal])
+    : $slotBlockPickerText('count_total', ['total' => $pickerTotal]);
 @endphp
 
 @if ($showPickerModal)
@@ -216,7 +214,7 @@
           <div class="wb-stack wb-gap-1">
             <div class="wb-cluster wb-cluster-2 wb-flex-wrap wb-items-center">
               <h2 class="wb-modal-title" id="slot-block-picker-title">{{ $slotBlockPickerText('title') }}</h2>
-              <span class="wb-status-pill wb-status-info" data-slot-block-picker-count>{{ $pickerBlockTypeCount }}</span>
+              <span class="wb-status-pill wb-status-info" data-slot-block-picker-count data-total="{{ $pickerTotal }}" data-total-label="{{ $slotBlockPickerText('count_total') }}" data-filtered-label="{{ $slotBlockPickerText('count_filtered') }}" role="status" aria-live="polite" aria-atomic="true"><bdi dir="ltr" data-wb-slot-block-picker-count-value aria-hidden="true">{{ $showSearchResults ? $pickerBlockTypeCount.'/'.$pickerTotal : $pickerTotal }}</bdi><span class="wb-sr-only" data-wb-slot-block-picker-count-label>{{ $pickerCountLabel }}</span></span>
             </div>
             <span class="wb-text-sm wb-text-muted">{{ $slotBlockPickerText('description') }}@if ($pickerParentBlock) {{ $slotBlockPickerText('parent_context', ['type' => $pickerParentBlock->adminTypeName()]) }}@endif</span>
           </div>
@@ -227,52 +225,35 @@
         </div>
 
         <div class="wb-modal-body wb-stack wb-gap-4 wb-slot-block-picker-body">
-          @include('webblocks-cms::admin.partials.listing-filters', [
-            'action' => $slotBlockRoute(),
-            'search' => [
-              'id' => 'slot_block_type_search',
-              'name' => 'block_type_search',
-              'label' => $slotBlockPickerText('search_label'),
-              'value' => $pickerSearch,
-              'placeholder' => $slotBlockPickerText('search_placeholder'),
-            ],
-            'selects' => [],
-            'hidden' => [
-              'picker' => 1,
-              'locale' => $activeLocale->is_default ? null : $activeLocale->code,
-              'parent_id' => $pickerParentId,
-            ],
-            'showReset' => $showPickerReset,
-            'resetUrl' => $resetUrl,
-          ])
-
-          <input type="hidden" name="block_type_tab" value="{{ $pickerClientTab !== 'common' ? $pickerClientTab : 'common' }}" data-wb-slot-block-picker-tab-input>
-
-          @if ($showSearchResults)
-            <div class="wb-card wb-card-muted">
-              <div class="wb-card-body wb-cluster wb-cluster-between wb-cluster-2 wb-flex-wrap">
-                <div class="wb-stack wb-gap-1">
-                  <strong>{{ $slotBlockPickerText('search_results') }}</strong>
-                  <span class="wb-text-sm wb-text-muted">{{ $slotBlockPickerText('search_results_help') }}</span>
-                </div>
-                <span class="wb-text-sm wb-text-muted">{{ $slotBlockPickerText($matchingBlockTypes->count() === 1 ? 'result_count_singular' : 'result_count_plural', ['count' => $matchingBlockTypes->count()]) }}</span>
+          <form method="GET" action="{{ $slotBlockRoute() }}" class="wb-filter-bar wb-filter-bar--fields" data-wb-slot-block-picker-search-form>
+            <input type="hidden" name="picker" value="1">
+            @if (! $activeLocale->is_default)
+              <input type="hidden" name="locale" value="{{ $activeLocale->code }}">
+            @endif
+            @if ($pickerParentId)
+              <input type="hidden" name="parent_id" value="{{ $pickerParentId }}">
+            @endif
+            <input type="hidden" name="block_type_tab" value="{{ $pickerClientTab }}" data-wb-slot-block-picker-tab-input>
+            <div class="wb-filter-bar-fields">
+              <div class="wb-field wb-filter-bar-search">
+                <label for="slot_block_type_search" class="wb-label">{{ $slotBlockPickerText('search_label') }}</label>
+                <input id="slot_block_type_search" name="block_type_search" type="search" class="wb-input" value="{{ $pickerSearch }}" placeholder="{{ $slotBlockPickerText('search_placeholder') }}" autocomplete="off" data-wb-slot-block-picker-search>
               </div>
             </div>
+          </form>
 
-            @if ($visibleBlockTypes->isNotEmpty())
+          <div class="wb-stack wb-gap-0" data-wb-slot-block-picker-results @if (! $showSearchResults) hidden @endif>
               @include('webblocks-cms::admin.pages.partials.slot-block-picker-cards', [
-                'cardBlockTypes' => $visibleBlockTypes,
+                'cardBlockTypes' => $sortBlockTypes($eligibleBlockTypes),
                 'cardScope' => 'search',
                 'cardStateRouteParams' => $pickerStateRouteParams,
               ])
-            @else
-              <div class="wb-empty">
-                <div class="wb-empty-title">{{ $tabDefinitions[$activeTab]['emptyTitle'] }}</div>
-                <div class="wb-empty-text">{{ $tabDefinitions[$activeTab]['emptyText'] }}</div>
+              <div class="wb-empty" data-wb-slot-block-picker-empty @if ($matchingBlockTypes->isNotEmpty()) hidden @endif>
+                <div class="wb-empty-title">{{ $slotBlockPickerText('empty.search_title') }}</div>
+                <div class="wb-empty-text">{{ $slotBlockPickerText('empty.search_text') }}</div>
               </div>
-            @endif
-          @else
-            <div class="wb-tabs" data-wb-tabs data-wb-slot-block-picker-tabs>
+          </div>
+            <div class="wb-tabs" data-wb-tabs data-wb-slot-block-picker-tabs @if ($showSearchResults) hidden @endif>
               <div class="wb-tabs-nav" role="tablist" aria-label="{{ $slotBlockPickerText('tabs_aria') }}">
                 @foreach ($tabBlockTypes as $tabKey => $blockTypes)
                   <button
@@ -308,7 +289,6 @@
                 @endforeach
               </div>
             </div>
-          @endif
         </div>
 
         <div class="wb-modal-footer wb-flex wb-items-center wb-justify-between wb-gap-3 wb-flex-wrap">

@@ -1726,6 +1726,8 @@ $translations = [
     'search_results_help' => 'Mostrando coincidencias en todo el catálogo elegible.',
     'result_count_singular' => ':count resultado',
     'result_count_plural' => ':count resultados',
+    'count_total' => ':total tipos de bloque disponibles',
+    'count_filtered' => ':count de :total tipos de bloque disponibles encontrados',
     'name' => 'Nombre',
     'category' => 'Categoría',
     'table_description' => 'Descripción',
@@ -1744,6 +1746,8 @@ $translations = [
       'all' => 'Todos',
     ],
     'empty' => [
+      'search_title' => 'No hay tipos de bloque coincidentes',
+      'search_text' => 'Prueba con otro nombre, descripción, categoría o slug.',
       'common_title' => 'No hay tipos de bloque comunes',
       'common_text' => 'No hay atajos comunes disponibles para este contexto del selector.',
       'layout_title' => 'No hay tipos de bloque de layout',

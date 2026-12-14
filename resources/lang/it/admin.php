@@ -1725,6 +1725,8 @@ $translations = [
     'search_results_help' => 'Sono mostrate le corrispondenze nell\'intero catalogo idoneo.',
     'result_count_singular' => ':count risultato',
     'result_count_plural' => ':count risultati',
+    'count_total' => ':total tipi di blocco disponibili',
+    'count_filtered' => 'Trovati :count di :total tipi di blocco disponibili',
     'name' => 'Nome',
     'category' => 'Categoria',
     'table_description' => 'Descrizione',
@@ -1743,6 +1745,8 @@ $translations = [
       'all' => 'Tutti',
     ],
     'empty' => [
+      'search_title' => 'Nessun tipo di blocco corrispondente',
+      'search_text' => 'Prova un altro nome, un\'altra descrizione, categoria o slug.',
       'common_title' => 'Nessun tipo di blocco comune',
       'common_text' => 'Nessuna scorciatoia comune è disponibile per questo contesto del selettore.',
       'layout_title' => 'Nessun tipo di blocco di layout',

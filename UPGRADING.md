@@ -1,5 +1,19 @@
 # Upgrading and Installation Topologies
 
+## 1.159.1: Live block type search
+
+Use the normal signed package update. For a manual Composer upgrade, republish
+`webblocks-cms-assets` with `--force` and clear compiled views through the existing
+upgrade procedure. There is no new database migration or configuration change;
+WebBlocks UI remains pinned to 2.45.1.
+
+Page and Shared Slot block-type dialogs filter the complete eligible catalog as
+you type. The title's single badge shows matching/total during search and the
+eligible total otherwise. Clear the search with the input's native clear control
+to return to the preceding category. Parent eligibility, permissions and content
+locale are unchanged. Direct search URLs retain server-rendered results and the
+underlying form keeps its normal GET submission contract.
+
 ## 1.159.0: Administration list date standards
 
 Use the normal signed package update. For a manual Composer upgrade, clear

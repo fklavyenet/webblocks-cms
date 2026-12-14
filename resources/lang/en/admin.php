@@ -1861,6 +1861,8 @@ return [
     'search_results_help' => 'Showing matches across the full eligible catalog.',
     'result_count_singular' => ':count result',
     'result_count_plural' => ':count results',
+    'count_total' => ':total eligible block types',
+    'count_filtered' => ':count of :total eligible block types found',
     'name' => 'Name',
     'category' => 'Category',
     'table_description' => 'Description',
@@ -1946,6 +1948,8 @@ return [
       'all' => 'All',
     ],
     'empty' => [
+      'search_title' => 'No matching block types',
+      'search_text' => 'Try another name, description, category, or slug.',
       'common_title' => 'No common block types',
       'common_text' => 'No common shortcuts are available for this picker context.',
       'layout_title' => 'No layout block types',

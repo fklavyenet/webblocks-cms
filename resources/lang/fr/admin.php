@@ -1726,6 +1726,8 @@ $translations = [
     'search_results_help' => 'Affichage des correspondances dans l\'ensemble du catalogue éligible.',
     'result_count_singular' => ':count résultat',
     'result_count_plural' => ':count résultats',
+    'count_total' => ':total types de blocs disponibles',
+    'count_filtered' => ':count types de blocs trouvés sur :total disponibles',
     'name' => 'Nom',
     'category' => 'Catégorie',
     'table_description' => 'Description',
@@ -1744,6 +1746,8 @@ $translations = [
       'all' => 'Tous',
     ],
     'empty' => [
+      'search_title' => 'Aucun type de bloc correspondant',
+      'search_text' => 'Essayez un autre nom, une autre description, catégorie ou un autre slug.',
       'common_title' => 'Aucun type de bloc courant',
       'common_text' => 'Aucun raccourci courant n\'est disponible dans ce contexte de sélection.',
       'layout_title' => 'Aucun type de bloc de mise en page',

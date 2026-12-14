@@ -11,6 +11,10 @@
       data-block-type-slug="{{ $blockType->slug }}"
       data-wb-slot-block-link
       data-base-url="{{ $slotBlockBaseRoute($cardStateRouteParams + ['block_type_id' => $blockType->id]) }}"
+      @if ($cardScope === 'search')
+        data-wb-slot-block-picker-search-text="{{ $searchTextFor($blockType) }}"
+        @if (! $matchesSearch($blockType)) hidden @endif
+      @endif
     >
       <div class="wb-slot-block-picker-preview" data-block-preview="{{ $blockTypePreviews->key($blockType) }}" aria-hidden="true">
         <img src="{{ $blockTypePreviews->url($blockType) }}" width="1448" height="1086" alt="" loading="lazy" decoding="async">
