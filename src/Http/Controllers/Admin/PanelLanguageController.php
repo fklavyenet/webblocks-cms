@@ -6,6 +6,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Arr;
+use Illuminate\Support\Carbon;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 use WebBlocks\Cms\Http\Requests\Admin\LanguagePackUploadRequest;
@@ -29,6 +30,7 @@ final class PanelLanguageController
       'code' => $pack->code, 'name' => $pack->name, 'source_version' => $pack->source_version,
       'release_version' => $pack->release_version === '' ? null : $pack->release_version,
       'source_compatible' => $this->packs->sourceMatches($pack->code),
+      'installed_at' => isset($pack->installed_at) ? Carbon::parse($pack->installed_at, 'UTC')->toIso8601String() : null,
       'checksum' => $pack->checksum,
       'removal_blocked' => $this->packs->removalBlocked($pack->code),
     ]);

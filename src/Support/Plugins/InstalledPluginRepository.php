@@ -2,6 +2,7 @@
 
 namespace WebBlocks\Cms\Support\Plugins;
 
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\File;
 use RuntimeException;
@@ -13,6 +14,19 @@ use WebBlocks\Cms\Support\Relational\PersistentSchema;
 class InstalledPluginRepository
 {
   private bool $dependencyLockHeld = false;
+
+  public function installedAt(string $handle): ?Carbon
+  {
+    $value = $this->stateTableExists() ? $this->findState($handle)?->getRawOriginal('installed_at') : null;
+
+    return $value === null ? null : Carbon::parse($value, 'UTC');
+  }
+
+  public function recordInstalled(string $handle): void
+  {
+    $this->state($handle)->forceFill(['installed_at' => now()->utc()])->save();
+    app(RequestMemo::class)->clear();
+  }
 
   private function withDependencyLock(callable $action): void
   {
@@ -240,6 +254,10 @@ class InstalledPluginRepository
      * whose name still claims it is.
      */
     app(PluginAssetPublisher::class)->unpublish($handle);
+    if ($this->stateTableExists()) {
+      $this->state($handle)->forceFill(['installed_at' => null])->save();
+      app(RequestMemo::class)->clear();
+    }
   }
 
   public function replaceVersion(string $handle, string $oldVersion, string $newVersion): void

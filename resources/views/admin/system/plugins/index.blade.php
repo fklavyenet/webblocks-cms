@@ -17,12 +17,9 @@
     @include('webblocks-cms::admin.partials.page-header', [
         'title' => $systemPluginsIndexText('plugins'),
         'description' => null,
-        'actions' => '<a href="'.e(route('admin.plugins.catalog.index')).'" class="wb-btn wb-btn-secondary"><i class="wb-icon wb-icon-search" aria-hidden="true"></i> '.e($systemPluginsIndexText('browse_plugin_catalog')).'</a>',
+        'actions' => ($canInstallPlugins ? '<a href="'.e(route('admin.plugins.connection.show')).'" class="wb-btn wb-btn-secondary">'.e(__('webblocks-cms::catalog-connection.title')).'</a>' : '').'<a href="'.e(route('admin.plugins.catalog.index')).'" class="wb-btn wb-btn-secondary"><i class="wb-icon wb-icon-search" aria-hidden="true"></i> '.e($systemPluginsIndexText('browse_plugin_catalog')).'</a>',
     ])
 
-    @if ($canInstallPlugins)
-        <div class="wb-cluster wb-mb-4"><a class="wb-btn wb-btn-secondary" href="{{ route('admin.plugins.connection.show') }}">{{ __('webblocks-cms::catalog-connection.title') }}</a></div>
-    @endif
     @if (($pluginCatalogUpdateStatus['private_available'] ?? null) === false)
         <div class="wb-alert wb-alert-warning wb-mb-4" role="status">{{ __('webblocks-cms::catalog-connection.unavailable') }}</div>
     @endif
@@ -87,6 +84,7 @@
                                 <th scope="col" class="wb-plugins-cell-name">{{ __('webblocks-cms::admin.extensions_ui.name') }}</th>
                                 <th scope="col" class="wb-plugins-cell-tight">{{ $systemPluginsIndexText('status') }}</th>
                                 <th scope="col" class="wb-plugins-cell-tight">{{ $systemPluginsIndexText('version') }}</th>
+                                <th scope="col" class="wb-table-nowrap">{{ __('webblocks-cms::admin.extensions_ui.installed_at') }}</th>
                                 <th scope="col" class="wb-plugins-cell-tight">{{ $systemPluginsIndexText('actions') }}</th>
                             </tr>
                         </thead>
@@ -129,6 +127,7 @@
                                             <div class="wb-text-sm wb-text-muted">{{ $systemPluginsIndexText('update_available', ['version' => $plugin['catalog_update']['version']]) }}</div>
                                         @endif
                                     </td>
+                                    <td class="wb-table-nowrap">@include('webblocks-cms::admin.partials.extension-installed-at', ['installedAt' => $plugin['installed_at']])</td>
                                     <td class="wb-table-actions">
                                         <div class="wb-action-group" aria-label="{{ $systemPluginsIndexText('plugin_actions_for', ['label' => $plugin['label']]) }}">
                                             @if ($plugin['can_update_from_catalog'])

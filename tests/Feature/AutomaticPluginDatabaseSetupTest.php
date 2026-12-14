@@ -27,6 +27,7 @@ use WebBlocks\Cms\Support\Plugins\PluginDefinition;
 use WebBlocks\Cms\Support\Plugins\PluginMigrationRunner;
 use WebBlocks\Cms\Support\Plugins\PluginRegistry;
 use WebBlocks\Cms\Support\Plugins\PluginZipInstaller;
+use WebBlocks\Cms\Support\PublicRendering\RequestMemo;
 use WebBlocks\Cms\Support\Translations\AdminLocaleResolver;
 use WebBlocks\Cms\Support\WebBlocks;
 use WebBlocks\Cms\Tests\TestCase;
@@ -63,6 +64,10 @@ class AutomaticPluginDatabaseSetupTest extends TestCase
     $repository = app(InstalledPluginRepository::class);
     $installed = $installer->install($this->zip('1.0.0'));
 
+    $installedAt = $repository->installedAt('example-auto');
+    $this->assertNotNull($installedAt);
+    $this->assertTrue($installedAt->isSameMinute(now()));
+
     $this->assertTrue(Schema::hasTable('example_plugin_messages'));
     $this->assertNull($repository->enabledVersion('example-auto'));
     $this->assertSame('completed', $installed['database_setup']['status']);
@@ -72,7 +77,11 @@ class AutomaticPluginDatabaseSetupTest extends TestCase
     app(InstalledPluginDefinitionFactory::class)->make($this->manifest('1.0.0'), $installed['path'], true);
     $this->assertSame('1.0.0', Provider::VERSION);
 
+    $this->travel(2)->hours();
     $updated = $installer->update($this->zip('2.0.0'), 'example-auto', '1.0.0');
+
+    $this->assertTrue($installedAt->equalTo($repository->installedAt('example-auto')));
+    $this->travelBack();
 
     $this->assertSame('2.0.0', $repository->enabledVersion('example-auto'));
     $this->assertSame('completed', $updated['database_setup']['status']);
@@ -273,6 +282,27 @@ class AutomaticPluginDatabaseSetupTest extends TestCase
     $exitCode = Artisan::call('cms:plugin-migrate', ['handle' => 'example-auto', 'version' => $version]);
 
     return Process::result(exitCode: $exitCode);
+  }
+
+  public function test_unknown_installation_dates_survive_updates_and_reinstallation_gets_a_new_date(): void
+  {
+    $this->isolatedHost();
+    $installer = app(PluginZipInstaller::class);
+    $repository = app(InstalledPluginRepository::class);
+    $installer->install($this->zip('1.0.0', false));
+    $original = $repository->installedAt('example-auto');
+    $this->assertNotNull($original);
+    DB::table('wbcms_plugin_lifecycles')->where('handle', 'example-auto')->update(['installed_at' => null]);
+    app(RequestMemo::class)->clear();
+    $installer->update($this->zip('2.0.0', false), 'example-auto', '1.0.0');
+    $this->assertNull($repository->installedAt('example-auto'));
+    $repository->uninstall('example-auto', '2.0.0');
+    $this->assertNull($repository->installedAt('example-auto'));
+    $this->travel(2)->days();
+    $installer->install($this->zip('2.0.0', false));
+    $this->assertTrue($repository->installedAt('example-auto')->greaterThan($original));
+    $this->assertNull($repository->enabledVersion('example-auto'));
+    $this->travelBack();
   }
 
   private function manifest(string $version): array

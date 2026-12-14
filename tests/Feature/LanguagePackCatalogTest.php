@@ -153,6 +153,9 @@ final class LanguagePackCatalogTest extends TestCase
         ->assertOk()->assertSee('Language pack installed.')->assertSee('Русский');
       $this->assertFileDoesNotExist(lang_path('vendor/webblocks-cms/ru/admin.php'));
       $this->assertDatabaseHas('wbcms_native_language_packs', ['code' => 'ru', 'release_version' => '1.0.0']);
+      $installedAt = DB::table('wbcms_native_language_packs')->where('code', 'ru')->value('installed_at');
+      $this->assertNotNull($installedAt);
+      $this->get(route('admin.system.panel-languages.index'))->assertOk()->assertSee('Installed on');
       $this->assertDatabaseCount('wbcms_native_language_packs', 1);
       $this->assertGreaterThan(7000, DB::table('wbcms_native_language_lines')->count());
       $this->assertSame($publicLocales, Locale::query()->pluck('code')->all());
@@ -192,6 +195,11 @@ final class LanguagePackCatalogTest extends TestCase
       $this->post($this->browseUrl(), $this->selection($release))->assertRedirect();
       $this->get(route('admin.profile.edit'))->assertOk()->assertSee('Язык панели');
       $this->assertDatabaseHas('wbcms_native_language_packs', ['code' => 'ru', 'release_version' => '1.1.0']);
+      $this->assertSame($installedAt, DB::table('wbcms_native_language_packs')->where('code', 'ru')->value('installed_at'));
+      DB::table('wbcms_native_language_packs')->where('code', 'ru')->update(['installed_at' => null]);
+      app(RequestMemo::class)->clear();
+      app(NativeLanguagePacks::class)->installArchive($path, releaseVersion: '1.2.0');
+      $this->assertNull(DB::table('wbcms_native_language_packs')->where('code', 'ru')->value('installed_at'));
 
       $staleKey = 'search.title';
       DB::table('wbcms_native_language_lines')->where(['language_code' => 'ru', 'catalog_group' => 'webblocks-cms::public', 'translation_key' => $staleKey])

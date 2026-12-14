@@ -232,9 +232,36 @@ final class PrivateCatalogConnectionTest extends TestCase
     $this->assertStringContainsString('scope="row"', $html);
     $this->assertStringContainsString('<dialog class="wb-modal', $html);
     $this->assertSame(1, substr_count($html, 'id="catalog-disconnect-title"'));
-    $this->assertSame(1, substr_count($html, 'id="catalog-disconnect-section-title"'));
+    $this->assertSame(1, substr_count($html, 'id="catalog-connection-title"'));
+    $this->assertStringNotContainsString('id="catalog-pairing-code"', $html);
+    $this->assertStringContainsString('reconnect=1', $html);
+    $this->assertStringContainsString('<summary class="wb-accordion-trigger">', $html);
     $this->assertStringNotContainsString(self::TOKEN, $html);
     Http::assertNothingSent();
+  }
+
+  public function test_pairing_form_is_available_for_initial_expired_and_explicit_reconnection_without_remote_reads(): void
+  {
+    $url = route('admin.plugins.connection.show');
+    $this->get($url)->assertOk()->assertSee('id="catalog-pairing-code"', false)
+      ->assertSee('form="catalog-pairing-form"', false)->assertDontSee('data-wb-target="#catalog-disconnect"', false);
+    $this->seedCredential();
+    $this->get($url.'?reconnect=1')->assertOk()->assertSee('id="catalog-pairing-code"', false);
+    $this->connection()->write(['expires_at' => now()->subMinute()->toIso8601String()]);
+    $this->get($url)->assertOk()->assertSee('id="catalog-pairing-code"', false)->assertSee('Catalog access has expired');
+    Http::assertNothingSent();
+  }
+
+  public function test_failed_browser_reconnection_keeps_the_reconnection_form_and_existing_credential(): void
+  {
+    $this->seedCredential();
+    Http::fake([self::ORIGIN.'/*' => Http::response([], 422)]);
+    $this->post(route('admin.plugins.connection.pair'), ['code' => self::CODE])
+      ->assertRedirect(route('admin.plugins.connection.show', ['reconnect' => 1]));
+    $this->assertSame(self::TOKEN, $this->connection()->token());
+    $this->assertNull(session()->getOldInput('code'));
+    $this->get(route('admin.plugins.connection.show', ['reconnect' => 1]))->assertOk()
+      ->assertSee('id="catalog-pairing-code"', false)->assertDontSee(self::CODE)->assertDontSee(self::TOKEN);
   }
 
   public function test_connection_api_rejects_personal_and_site_scoped_tokens(): void

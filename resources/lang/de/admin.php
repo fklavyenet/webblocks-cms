@@ -1342,6 +1342,9 @@ $translations = [
     'invalid_declaration' => 'Plugins mit Verwaltungsmenüs müssen ein WebBlocks UI-Symbol deklarieren. Verwenden Sie im Feld icon des Manifests den Slug eines mitgelieferten Symbols.',
   ],
   'extensions_ui' => [
+    'installed_at' => 'Installiert am',
+    'installation_date_unknown' => 'Unbekannt',
+
     'catalog_check_checked' => 'Die Suche nach Paketaktualisierungen ist abgeschlossen.',
     'catalog_check_in_progress' => 'Es wird bereits nach Paketaktualisierungen gesucht.',
     'catalog_check_no_packages' => 'Es sind keine installierten Pakete zum Prüfen vorhanden.',

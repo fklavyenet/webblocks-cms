@@ -17,6 +17,7 @@ final class OperationalSchema
         $table->string('version', 190)->default('');
         $table->string('enabled_version', 190)->nullable();
         $table->string('enabled_at', 80)->nullable();
+        $table->dateTime('installed_at')->nullable();
         $table->string('disabled_at', 80)->nullable();
         $table->string('failed_at', 80)->nullable();
         $table->uuid('failure_reference')->nullable();

@@ -1,5 +1,5 @@
 /*!
- * WebBlocks UI v2.45.0 (https://webblocksui.com/)
+ * WebBlocks UI v2.45.1 (https://webblocksui.com/)
  * Copyright 2026 WebBlocks UI
  * Licensed under MIT
  */

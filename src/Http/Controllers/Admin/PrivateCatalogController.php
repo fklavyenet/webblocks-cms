@@ -15,7 +15,10 @@ final class PrivateCatalogController
 
     return $request->route('api')
       ? response()->json(['ok' => true, 'data' => $status])->header('Cache-Control', 'private, no-store')
-      : view('webblocks-cms::admin.plugins.catalog.connection', ['connection' => $status]);
+      : view('webblocks-cms::admin.plugins.catalog.connection', [
+        'connection' => $status,
+        'showPairing' => ! $status['configured'] || $status['status'] !== 'connected' || $request->boolean('reconnect'),
+      ]);
   }
 
   public function update(PrivateCatalogRequest $request, ManagePrivateCatalog $action): mixed
@@ -30,7 +33,7 @@ final class PrivateCatalogController
 
       return $request->route('api')
         ? response()->json(['ok' => false, 'code' => 'private_catalog_'.$reason, 'message' => $message], $reason === 'pairing_invalid' ? 422 : 503)->header('Cache-Control', 'private, no-store')
-        : redirect()->route('admin.plugins.connection.show')->withErrors(['catalog_connection' => $message]);
+        : redirect()->route('admin.plugins.connection.show', $operation === 'pair' ? ['reconnect' => 1] : [])->withErrors(['catalog_connection' => $message]);
     }
     $result = $operation === 'disconnect' && ! $status['remote_disconnect_confirmed'] ? 'disconnect_unconfirmed' : $operation.'_succeeded';
 

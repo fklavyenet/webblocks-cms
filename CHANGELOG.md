@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+## 1.158.0
+
+- Present private catalog access in one Connection card with status, state-dependent Connect/Reconnect actions, native WebBlocks UI accordions for pairing guidance and installation details, and the existing confirmed disconnect operation. Place Private catalog connection beside Browse plugins in the Plugins page header.
+- Show Installed on in installed plugin and language-pack lists. Record successful first installations in nullable SQL timestamps, preserve dates during updates, and show Unknown for historical or externally registered installations without a reliable date. Uninstall/reinstall starts a new installation date.
+- Bundle WebBlocks UI 2.45.1 for clearer open dropdown triggers, menu hover, selection and keyboard focus in light and dark modes. Translate the changed interface across all six bundled languages and refresh the Russian language-pack source.
+- Run package migrations and republish package assets on manual upgrades. Column additions safely retry after partial DDL failure without backfilling dates, installing languages or changing plugin activation.
+
 ## 1.157.1
 
 - Replace abstract picker diagrams with 65 miniature webpage scenes. Highlight each target component in teal within populated grayscale page context, with fixed English example content. Bundle compact, lazy-loaded WebP sheets and preserve localized accessible card labels.

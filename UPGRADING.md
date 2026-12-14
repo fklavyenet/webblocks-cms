@@ -1,5 +1,25 @@
 # Upgrading and Installation Topologies
 
+## 1.158.0: Extension installation dates and private catalog connection
+
+Use the normal signed package update. For a manual Composer upgrade, run the
+package update migrations and republish `webblocks-cms-assets` with `--force`
+through the existing manual upgrade procedure below. This release adds nullable
+`installed_at` columns to plugin lifecycle and native language-pack records and
+bundles WebBlocks UI 2.45.1. Each column is checked independently so a retry can
+finish a partially applied migration without replacing records.
+
+New successful plugin and language-pack installations record a UTC timestamp.
+Updates preserve it, and uninstall/reinstall records a new installation date.
+Historical installations remain **Unknown**; activation, file modification and
+upgrade times are not substituted. The panel displays known dates in its time
+zone. The language-pack list API adds nullable ISO 8601 `installed_at` metadata.
+
+Private catalog management uses one Connection card and native UI accordions.
+Existing credentials, installation identity, permissions and plugin activation
+are preserved. This release does not install, remove or enable languages or
+plugins, and does not connect an installation to the private catalog.
+
 ## 1.157.1: Contextual block previews and translated descriptions
 
 Run the normal package update, including asset publication and compiled-view

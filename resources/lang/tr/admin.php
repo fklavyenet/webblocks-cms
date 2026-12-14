@@ -1341,6 +1341,9 @@ $translations = [
     'invalid_declaration' => 'Yönetim menüsü olan eklentiler bir WebBlocks UI ikonu tanımlamalıdır. Manifest dosyasının icon alanında paketle gelen bir ikonun adını kullanın.',
   ],
   'extensions_ui' => [
+    'installed_at' => 'Kurulum tarihi',
+    'installation_date_unknown' => 'Bilinmiyor',
+
     'catalog_check_checked' => 'Paket güncelleme kontrolü tamamlandı.',
     'catalog_check_in_progress' => 'Paket güncellemeleri zaten kontrol ediliyor.',
     'catalog_check_no_packages' => 'Kontrol edilecek kurulu paket yok.',

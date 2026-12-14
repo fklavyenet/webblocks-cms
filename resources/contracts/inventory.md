@@ -3859,6 +3859,17 @@ Pairing requires no installed plugin. Successful pairing replaces the encrypted
 SQL credential; failed pairing retains the existing credential. No stored token
 or signed artifact URL is exposed through connection or catalog API responses.
 
+From 1.158.0, the Plugins page header places Private catalog connection beside
+Browse plugins. One Connection card displays status and, when configured, a
+compact table of connection name, access expiry and last check. Disconnected or
+invalid connections show the code form; a connected installation can open
+Reconnect explicitly without a remote read. Pairing failures retain the form and
+existing credential without flashing its code. Independent native UI accordions
+hold pairing instructions and installation identity; UI owns their chevrons and
+browser-owned open state. Check, Connect/Reconnect and confirmed Disconnect stay
+in the owning card footer. The shared UI runtime is pinned to 2.45.1, including
+its light/dark dropdown open, hover, selection and keyboard-focus states.
+
 `GET /webadmin/api/plugins/catalog-connection` reads safe status. POST the same
 path with `/pair` (`code`), `/check` or `/disconnect` to manage the connection.
 All four endpoints require `plugins.manage` on an installation-wide system token
@@ -3884,6 +3895,23 @@ a visible warning directing the operator to Extensions. Installation UUID surviv
 disconnect. Revoked catalog access never disables or deletes installed plugins.
 Connection scalar records reuse the existing SQL system settings table outside
 its readable/exported settings allowlist; no schema migration is required.
+
+### Extension installation dates (1.158.0)
+
+Installed plugin and native language-pack lists show Installed on in the panel
+time zone. Nullable SQL `installed_at` columns record successful first native ZIP
+installations in UTC. Plugin dates belong to the handle's root-scoped lifecycle
+row (empty version), not an activation or retained package version. Updates,
+checks, enable/disable and source-compatible language-pack refreshes preserve
+the date, including an unknown date. Successful removal clears the plugin date
+or removes the language-pack row; a later fresh installation records a new date.
+Failed installation does not record a success date. Application-registered or
+historical installations without evidence show Unknown; no file/activation/
+upgrade time is inferred. The language-pack list API adds nullable ISO 8601
+`installed_at`. SQL datetime values are parsed explicitly as UTC before panel
+time-zone conversion, independently of the host's default PHP time zone.
+Fresh and update migration paths add each column independently
+and preserve data on partial DDL retry. Migration rollback retains recorded dates.
 
 
 ## Shared structural mutation and metadata lifecycle (1.151.8)

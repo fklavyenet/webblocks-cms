@@ -51,6 +51,7 @@
                                 <th scope="col">{{ $text('status') }}</th>
                                 <th scope="col">{{ __('webblocks-cms::admin.system_plugins_index.version') }}</th>
                                 <th scope="col">{{ $text('source_version') }}</th>
+                                <th scope="col" class="wb-table-nowrap">{{ __('webblocks-cms::admin.extensions_ui.installed_at') }}</th>
                                 <th scope="col" class="wb-table-actions">{{ __('webblocks-cms::admin.system_plugins_index.actions') }}</th>
                             </tr>
                         </thead>
@@ -79,6 +80,7 @@
                                         @endif
                                     </td>
                                     <td>{{ $pack['source_version'] }}</td>
+                                    <td class="wb-table-nowrap">@include('webblocks-cms::admin.partials.extension-installed-at', ['installedAt' => $pack['installed_at']])</td>
                                     <td class="wb-table-actions">
                                         <div class="wb-action-group">
                                             @include('webblocks-cms::admin.partials.package-update-action', ['packageType' => 'language_pack', 'identifier' => $pack['code'], 'packageName' => $pack['name'], 'currentVersion' => $pack['release_version']])

@@ -713,3 +713,17 @@ accessible labelled groups, disabled choices, submitted values, recovery and
 the owning form's save operation are unchanged. The check identifies selection,
 not persistence, workflow publication or active runtime configuration. No
 project-owned outline/check styles or choice-state JavaScript are introduced.
+
+### Private catalog connection and extension dates
+
+Keep private catalog management in one Connection card. Pairing instructions
+and installation identity use native `wb-accordion` disclosures; the shared UI
+owns chevrons, keyboard focus and open-state presentation. Show the code form
+for a new or invalid connection and an explicit Reconnect path for a working
+connection. Keep actions in the card footer, preserve a failed pairing's existing
+credential, and never render or flash the submitted code.
+
+Extension installation dates are nullable UTC SQL values from successful native
+installation, not file, activation or upgrade timestamps. Preserve unknown and
+known dates during updates, show Unknown when evidence is unavailable, and use
+the panel time zone for display. Record a new date after uninstall/reinstall.

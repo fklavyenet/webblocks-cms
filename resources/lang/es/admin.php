@@ -1341,6 +1341,9 @@ $translations = [
     'invalid_declaration' => 'Los plugins con menús de administración deben declarar un icono de WebBlocks UI. Use el slug de un icono incluido en el campo icon del manifiesto.',
   ],
   'extensions_ui' => [
+    'installed_at' => 'Fecha de instalación',
+    'installation_date_unknown' => 'Desconocida',
+
     'catalog_check_checked' => 'La búsqueda de actualizaciones de paquetes ha finalizado.',
     'catalog_check_in_progress' => 'Ya hay una búsqueda de actualizaciones de paquetes en curso.',
     'catalog_check_no_packages' => 'No hay paquetes instalados que comprobar.',

@@ -1544,6 +1544,9 @@ return [
     'invalid_declaration' => 'Plugins with admin menus must declare a WebBlocks UI icon. Use a bundled icon slug in the manifest icon field.',
   ],
   'extensions_ui' => [
+    'installed_at' => 'Installed on',
+    'installation_date_unknown' => 'Unknown',
+
     'catalog_check_checked' => 'Package update check complete.',
     'catalog_check_in_progress' => 'A package update check is already in progress.',
     'catalog_check_no_packages' => 'There are no installed packages to check.',

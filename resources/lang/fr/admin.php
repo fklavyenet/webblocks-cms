@@ -1341,6 +1341,9 @@ $translations = [
     'invalid_declaration' => 'Les extensions avec des menus d’administration doivent déclarer une icône WebBlocks UI. Utilisez le slug d’une icône incluse dans le champ icon du manifeste.',
   ],
   'extensions_ui' => [
+    'installed_at' => 'Date d’installation',
+    'installation_date_unknown' => 'Inconnue',
+
     'catalog_check_checked' => 'La recherche de mises à jour des paquets est terminée.',
     'catalog_check_in_progress' => 'Une recherche de mises à jour des paquets est déjà en cours.',
     'catalog_check_no_packages' => 'Aucun paquet installé à vérifier.',

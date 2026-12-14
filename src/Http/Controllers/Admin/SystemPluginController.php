@@ -405,6 +405,7 @@ class SystemPluginController extends Controller
       'lifecycle_label' => $lifecycleLabel,
       'files_available' => $filesAvailable,
       'manual_upload' => $manual,
+      'installed_at' => $manual ? $this->installedPlugins->installedAt($definition->handle()) : null,
       'can_enable' => $manual && ! $enabled && $compatible && $filesAvailable,
       'can_disable' => $manual && (bool) $summary['configured_enabled'],
       'can_uninstall' => $manual,

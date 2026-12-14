@@ -150,7 +150,7 @@ final class NativeLanguagePacks
   {
     DB::transaction(function () use ($metadata, $lines): void {
       $code = $metadata['code'];
-      $created = DB::table(self::PACKS)->insertOrIgnore($metadata);
+      $created = DB::table(self::PACKS)->insertOrIgnore($metadata + ['installed_at' => now()->utc()]);
       $installed = DB::table(self::PACKS)->where('code', $code)->lockForUpdate()->first();
       if (! $created) {
         // Archive validation already proves source compatibility. Catalog

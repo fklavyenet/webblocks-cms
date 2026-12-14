@@ -139,6 +139,10 @@ class PluginZipInstaller
         throw $exception;
       }
 
+      if ($currentVersion === null) {
+        $this->plugins->recordInstalled($handle);
+      }
+
       return [
         'handle' => $handle,
         'version' => $version,
