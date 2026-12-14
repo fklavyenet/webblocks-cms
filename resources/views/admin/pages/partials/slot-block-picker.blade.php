@@ -40,17 +40,13 @@
 
   $eligibleBlockTypes = ($pickerBlockTypes ?? $blockTypes)->values();
 
-  $matchesSearch = function ($blockType) use ($pickerSearchTerm, $slotBlockPickerAdminTranslator, $slotBlockPickerAdminLocale) {
+  $matchesSearch = function ($blockType) use ($pickerSearchTerm, $slotBlockPickerAdminLocale) {
     if ($pickerSearchTerm === '') {
       return true;
     }
 
     $localizedName = $blockType->displayName($slotBlockPickerAdminLocale);
-    $localizedDescription = $slotBlockPickerAdminTranslator->getOrDefault(
-      'admin.page_slot_block_picker.block_types.'.$blockType->slug.'.description',
-      (string) $blockType->description,
-      $slotBlockPickerAdminLocale,
-    );
+    $localizedDescription = $blockType->displayDescription($slotBlockPickerAdminLocale);
 
     return str_contains(mb_strtolower($blockType->name), $pickerSearchTerm)
       || str_contains(mb_strtolower((string) $blockType->description), $pickerSearchTerm)
@@ -191,14 +187,6 @@
       ?: ($blockType->is_system
         ? $slotBlockPickerText('system_block_description')
         : $slotBlockPickerText('content_block_description'));
-  };
-
-  $localizedBlockTypeText = function ($blockType, string $field, string $fallback) use ($slotBlockPickerAdminTranslator, $slotBlockPickerAdminLocale) {
-    return $slotBlockPickerAdminTranslator->getOrDefault(
-      'admin.page_slot_block_picker.block_types.'.$blockType->slug.'.'.$field,
-      $fallback,
-      $slotBlockPickerAdminLocale,
-    );
   };
 
   $tabUrl = function (string $tabKey) use ($slotBlockRoute, $pickerParentId, $pickerSearch) {

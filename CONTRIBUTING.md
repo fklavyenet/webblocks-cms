@@ -643,23 +643,33 @@ generation, hashes and application key. Deploying it over the email-based
 implementation requires no data migration. The historical TOTP conversion,
 role policy, middleware, routes and audit events live in the CMS integration.
 
-### Block type picker diagrams
+### Block type picker previews
 
 Page and Shared Slot dialogs share `admin.pages.partials.slot-block-picker-cards`.
 Use the shipped `wb-card`, responsive grid and tabs; the whole-card native link
-opens the existing editor. Keep localized names, descriptions, child eligibility,
-parent/content-locale context and search/category state intact. Diagrams are
-decorative, text-free SVGs in `public/cms/block-previews/`, with a `preview` group
-and a `0 0 240 120` viewBox. Geometry uses `currentColor` so the owning preview
-region supplies the theme and accent. Keep SVGs free of scripts, external
-references, embedded images and interface text.
+opens the existing editor. Keep child eligibility, parent/content-locale context
+and search/category state intact.
 
-Adding a core type requires an individual SVG named after its slug with
-underscores replaced by hyphens; `BlockTypePreviewsTest` verifies complete,
-distinct core coverage and safe assets. Unknown and plugin types use bundled
-category diagrams; catalog metadata is not an asset URL or path extension point.
-Serve versioned SVG references from the same origin, publish them with the
-other CMS assets and retain the standard shared modal/focus behavior.
+All 65 core types have individual miniature webpage scenes. English example
+content fills the page; the target component is teal and its context is gray.
+The artwork has a fixed light palette and remains LTR in every panel language.
+Package-owned WebP sheets live in `public/cms/block-previews/scenes/`.
+`BlockPreviewScenes::FRAMES` and the matching scoped CSS select each scene
+without showing the review captions. Native decorative images use lazy loading
+and content-versioned same-origin URLs; shared sheets are fetched once.
+Keep the localized card name and description outside the hidden artwork.
+
+Adding a core type requires a reviewed scene and matching frame/CSS entry;
+`BlockTypePreviewsTest` verifies complete distinct coverage, image bounds and
+asset budgets. Unknown and plugin types use bundled category fallback scenes;
+catalog metadata is not an asset URL or path extension point. Publish these
+assets with the standard package flow and retain shared modal/focus behavior.
+
+Core descriptions use `BlockType::displayDescription()` and the normal panel
+translator. Keep all six packaged language catalogs complete and the Russian
+pack source current. Translate directly from English and review meaning and
+terminology. Custom/plugin descriptions and edited core descriptions remain
+authored data; do not overwrite database values with interface translations.
 
 ## Runtime inventory review
 

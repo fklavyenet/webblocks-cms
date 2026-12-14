@@ -119,16 +119,25 @@ the same cards. Eligibility, parent context, content locale and search state
 are preserved; tab cards carry their own category back to the editor. Diagrams
 do not make child-only, draft or disallowed types available for placement.
 
-All 65 core catalog types have individual text-free SVG diagrams, including
-legacy compatibility types. Package-owned sources live in
-`public/cms/block-previews/` and are published through the normal asset flow.
-Same-origin, content-versioned SVG references inherit the panel accent and
-theme. They are decorative and hidden from assistive technology; the localized
-card name and description supply the link's accessible name and explanation.
-Custom and plugin types retain authored labels and use bundled category
-diagrams, with a generic content fallback for unknown categories. Preview
-selection does not read URLs or filesystem paths from catalog metadata. No
-Media Library records, persistence change or public renderer change is involved.
+All 65 core catalog types have distinct miniature webpage scenes, including
+legacy compatibility types. Package-owned WebP sheets live in
+`public/cms/block-previews/scenes/`; a static allowlisted frame map and scoped
+CSS select each preview. English example text fills the artwork; the target
+component is teal and the surrounding page is grayscale. This light palette
+and LTR artwork stay fixed across panel themes and locales. Native images load
+lazily through same-origin, content-versioned URLs, sharing sheet downloads.
+
+Previews are decorative and hidden from assistive technology. Localized card
+names and descriptions supply the link's accessible name and explanation.
+Canonical core descriptions use the normal panel translator, with complete
+English, German, Turkish, Spanish, French and Italian catalogs and standard
+language-pack/regional fallback. Search includes localized descriptions.
+Custom/plugin descriptions and edited core descriptions remain authored data;
+stored descriptions and protocol values are unchanged. Custom and plugin types
+use bundled category scenes, with a generic content fallback for unknown
+categories. Preview selection never reads URLs or filesystem paths from catalog
+metadata. No Media Library records, persistence change or public renderer change
+is involved.
 
 ### Text direction
 

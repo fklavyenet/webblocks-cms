@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+## 1.157.1
+
+- Replace abstract picker diagrams with 65 miniature webpage scenes. Highlight each target component in teal within populated grayscale page context, with fixed English example content. Bundle compact, lazy-loaded WebP sheets and preserve localized accessible card labels.
+- Translate all core picker descriptions into German, Turkish, French, Spanish and Italian, complete the English source catalog and update the Russian pack source. Search includes panel-language descriptions; custom, plugin and edited core descriptions retain their authored text.
+- Keep eligibility, ordering, parent/content-locale context and existing editor links unchanged. Republish package assets during manual upgrades; no schema migration, UI pin change or content publication is required.
+
 ## 1.157.0
 
 - Choose block types from illustrated cards in the existing page and Shared Slot dialogs. Each card shows the localized name, category and description and opens the same editor in one click.

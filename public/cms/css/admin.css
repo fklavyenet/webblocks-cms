@@ -1614,23 +1614,482 @@ input.wb-admin-table-grid-input:focus {
     outline-offset: 3px;
 }
 
+/* Artwork remains LTR and uses a fixed gray/teal palette in every panel theme.
+   Shared boards avoid downloading four separate copies of the same scene sheet. */
 .wb-slot-block-picker-preview {
-    display: grid;
-    place-items: center;
-    padding: var(--wb-s3);
+    position: relative;
+    overflow: hidden;
+    aspect-ratio: var(--wb-block-preview-ratio);
     background: var(--wb-surface-2);
-    color: var(--wb-accent);
     border-block-end: 1px solid var(--wb-border);
     border-start-start-radius: inherit;
     border-start-end-radius: inherit;
 }
 
-.wb-slot-block-picker-preview > svg {
+.wb-slot-block-picker-preview > img {
+    position: absolute;
     display: block;
-    inline-size: 100%;
-    max-inline-size: 15rem;
-    block-size: 7.5rem;
+    width: var(--wb-block-preview-width);
+    max-width: none;
+    height: auto;
+    left: var(--wb-block-preview-left);
+    top: var(--wb-block-preview-top);
     pointer-events: none;
+}
+
+.wb-slot-block-picker-preview[data-block-preview="header"] {
+    --wb-block-preview-ratio: 640 / 440;
+    --wb-block-preview-width: 226.250000%;
+    --wb-block-preview-left: -8.437500%;
+    --wb-block-preview-top: -6.818182%;
+}
+
+.wb-slot-block-picker-preview[data-block-preview="button-link"] {
+    --wb-block-preview-ratio: 640 / 440;
+    --wb-block-preview-width: 226.250000%;
+    --wb-block-preview-left: -118.125000%;
+    --wb-block-preview-top: -6.818182%;
+}
+
+.wb-slot-block-picker-preview[data-block-preview="image"] {
+    --wb-block-preview-ratio: 640 / 464;
+    --wb-block-preview-width: 226.250000%;
+    --wb-block-preview-left: -8.437500%;
+    --wb-block-preview-top: -117.672414%;
+}
+
+.wb-slot-block-picker-preview[data-block-preview="table"] {
+    --wb-block-preview-ratio: 640 / 464;
+    --wb-block-preview-width: 226.250000%;
+    --wb-block-preview-left: -118.125000%;
+    --wb-block-preview-top: -117.672414%;
+}
+
+.wb-slot-block-picker-preview[data-block-preview="plain-text"] {
+    --wb-block-preview-ratio: 640 / 440;
+    --wb-block-preview-width: 226.250000%;
+    --wb-block-preview-left: -8.437500%;
+    --wb-block-preview-top: -6.818182%;
+}
+
+.wb-slot-block-picker-preview[data-block-preview="rich-text"] {
+    --wb-block-preview-ratio: 640 / 440;
+    --wb-block-preview-width: 226.250000%;
+    --wb-block-preview-left: -118.125000%;
+    --wb-block-preview-top: -6.818182%;
+}
+
+.wb-slot-block-picker-preview[data-block-preview="quote"] {
+    --wb-block-preview-ratio: 640 / 464;
+    --wb-block-preview-width: 226.250000%;
+    --wb-block-preview-left: -8.437500%;
+    --wb-block-preview-top: -117.672414%;
+}
+
+.wb-slot-block-picker-preview[data-block-preview="code"] {
+    --wb-block-preview-ratio: 640 / 464;
+    --wb-block-preview-width: 226.250000%;
+    --wb-block-preview-left: -118.125000%;
+    --wb-block-preview-top: -117.672414%;
+}
+
+.wb-slot-block-picker-preview[data-block-preview="content-header"] {
+    --wb-block-preview-ratio: 640 / 440;
+    --wb-block-preview-width: 226.250000%;
+    --wb-block-preview-left: -8.437500%;
+    --wb-block-preview-top: -6.818182%;
+}
+
+.wb-slot-block-picker-preview[data-block-preview="hero"] {
+    --wb-block-preview-ratio: 640 / 440;
+    --wb-block-preview-width: 226.250000%;
+    --wb-block-preview-left: -118.125000%;
+    --wb-block-preview-top: -6.818182%;
+}
+
+.wb-slot-block-picker-preview[data-block-preview="cta"] {
+    --wb-block-preview-ratio: 640 / 464;
+    --wb-block-preview-width: 226.250000%;
+    --wb-block-preview-left: -8.437500%;
+    --wb-block-preview-top: -117.672414%;
+}
+
+.wb-slot-block-picker-preview[data-block-preview="stat-card"] {
+    --wb-block-preview-ratio: 640 / 464;
+    --wb-block-preview-width: 226.250000%;
+    --wb-block-preview-left: -118.125000%;
+    --wb-block-preview-top: -117.672414%;
+}
+
+.wb-slot-block-picker-preview[data-block-preview="video"] {
+    --wb-block-preview-ratio: 640 / 440;
+    --wb-block-preview-width: 226.250000%;
+    --wb-block-preview-left: -8.437500%;
+    --wb-block-preview-top: -6.818182%;
+}
+
+.wb-slot-block-picker-preview[data-block-preview="audio"] {
+    --wb-block-preview-ratio: 640 / 440;
+    --wb-block-preview-width: 226.250000%;
+    --wb-block-preview-left: -118.125000%;
+    --wb-block-preview-top: -6.818182%;
+}
+
+.wb-slot-block-picker-preview[data-block-preview="gallery"] {
+    --wb-block-preview-ratio: 640 / 464;
+    --wb-block-preview-width: 226.250000%;
+    --wb-block-preview-left: -8.437500%;
+    --wb-block-preview-top: -117.672414%;
+}
+
+.wb-slot-block-picker-preview[data-block-preview="external-content"] {
+    --wb-block-preview-ratio: 640 / 464;
+    --wb-block-preview-width: 226.250000%;
+    --wb-block-preview-left: -118.125000%;
+    --wb-block-preview-top: -117.672414%;
+}
+
+.wb-slot-block-picker-preview[data-block-preview="section"] {
+    --wb-block-preview-ratio: 644 / 458;
+    --wb-block-preview-width: 224.844720%;
+    --wb-block-preview-left: -8.385093%;
+    --wb-block-preview-top: -6.550218%;
+}
+
+.wb-slot-block-picker-preview[data-block-preview="container"] {
+    --wb-block-preview-ratio: 644 / 458;
+    --wb-block-preview-width: 224.844720%;
+    --wb-block-preview-left: -116.770186%;
+    --wb-block-preview-top: -6.550218%;
+}
+
+.wb-slot-block-picker-preview[data-block-preview="stack"] {
+    --wb-block-preview-ratio: 644 / 460;
+    --wb-block-preview-width: 224.844720%;
+    --wb-block-preview-left: -8.385093%;
+    --wb-block-preview-top: -120.434783%;
+}
+
+.wb-slot-block-picker-preview[data-block-preview="split"] {
+    --wb-block-preview-ratio: 644 / 460;
+    --wb-block-preview-width: 224.844720%;
+    --wb-block-preview-left: -116.770186%;
+    --wb-block-preview-top: -120.434783%;
+}
+
+.wb-slot-block-picker-preview[data-block-preview="cluster"] {
+    --wb-block-preview-ratio: 640 / 440;
+    --wb-block-preview-width: 226.250000%;
+    --wb-block-preview-left: -8.437500%;
+    --wb-block-preview-top: -6.818182%;
+}
+
+.wb-slot-block-picker-preview[data-block-preview="grid"] {
+    --wb-block-preview-ratio: 640 / 440;
+    --wb-block-preview-width: 226.250000%;
+    --wb-block-preview-left: -118.125000%;
+    --wb-block-preview-top: -6.818182%;
+}
+
+.wb-slot-block-picker-preview[data-block-preview="columns"] {
+    --wb-block-preview-ratio: 640 / 464;
+    --wb-block-preview-width: 226.250000%;
+    --wb-block-preview-left: -8.437500%;
+    --wb-block-preview-top: -117.672414%;
+}
+
+.wb-slot-block-picker-preview[data-block-preview="column-item"] {
+    --wb-block-preview-ratio: 640 / 464;
+    --wb-block-preview-width: 226.250000%;
+    --wb-block-preview-left: -118.125000%;
+    --wb-block-preview-top: -117.672414%;
+}
+
+.wb-slot-block-picker-preview[data-block-preview="card"] {
+    --wb-block-preview-ratio: 640 / 440;
+    --wb-block-preview-width: 226.250000%;
+    --wb-block-preview-left: -8.437500%;
+    --wb-block-preview-top: -6.818182%;
+}
+
+.wb-slot-block-picker-preview[data-block-preview="card-header"] {
+    --wb-block-preview-ratio: 640 / 440;
+    --wb-block-preview-width: 226.250000%;
+    --wb-block-preview-left: -118.125000%;
+    --wb-block-preview-top: -6.818182%;
+}
+
+.wb-slot-block-picker-preview[data-block-preview="card-body"] {
+    --wb-block-preview-ratio: 640 / 444;
+    --wb-block-preview-width: 226.250000%;
+    --wb-block-preview-left: -8.437500%;
+    --wb-block-preview-top: -122.522523%;
+}
+
+.wb-slot-block-picker-preview[data-block-preview="card-footer"] {
+    --wb-block-preview-ratio: 640 / 444;
+    --wb-block-preview-width: 226.250000%;
+    --wb-block-preview-left: -118.125000%;
+    --wb-block-preview-top: -122.522523%;
+}
+
+.wb-slot-block-picker-preview[data-block-preview="card-media"] {
+    --wb-block-preview-ratio: 640 / 476;
+    --wb-block-preview-width: 226.250000%;
+    --wb-block-preview-left: -8.437500%;
+    --wb-block-preview-top: -6.302521%;
+}
+
+.wb-slot-block-picker-preview[data-block-preview="feature-grid"] {
+    --wb-block-preview-ratio: 640 / 476;
+    --wb-block-preview-width: 226.250000%;
+    --wb-block-preview-left: -118.125000%;
+    --wb-block-preview-top: -6.302521%;
+}
+
+.wb-slot-block-picker-preview[data-block-preview="feature-item"] {
+    --wb-block-preview-ratio: 640 / 456;
+    --wb-block-preview-width: 226.250000%;
+    --wb-block-preview-left: -8.437500%;
+    --wb-block-preview-top: -125.000000%;
+}
+
+.wb-slot-block-picker-preview[data-block-preview="slider"] {
+    --wb-block-preview-ratio: 640 / 456;
+    --wb-block-preview-width: 226.250000%;
+    --wb-block-preview-left: -118.125000%;
+    --wb-block-preview-top: -125.000000%;
+}
+
+.wb-slot-block-picker-preview[data-block-preview="slide"] {
+    --wb-block-preview-ratio: 640 / 440;
+    --wb-block-preview-width: 226.250000%;
+    --wb-block-preview-left: -8.437500%;
+    --wb-block-preview-top: -6.818182%;
+}
+
+.wb-slot-block-picker-preview[data-block-preview="download"] {
+    --wb-block-preview-ratio: 640 / 440;
+    --wb-block-preview-width: 226.250000%;
+    --wb-block-preview-left: -118.125000%;
+    --wb-block-preview-top: -6.818182%;
+}
+
+.wb-slot-block-picker-preview[data-block-preview="file"] {
+    --wb-block-preview-ratio: 640 / 464;
+    --wb-block-preview-width: 226.250000%;
+    --wb-block-preview-left: -8.437500%;
+    --wb-block-preview-top: -117.672414%;
+}
+
+.wb-slot-block-picker-preview[data-block-preview="page-list"] {
+    --wb-block-preview-ratio: 640 / 464;
+    --wb-block-preview-width: 226.250000%;
+    --wb-block-preview-left: -118.125000%;
+    --wb-block-preview-top: -117.672414%;
+}
+
+.wb-slot-block-picker-preview[data-block-preview="sticky-navbar"] {
+    --wb-block-preview-ratio: 640 / 440;
+    --wb-block-preview-width: 226.250000%;
+    --wb-block-preview-left: -8.437500%;
+    --wb-block-preview-top: -6.818182%;
+}
+
+.wb-slot-block-picker-preview[data-block-preview="navbar-brand"] {
+    --wb-block-preview-ratio: 640 / 440;
+    --wb-block-preview-width: 226.250000%;
+    --wb-block-preview-left: -118.125000%;
+    --wb-block-preview-top: -6.818182%;
+}
+
+.wb-slot-block-picker-preview[data-block-preview="navbar-navigation"] {
+    --wb-block-preview-ratio: 640 / 464;
+    --wb-block-preview-width: 226.250000%;
+    --wb-block-preview-left: -8.437500%;
+    --wb-block-preview-top: -117.672414%;
+}
+
+.wb-slot-block-picker-preview[data-block-preview="header-actions"] {
+    --wb-block-preview-ratio: 640 / 464;
+    --wb-block-preview-width: 226.250000%;
+    --wb-block-preview-left: -118.125000%;
+    --wb-block-preview-top: -117.672414%;
+}
+
+.wb-slot-block-picker-preview[data-block-preview="sidebar-brand"] {
+    --wb-block-preview-ratio: 640 / 440;
+    --wb-block-preview-width: 226.250000%;
+    --wb-block-preview-left: -8.437500%;
+    --wb-block-preview-top: -6.818182%;
+}
+
+.wb-slot-block-picker-preview[data-block-preview="sidebar-navigation"] {
+    --wb-block-preview-ratio: 640 / 440;
+    --wb-block-preview-width: 226.250000%;
+    --wb-block-preview-left: -118.125000%;
+    --wb-block-preview-top: -6.818182%;
+}
+
+.wb-slot-block-picker-preview[data-block-preview="sidebar-nav-group"] {
+    --wb-block-preview-ratio: 640 / 464;
+    --wb-block-preview-width: 226.250000%;
+    --wb-block-preview-left: -8.437500%;
+    --wb-block-preview-top: -117.672414%;
+}
+
+.wb-slot-block-picker-preview[data-block-preview="sidebar-nav-item"] {
+    --wb-block-preview-ratio: 640 / 464;
+    --wb-block-preview-width: 226.250000%;
+    --wb-block-preview-left: -118.125000%;
+    --wb-block-preview-top: -117.672414%;
+}
+
+.wb-slot-block-picker-preview[data-block-preview="sidebar-footer"] {
+    --wb-block-preview-ratio: 640 / 440;
+    --wb-block-preview-width: 226.250000%;
+    --wb-block-preview-left: -8.437500%;
+    --wb-block-preview-top: -6.818182%;
+}
+
+.wb-slot-block-picker-preview[data-block-preview="link-list"] {
+    --wb-block-preview-ratio: 640 / 440;
+    --wb-block-preview-width: 226.250000%;
+    --wb-block-preview-left: -118.125000%;
+    --wb-block-preview-top: -6.818182%;
+}
+
+.wb-slot-block-picker-preview[data-block-preview="link-list-item"] {
+    --wb-block-preview-ratio: 640 / 464;
+    --wb-block-preview-width: 226.250000%;
+    --wb-block-preview-left: -8.437500%;
+    --wb-block-preview-top: -117.672414%;
+}
+
+.wb-slot-block-picker-preview[data-block-preview="breadcrumb"] {
+    --wb-block-preview-ratio: 640 / 464;
+    --wb-block-preview-width: 226.250000%;
+    --wb-block-preview-left: -118.125000%;
+    --wb-block-preview-top: -117.672414%;
+}
+
+.wb-slot-block-picker-preview[data-block-preview="navigation-auto"] {
+    --wb-block-preview-ratio: 640 / 440;
+    --wb-block-preview-width: 226.250000%;
+    --wb-block-preview-left: -8.437500%;
+    --wb-block-preview-top: -6.818182%;
+}
+
+.wb-slot-block-picker-preview[data-block-preview="toc"] {
+    --wb-block-preview-ratio: 640 / 440;
+    --wb-block-preview-width: 226.250000%;
+    --wb-block-preview-left: -118.125000%;
+    --wb-block-preview-top: -6.818182%;
+}
+
+.wb-slot-block-picker-preview[data-block-preview="search-form"] {
+    --wb-block-preview-ratio: 640 / 464;
+    --wb-block-preview-width: 226.250000%;
+    --wb-block-preview-left: -8.437500%;
+    --wb-block-preview-top: -117.672414%;
+}
+
+.wb-slot-block-picker-preview[data-block-preview="cookie-settings"] {
+    --wb-block-preview-ratio: 640 / 464;
+    --wb-block-preview-width: 226.250000%;
+    --wb-block-preview-left: -118.125000%;
+    --wb-block-preview-top: -117.672414%;
+}
+
+.wb-slot-block-picker-preview[data-block-preview="contact-form"] {
+    --wb-block-preview-ratio: 640 / 440;
+    --wb-block-preview-width: 226.250000%;
+    --wb-block-preview-left: -8.437500%;
+    --wb-block-preview-top: -6.818182%;
+}
+
+.wb-slot-block-picker-preview[data-block-preview="rating"] {
+    --wb-block-preview-ratio: 640 / 440;
+    --wb-block-preview-width: 226.250000%;
+    --wb-block-preview-left: -118.125000%;
+    --wb-block-preview-top: -6.818182%;
+}
+
+.wb-slot-block-picker-preview[data-block-preview="comments"] {
+    --wb-block-preview-ratio: 640 / 464;
+    --wb-block-preview-width: 226.250000%;
+    --wb-block-preview-left: -8.437500%;
+    --wb-block-preview-top: -117.672414%;
+}
+
+.wb-slot-block-picker-preview[data-block-preview="alert"] {
+    --wb-block-preview-ratio: 640 / 464;
+    --wb-block-preview-width: 226.250000%;
+    --wb-block-preview-left: -118.125000%;
+    --wb-block-preview-top: -117.672414%;
+}
+
+.wb-slot-block-picker-preview[data-block-preview="application"] {
+    --wb-block-preview-ratio: 640 / 440;
+    --wb-block-preview-width: 226.250000%;
+    --wb-block-preview-left: -8.437500%;
+    --wb-block-preview-top: -6.818182%;
+}
+
+.wb-slot-block-picker-preview[data-block-preview="html"] {
+    --wb-block-preview-ratio: 640 / 440;
+    --wb-block-preview-width: 226.250000%;
+    --wb-block-preview-left: -118.125000%;
+    --wb-block-preview-top: -6.818182%;
+}
+
+.wb-slot-block-picker-preview[data-block-preview="text"] {
+    --wb-block-preview-ratio: 640 / 464;
+    --wb-block-preview-width: 226.250000%;
+    --wb-block-preview-left: -8.437500%;
+    --wb-block-preview-top: -117.672414%;
+}
+
+.wb-slot-block-picker-preview[data-block-preview="card-grid"] {
+    --wb-block-preview-ratio: 640 / 464;
+    --wb-block-preview-width: 226.250000%;
+    --wb-block-preview-left: -118.125000%;
+    --wb-block-preview-top: -117.672414%;
+}
+
+.wb-slot-block-picker-preview[data-block-preview="tabs"] {
+    --wb-block-preview-ratio: 640 / 440;
+    --wb-block-preview-width: 226.250000%;
+    --wb-block-preview-left: -8.437500%;
+    --wb-block-preview-top: -6.818182%;
+}
+
+.wb-slot-block-picker-preview[data-block-preview="menu"] {
+    --wb-block-preview-ratio: 640 / 440;
+    --wb-block-preview-width: 226.250000%;
+    --wb-block-preview-left: -118.125000%;
+    --wb-block-preview-top: -6.818182%;
+}
+
+.wb-slot-block-picker-preview[data-block-preview="faq-list"] {
+    --wb-block-preview-ratio: 640 / 464;
+    --wb-block-preview-width: 226.250000%;
+    --wb-block-preview-left: -8.437500%;
+    --wb-block-preview-top: -117.672414%;
+}
+
+.wb-slot-block-picker-preview[data-block-preview="showcase-list"] {
+    --wb-block-preview-ratio: 640 / 464;
+    --wb-block-preview-width: 226.250000%;
+    --wb-block-preview-left: -118.125000%;
+    --wb-block-preview-top: -117.672414%;
+}
+
+.wb-slot-block-picker-preview[data-block-preview="contact-info"] {
+    --wb-block-preview-ratio: 874 / 918;
+    --wb-block-preview-width: 165.675057%;
+    --wb-block-preview-left: -32.837529%;
+    --wb-block-preview-top: -4.357298%;
 }
 
 .wb-admin-dirty-close-modal {

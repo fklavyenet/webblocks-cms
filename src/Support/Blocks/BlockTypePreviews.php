@@ -17,25 +17,41 @@ final class BlockTypePreviews
 
   public function url(BlockType $blockType): string
   {
-    if (in_array($blockType->slug, $this->coreSlugs, true)) {
-      $name = str_replace('_', '-', $blockType->slug);
-    } else {
-      // Unknown and plugin types retain their own names and eligibility. Never
-      // interpret a catalog slug or metadata value as a filesystem path or URL.
-      $category = $blockType->is_system ? 'system' : strtolower((string) $blockType->category);
-      $name = 'fallback-'.(in_array($category, ['layout', 'content', 'navigation', 'system', 'advanced', 'form'], true) ? $category : 'content');
-    }
+    $name = $this->frame($blockType)[0];
 
     return $this->urls[$name] ??= $this->assetUrl($name);
   }
 
+  public function key(BlockType $blockType): string
+  {
+    return $this->frame($blockType)[1];
+  }
+
+  private function frame(BlockType $blockType): array
+  {
+    if (in_array($blockType->slug, $this->coreSlugs, true)) {
+      return BlockPreviewScenes::FRAMES[$blockType->slug];
+    }
+
+    // Authored slugs and categories never become filesystem paths or URLs.
+    $category = $blockType->is_system ? 'system' : strtolower((string) $blockType->category);
+    $slug = match ($category) {
+      'layout' => 'container',
+      'navigation' => 'navbar-navigation',
+      'system' => 'application',
+      'advanced' => 'html',
+      'form' => 'contact_form',
+      default => 'plain_text',
+    };
+
+    return BlockPreviewScenes::FRAMES[$slug];
+  }
+
   private function assetUrl(string $name): string
   {
-    $path = 'cms/block-previews/'.$name.'.svg';
+    $path = 'cms/block-previews/scenes/'.$name.'.webp';
     $hash = substr(hash_file('sha256', dirname(__DIR__, 3).'/public/'.$path), 0, 12);
 
-    // External SVG use references must stay on the document's origin, even
-    // when the installation sends ordinary assets to a separate CDN.
-    return '/'.$path.'?v='.$hash.'#preview';
+    return '/'.$path.'?v='.$hash;
   }
 }

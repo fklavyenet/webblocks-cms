@@ -2,77 +2,73 @@
 
 namespace WebBlocks\Cms\Tests\Unit;
 
-use DOMDocument;
-use DOMXPath;
 use PHPUnit\Framework\TestCase;
 use WebBlocks\Cms\Models\BlockType;
+use WebBlocks\Cms\Support\Blocks\BlockPreviewScenes;
 use WebBlocks\Cms\Support\Blocks\BlockTypePreviews;
 use WebBlocks\Cms\Support\Blocks\CoreBlockTypeCatalogSyncer;
 use WebBlocks\Cms\Tests\Support\BrowserFixtureServer;
 
 class BlockTypePreviewsTest extends TestCase
 {
-  public function test_every_core_type_has_a_distinct_text_free_theme_inheriting_svg(): void
+  public function test_every_core_type_has_a_distinct_bounded_scene_with_a_cache_version(): void
   {
     $catalog = new CoreBlockTypeCatalogSyncer;
     $previews = new BlockTypePreviews($catalog);
-    $hashes = [];
+    $frames = [];
+    $sheets = [];
+    $css = file_get_contents(dirname(__DIR__, 2).'/public/cms/css/admin.css');
 
+    $this->assertEqualsCanonicalizing($catalog->slugs(), array_keys(BlockPreviewScenes::FRAMES));
     foreach ($catalog->definitions() as $definition) {
-      $url = $previews->url(new BlockType($definition));
-      $name = str_replace('_', '-', $definition['slug']);
-      $this->assertStringStartsWith('/cms/block-previews/'.$name.'.svg?v=', $url);
-      $this->assertStringEndsWith('#preview', $url);
-      $hashes[] = $this->assertSafePreview($url);
+      $type = new BlockType($definition);
+      [$board, $key, $x, $y, $width, $height] = BlockPreviewScenes::FRAMES[$type->slug];
+      $url = $previews->url($type);
+      $this->assertSame($key, $previews->key($type));
+      $this->assertStringContainsString('[data-block-preview="'.$key.'"]', $css);
+      $this->assertStringContainsString('--wb-block-preview-ratio: '.$width.' / '.$height, $css);
+      $this->assertGreaterThanOrEqual(0, $x);
+      $this->assertGreaterThanOrEqual(0, $y);
+      $this->assertGreaterThan(0, $width);
+      $this->assertGreaterThan(0, $height);
+      $this->assertLessThanOrEqual(1448, $x + $width);
+      $this->assertLessThanOrEqual(1086, $y + $height);
+      $this->assertStringStartsWith('/cms/block-previews/scenes/'.$board.'.webp?v=', $url);
+      $path = dirname(__DIR__, 2).'/public'.parse_url($url, PHP_URL_PATH);
+      $this->assertFileExists($path);
+      $this->assertLessThan(260000, filesize($path));
+      $size = getimagesize($path);
+      $this->assertSame([1448, 1086, IMAGETYPE_WEBP], array_slice($size, 0, 3));
+      $this->assertStringEndsWith('?v='.substr(hash_file('sha256', $path), 0, 12), $url);
+      $frames[] = implode(':', [$board, $x, $y, $width, $height]);
+      $sheets[$board] = filesize($path);
     }
-
-    $this->assertSame(count($hashes), count(array_unique($hashes)), 'Core types must have individually authored diagrams.');
+    $this->assertCount(65, array_unique($frames));
+    $this->assertCount(17, $sheets);
+    $this->assertLessThan(4000000, array_sum($sheets));
   }
 
   public function test_custom_and_plugin_types_use_only_bundled_category_fallbacks(): void
   {
     $previews = new BlockTypePreviews(new CoreBlockTypeCatalogSyncer);
-
-    foreach (['layout', 'content', 'navigation', 'system', 'advanced', 'form', '../../secret', 'https://example.test'] as $category) {
+    foreach (['layout' => 'container', 'content' => 'plain-text', 'navigation' => 'navbar-navigation', 'system' => 'application', 'advanced' => 'html', 'form' => 'contact-form', '../../secret' => 'plain-text', 'https://example.test' => 'plain-text'] as $category => $key) {
       $type = new BlockType(['slug' => 'synthetic-plugin::custom-block', 'category' => $category]);
-      $url = $previews->url($type);
-      $expected = in_array($category, ['layout', 'content', 'navigation', 'system', 'advanced', 'form'], true) ? $category : 'content';
-      $this->assertStringStartsWith('/cms/block-previews/fallback-'.$expected.'.svg?', $url);
-      $this->assertSafePreview($url);
+      $this->assertSame($key, $previews->key($type));
+      $this->assertStringStartsWith('/cms/block-previews/scenes/', $previews->url($type));
     }
-
     $type = new BlockType(['slug' => '../../outside', 'category' => 'layout', 'is_system' => true]);
-    $this->assertStringContainsString('/fallback-system.svg?', $previews->url($type));
+    $this->assertSame('application', $previews->key($type));
   }
 
-  public function test_the_browser_fixture_serves_svg_references_on_the_same_origin(): void
+  public function test_the_browser_fixture_serves_only_bundled_webp_scenes(): void
   {
-    $response = BrowserFixtureServer::response('system-picker', 'GET', '/cms/block-previews/image.svg');
+    $path = '/cms/block-previews/scenes/01-basics.webp';
+    $response = BrowserFixtureServer::response('system-picker', 'GET', $path);
     $this->assertSame(200, $response->getStatusCode());
-    $this->assertSame('image/svg+xml', $response->headers->get('Content-Type'));
-    foreach (['/cms/block-previews/missing.svg', '/cms/block-previews/../../composer.json', '/cms/block-previews/image.svg/extra'] as $path) {
-      $this->assertSame(404, BrowserFixtureServer::response('system-picker', 'GET', $path)->getStatusCode());
+    $this->assertSame('image/webp', $response->headers->get('Content-Type'));
+    foreach (['/cms/block-previews/scenes/missing.webp', '/cms/block-previews/scenes/../../composer.json', $path.'/extra'] as $missing) {
+      $this->assertSame(404, BrowserFixtureServer::response('system-picker', 'GET', $missing)->getStatusCode());
     }
-    $this->assertSame(405, BrowserFixtureServer::response('system-picker', 'POST', '/cms/block-previews/image.svg')->getStatusCode());
-  }
-
-  private function assertSafePreview(string $url): string
-  {
-    $path = dirname(__DIR__, 2).'/public'.parse_url($url, PHP_URL_PATH);
-    $this->assertFileExists($path);
-    $this->assertLessThan(6000, filesize($path));
-    $xml = file_get_contents($path);
-    $document = new DOMDocument;
-    $this->assertTrue($document->loadXML($xml, LIBXML_NONET));
-    $xpath = new DOMXPath($document);
-    $xpath->registerNamespace('svg', 'http://www.w3.org/2000/svg');
-    $this->assertSame('0 0 240 120', $document->documentElement->getAttribute('viewBox'));
-    $this->assertSame(1, $xpath->query('//svg:g[@id="preview" and @stroke="currentColor"]')->length);
-    $this->assertSame(0, $xpath->query('//svg:script | //svg:style | //svg:image | //svg:foreignObject | //svg:text | //@href | //@style')->length);
-    $this->assertDoesNotMatchRegularExpression('/\bon[a-z]+\s*=/i', $xml);
-    $hash = hash('sha256', $xml);
-    $this->assertStringContainsString('?v='.substr($hash, 0, 12).'#preview', $url);
-
-    return $hash;
+    $this->assertSame(405, BrowserFixtureServer::response('system-picker', 'POST', $path)->getStatusCode());
   }
 }

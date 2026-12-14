@@ -12,10 +12,8 @@
       data-wb-slot-block-link
       data-base-url="{{ $slotBlockBaseRoute($cardStateRouteParams + ['block_type_id' => $blockType->id]) }}"
     >
-      <div class="wb-slot-block-picker-preview" aria-hidden="true">
-        <svg viewBox="0 0 240 120" focusable="false" aria-hidden="true">
-          <use href="{{ $blockTypePreviews->url($blockType) }}"></use>
-        </svg>
+      <div class="wb-slot-block-picker-preview" data-block-preview="{{ $blockTypePreviews->key($blockType) }}" aria-hidden="true">
+        <img src="{{ $blockTypePreviews->url($blockType) }}" width="1448" height="1086" alt="" loading="lazy" decoding="async">
       </div>
       <div class="wb-card-body wb-stack wb-gap-2">
         <strong id="{{ $cardId }}-name">{{ $blockType->displayName($slotBlockPickerAdminLocale) }}</strong>
@@ -25,7 +23,7 @@
             <span class="wb-badge">{{ $slotBlockPickerText('tabs.'.$blockType->category) }}</span>
           @endif
         </div>
-        <span class="wb-text-sm wb-text-muted" id="{{ $cardId }}-description">{{ $localizedBlockTypeText($blockType, 'description', $descriptionFor($blockType)) }}</span>
+        <span class="wb-text-sm wb-text-muted" id="{{ $cardId }}-description">{{ $blockType->displayDescription($slotBlockPickerAdminLocale) ?: $descriptionFor($blockType) }}</span>
       </div>
     </a>
   @endforeach

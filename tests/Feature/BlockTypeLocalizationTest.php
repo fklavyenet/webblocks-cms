@@ -13,6 +13,47 @@ use WebBlocks\Cms\Tests\TestCase;
 
 class BlockTypeLocalizationTest extends TestCase
 {
+  public function test_every_core_description_is_translated_without_changing_authored_data(): void
+  {
+    $english = require dirname(__DIR__, 2).'/resources/lang/en/admin.php';
+    foreach (AdminLocaleResolver::SUPPORTED_LOCALES as $locale) {
+      $messages = require dirname(__DIR__, 2).'/resources/lang/'.$locale.'/admin.php';
+      foreach (app(CoreBlockTypeCatalogSyncer::class)->definitions() as $definition) {
+        $type = new BlockType($definition);
+        $expected = $messages['page_slot_block_picker']['block_types'][$type->slug]['description'];
+        $this->assertNotEmpty($expected, $locale.': '.$type->slug);
+        $this->assertSame($expected, $type->displayDescription($locale));
+        $this->assertSame($definition['description'], $type->description);
+        if ($locale !== 'en') {
+          $this->assertNotSame($english['page_slot_block_picker']['block_types'][$type->slug]['description'], $expected);
+        }
+      }
+    }
+  }
+
+  public function test_descriptions_follow_panel_locale_and_normal_language_pack_fallback(): void
+  {
+    $definition = collect(app(CoreBlockTypeCatalogSyncer::class)->definitions())->firstWhere('slug', 'image');
+    $type = new BlockType($definition);
+    $this->app->setLocale('en');
+    $this->app['config']->set('app.locale', 'tr');
+    $this->assertSame($type->displayDescription('tr'), $type->displayDescription());
+    $this->assertSame($type->displayDescription('de'), $type->displayDescription('de-at'));
+    $this->assertSame($type->displayDescription('en'), $type->displayDescription('zz'));
+    $this->app['translator']->addLines(['admin.page_slot_block_picker.block_types.image.description' => 'Описание изображения'], 'ru', 'webblocks-cms');
+    $this->assertSame('Описание изображения', $type->displayDescription('ru'));
+  }
+
+  public function test_authored_descriptions_are_preserved_for_core_custom_and_plugin_types(): void
+  {
+    foreach (['image', 'custom-hero', 'plugin-promo'] as $slug) {
+      $type = new BlockType(['slug' => $slug, 'description' => 'Our editorial description']);
+      $this->assertSame('Our editorial description', $type->displayDescription('tr'));
+      $type->description = null;
+      $this->assertSame('', $type->displayDescription('tr'));
+    }
+  }
+
   public function test_every_core_type_has_a_name_in_every_packaged_language(): void
   {
     foreach (AdminLocaleResolver::SUPPORTED_LOCALES as $locale) {

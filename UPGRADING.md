@@ -1,5 +1,19 @@
 # Upgrading and Installation Topologies
 
+## 1.157.1: Contextual block previews and translated descriptions
+
+Run the normal package update, including asset publication and compiled-view
+refresh. Manual Composer upgrades must republish `webblocks-cms-assets` with
+`--force`. New WebP preview sheets ship under `/cms/block-previews/scenes/`
+with content-versioned URLs. Keep this same-origin static path available.
+
+All 65 core types now have miniature webpage previews: the selected component
+is teal and surrounding content is gray. Example text within the artwork stays
+English. Core card descriptions follow the panel language in English, German,
+Turkish, French, Spanish and Italian; edited and plugin descriptions remain
+authored data. No schema migration, Media Library upload or UI pin change is
+required.
+
 ## 1.157.0: Illustrated block choices
 
 Run the normal package update, including asset publication and compiled-view

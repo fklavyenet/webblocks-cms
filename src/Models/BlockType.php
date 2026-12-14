@@ -60,4 +60,22 @@ class BlockType extends CmsModel
       $locale ?? app(AdminLocaleResolver::class)->locale(),
     );
   }
+
+  public function displayDescription(?string $locale = null): string
+  {
+    $coreDescriptions = app(RequestMemo::class)->remember('block-types.core-descriptions', [], fn () => array_column(
+      app(CoreBlockTypeCatalogSyncer::class)->definitions(), 'description', 'slug',
+    ));
+
+    // Custom descriptions, including edits to core rows, remain authored data.
+    if (($coreDescriptions[$this->slug] ?? null) !== $this->description) {
+      return (string) $this->description;
+    }
+
+    return app(CmsTranslator::class)->getOrDefault(
+      'admin.page_slot_block_picker.block_types.'.$this->slug.'.description',
+      (string) $this->description,
+      $locale ?? app(AdminLocaleResolver::class)->locale(),
+    );
+  }
 }

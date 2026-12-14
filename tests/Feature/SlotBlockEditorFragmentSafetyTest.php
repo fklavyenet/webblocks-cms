@@ -101,6 +101,16 @@ use WebBlocks\Cms\Tests\TestCase;
       $picker = $this->get(route($routeName, $parameters + ['picker' => 1, 'block_type_search' => 'ÜBERSCHRIFT']))->assertOk();
       $pickerXPath = $this->formXPath($picker);
       $this->assertGreaterThan(0, $pickerXPath->query('//*[@id="slot-block-picker-modal"]//strong[normalize-space(.)="Überschrift"]')->length);
+      $descriptions = require dirname(__DIR__, 2).'/resources/lang/de/admin.php';
+      $description = $descriptions['page_slot_block_picker']['block_types']['image']['description'];
+      $localizedSearch = $this->get(route($routeName, $parameters + ['picker' => 1, 'block_type_search' => 'Alternativtext']))->assertOk();
+      $this->assertSame(1, $this->formXPath($localizedSearch)->query('//*[@id="slot-block-picker-modal"]//a[@data-block-type-slug="image"]')->length);
+      $localizedSearch->assertSee($description);
+
+      BlockType::where('slug', 'image')->update(['description' => 'Eigene Bildbeschreibung']);
+      $customSearch = $this->get(route($routeName, $parameters + ['picker' => 1, 'block_type_search' => 'Eigene Bildbeschreibung']))->assertOk();
+      $this->assertSame(1, $this->formXPath($customSearch)->query('//*[@id="slot-block-picker-modal"]//a[@data-block-type-slug="image"]')->length);
+      $customSearch->assertSee('Eigene Bildbeschreibung')->assertDontSee($description);
       $this->getFragment(route($routeName, $parameters + ['edit' => $block->id]))
         ->assertOk()->assertSee('Abschnitt');
       $this->assertSame('Section', $block->fresh()->blockType->name);
@@ -142,7 +152,7 @@ use WebBlocks\Cms\Tests\TestCase;
       $this->assertSame(count($ids), count(array_unique($ids)));
 
       foreach ($cards as $card) {
-        $this->assertSame(1, $xpath->query('.//*[local-name()="svg"][@aria-hidden="true" and @focusable="false"]/*[local-name()="use"]', $card)->length);
+        $this->assertSame(1, $xpath->query('.//div[@aria-hidden="true" and @data-block-preview]/img[@alt="" and @loading="lazy" and @decoding="async"]', $card)->length);
         $nameId = $card->getAttribute('aria-labelledby');
         $descriptionId = $card->getAttribute('aria-describedby');
         $this->assertSame(1, $xpath->query('//*[@id="'.$nameId.'"]')->length);
