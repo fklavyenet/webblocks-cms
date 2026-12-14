@@ -73,6 +73,68 @@ use WebBlocks\Cms\Tests\TestCase;
     }
 
     #[Test]
+    #[DataProvider('imageSummaryEditors')]
+    public function block_type_names_use_the_panel_language_in_lists_pickers_and_editors(bool $shared): void
+    {
+      if ($shared) {
+        [$sharedSlot, $page, $slot, $block] = $this->seedSharedSlotBlockContext();
+        $routeName = 'admin.shared-slots.blocks.edit';
+        $parameters = ['shared_slot' => $sharedSlot];
+      } else {
+        [$page, $slot, $block] = $this->seedPageBlockContext();
+        $routeName = 'admin.pages.slots.blocks';
+        $parameters = ['page' => $page, 'slot' => $slot];
+      }
+
+      auth()->user()->forceFill(['admin_locale' => 'de'])->save();
+      app(CoreBlockTypeCatalogSyncer::class)->sync();
+      $block->update(['block_type_id' => BlockType::where('slug', 'section')->value('id')]);
+
+      $response = $this->get(route($routeName, $parameters))->assertOk();
+      $xpath = $this->formXPath($response);
+      $row = '//tr[@id="slot-block-row-'.$block->id.'"]';
+      $this->assertSame('Abschnitt', trim($xpath->query($row.'//span[@class="wb-admin-slot-block-type"]/strong')->item(0)->textContent));
+      $search = $xpath->query($row)->item(0)->getAttribute('data-wb-slot-block-search-text');
+      $this->assertStringContainsString('abschnitt', $search);
+      $this->assertStringContainsString('section', $search);
+
+      $picker = $this->get(route($routeName, $parameters + ['picker' => 1, 'block_type_search' => 'ÜBERSCHRIFT']))->assertOk();
+      $pickerXPath = $this->formXPath($picker);
+      $this->assertGreaterThan(0, $pickerXPath->query('//*[@id="slot-block-picker-modal"]//strong[normalize-space(.)="Überschrift"]')->length);
+      $this->getFragment(route($routeName, $parameters + ['edit' => $block->id]))
+        ->assertOk()->assertSee('Abschnitt');
+      $this->assertSame('Section', $block->fresh()->blockType->name);
+      $catalog = $this->get(route('admin.block-types.index', ['search' => 'ÜBERSCHRIFT']))->assertOk();
+      $this->assertGreaterThan(0, $this->formXPath($catalog)->query('//table//a[normalize-space(.)="Überschrift"]')->length);
+      $index = $this->get(route('admin.blocks.index', ['search' => 'ABSCHNITT']))->assertOk();
+      $this->assertGreaterThan(0, $this->formXPath($index)->query('//table//td[normalize-space(.)="Abschnitt"]')->length);
+    }
+
+    #[Test]
+    public function block_index_search_reads_relational_metadata_and_preserves_locale_filters(): void
+    {
+      [$page, $slot, $block] = $this->seedPageBlockContext();
+      $block->update(['meta' => 'Unique scalar metadata']);
+      $this->get(route('admin.blocks.index', ['search' => 'Unique scalar metadata']))
+        ->assertOk()->assertViewHas('blocks', fn ($blocks) => $blocks->contains('id', $block->id));
+      $block->update(['meta' => json_encode(['Unique list metadata'])]);
+      $this->get(route('admin.blocks.index', ['search' => 'Unique list metadata']))
+        ->assertOk()->assertViewHas('blocks', fn ($blocks) => $blocks->contains('id', $block->id));
+
+      $german = Locale::query()->create(['code' => 'de', 'name' => 'German', 'is_default' => false, 'is_enabled' => true]);
+      $page->site->locales()->syncWithoutDetaching([$german->id => ['is_enabled' => true]]);
+      BlockTextTranslation::query()->updateOrCreate(['block_id' => $block->id, 'locale_id' => $german->id], [
+        'title' => 'German heading', 'meta' => json_encode(['Unique translated metadata']),
+      ]);
+      $this->get(route('admin.blocks.index', ['search' => 'Unique translated metadata', 'locale' => 'de']))
+        ->assertOk()->assertViewHas('blocks', fn ($blocks) => $blocks->contains('id', $block->id));
+      $this->get(route('admin.blocks.index', ['search' => 'Unique translated metadata', 'locale' => 'en']))
+        ->assertOk()->assertViewHas('blocks', fn ($blocks) => $blocks->isEmpty());
+      $this->get(route('admin.blocks.index', ['search' => 'No matching metadata']))
+        ->assertOk()->assertViewHas('blocks', fn ($blocks) => $blocks->isEmpty());
+    }
+
+    #[Test]
     public function page_fragment_and_full_editor_keep_the_same_form_contract(): void
     {
       [$page, $slot, $block] = $this->seedPageBlockContext();
@@ -497,7 +559,7 @@ use WebBlocks\Cms\Tests\TestCase;
 
         $this->assertSame($expectedIds, $actualIds);
         $this->assertStringContainsString('#'.$stacks[0]->id.' Stack — Beige · verstellbar', $labels[$stacks[0]->id]);
-        $this->assertStringContainsString('Card Body #'.$stacks[0]->parent_id, $labels[$stacks[0]->id]);
+        $this->assertStringContainsString($types['card_body']->displayName().' #'.$stacks[0]->parent_id, $labels[$stacks[0]->id]);
         $this->assertStringContainsString('Schwarz · verstellbar', $labels[$stacks[1]->id]);
         $selected = $xpath->query('//*[@id="parent_id"]/option[@selected]')->item(0);
         $this->assertSame((string) $stacks[0]->id, $selected->getAttribute('value'));

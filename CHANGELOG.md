@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+## 1.156.7
+
+- Show core block type names in the selected panel language throughout block lists, pickers, editing dialogs, parent choices and slot previews, independently of the page content language.
+- Include translated type names in block and catalog searches. Add complete type-name catalogs for English, German, Turkish, Spanish, French and Italian, and update the Russian language pack source.
+- Fix general block searches that still queried retired metadata columns; search existing relational metadata while retaining translation locale filters.
+- Preserve custom and plugin block names, stored catalog values, technical slugs, API responses and public rendering. No database migration or content publication is required.
+
 ## 1.156.6
 
 - Use the shared outlined selection-card standard for page layouts, Card Media settings and gallery choices: neutral surfaces, an accent border and the selected check indicator.

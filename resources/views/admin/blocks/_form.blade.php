@@ -109,7 +109,7 @@
                 @else
                     <div class="wb-card wb-card-accent">
                         <div class="wb-card-header">
-                            <strong>{{ ($selectedBlockType?->is_system ?? $block->is_system) ? $blockFormText('system_config_for', ['name' => $selectedBlockType?->name ?? $block->typeName()]) : $blockFormText('content_fields_for', ['name' => $selectedBlockType?->name ?? $block->typeName()]) }}</strong>
+                            <strong>{{ ($selectedBlockType?->is_system ?? $block->is_system) ? $blockFormText('system_config_for', ['name' => $selectedBlockType?->displayName() ?? $block->adminTypeName()]) : $blockFormText('content_fields_for', ['name' => $selectedBlockType?->displayName() ?? $block->adminTypeName()]) }}</strong>
                         </div>
                         <div class="wb-card-body">
                             @include($block->adminFormView(), [
@@ -137,7 +137,7 @@
             <div class="wb-tabs-panel {{ $activeTab === 'settings' ? 'is-active' : '' }}" id="slot-block-settings-panel">
                 <div class="wb-card wb-card-accent">
                     <div class="wb-card-header">
-                        <strong>{{ $blockFormText('settings_for', ['name' => $selectedBlockType?->name ?? $block->typeName()]) }}</strong>
+                        <strong>{{ $blockFormText('settings_for', ['name' => $selectedBlockType?->displayName() ?? $block->adminTypeName()]) }}</strong>
                     </div>
                     <div class="wb-card-body">
 

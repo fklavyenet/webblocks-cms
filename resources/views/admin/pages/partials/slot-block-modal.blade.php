@@ -9,7 +9,7 @@
     $blockTypeFormText = fn (string $key, array $replace = []) => $slotBlockModalTranslator->admin('block_type_form.'.$key, $slotBlockModalLocale, $replace);
     $slotName = $slot->slotType?->name ?? $blockFormText('slot_fallback');
     $pageName = $page->title;
-    $blockName = $isCreateMode ? ($slotModalSelectedBlockType?->name ?? $blockFormText('block_fallback')) : ($slotModalBlock?->typeName() ?? $blockFormText('block_fallback'));
+    $blockName = $isCreateMode ? ($slotModalSelectedBlockType?->displayName() ?? $blockFormText('block_fallback')) : ($slotModalBlock?->adminTypeName() ?? $blockFormText('block_fallback'));
     $modalTitle = $isCreateMode
         ? $blockFormText('add_modal_title', ['block' => $blockName, 'page' => $pageName, 'slot' => $slotName])
         : $blockFormText('edit_modal_title', ['block' => $blockName, 'page' => $pageName, 'slot' => $slotName]);

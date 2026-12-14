@@ -21,13 +21,6 @@
 
     $groups = $availableBlockTypes->groupBy(fn ($blockType) => $blockType->is_system ? 'system' : 'content');
 
-    $labelMap = [
-        'callout' => 'CTA',
-        'gallery' => $blockFormText('features'),
-        'section' => $blockFormText('section'),
-        'rich-text' => $blockFormText('rich_text'),
-        'download' => $blockFormText('download'),
-    ];
 @endphp
 
 <div class="wb-card wb-card-muted">
@@ -58,7 +51,7 @@
                             <optgroup label="{{ $adminText('picker.groups.'.$category) }}">
                                 @foreach ($items as $blockType)
                                     <option value="{{ $blockType->id }}" @selected((string) ($selectedBlockType?->id) === (string) $blockType->id)>
-                                        {{ $labelMap[$blockType->slug] ?? $blockType->displayName() }}
+                                        {{ $blockType->displayName() }}
                                     </option>
                                 @endforeach
                             </optgroup>
@@ -71,7 +64,7 @@
                     <div class="wb-card">
                         <div class="wb-card-body">
                             @if ($selectedBlockType)
-                                <strong>{{ $labelMap[$selectedBlockType->slug] ?? $selectedBlockType->displayName() }}</strong>
+                                <strong>{{ $selectedBlockType->displayName() }}</strong>
                                 <div>{{ $selectedBlockType->description ?: ($selectedBlockType->is_system ? $adminText('picker.system_fallback') : $adminText('picker.content_fallback')) }}</div>
                             @else
                                 <strong>{{ $adminText('picker.none_selected') }}</strong>

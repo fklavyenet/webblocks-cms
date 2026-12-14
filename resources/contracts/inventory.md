@@ -96,6 +96,20 @@ Known catalog release versions cannot decrease, including under the installer's
 SQL row lock when the archive's source CMS version changes. No new persistence
 schema or migration is required.
 
+### Block type names in the panel
+
+Core block type names use the selected admin interface language in block lists,
+pickers, edit/delete dialogs, parent choices and slot previews. The selected
+page content locale does not change those labels. The `block-types` translation
+catalog covers all core types in the six packaged languages and participates in
+Full CMS language packs and the usual locale fallback. Block and catalog searches
+also match localized type names; slot search retains canonical names and slugs.
+The general block list searches relational block and text-translation metadata
+without querying retired columns, preserving its translation locale filter.
+Installation-defined and plugin-defined labels, including renamed core catalog
+rows, remain authored names. Stored catalog names, type slugs, API catalog values
+and public rendering remain unchanged. No schema migration is required.
+
 ### Text direction
 
 CMS-owned document roots declare both `lang` and `dir`. Panel, authentication

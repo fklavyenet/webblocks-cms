@@ -3,7 +3,7 @@
     $blockFormText = fn (string $key, array $replace = []) => app(\WebBlocks\Cms\Support\Translations\CmsTranslator::class)->admin('block_form.'.$key, $blockFormLocale, $replace);
     $blockPageName = $block->page?->title ?? $blockFormText('page_fallback');
     $blockSlotName = $block->slotType?->name ?? $block->slotName();
-    $pageTitle = $blockFormText('edit_title', ['type' => $block->typeName(), 'page' => $blockPageName, 'slot' => $blockSlotName]);
+    $pageTitle = $blockFormText('edit_title', ['type' => $block->adminTypeName(), 'page' => $blockPageName, 'slot' => $blockSlotName]);
 @endphp
 
 @extends('webblocks-cms::layouts.admin', ['title' => $pageTitle, 'heading' => $pageTitle])
@@ -36,7 +36,7 @@
             <div class="wb-table-wrap">
                 <table class="wb-table wb-table-sm wb-table-striped wb-table-break wb-cms-detail-table" aria-label="{{ $pageTitle }}">
                     <tbody>
-                        <tr><th scope="row">{{ $blockFormText('block_type') }}</th><td>{{ $block->typeName() }}</td></tr>
+                        <tr><th scope="row">{{ $blockFormText('block_type') }}</th><td>{{ $block->adminTypeName() }}</td></tr>
                         <tr><th scope="row">{{ $blockFormText('slot_type') }}</th><td>{{ $block->slotName() }}</td></tr>
                         <tr><th scope="row">{{ $blockFormText('page') }}</th><td>{{ $block->page?->title ?? '-' }}</td></tr>
                         <tr><th scope="row">{{ $blockFormText('status') }}</th><td>{{ $block->status }}</td></tr>

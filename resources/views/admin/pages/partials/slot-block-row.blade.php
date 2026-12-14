@@ -47,7 +47,7 @@
         @endif
         data-slot-depth="{{ $depth }}"
         data-wb-slot-depth="{{ $depth }}"
-        data-wb-slot-block-search-text="{{ \Illuminate\Support\Str::lower(implode(' ', array_filter([(string) $block->id, $block->typeName(), $rowSummary, ...$dynamicLabels, ...array_values($roleLabels)]))) }}"
+        data-wb-slot-block-search-text="{{ \Illuminate\Support\Str::lower(implode(' ', array_filter([(string) $block->id, $block->adminTypeName(), $block->typeName(), $block->typeSlug(), $rowSummary, ...$dynamicLabels, ...array_values($roleLabels)]))) }}"
     >
         <td class="wb-block-hierarchy-cell wb-admin-slot-block-type-cell">
             <div class="wb-block-hierarchy">
@@ -73,7 +73,7 @@
                     @endif
 
                     <span class="wb-admin-slot-block-type">
-                        <strong>{{ $block->typeName() }}</strong>
+                        <strong>{{ $block->adminTypeName() }}</strong>
                         @foreach ($roleLabels as $role => $label)
                             <span @class(['wb-badge', 'wb-badge-primary' => in_array($role, ['loop', 'template', 'binding'], true), 'wb-badge-info' => $role === 'descendants']) data-wb-block-role="{{ $role }}">
                                 <i class="wb-icon wb-icon-{{ $roleIcons[$role] }}" aria-hidden="true"></i>{{ $label }}
@@ -85,7 +85,7 @@
         </td>
         <td class="wb-admin-slot-block-summary-cell">
             @include('webblocks-cms::admin.blocks.partials.dynamic-indicators', ['indicatorBlock' => $block, 'indicatorLabels' => $dynamicLabels])
-            <a href="{{ $slotBlockRoute(['edit' => $block->id]) }}" data-wb-slot-block-link data-base-url="{{ $slotBlockBaseRoute(['edit' => $block->id]) }}" aria-haspopup="dialog"><strong class="wb-cms-block-row-title">{{ $rowSummary ?? $block->typeName() }}</strong></a>
+            <a href="{{ $slotBlockRoute(['edit' => $block->id]) }}" data-wb-slot-block-link data-base-url="{{ $slotBlockBaseRoute(['edit' => $block->id]) }}" aria-haspopup="dialog"><strong class="wb-cms-block-row-title">{{ $rowSummary ?? $block->adminTypeName() }}</strong></a>
         </td>
         <td class="wb-admin-slot-block-status-cell">
             <div class="wb-cluster wb-gap-1">

@@ -96,7 +96,7 @@
                             <tr><th scope="row" class="wb-table-key">{{ $adminText('source_url_label') }}</th><td>@if ($message->source_url)<a href="{{ $message->source_url }}" target="_blank" rel="noopener noreferrer" class="wb-link">{{ $message->sourcePath() }}</a>@else - @endif</td></tr>
                             <tr><th scope="row" class="wb-table-key">{{ $adminText('referrer_label') }}</th><td>{{ $message->referer ?? '-' }}</td></tr>
                             <tr><th scope="row" class="wb-table-key">{{ $adminText('received_at_label') }}</th><td><bdi dir="ltr">{{ $message->created_at?->format('Y-m-d H:i:s') }}</bdi></td></tr>
-                            <tr><th scope="row" class="wb-table-key">{{ $adminText('block_slot_label') }}</th><td>{{ $message->block?->typeName() ?? '-' }} / {{ $message->block?->slotType?->name ?? $message->block?->slotName() ?? '-' }}</td></tr>
+                            <tr><th scope="row" class="wb-table-key">{{ $adminText('block_slot_label') }}</th><td>{{ $message->block?->adminTypeName() ?? '-' }} / {{ $message->block?->slotType?->name ?? $message->block?->slotName() ?? '-' }}</td></tr>
                             <tr><th scope="row" class="wb-table-key">{{ $adminText('ip_address_label') }}</th><td>{{ $message->ip_address ?? '-' }}</td></tr>
                             <tr><th scope="row" class="wb-table-key">{{ $adminText('user_agent_label') }}</th><td>{{ $message->user_agent ?? '-' }}</td></tr>
                             <tr><th scope="row" class="wb-table-key">{{ $adminText('block_id_label') }}</th><td>{{ $message->block_id ? '#'.$message->block_id : '-' }}</td></tr>

@@ -18,7 +18,7 @@
                     <strong>{{ __('webblocks-cms::preview.title') }}</strong>
                     <button type="button" class="wb-btn wb-btn-sm wb-btn-secondary" data-preview-close>{{ __('webblocks-cms::preview.close') }}</button>
                 </div>
-                <span class="wb-text-sm">#{{ $previewPage->id }} · {{ $previewPage->title }} · {{ $previewPage->workflowLabel() }}@if ($previewBlock ?? null) · #{{ $previewBlock->id }} {{ $previewBlock->typeName() }}@endif · {{ strtoupper($editorPreview['locale']) }}</span>
+                <span class="wb-text-sm">#{{ $previewPage->id }} · {{ $previewPage->title }} · {{ $previewPage->workflowLabel() }}@if ($previewBlock ?? null) · #{{ $previewBlock->id }} {{ $previewBlock->adminTypeName() }}@endif · {{ strtoupper($editorPreview['locale']) }}</span>
                 <span class="wb-text-sm wb-text-muted">{{ __('webblocks-cms::preview.scope') }}</span>
                 <div class="wb-cluster wb-cluster-2 wb-flex-wrap">
                     <label class="wb-stack wb-gap-1">{{ __('webblocks-cms::preview.locale') }}

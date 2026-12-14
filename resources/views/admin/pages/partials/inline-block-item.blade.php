@@ -7,7 +7,7 @@
 <div class="wb-card wb-card-muted" data-wb-inline-block>
     <div class="wb-card-header wb-cluster wb-cluster-between wb-cluster-2">
         <div class="wb-stack wb-gap-1">
-            <strong>{{ $selectedType?->name ?? $block->typeName() }}</strong>
+            <strong>{{ $selectedType?->displayName() ?? $block->adminTypeName() }}</strong>
             <span class="wb-text-sm wb-text-muted">{{ $block->title ?: $inlineBlocksText('no_title') }}</span>
         </div>
 

@@ -26,6 +26,8 @@ use WebBlocks\Cms\Models\Site;
 use WebBlocks\Cms\Models\SlotType;
 use WebBlocks\Cms\Queries\AdminBlockPageOptions;
 use WebBlocks\Cms\Queries\AdminTableSort;
+use WebBlocks\Cms\Queries\BlockMetadataSearch;
+use WebBlocks\Cms\Queries\BlockTypeNameSearch;
 use WebBlocks\Cms\Support\Admin\AdminPagination;
 use WebBlocks\Cms\Support\Blocks\BlockDeletionManager;
 use WebBlocks\Cms\Support\Blocks\BlockPayloadWriter;
@@ -671,7 +673,7 @@ class BlockController extends Controller
         return collect();
       }
 
-      $current = $block->stringValueOrNull($block->title) ?? $block->typeName();
+      $current = $block->stringValueOrNull($block->title) ?? $block->adminTypeName();
       $label = $prefix === '' ? $current : $prefix.' > '.$current;
       $item = collect([['id' => $block->id, 'label' => $label]]);
 
@@ -1086,22 +1088,22 @@ class BlockController extends Controller
     if ($filters['search'] !== '') {
       $term = '%'.$this->escapeLike($filters['search']).'%';
 
-      $query->where(function (Builder $searchQuery) use ($term, $localeId): void {
+      $query->where(function (Builder $searchQuery) use ($term, $localeId, $filters): void {
         $searchQuery
           ->where((new Block)->qualifyColumn('id'), 'like', $term)
           ->orWhere((new Block)->qualifyColumn('type'), 'like', $term)
           ->orWhere((new Block)->qualifyColumn('title'), 'like', $term)
           ->orWhere((new Block)->qualifyColumn('subtitle'), 'like', $term)
           ->orWhere((new Block)->qualifyColumn('content'), 'like', $term)
-          ->orWhere((new Block)->qualifyColumn('meta'), 'like', $term)
           ->orWhere((new Block)->qualifyColumn('url'), 'like', $term)
           ->orWhere((new Block)->qualifyColumn('slot'), 'like', $term)
           ->orWhere((new Block)->qualifyColumn('status'), 'like', $term)
-          ->orWhereHas('blockType', function (Builder $blockTypeQuery) use ($term): void {
-            $blockTypeQuery->where(function (Builder $candidateQuery) use ($term): void {
+          ->orWhereHas('blockType', function (Builder $blockTypeQuery) use ($term, $filters): void {
+            $blockTypeQuery->where(function (Builder $candidateQuery) use ($term, $filters): void {
               $candidateQuery
                 ->where('name', 'like', $term)
                 ->orWhere('slug', 'like', $term);
+              app(BlockTypeNameSearch::class)->appendMatches($candidateQuery, $filters['search']);
             });
           })
           ->orWhereHas('page.translations', function (Builder $pageTranslationQuery) use ($term): void {
@@ -1122,8 +1124,8 @@ class BlockController extends Controller
                 ->where('title', 'like', $term)
                 ->orWhere('eyebrow', 'like', $term)
                 ->orWhere('subtitle', 'like', $term)
-                ->orWhere('content', 'like', $term)
-                ->orWhere('meta', 'like', $term);
+                ->orWhere('content', 'like', $term);
+              app(BlockMetadataSearch::class)->appendMatches($candidateQuery, $term);
             });
           })
           ->orWhereHas('buttonTranslations', function (Builder $translationQuery) use ($term, $localeId): void {
@@ -1157,6 +1159,7 @@ class BlockController extends Controller
                 ->orWhere('success_message', 'like', $term);
             });
           });
+        app(BlockMetadataSearch::class)->appendMatches($searchQuery, $term);
       });
     }
 
@@ -1212,7 +1215,7 @@ class BlockController extends Controller
       ->orderBy('sort_order')
       ->orderBy('name')
       ->get()
-      ->mapWithKeys(fn (BlockType $blockType) => [(string) $blockType->id => $blockType->name])
+      ->mapWithKeys(fn (BlockType $blockType) => [(string) $blockType->id => $blockType->displayName()])
       ->all();
   }
 

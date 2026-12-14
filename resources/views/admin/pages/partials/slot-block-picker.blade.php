@@ -5,7 +5,7 @@
   $slotBlockPickerAdminLocale = app(AdminLocaleResolver::class)->locale();
   $slotBlockPickerAdminTranslator = app(CmsTranslator::class);
   $slotBlockPickerText = static fn (string $key, array $replace = []) => $slotBlockPickerAdminTranslator->admin('page_slot_block_picker.'.$key, $slotBlockPickerAdminLocale, $replace);
-  $pickerSearchTerm = strtolower(trim((string) $pickerSearch));
+  $pickerSearchTerm = mb_strtolower(trim((string) $pickerSearch));
   $pickerTab = trim((string) request('block_type_tab', 'common'));
   $pickerParentId = request()->integer('parent_id') ?: null;
   $allowedPickerTabs = ['common', 'layout', 'content', 'navigation', 'system', 'advanced', 'all'];
@@ -44,23 +44,19 @@
       return true;
     }
 
-    $localizedName = $slotBlockPickerAdminTranslator->getOrDefault(
-      'admin.page_slot_block_picker.block_types.'.$blockType->slug.'.name',
-      $blockType->name,
-      $slotBlockPickerAdminLocale,
-    );
+    $localizedName = $blockType->displayName($slotBlockPickerAdminLocale);
     $localizedDescription = $slotBlockPickerAdminTranslator->getOrDefault(
       'admin.page_slot_block_picker.block_types.'.$blockType->slug.'.description',
       (string) $blockType->description,
       $slotBlockPickerAdminLocale,
     );
 
-    return str_contains(strtolower($blockType->name), $pickerSearchTerm)
-      || str_contains(strtolower((string) $blockType->description), $pickerSearchTerm)
-      || str_contains(strtolower($localizedName), $pickerSearchTerm)
-      || str_contains(strtolower($localizedDescription), $pickerSearchTerm)
-      || str_contains(strtolower((string) $blockType->category), $pickerSearchTerm)
-      || str_contains(strtolower($blockType->slug), $pickerSearchTerm);
+    return str_contains(mb_strtolower($blockType->name), $pickerSearchTerm)
+      || str_contains(mb_strtolower((string) $blockType->description), $pickerSearchTerm)
+      || str_contains(mb_strtolower($localizedName), $pickerSearchTerm)
+      || str_contains(mb_strtolower($localizedDescription), $pickerSearchTerm)
+      || str_contains(mb_strtolower((string) $blockType->category), $pickerSearchTerm)
+      || str_contains(mb_strtolower($blockType->slug), $pickerSearchTerm);
   };
 
   $sortBlockTypes = function ($blockTypes) {
@@ -233,7 +229,7 @@
               <h2 class="wb-modal-title" id="slot-block-picker-title">{{ $slotBlockPickerText('title') }}</h2>
               <span class="wb-status-pill wb-status-info" data-slot-block-picker-count>{{ $pickerBlockTypeCount }}</span>
             </div>
-            <span class="wb-text-sm wb-text-muted">{{ $slotBlockPickerText('description') }}@if ($pickerParentBlock) {{ $slotBlockPickerText('parent_context', ['type' => $pickerParentBlock->typeName()]) }}@endif</span>
+            <span class="wb-text-sm wb-text-muted">{{ $slotBlockPickerText('description') }}@if ($pickerParentBlock) {{ $slotBlockPickerText('parent_context', ['type' => $pickerParentBlock->adminTypeName()]) }}@endif</span>
           </div>
 
           <a href="{{ $closeUrl }}" class="wb-modal-close" data-wb-dismiss="modal" aria-label="{{ $slotBlockPickerText('close_modal_aria') }}">
@@ -299,7 +295,7 @@
                             data-wb-slot-block-link
                             data-base-url="{{ $slotBlockBaseRoute($pickerStateRouteParams + ['block_type_id' => $blockType->id]) }}"
                           >
-                            <strong>{{ $localizedBlockTypeText($blockType, 'name', $blockType->name) }}</strong>
+                            <strong>{{ $blockType->displayName($slotBlockPickerAdminLocale) }}</strong>
                           </a>
                         </td>
                         <td>
@@ -366,7 +362,7 @@
                                     data-wb-slot-block-link
                                     data-base-url="{{ $slotBlockBaseRoute($pickerStateRouteParams + ['block_type_id' => $blockType->id]) }}"
                                   >
-                                    <strong>{{ $localizedBlockTypeText($blockType, 'name', $blockType->name) }}</strong>
+                                    <strong>{{ $blockType->displayName($slotBlockPickerAdminLocale) }}</strong>
                                   </a>
                                 </td>
                                 <td>

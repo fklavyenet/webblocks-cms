@@ -63,7 +63,7 @@ class ParentBlockOptionPresenter
       }
 
       $visited[$block->id] = true;
-      $identity = $block->typeName().' #'.$block->id;
+      $identity = $block->adminTypeName().' #'.$block->id;
 
       if ($eligibleIds->has($block->id)) {
         $context = $profile($block);
@@ -71,9 +71,9 @@ class ParentBlockOptionPresenter
           ?? $this->summary->primary($block, 60)
           ?? $context['heading']
           ?? $context['content'];
-        $label = '#'.$block->id.' '.$block->typeName();
+        $label = '#'.$block->id.' '.$block->adminTypeName();
 
-        if ($name !== null && $name !== $block->typeName()) {
+        if ($name !== null && $name !== $block->adminTypeName()) {
           $label .= ' — '.$name;
         }
 

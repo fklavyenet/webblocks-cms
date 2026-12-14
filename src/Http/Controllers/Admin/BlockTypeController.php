@@ -12,6 +12,7 @@ use Illuminate\View\View;
 use WebBlocks\Cms\Http\Requests\Admin\BlockTypeRequest;
 use WebBlocks\Cms\Models\BlockType;
 use WebBlocks\Cms\Queries\AdminTableSort;
+use WebBlocks\Cms\Queries\BlockTypeNameSearch;
 use WebBlocks\Cms\Support\Admin\AdminPagination;
 use WebBlocks\Cms\Support\BlockTypes\BlockTypeContractRegistry;
 use WebBlocks\Cms\Support\BlockTypes\BlockTypeIndexState;
@@ -189,6 +190,7 @@ class BlockTypeController extends Controller
           ->where('name', 'like', '%'.$filters['search'].'%')
           ->orWhere('slug', 'like', '%'.$filters['search'].'%')
           ->orWhere('description', 'like', '%'.$filters['search'].'%');
+        app(BlockTypeNameSearch::class)->appendMatches($builder, $filters['search']);
       });
     }
 

@@ -139,8 +139,8 @@
                                             -
                                         @endif
                                     </td>
-                                    <td>{{ $block->parent?->title ?? ($block->parent?->typeName() ?? '-') }}</td>
-                                    <td>{{ $block->typeName() }}</td>
+                                    <td>{{ $block->parent?->title ?? ($block->parent?->adminTypeName() ?? '-') }}</td>
+                                    <td>{{ $block->adminTypeName() }}</td>
                                     <td>{{ $block->slotName() }}</td>
                                     <td>
                                         {{ $block->is_system ? $blocksIndexText('system') : $blocksIndexText('user') }}

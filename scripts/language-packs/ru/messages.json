@@ -8070,5 +8070,267 @@
     "outcomes.busy": ["60a231c2c2b3721143030a1c8b1267247a9af20e9ad0704c0dd93b57f5714a4d", "Новая работа не завершена: блокировку выполнения удерживает другая операция. Обновите сохранённые результаты."],
     "outcomes.policy_disabled": ["68dd8738f697b6d6db4dd80ed25567cea62fab00d5c0f60a84032f84c359b4a3", "Работа не выполнена: сохранённая политика отключает автоматическое выполнение."],
     "outcomes.nothing_to_do": ["f5634ac30d573e9d2a4a60ae24aefee2d9e2286a59286678342bee69e00f74a4", "Подходящих записей для очистки не найдено. Защищённые записи сохранены."]
+  },
+  "webblocks-cms::block-types": {
+    "card_media": [
+      "7464fc363d77714ce0acd011a71caaf5eaf2e9f331875c46ca9bd21c2c4a97a8",
+      "Медиа карточки"
+    ],
+    "cookie-settings": [
+      "df9b9219f0e5a623971726c9fb6edd720eebf5a55fe3698cefc7c01f5cc2efe4",
+      "Настройки файлов cookie"
+    ],
+    "text": [
+      "71988c4d8e0803ba4519f0b2864c1331c14a1890bf8694e251379177bfedb5c3",
+      "Текст"
+    ],
+    "header": [
+      "b34f17f02ecf0307437429f667421d119aaf1bf819694236efe15c538850445c",
+      "Заголовок"
+    ],
+    "plain_text": [
+      "cf4166250b80a26cdb739c8f8a0f53e8ea260b1cc854f195d3b03cf2dbd008a4",
+      "Обычный текст"
+    ],
+    "rich-text": [
+      "650545a9f3e74f9ea9a6009f30a6ee6032515cfd649093a487fed5672c0610cc",
+      "Форматированный текст"
+    ],
+    "section": [
+      "dfca5da56b8cdb627309e2aa5a45e17b0e3e3e09e729209216b4fb0684ad8bae",
+      "Раздел"
+    ],
+    "container": [
+      "0c7823e8c759af7d0d04bea22a6d64fb56065c7168977b5f19ad2225a2986178",
+      "Контейнер"
+    ],
+    "stack": [
+      "e551641242ce7246ae460270ed60105e4c8370fd38b7144debd8688931c703f6",
+      "Вертикальная стопка"
+    ],
+    "split": [
+      "32afaa784333648025e24b162bece7474051bcaaa29e98e19922b400b4ceb04b",
+      "Разделение на две части"
+    ],
+    "cluster": [
+      "c137a7f43e23f7ff6251c85163eaa185911424a2ffb443a3875110987a25389d",
+      "Группа элементов"
+    ],
+    "grid": [
+      "0d7d12ac624c66e687f98a68ce621c8a44531d5da1db7d0005aa215e2f1d964f",
+      "Сетка"
+    ],
+    "content_header": [
+      "7b03b31e5f31995566bbf7daa4626e9dfdf78271048046ebb734085466d16e02",
+      "Шапка содержимого"
+    ],
+    "hero": [
+      "72a9345fb29494a4e9667d7bd68f37e8fe1df384270553f17b4c4a06b1f2b5e0",
+      "Главный баннер"
+    ],
+    "slider": [
+      "14f34284b05437cd1539814a91cab6305cfe6b78f93f5a3e59c74dcdd8e3c695",
+      "Карусель"
+    ],
+    "slide": [
+      "6bb4c1177681ec4eb53bb315e71185f702e52f845cc7ff3ae114c41464f67510",
+      "Слайд"
+    ],
+    "columns": [
+      "53aade77cd69a77bbb51bf8ca4e7ea8b282db75edce8883775e47042478d35b5",
+      "Столбцы"
+    ],
+    "column_item": [
+      "6a63fe905237392a99fac3707473b2a8ddedfc0da6f5030bb9dc8286e117da8d",
+      "Элемент столбца"
+    ],
+    "code": [
+      "340f463033e0fd5ddeabb922df4d4f1b5747494d0f5ed9894f13b6e13ca831f5",
+      "Код"
+    ],
+    "button_link": [
+      "168eeb403daabe10512aa75374da4878ff81ce5ad2744a57cf58b1e0b9772b8f",
+      "Кнопка-ссылка"
+    ],
+    "card": [
+      "be3702e3f1af559a8df03568294283934a2558521fd8895f68eda09e3ce4f8a3",
+      "Карточка"
+    ],
+    "card_header": [
+      "1d7f55d8be6eef6b71e4769a6e7b38288d72bdeeb1b925a20741d899dd2c8820",
+      "Шапка карточки"
+    ],
+    "card_body": [
+      "5b30eff1fdef3de5414e2544d97278b2e987bd736d990dd02c82cf090a8c6e14",
+      "Содержимое карточки"
+    ],
+    "card_footer": [
+      "0a3d6a29c4b0e18b9d09db0eb368122211f3ab30c9277134aa4baab357d738bc",
+      "Нижняя часть карточки"
+    ],
+    "stat-card": [
+      "aa43834b4efd39ceb4ae3f27506dd81da307fe514eadeed93fdbb55ff4b563e1",
+      "Карточка статистики"
+    ],
+    "image": [
+      "1aa4cb0bcca76e92e30677e809bb3d4b5c066715ef4d558184e319496bcc5125",
+      "Изображение"
+    ],
+    "gallery": [
+      "352cfc749e55222e135ee48e67631ba33f834d936c137560fd39063d2e57e5cb",
+      "Галерея"
+    ],
+    "download": [
+      "d6eafe82359100423c93c5ce53c352c1b51ca1e699215fcec3f5c5dd9bf12d24",
+      "Скачивание"
+    ],
+    "file": [
+      "50009ce1da4d15e1c4a04024df691eed5f0d598e2c4c67092f205366d0adf99e",
+      "Файл"
+    ],
+    "external-content": [
+      "c77e162100d1a93e851157016ee2fc938c8fafdf27a9e4556e52e2b5abd19459",
+      "Внешнее содержимое"
+    ],
+    "video": [
+      "d534be829e32196b4d1e53b67103cf1e376b1d60071857572598c196abfefbc6",
+      "Видео"
+    ],
+    "audio": [
+      "bc1b88907d3b748af99cb9d4ffc07a0118dad5dab21a9dbdcc5a17a09641364a",
+      "Аудио"
+    ],
+    "table": [
+      "16d1c9050a0b32e83764a81d801a880773abedfd7f8b0b08a1cd87ca0e404f12",
+      "Таблица"
+    ],
+    "quote": [
+      "eb4cdebd82bf11944af040d30f8aa688fbf4c836f46dd8c4154adf40dc286ac6",
+      "Цитата"
+    ],
+    "link-list": [
+      "bae62bc38cdfed502c73bf00bfaceb8990a60acd085e4dc4b053aad54034cc0e",
+      "Список ссылок"
+    ],
+    "link-list-item": [
+      "5a860e4d9fb8367f833c9ed90c7da0f11a65a6d28a0f82db9ab00b3e2d02b4d8",
+      "Элемент списка ссылок"
+    ],
+    "navigation-auto": [
+      "889494344a39751d861735d489d3b3fd96495f409e38460d48eec91fe539b50c",
+      "Автоматическая навигация"
+    ],
+    "toc": [
+      "e331da0741fb6d0552bc27483ba0720778440c520b59be917613781679ede70f",
+      "Оглавление"
+    ],
+    "alert": [
+      "44a57b22e03d9a661c22ffc5ffea51b3e1e33de24a53609e70f690dea8f70872",
+      "Уведомление"
+    ],
+    "contact_form": [
+      "2520a0ba56639359c8a7ab422aaa0fc7197f41a196a3325a3b65b28eee469886",
+      "Контактная форма"
+    ],
+    "rating": [
+      "9f29530464f730bd28f137cfc9ea941af137187b57c21e8ff5fefed520764d99",
+      "Оценка"
+    ],
+    "comments": [
+      "355f79f29d7d3c2df917ad07f7441e3ce4b0ac48892b778076dbdca401851712",
+      "Комментарии"
+    ],
+    "cta": [
+      "c48cd231858e1cec880d3e4312dda6754485be04e0e0770c7ad5ff7ea9ed1e71",
+      "Призыв к действию"
+    ],
+    "feature-grid": [
+      "0d71a53f209b62d2a0bc608c4b4f7f18d494feaf4b88953ad32a0e9ca0c37746",
+      "Сетка возможностей"
+    ],
+    "feature-item": [
+      "5f2c53e56b7bfbbb79e3cf7d131e151ef941b7a91206cf814644a56d296f59ca",
+      "Элемент возможностей"
+    ],
+    "page-list": [
+      "9f1ac8f24168e5d406a1eb641680f858d20492a42a76c0996807184b35faffe4",
+      "Список страниц"
+    ],
+    "application": [
+      "e7ad522ea327e5ba95534ef8355038ef7f7b86328c7cf9175886f60464c40d28",
+      "Приложение"
+    ],
+    "breadcrumb": [
+      "2bd873d6c734e63ea80e163a6a643f75bf87a3d24e3164987d176a2e3e5c567e",
+      "Навигационная цепочка"
+    ],
+    "header-actions": [
+      "b3d962dd1f17f4cd3eda30676d54c5209250539603c2e6bf4588064a24394425",
+      "Действия в шапке"
+    ],
+    "sticky-navbar": [
+      "ea22ed8d628dd906c10d91accf3769b68cbf37127f2ecab6a66a1f3d27e6e5a6",
+      "Панель навигации"
+    ],
+    "navbar-brand": [
+      "ab1705890a4991c55e0d8d80b0ae254e1e3ff515bf1c67115de50b146d29e125",
+      "Бренд в панели навигации"
+    ],
+    "navbar-navigation": [
+      "9ed10fc3bd4ee67a0f2f4ff0e2f2f4877a32f8edef1b504ae4a7cf61180b2bcf",
+      "Меню панели навигации"
+    ],
+    "sidebar-brand": [
+      "9b2fed1d132caf8e875fcf826695c396a3fb581dbafa706476c62f2e908046e5",
+      "Бренд в боковой панели"
+    ],
+    "sidebar-navigation": [
+      "8856b2a2e6f5c2ff2a5d42fc9421fbe7d64e22cb4f689093669670a98b5c2f78",
+      "Навигация в боковой панели"
+    ],
+    "sidebar-nav-item": [
+      "3a518c4c6eae1862c56f360b94e1797166592fac4e7cb37f3294015d9b41f014",
+      "Элемент навигации в боковой панели"
+    ],
+    "sidebar-nav-group": [
+      "144b2d5bc8d6af2b535cb60f910304474499f6c2899a78cd6c0a3431bb80bfec",
+      "Группа навигации в боковой панели"
+    ],
+    "search-form": [
+      "44df3d7bcd3f1c173efd01461a153ccfc67256ddecb65d6f3151e7c179f5822a",
+      "Форма поиска"
+    ],
+    "sidebar-footer": [
+      "309f5e339fbb8f8e78e1579b9d0a8cb9d832c0b7650950e9c916c852ec44dbc8",
+      "Нижняя часть боковой панели"
+    ],
+    "html": [
+      "a398b7a2a9730073531a8c22164359ef6e7f1487f3fa470d09f98cf8b2704585",
+      "HTML (доверенный)"
+    ],
+    "card-grid": [
+      "b193e758deec756cc7d8cefa067d15af6dcc4e0e1f5a39c8a1f4b34cc2d9f8bd",
+      "Сетка карточек"
+    ],
+    "tabs": [
+      "8e5ea509893e6dfd39126d7fb98c5237b273db19f11df5be8bca227fc11fe08a",
+      "Вкладки"
+    ],
+    "menu": [
+      "99af6606ff9d6cd5154d4d4e9c21e325086d3e904677cdb41d363c8a3480f862",
+      "Меню"
+    ],
+    "faq-list": [
+      "757ebab6ca192298bb2adb7c7b800645b252922fea0b4791e36f7aa2af5381dd",
+      "Список частых вопросов"
+    ],
+    "showcase-list": [
+      "b9d485569f00f954608f74eb08d6bb1ec8af2ed4b73efc17e1f77bc7f263c619",
+      "Список примеров"
+    ],
+    "contact-info": [
+      "cbc7311e953e2ca22b89ad46e0d60e16908a9e07eb5c1f4132846e904b3afde6",
+      "Контактные данные"
+    ]
   }
 }

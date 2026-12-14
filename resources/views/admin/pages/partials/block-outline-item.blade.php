@@ -13,8 +13,8 @@
             <div class="wb-cluster wb-cluster-between wb-cluster-2">
                 <div class="wb-stack wb-stack-1">
                     <div class="wb-cluster wb-cluster-2">
-                        <strong>{{ str_repeat('— ', $item['depth']) }}{{ $item['block']->title ?: ($item['block']->blockType?->name ?? ucfirst($item['block']->type)) }}</strong>
-                        <span class="wb-status-pill wb-status-info">{{ $item['block']->typeName() }}</span>
+                        <strong>{{ str_repeat('— ', $item['depth']) }}{{ $item['block']->title ?: $item['block']->adminTypeName() }}</strong>
+                        <span class="wb-status-pill wb-status-info">{{ $item['block']->adminTypeName() }}</span>
                         <span class="wb-status-pill {{ $item['block']->status === 'published' ? 'wb-status-active' : 'wb-status-pending' }}">{{ $item['block']->status }}</span>
                     </div>
 
@@ -72,7 +72,7 @@
                     'method' => 'DELETE',
                     'submitLabel' => $inlineBlocksText('delete'),
                 ])
-                    <p>{{ $inlineBlocksText('delete_confirm_prefix') }} <strong>{{ $item['block']->title ?: ($item['block']->blockType?->name ?? ucfirst($item['block']->type)) }}</strong> (#{{ $item['block']->id }})? {{ $inlineBlocksText('cannot_be_undone') }}</p>
+                    <p>{{ $inlineBlocksText('delete_confirm_prefix') }} <strong>{{ $item['block']->title ?: $item['block']->adminTypeName() }}</strong> (#{{ $item['block']->id }})? {{ $inlineBlocksText('cannot_be_undone') }}</p>
 
                     @if ($item['children']->isNotEmpty())
                         <div class="wb-alert wb-alert-warning">

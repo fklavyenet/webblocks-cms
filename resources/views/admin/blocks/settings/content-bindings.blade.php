@@ -75,7 +75,7 @@
                     <select id="content_collection_template_id" name="content_collection_template_id" class="wb-select">
                         <option value="">{{ $blockFormText('content_collection_choose_template') }}</option>
                         @foreach ($templateBlocks as $templateBlock)
-                            <option value="{{ $templateBlock->id }}" @selected($selectedTemplateId === (string) $templateBlock->id)>{{ ($templateBlock->layoutAdminName() ?: $templateBlock->typeName()).' #'.$templateBlock->id }}</option>
+                            <option value="{{ $templateBlock->id }}" @selected($selectedTemplateId === (string) $templateBlock->id)>{{ ($templateBlock->layoutAdminName() ?: $templateBlock->adminTypeName()).' #'.$templateBlock->id }}</option>
                         @endforeach
                     </select>
                 </div>

@@ -24,7 +24,7 @@
         <input type="hidden" name="{{ $prefix }}[block_type_id]" value="{{ $selectedBlockTypeId }}">
         <div class="wb-card wb-card-muted">
             <div class="wb-card-body">
-                <strong>{{ $selectedBlockType?->name ?? $block->typeName() }}</strong>
+                <strong>{{ $selectedBlockType?->displayName() ?? $block->adminTypeName() }}</strong>
                 <div>{{ $selectedBlockType?->description ?: $inlineBlocksText('block_type_help') }}</div>
             </div>
         </div>

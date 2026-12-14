@@ -252,6 +252,11 @@ class Block extends CmsModel
     return $this->blockType?->name ?? str($this->typeSlug() ?: 'block')->replace('-', ' ')->title()->toString();
   }
 
+  public function adminTypeName(?string $locale = null): string
+  {
+    return $this->blockType?->displayName($locale) ?? $this->typeName();
+  }
+
   public function slotName(): string
   {
     return $this->slotType?->name ?? str($this->slot ?: 'slot')->replace('-', ' ')->title()->toString();
@@ -266,15 +271,15 @@ class Block extends CmsModel
       $layoutName = $this->layoutAdminName();
 
       return $layoutName !== null
-        ? $this->typeName().($this->typeSlug() === 'cluster' ? ' — ' : ' -- ').$layoutName
-        : $this->typeName();
+        ? $this->adminTypeName().($this->typeSlug() === 'cluster' ? ' — ' : ' -- ').$layoutName
+        : $this->adminTypeName();
     }
 
     if (in_array($this->typeSlug(), ['plain_text', 'rich-text'], true)) {
-      return $content ?? $this->typeName();
+      return $content ?? $this->adminTypeName();
     }
 
-    return $title ?? $this->typeName();
+    return $title ?? $this->adminTypeName();
   }
 
   public function editorSummary(): ?string
@@ -368,8 +373,8 @@ class Block extends CmsModel
     };
 
     return $detail !== null
-      ? $this->typeName().': '.$detail
-      : $this->typeName();
+      ? $this->adminTypeName().': '.$detail
+      : $this->adminTypeName();
   }
 
   public function layoutAdminName(): ?string
@@ -1351,7 +1356,7 @@ class Block extends CmsModel
 
   public function slotPreviewLabel(): string
   {
-    $label = $this->typeName();
+    $label = $this->adminTypeName();
 
     if (in_array($this->typeSlug(), ['navigation-auto', 'menu', 'navbar-navigation'], true)) {
       return $label.' ('.str($this->navigationLocation())->headline().')';

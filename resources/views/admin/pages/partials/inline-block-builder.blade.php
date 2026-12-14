@@ -42,11 +42,11 @@
                             $blockTypePayload = json_encode([
                                 'id' => $blockType->id,
                                 'slug' => $blockType->slug,
-                                'name' => $blockType->name,
+                                'name' => $blockType->displayName(),
                                 'description' => $blockType->description,
                             ], JSON_HEX_APOS | JSON_HEX_QUOT);
                         @endphp
-                        <button type="button" class="wb-dropdown-item" data-wb-inline-add data-block-type='{{ $blockTypePayload }}'>{{ $blockType->name }}</button>
+                        <button type="button" class="wb-dropdown-item" data-wb-inline-add data-block-type='{{ $blockTypePayload }}'>{{ $blockType->displayName() }}</button>
                     @endforeach
                     @unless ($loop->last)
                         <hr class="wb-dropdown-divider">

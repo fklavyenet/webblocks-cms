@@ -71,7 +71,7 @@
                         <div class="wb-card wb-card-muted">
                             <div class="wb-card-body wb-stack wb-gap-2">
                                 <div class="wb-cluster wb-cluster-2">
-                                    <span class="wb-status-pill wb-status-info">{{ $deleteBlock->typeName() }}</span>
+                                    <span class="wb-status-pill wb-status-info">{{ $deleteBlock->adminTypeName() }}</span>
                                     <span class="wb-text-sm wb-text-muted">{{ $slotBlockDeleteText('block_number', ['id' => $deleteBlock->id]) }}</span>
                                 </div>
                                 <strong>{{ $label }}</strong>

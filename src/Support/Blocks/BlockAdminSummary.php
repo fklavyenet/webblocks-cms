@@ -12,7 +12,7 @@ class BlockAdminSummary
   {
     [$label, $summary] = $this->linesFor($block);
 
-    $resolvedLabel = $this->truncate($label, $labelMaxLength) ?? $block->typeName();
+    $resolvedLabel = $this->truncate($label, $labelMaxLength) ?? $block->adminTypeName();
     $resolvedSummary = $this->truncate($summary, $summaryMaxLength);
 
     if ($resolvedSummary !== null && $resolvedSummary === $resolvedLabel) {

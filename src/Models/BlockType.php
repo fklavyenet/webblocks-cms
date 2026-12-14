@@ -4,6 +4,10 @@ namespace WebBlocks\Cms\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use WebBlocks\Cms\Support\Blocks\CoreBlockTypeCatalogSyncer;
+use WebBlocks\Cms\Support\PublicRendering\RequestMemo;
+use WebBlocks\Cms\Support\Translations\AdminLocaleResolver;
+use WebBlocks\Cms\Support\Translations\CmsTranslator;
 
 class BlockType extends CmsModel
 {
@@ -39,10 +43,21 @@ class BlockType extends CmsModel
     return __('webblocks-cms::admin.inline_blocks.'.($this->is_system ? 'system_block' : 'content_block'));
   }
 
-  public function displayName(): string
+  public function displayName(?string $locale = null): string
   {
-    return $this->slug === 'external-content' && $this->name === 'External Content'
-      ? __('webblocks-cms::admin-feedback.panel_copy.block_external_content')
-      : $this->name;
+    $coreNames = app(RequestMemo::class)->remember('block-types.core-names', [], fn () => array_column(
+      app(CoreBlockTypeCatalogSyncer::class)->definitions(), 'name', 'slug',
+    ));
+
+    // Installation and plugin labels remain authored data, including renamed core rows.
+    if (($coreNames[$this->slug] ?? null) !== $this->name) {
+      return $this->name;
+    }
+
+    return app(CmsTranslator::class)->getOrDefault(
+      'block-types.'.$this->slug,
+      $this->name,
+      $locale ?? app(AdminLocaleResolver::class)->locale(),
+    );
   }
 }
