@@ -6,7 +6,7 @@
 <div class="wb-stack wb-gap-3" data-cms-card-media>
     <div class="wb-stack wb-gap-2">
         <strong id="card-media-layout-label">{{ $mediaText('layout') }}</strong>
-        <div class="wb-radio-group wb-radio-group--grid wb-page-layout-choices" role="radiogroup" aria-labelledby="card-media-layout-label">
+        <div class="wb-radio-group wb-radio-group--grid" role="radiogroup" aria-labelledby="card-media-layout-label">
             @foreach (\WebBlocks\Cms\Support\Blocks\CardMedia::LAYOUTS as $option)
                 <label class="wb-radio-card wb-radio-card--outline">
                     <input type="radio" name="card_media_layout" value="{{ $option }}" @checked($mediaLayout === $option) @disabled($sharedMediaDisabled)>

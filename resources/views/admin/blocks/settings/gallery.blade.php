@@ -28,7 +28,7 @@
 
     <div class="wb-stack wb-gap-2">
         <strong id="{{ $idPrefix }}gallery-layout">{{ $adminText('layout') }}</strong>
-        <div class="wb-radio-group wb-radio-group--grid wb-cms-gallery-layout-choices" role="radiogroup" aria-labelledby="{{ $idPrefix }}gallery-layout">
+        <div class="wb-radio-group wb-radio-group--grid" role="radiogroup" aria-labelledby="{{ $idPrefix }}gallery-layout">
             @foreach (\WebBlocks\Cms\Support\Media\GalleryLayout::VARIANTS as $option)
                 <label class="wb-radio-card wb-radio-card--outline">
                     <input type="radio" name="{{ $name('gallery_variant') }}" value="{{ $option }}" data-cms-gallery-variant @checked($layout === $option)>

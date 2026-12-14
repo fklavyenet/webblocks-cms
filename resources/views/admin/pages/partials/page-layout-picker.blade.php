@@ -21,7 +21,7 @@
         <strong id="public-shell-label">{{ $translator->admin('page_form.page_layout', $pageFormLocale) }}</strong>
     </div>
     <div class="wb-card-body wb-stack wb-gap-2">
-        <div class="wb-radio-group wb-radio-group--grid wb-page-layout-choices" role="radiogroup" aria-labelledby="public-shell-label">
+        <div class="wb-radio-group wb-radio-group--grid" role="radiogroup" aria-labelledby="public-shell-label">
             @foreach ($pageLayoutOptions as $layoutOption)
                 @php
                     $value = $layoutOption['value'];
