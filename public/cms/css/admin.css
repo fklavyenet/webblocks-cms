@@ -2323,6 +2323,23 @@ input.wb-admin-table-grid-input:focus {
     text-align: end;
 }
 
+.wb-cms-cleanup-table .wb-text-end {
+    font-variant-numeric: tabular-nums;
+}
+
+.wb-cms-cleanup-table > tbody > tr > th {
+    font-weight: 500;
+}
+
+.wb-cms-cleanup-table > tfoot > tr > :is(th, td) {
+    background: var(--wb-surface-2);
+    font-weight: 700;
+}
+
+.wb-cms-cleanup-table > thead > tr > th {
+    white-space: normal;
+}
+
 .wb-revision-depth-1 { padding-inline-start: 1.25rem; }
 .wb-revision-depth-2 { padding-inline-start: 2.5rem; }
 .wb-revision-depth-3 { padding-inline-start: 3.75rem; }

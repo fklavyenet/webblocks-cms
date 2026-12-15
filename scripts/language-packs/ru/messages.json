@@ -8439,5 +8439,39 @@
     "last_sign_in": ["0b70af7a2636e97fea891d9cde1cbc798f1739fcc41e61085b486820e42badb3", "Последний вход"],
     "last_progress": ["190ca79f9bb6d2924dfeebde543d2c7ffffdd55ff827fb168ef5e03328f98c5f", "Последнее обновление хода выполнения"],
     "timezone": ["67e82a2eed2ba585ad8aeee9d3b07123121d9ceec6f8930378f8413cb87cf899", "Часовой пояс: :timezone"]
+  },
+  "webblocks-cms::cleanup-actions": {
+    "title": [
+      "fc44694fb02b251695e7bf9960fc7176ecc4f286be4eb515290e342d0858b4e3",
+      "Действия по очистке"
+    ],
+    "category": [
+      "292c06f0045a45d044be282b132b7055ae224e18e02b523a451d8ea96fadfd24",
+      "Категория"
+    ],
+    "eligible_items": [
+      "a0f356f2fa89fa52ca97c9a3cc847b99c8b0a30f0ff00942457e513e3fdd5c70",
+      "Элементы для удаления"
+    ],
+    "reclaimable_space": [
+      "b89a4f097a5303fba682f384e082f49c34ddbca630073958099f6843a8e7398a",
+      "Освобождаемое место"
+    ],
+    "total": [
+      "c9b3c38247f744e17dd26fda097d6a9ba9332586b6bdaa038bf8f313a863f2b8",
+      "Итого"
+    ],
+    "protection_help": [
+      "9d7278a05ca073dca148e392f4285e2fedfd67a3d2b4df97794546130fa8cfb4",
+      "Правила хранения и защиты действуют для всех категорий. Исходные медиафайлы сохраняются."
+    ],
+    "confirm_title": [
+      "e9f67b346c7c3ac42ce9317bc3b1fb9fbb5e664232f567982c15867a5d1dc020",
+      "Очистить все категории?"
+    ],
+    "confirm_help": [
+      "c6b8d6b5dd954615b51d168244257e85e7486864b35f7686599687e29d5ea94f",
+      "Безвозвратно удалить подходящие элементы из всех шести категорий согласно текущей политике хранения."
+    ]
   }
 }

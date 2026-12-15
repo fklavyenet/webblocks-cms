@@ -1,5 +1,23 @@
 # Upgrading and Installation Topologies
 
+## 1.159.3: Combined Cleanup actions
+
+Use the normal signed package update. For a manual Composer upgrade, republish
+`webblocks-cms-assets` with `--force` and clear compiled views through the existing
+upgrade procedure. There is no new database migration, configuration change or
+UI dependency change; WebBlocks UI remains pinned to 2.45.1.
+
+Cleanup → Cleanup actions now shows all six categories and their eligible item
+counts and reclaimable space in one table. Its single Clean up now button opens
+the combined confirmation and runs every category using the existing retention
+and protection rules. The explicit operation remeasures the table once after
+all categories have been attempted, without an archive-validation backfill.
+Partial failures retain completed deletions and report actual remaining items.
+If reporting is unavailable, refresh storage and maintenance reports before
+another cleanup; unavailable values are not shown as zero. Per-category saved
+results remain in Jobs and automation → Run history. Existing category-specific
+API/CLI operations and automatic maintenance choices remain unchanged.
+
 ## 1.159.1: Live block type search
 
 Use the normal signed package update. For a manual Composer upgrade, republish

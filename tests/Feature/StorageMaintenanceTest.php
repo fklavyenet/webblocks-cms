@@ -251,7 +251,7 @@ class StorageMaintenanceTest extends TestCase
   }
 
   #[Test]
-  public function cleanup_panel_renders_measurements_flags_and_failure_outcomes_in_both_locales(): void
+  public function cleanup_panel_renders_measurements_flags_and_the_combined_table_in_both_locales(): void
   {
     $controller = app(MaintenanceCleanupController::class);
     $state = app(MaintenanceCleanupState::class);
@@ -263,11 +263,11 @@ class StorageMaintenanceTest extends TestCase
       $html = $controller->index()->render();
       $this->assertStringContainsString('name="automatic[media-variants]"', $html);
       $this->assertStringContainsString('name="automatic[page-revisions]"', $html);
-      $this->assertStringContainsString('cleanup-media-variants-modal', $html);
+      $this->assertStringContainsString('data-cleanup-category="media-variants"', $html);
       $this->assertStringNotContainsString('storage.report_title', $html);
       $this->assertStringNotContainsString($this->root, $html);
       $this->assertStringContainsString($locale === 'en' ? 'Storage report' : 'Depolama raporu', $html);
-      $this->assertStringContainsString($locale === 'en' ? 'Failed' : 'Başarısız', $html);
+      $this->assertStringContainsString($locale === 'en' ? 'Reclaimable space' : 'Açılabilecek alan', $html);
       $dom = new \DOMDocument;
       @$dom->loadHTML('<?xml encoding="utf-8" ?>'.$html);
       $xpath = new \DOMXPath($dom);

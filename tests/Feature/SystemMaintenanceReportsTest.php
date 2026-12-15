@@ -692,7 +692,7 @@ class SystemMaintenanceReportsTest extends TestCase
       touch($directory.'/synthetic.sql', now()->subDays(2)->timestamp);
       touch($directory, now()->subDays(2)->timestamp);
     } else {
-      $site = Site::create(['name' => 'Synthetic', 'handle' => 'synthetic']);
+      $site = Site::create(['name' => 'Synthetic', 'handle' => 'synthetic-'.$category]);
       $page = $category === 'page-revisions';
       $model = $page ? Page::class : SharedSlot::class;
       $owner = $model::create(['site_id' => $site->id, 'name' => 'Synthetic', 'handle' => 'synthetic', 'title' => 'Synthetic', 'slug' => 'synthetic']);
@@ -705,8 +705,154 @@ class SystemMaintenanceReportsTest extends TestCase
   }
 
   #[Test]
+  public function combined_cleanup_removes_all_six_categories_preserves_protected_data_and_remeasures_once(): void
+  {
+    $root = sys_get_temp_dir().'/cms-combined-cleanup-'.bin2hex(random_bytes(6));
+    $this->app->useStoragePath($root);
+    try {
+      foreach (self::cleanupCategories() as [$category]) {
+        $this->seedCleanupCandidate($category);
+      }
+      $reports = app(SystemMaintenanceReports::class);
+      $this->assertTrue($reports->refresh());
+      $before = $reports->read();
+      $this->app->instance(SystemMaintenanceReports::class, Mockery::mock(SystemMaintenanceReports::class)->makePartial()->shouldReceive('refresh')->once()->with(0)->passthru()->getMock());
+      $this->app->instance(BackupArchiveValidation::class, Mockery::mock(BackupArchiveValidation::class)->makePartial()->shouldNotReceive('validatePending')->getMock());
+
+      $response = $this->get(route('admin.system.cleanup.index', ['tab' => 'actions']))->assertOk();
+      $dom = new \DOMDocument;
+      @$dom->loadHTML($response->getContent());
+      $xpath = new \DOMXPath($dom);
+      $panel = $xpath->query('//*[@id="cleanup-actions-panel"]')->item(0);
+      $this->assertSame(1, $xpath->query('.//section[contains(@class,"wb-card")]', $panel)->length);
+      $this->assertSame(1, $xpath->query('.//table', $panel)->length);
+      $this->assertSame(6, $xpath->query('.//tbody/tr/th[@scope="row"]', $panel)->length);
+      $this->assertSame(1, $xpath->query('.//button[@data-wb-target="#cleanup-all-modal"]', $panel)->length);
+      $this->assertSame(1, $xpath->query('//*[@id="cleanup-all-modal"]//form[@action="'.route('admin.system.cleanup.run', 'all').'"]')->length);
+      $this->assertStringNotContainsString('Time zone', $panel->textContent);
+      if ($output = getenv('CMS_CLEANUP_FIXTURE_DIR')) {
+        File::ensureDirectoryExists($output);
+        file_put_contents($output.'/combined-ready.html', $response->getContent());
+      }
+
+      $this->post(route('admin.system.cleanup.run', 'all'))
+        ->assertRedirect(route('admin.system.cleanup.index', ['tab' => 'actions']))->assertSessionHasNoErrors()
+        ->assertSessionHas('status', fn ($message) => str_starts_with($message, 'Cleanup removed 6 item(s),') && str_ends_with($message, '0 failure(s).'));
+      $after = $reports->read();
+      $this->assertSame('fresh', $after['status']);
+      $this->assertFalse($after['invalidated']);
+      $this->assertNotSame($before['snapshot_id'], $after['snapshot_id']);
+      $this->assertSame(0, $after['backup']->candidateCount());
+      foreach (['asset_revisions', 'media_variants', 'temporary_workspaces', 'page_revision_cleanup', 'shared_slot_revision_cleanup'] as $key) {
+        $this->assertSame(0, $after['cleanup'][$key]->candidateCount, $key);
+      }
+      $this->assertSame(1, SystemBackup::count());
+      Storage::disk('backups')->assertExists(SystemBackup::sole()->archive_path);
+      Storage::disk('public')->assertExists('media/original.png');
+      $this->assertDatabaseCount('wbcms_page_revisions', 50);
+      $this->assertDatabaseCount('wbcms_shared_slot_revisions', 50);
+      $this->assertCount(20, File::files(storage_path('app/cms/site-assets/1/revisions/css')));
+      $this->assertSame(6, JobRun::where('state', 'complete')->whereIn('job_key', ['backups-cleanup', ...array_map(fn ($category) => 'cleanup-'.$category, MaintenanceCleanup::RUNNABLE)])->count());
+      $response = $this->get(route('admin.system.cleanup.index', ['tab' => 'actions']))->assertOk()->assertSee(__('webblocks-cms::storage.nothing_to_clean'));
+      @$dom->loadHTML($response->getContent());
+      $xpath = new \DOMXPath($dom);
+      $this->assertSame(6, $xpath->query('//*[@id="cleanup-actions-panel"]//tbody/tr[td[1][normalize-space(.)="0"] and td[2][normalize-space(.)="0 B"]]')->length);
+      $this->assertSame(1, $xpath->query('//*[@id="cleanup-actions-panel"]//button[@disabled]')->length);
+      if ($output = getenv('CMS_CLEANUP_FIXTURE_DIR')) {
+        File::ensureDirectoryExists($output);
+        file_put_contents($output.'/combined-completed.html', $response->getContent());
+      }
+    } finally {
+      File::deleteDirectory($root);
+    }
+  }
+
+  #[Test]
+  public function combined_cleanup_reports_partial_failures_and_displays_actual_remaining_candidates(): void
+  {
+    $root = sys_get_temp_dir().'/cms-combined-partial-'.bin2hex(random_bytes(6));
+    $this->app->useStoragePath($root);
+    $lock = Cache::lock('cms:maintenance-cleanup', 86400);
+    try {
+      $this->seedCleanupCandidate('backups');
+      $this->seedCleanupCandidate('asset-revisions');
+      $reports = app(SystemMaintenanceReports::class);
+      $this->assertTrue($reports->refresh());
+      $this->assertTrue($lock->get());
+      $this->post(route('admin.system.cleanup.run', 'all'))->assertSessionHasErrors('cleanup');
+      $after = $reports->read();
+      $this->assertFalse($after['invalidated']);
+      $this->assertSame(0, $after['backup']->candidateCount());
+      $this->assertSame(1, $after['cleanup']['asset_revisions']->candidateCount);
+      $response = $this->get(route('admin.system.cleanup.index', ['tab' => 'actions']))->assertOk();
+      $dom = new \DOMDocument;
+      @$dom->loadHTML($response->getContent());
+      $xpath = new \DOMXPath($dom);
+      $this->assertSame('1', trim($xpath->query('//tr[@data-cleanup-category="asset-revisions"]/td[1]')->item(0)->textContent));
+      $this->assertSame('0', trim($xpath->query('//tr[@data-cleanup-category="backups"]/td[1]')->item(0)->textContent));
+      $this->assertSame(1, $xpath->query('//*[@id="cleanup-actions-panel"]//button[@data-wb-target="#cleanup-all-modal"]')->length);
+    } finally {
+      $lock->release();
+      File::deleteDirectory($root);
+    }
+  }
+
+  #[Test]
+  public function combined_cleanup_never_reuses_old_counts_when_the_report_lease_is_busy(): void
+  {
+    $this->seedCleanupCandidate('backups');
+    $reports = app(SystemMaintenanceReports::class);
+    $this->assertTrue($reports->refresh());
+    $lock = Cache::lock($reports->cacheKey().':refresh', 900);
+    $this->assertTrue($lock->get());
+    try {
+      $this->post(route('admin.system.cleanup.run', 'all'))->assertSessionHasNoErrors();
+      $this->assertSame(1, SystemBackup::count());
+      $this->assertTrue($reports->read()['invalidated']);
+      $response = $this->get(route('admin.system.cleanup.index', ['tab' => 'actions']))->assertOk();
+      $dom = new \DOMDocument;
+      @$dom->loadHTML($response->getContent());
+      $xpath = new \DOMXPath($dom);
+      $this->assertSame(6, $xpath->query('//*[@id="cleanup-actions-panel"]//tbody/tr[td[1][normalize-space(.)="Unavailable"]]')->length);
+      $this->assertSame(0, $xpath->query('//*[@id="cleanup-actions-panel"]//button[@data-wb-toggle="modal"]')->length);
+      $this->assertSame(1, $xpath->query('//*[@id="cleanup-actions-panel"]//form[@action="'.route('admin.system.health.refresh').'"]')->length);
+    } finally {
+      $lock->release();
+    }
+  }
+
+  #[Test]
+  public function a_second_combined_request_cannot_run_while_the_combined_lease_is_held(): void
+  {
+    $this->seedCleanupCandidate('backups');
+    $reports = app(SystemMaintenanceReports::class);
+    $this->assertTrue($reports->refresh());
+    $before = $reports->read();
+    $lock = Cache::lock('cms:maintenance-cleanup-all', 86400);
+    $this->assertTrue($lock->get());
+    try {
+      $this->post(route('admin.system.cleanup.run', 'all'))->assertSessionHasErrors('cleanup');
+      $this->assertSame(2, SystemBackup::count());
+      $this->assertEquals($before, $reports->read());
+      $this->assertDatabaseCount('wbcms_job_runs', 0);
+    } finally {
+      $lock->release();
+    }
+  }
+
+  #[Test]
+  public function the_combined_panel_action_requires_system_management_authority(): void
+  {
+    $this->seedCleanupCandidate('backups');
+    $this->actingAs($this->cmsActor(User::forceCreate(['name' => 'Synthetic editor', 'email' => 'editor@example.test', 'password' => 'unused', 'role' => 'editor', 'is_active' => true])));
+    $this->post(route('admin.system.cleanup.run', 'all'))->assertForbidden();
+    $this->assertSame(2, SystemBackup::count());
+    $this->assertDatabaseCount('wbcms_job_runs', 0);
+  }
+
+  #[Test]
   #[DataProvider('cleanupCategories')]
-  public function each_cleanup_card_remeasures_actual_remaining_candidates_after_the_explicit_post(string $category): void
+  public function each_cleanup_category_remeasures_actual_remaining_candidates_after_the_explicit_post(string $category): void
   {
     $root = sys_get_temp_dir().'/cms-cleanup-report-'.bin2hex(random_bytes(6));
     $this->app->useStoragePath($root);
@@ -734,7 +880,8 @@ class SystemMaintenanceReportsTest extends TestCase
       $dom = new \DOMDocument;
       @$dom->loadHTML($response->getContent());
       $xpath = new \DOMXPath($dom);
-      $this->assertSame(0, $xpath->query('//*[@id="cleanup-actions-panel"]//button[@data-wb-target="#cleanup-'.$category.'-modal"]')->length);
+      $this->assertSame('0', trim($xpath->query('//tr[@data-cleanup-category="'.$category.'"]/td[1]')->item(0)->textContent));
+      $this->assertSame(1, $xpath->query('//*[@id="cleanup-actions-panel"]//button[@disabled]')->length);
       $this->assertStringContainsString(__('webblocks-cms::storage.nothing_to_clean'), $xpath->query('//*[@id="cleanup-actions-panel"]')->item(0)->textContent);
       if ($output = getenv('CMS_CLEANUP_FIXTURE_DIR')) {
         File::ensureDirectoryExists($output);

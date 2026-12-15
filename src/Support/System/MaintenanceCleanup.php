@@ -95,7 +95,7 @@ class MaintenanceCleanup
     }
   }
 
-  public function run(string $category, string $source = 'manual'): MaintenanceCleanupResult
+  public function run(string $category, string $source = 'manual', bool $refreshReport = true): MaintenanceCleanupResult
   {
     if (! in_array($category, self::RUNNABLE, true)) {
       throw new \InvalidArgumentException('Unsupported maintenance cleanup category.');
@@ -122,7 +122,9 @@ class MaintenanceCleanup
     } finally {
       app(SystemMaintenanceReports::class)->invalidate();
       $lock->release();
-      app(SystemMaintenanceReports::class)->afterCleanup();
+      if ($refreshReport) {
+        app(SystemMaintenanceReports::class)->afterCleanup();
+      }
     }
   }
 

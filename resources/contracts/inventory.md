@@ -3244,6 +3244,22 @@ termination still relies on lease expiry and explicit retry. A blocked refresh
 reports unconfirmed completion and links to job history, without asserting a
 second live process. Passive GET requests never retry or perform maintenance.
 
+From 1.159.3, Cleanup actions uses one native card and semantic table for all
+six categories, with row headings, eligible item counts, reclaimable bytes and
+a total. This date-free summary has no time-zone label. One destructive modal
+confirms the combined panel POST at `system/cleanup/all`; the existing
+system-maintenance authorization applies. The action invokes each existing
+category service through its job admission and domain leases, attempts the
+remaining categories after a category failure, and aggregates removed counts,
+bytes and failures. Each category retains its own saved execution outcome.
+Intermediate report refreshes are deferred until one final remeasurement,
+without archive-validation backfill. Completed deletion survives reporting
+failure; invalidated or failed measurements are unavailable rather than zero,
+and the combined action is disabled until all category previews are available.
+An empty preview disables the same button. Category-specific panel, API, CLI
+and scheduled operations retain their existing behavior and automatic opt-ins.
+Retention floors, protected records and original media safeguards are unchanged.
+
 System Health exposes two explicit refresh operations. `scope=checks` refreshes
 diagnostics without archive reconciliation or storage traversal;
 `scope=maintenance` refreshes storage/maintenance reports and the health snapshot.

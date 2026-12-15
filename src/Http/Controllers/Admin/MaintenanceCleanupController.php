@@ -14,6 +14,7 @@ use WebBlocks\Cms\Support\SiteNotifications\SchedulerHealth;
 use WebBlocks\Cms\Support\System\MaintenanceCleanup;
 use WebBlocks\Cms\Support\System\MaintenanceCleanupState;
 use WebBlocks\Cms\Support\System\SystemBackupCleanup;
+use WebBlocks\Cms\Support\System\SystemBackupCleanupResult;
 use WebBlocks\Cms\Support\System\SystemMaintenanceReports;
 use WebBlocks\Cms\Support\System\SystemSettings;
 
@@ -58,17 +59,12 @@ class MaintenanceCleanupController extends Controller
 
   public function run(string $category): RedirectResponse
   {
-    abort_unless($category === 'backups' || in_array($category, MaintenanceCleanup::RUNNABLE, true), 404);
+    abort_unless(in_array($category, ['all', 'backups', ...MaintenanceCleanup::RUNNABLE], true), 404);
 
-    if ($category === 'backups') {
-      $result = app(RunMaintenanceCleanup::class)->execute($category, auth()->id());
-      $count = $result->deletedCount();
-      $bytes = $result->deletedBytes;
-    } else {
-      $result = app(RunMaintenanceCleanup::class)->execute($category, auth()->id());
-      $count = $result->deletedCount;
-      $bytes = $result->deletedBytes;
-    }
+    $action = app(RunMaintenanceCleanup::class);
+    $result = $category === 'all' ? $action->all(auth()->id()) : $action->execute($category, auth()->id());
+    $count = $result instanceof SystemBackupCleanupResult ? $result->deletedCount() : $result->deletedCount;
+    $bytes = $result->deletedBytes;
 
     $message = __('webblocks-cms::storage.execution_result', ['count' => $count, 'bytes' => number_format($bytes), 'failures' => count($result->failures)]);
 

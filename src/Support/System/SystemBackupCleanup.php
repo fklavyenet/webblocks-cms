@@ -21,7 +21,7 @@ class SystemBackupCleanup
     return new SystemBackupCleanupResult(array_column($items, 'id'), $plan['storage']['eligible_bytes'], overview: $plan);
   }
 
-  public function run(bool $force = false, string $source = 'manual'): SystemBackupCleanupResult
+  public function run(bool $force = false, string $source = 'manual', bool $refreshReport = true): SystemBackupCleanupResult
   {
     if (! $force && ! $this->settings->backupCleanupEnabled()) {
       return $this->preview();
@@ -71,7 +71,7 @@ class SystemBackupCleanup
 
       return new SystemBackupCleanupResult([], 0, failures: [['id' => 0, 'message' => 'unavailable']]);
     } finally {
-      if ($completed) {
+      if ($completed && $refreshReport) {
         app(SystemMaintenanceReports::class)->afterCleanup();
       }
     }

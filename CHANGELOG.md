@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.159.3
+
+- Combine Cleanup actions into one table showing eligible items, reclaimable space and totals for all six categories. Replace the individual cleanup buttons with one confirmed Clean up now action and remove the time-zone line from this date-free summary.
+- Run every category through its existing retention protections and execution locks, retain individual job history, and remeasure the table once after the combined operation. Partial failures preserve completed deletions and display the actual remaining candidates; unavailable measurements never appear as zero or reuse invalidated counts.
+- Preserve existing automatic-cleanup preferences, category-specific API and CLI operations, protected backups and original media. No database migration or UI dependency change is required.
+
 ## 1.159.2
 
 - Refresh maintenance measurements after cleanup for system backups, asset revisions, generated media variants, temporary workspaces, page revisions and Shared Slot revisions. Preserve the completed cleanup result if reporting fails; withhold invalidated action previews instead of presenting deleted items as current candidates.

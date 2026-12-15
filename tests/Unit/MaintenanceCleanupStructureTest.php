@@ -8,14 +8,16 @@ use PHPUnit\Framework\TestCase;
 class MaintenanceCleanupStructureTest extends TestCase
 {
   #[Test]
-  public function cleanup_screen_keeps_destructive_categories_separate(): void
+  public function cleanup_screen_uses_one_combined_action_and_preserves_separate_policy_groups(): void
   {
     $view = (string) file_get_contents(dirname(__DIR__, 2).'/resources/views/admin/system/cleanup.blade.php');
 
     foreach (['backups', 'asset-revisions', 'media-variants', 'temporary-workspaces'] as $category) {
       $this->assertStringContainsString("'{$category}'", $view);
-      $this->assertStringContainsString('#cleanup-{{ $category }}-modal', $view);
     }
+
+    $this->assertStringContainsString('#cleanup-all-modal', $view);
+    $this->assertStringContainsString("route('admin.system.cleanup.run', 'all')", $view);
 
     $this->assertStringContainsString("route('admin.site-transfers.exports.index')", $view);
     $this->assertStringContainsString('class="wb-table wb-table-striped"', $view);
