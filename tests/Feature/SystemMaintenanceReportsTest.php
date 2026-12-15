@@ -769,7 +769,11 @@ class SystemMaintenanceReportsTest extends TestCase
       File::ensureDirectoryExists($output);
       file_put_contents($output.'/invalidated.html', $response->getContent());
     }
-    $this->get(route('admin.system.backups.index'))->assertOk()->assertSee(__('webblocks-cms::maintenance_reports.cleanup_preview_stale'));
+    $backups = $this->get(route('admin.system.backups.index'))->assertOk()->assertSee(__('webblocks-cms::maintenance_reports.cleanup_preview_stale'));
+    @$dom->loadHTML($backups->getContent());
+    $button = (new \DOMXPath($dom))->query('//button[@data-wb-target="#backups-cleanup-run-modal"]')->item(0);
+    $this->assertNotNull($button);
+    $this->assertTrue($button->hasAttribute('disabled'));
   }
 
   #[Test]
