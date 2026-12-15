@@ -8898,6 +8898,7 @@
     "options.dotted": [
       "be454f3c80849d21e0fa100269fa4930aa66a9bb136a3713c87143975ff85c63",
       "Точечная"
-    ]
+    ],
+    "inherited": ["1a1a17d1b26373bbbcda2c18e6db6e9e9ced00475ddf8a8209b703ccecf38d5b", "Унаследованное значение"]
   }
 }

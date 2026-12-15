@@ -3711,6 +3711,20 @@ context where the property has no variant-specific context. All/light/dark modes
 normal/hover/keyboard-focus/pressed colour states have separate contexts.
 The initial panel edits the all-width context; preview width changes only the
 scene viewport. Registered narrow/wide contexts are available through the API.
+From 1.160.2, browser-measured inherited values populate visible controls while
+separate submitted values retain empty inheritance until the operator edits.
+Fractional computed sizes remain visible and native stepping starts there;
+unitless line height is derived from computed line height/font size. Mixed or
+unrepresentable scalar values remain visible as inherited text/placeholders,
+not guessed overrides. Reset restores inheritance; merely loading, resizing or
+changing preview mode never pins defaults. Explicit submitted values remain
+server validated, including invalid/incomplete numeric input. Desktop settings
+have a named keyboard-focusable scrolling region beside the preview. Narrow
+layouts provide a Preview anchor. Values and changes occupies a full-width card
+below the workspace: Setting, Saved value, Current appearance, Edited appearance.
+There is no Status column. Unchanged edited cells stay empty; actual computed
+differences use accent styling plus bold text and an assistive change label.
+
 
 Properties can be added in SQL using existing typed controls, allowed bindings
 and declared renderer parts. SQL labels/options support locale rows with English
@@ -3755,6 +3769,12 @@ qualifiers and explicit-setting exclusions still constrain each rule. Host
 head overrides must adopt the stylesheet link, and custom block views must
 retain the combined hook. Cascade and explicit settings can affect the result. Existing explicit text alignment on Heading, Plain text and
 Content header remains protected. No override rows emit no new style rules.
+From 1.160.2, compatible adjacent declarations share a rule; order, duplicate
+declarations, shorthand/longhand relationships and mode/state/viewport/variant
+contexts are retained. The native renderer's bounded explicit-setting bindings
+retain exclusions; plugin/host view overrides retain the conservative per-binding
+guards. Different guards and contexts are never merged merely to reduce size.
+
 
 Assets continues to own CSS/JS and font files. Appearance selects declared site,
 active theme and system font stacks; missing saved fonts are retained and shown

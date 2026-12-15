@@ -1,6 +1,7 @@
 <?php
 
 return [
+  'inherited' => 'Devralınan değer',
   'variant' => 'Varyant',
   'variants' => ['all' => 'Tüm varyantlar', 'primary' => 'Birincil', 'secondary' => 'İkincil'],
   'unsupported_badge' => 'Stil desteği yok',

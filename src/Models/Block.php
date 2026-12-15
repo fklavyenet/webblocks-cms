@@ -52,6 +52,9 @@ class Block extends CmsModel
 
   public const SPLIT_CHILD_COUNT = 2;
 
+  /** Keep in sync with the explicit settings emitted by publicStyleAttributeMap(). */
+  public const PUBLIC_STYLE_EXPLICIT_BINDINGS = ['alignment', 'padding', 'padding_block', 'max_width', 'gap', 'row_gap', 'column_gap'];
+
   public const TOC_STANDARD_TITLE = 'On this page';
 
   protected $fillable = [

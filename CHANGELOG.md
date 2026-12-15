@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.160.2
+
+- Combine adjacent compatible block style declarations into one selector rule, preserving cascade, media contexts and explicit placed-block settings. Retain conservative property guards for plugin and host renderer overrides.
+- Show inherited effective colours, fonts and numeric values in Appearance controls without saving them as overrides. Start number steppers from the displayed value and keep reset, validation and private preview isolation.
+- Keep desktop settings in an independently scrolling panel beside the comparison; provide a Preview shortcut in the single-column layout. Move Values and changes below the workspace, remove Status, leave unchanged Edited appearance cells blank and emphasize actual computed differences.
+
 ## 1.160.1
 - Serve saved site palette and block type defaults from one content-addressed `appearance.css` file per site, with immutable caching, ETag support and atomic cache repair. Keep relational settings authoritative and custom site CSS later in the cascade.
 - Simplify block style selectors with a combined type/part hook while retaining variant, mode, state, viewport and explicit block-setting protections.

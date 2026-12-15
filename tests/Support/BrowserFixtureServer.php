@@ -12,6 +12,7 @@ use WebBlocks\Cms\Support\WebBlocks;
 final class BrowserFixtureServer
 {
   private const SCENARIOS = [
+    'appearance' => ['AppearanceTest', 'WEBBLOCKS_APPEARANCE_FIXTURE', 'appearance_browser_fixture'],
     'adjacent-feedback' => ['AdjacentActionFeedbackTest', 'WEBBLOCKS_ADJACENT_FEEDBACK_FIXTURE', 'short_actions_render'],
     'editor-save' => ['EditorRecoveryTest', 'WEBBLOCKS_EDITOR_SAVE_FIXTURE', 'editor_save_browser_fixture'],
     'two-factor-policy' => ['TwoFactorAuthenticationTest', 'WEBBLOCKS_TWO_FACTOR_POLICY_FIXTURE', 'policy_card_keeps_delivery_with_confirmation'],
@@ -102,6 +103,7 @@ final class BrowserFixtureServer
       'rich-text' => '/cms/js/admin/rich-text-editor.js',
       'editor-save' => '/cms/js/admin/editor-recovery.js',
       'editor-preview' => '/cms/js/admin/editor-preview.js',
+      'appearance' => '/cms/js/admin/appearance.js',
       'two-factor-policy' => '/cms/js/admin/two-factor-policy.js',
       default => null,
     };
@@ -127,6 +129,7 @@ final class BrowserFixtureServer
       $assets[] = '/cms/js/admin/editor-preview-frame.js';
     }
     $file = match (true) {
+      $path === '/fixture.js' && $scenario === 'appearance' => $root.'/tests/Browser/appearance-fixture.js',
       $path === '/fixture.js' && $scenario === 'block-picker' => $root.'/tests/Browser/block-picker-fixture.js',
       $path === '/fixture.js' && $scenario === 'brand-media' => $root.'/tests/Browser/brand-media-fixture.js',
       $path === '/fixture.js' && $scenario === 'job-progress' => $root.'/tests/Browser/job-progress-fixture.js',
@@ -187,13 +190,17 @@ final class BrowserFixtureServer
     if (in_array($scenario, ['parent', 'dirty-overlay'], true)) {
       $html = '<!doctype html><html lang="en" data-wb-theme="light"><body><button type="button" class="wb-btn wb-btn-primary" data-wb-toggle="modal" data-wb-target="#slot-block-editor-modal">Open block</button>'.$html.'</body></html>';
     }
+    if ($scenario === 'appearance') {
+      $html = preg_replace('~<head>.*?</head>|<script\b[^>]*src="[^"]+"[^>]*>.*?</script>~s', '', $html);
+      $html = str_replace('http://localhost/', '/', $html);
+    }
     $version = WebBlocks::UI_VERSION;
     $head = '<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>CMS browser fixture</title>';
     foreach (["/cms/webblocks-ui/{$version}/webblocks-ui.css", "/cms/webblocks-ui/{$version}/webblocks-icons.css", '/cms/css/admin.css', '/cms/css/feedback.css', '/fixture.css'] as $css) {
       $head .= '<link rel="stylesheet" href="'.$css.'">';
     }
     $head .= '<script src="/cms/webblocks-ui/'.$version.'/webblocks-ui.js" defer></script>';
-    if (! in_array($scenario, ['parent', 'job-progress', 'update-progress', 'update-attention', 'retention', 'scheduler', 'health', 'consent', 'asset-picker', 'brand-media', 'adjacent-feedback'], true)) {
+    if (! in_array($scenario, ['appearance', 'parent', 'job-progress', 'update-progress', 'update-attention', 'retention', 'scheduler', 'health', 'consent', 'asset-picker', 'brand-media', 'adjacent-feedback'], true)) {
       $script = match ($scenario) {
         'consent-admin', 'system-picker', 'block-picker' => 'core',
         'dirty-overlay' => 'core',
@@ -221,6 +228,9 @@ final class BrowserFixtureServer
     $head .= '<script src="/cms/js/admin/core.js" defer></script>';
     }
     $head .= '<script src="/fixture.js" defer></script></head>';
+    if ($scenario === 'appearance') {
+      $head = str_replace('</head>', '<script src="/cms/js/admin/appearance.js" defer></script></head>', $head);
+    }
     if ($scenario === 'job-progress') {
       $head = str_replace('</head>', '<script src="/cms/js/admin/jobs.js" defer></script><script src="/cms/js/admin/block-list-actions.js" defer></script></head>', $head);
       // Fixture responses stay inside the test page; production scripts render the real dialog.

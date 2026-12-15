@@ -5,6 +5,8 @@ namespace WebBlocks\Cms\Support\Appearance;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Facades\View;
+use WebBlocks\Cms\Models\Block;
 use WebBlocks\Cms\Models\BlockType;
 use WebBlocks\Cms\Support\Blocks\CoreBlockTypeCatalogSyncer;
 use WebBlocks\Cms\Support\Plugins\PluginBlockCatalog;
@@ -63,6 +65,28 @@ final class BlockStyleCatalog
   public function capabilities(string $slug): array
   {
     return app(RequestMemo::class)->remember('block-styles.capabilities', [$slug], fn () => $this->declaredParts($slug));
+  }
+
+  /** Native renderers emit a bounded set of explicit-setting markers. Custom
+   * renderers retain the conservative per-property guards from the public API. */
+  public function guardedBindings(string $slug): array
+  {
+    return app(RequestMemo::class)->remember('block-styles.guards', [$slug], function () use ($slug): array {
+      $native = collect((new CoreBlockTypeCatalogSyncer)->definitions())->contains('slug', $slug);
+      $views = dirname(__DIR__, 3).'/resources/views';
+      $view = 'webblocks-cms::pages.partials.blocks.'.$slug;
+      if (! $native || ! View::exists($view) || realpath(View::getFinder()->find($view)) !== realpath($views.'/pages/partials/blocks/'.$slug.'.blade.php')) {
+        return array_keys(self::BINDINGS);
+      }
+      // A host may override a delegated block partial without replacing its root.
+      foreach (View::getFinder()->getHints()['webblocks-cms'] ?? [] as $hint) {
+        if (realpath($hint) !== realpath($views) && is_dir($hint.'/pages/partials/blocks')) {
+          return array_keys(self::BINDINGS);
+        }
+      }
+
+      return Block::PUBLIC_STYLE_EXPLICIT_BINDINGS;
+    });
   }
 
   private function declaredParts(string $slug): array

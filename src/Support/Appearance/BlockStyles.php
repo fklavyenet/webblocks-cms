@@ -193,6 +193,7 @@ final class BlockStyles
     $fields = $this->catalog->fields();
     $css = '';
     $records = [];
+    $rules = [];
     foreach ([$defaults, $values] as $layer => $rows) {
       uksort($rows, function ($left, $right) use ($fields): int {
         $rank = static fn ($field) => [$field?->mode !== 'all', $field?->variant !== 'all', $field?->viewport !== 'all', $field?->state !== 'normal', (int) $field?->context_id];
@@ -218,26 +219,51 @@ final class BlockStyles
       if ($field->variant !== 'all') {
         $target .= '[data-wb-style-variant="'.$field->variant.'"]';
       }
-      $target .= ':not([data-wb-style-explicit~="'.$field->binding_key.'"])';
+      if (in_array($field->binding_key, $this->catalog->guardedBindings($field->slug), true)) {
+        $target .= ':not([data-wb-style-explicit~="'.$field->binding_key.'"])';
+      }
       $target .= match ($field->state === $previewState ? 'normal' : $field->state) {
         'normal' => '', 'disabled' => ':is(:disabled,[aria-disabled="true"])',
         default => ':'.$field->state,
       };
       $property = BlockStyleCatalog::BINDINGS[$field->binding_key][0];
-      $rule = '.wb-public-body '.$target.'{'.$property.':'.$value.';}';
+      $selector = '.wb-public-body '.$target;
+      $prefix = '';
+      $suffix = '';
       if ($field->mode !== 'all') {
-        $rule = ':where(html[data-mode="'.$field->mode.'"]) '.$rule;
-        if ($field->mode === 'dark') {
-          $rule .= '@media(prefers-color-scheme:dark){:where(html[data-mode="auto"]) .wb-public-body '.$target.'{'.$property.':'.$value.';}}';
-        } else {
-          $rule .= '@media(prefers-color-scheme:light){:where(html[data-mode="auto"]) .wb-public-body '.$target.'{'.$property.':'.$value.';}}';
-        }
+        $selector = ':where(html[data-mode="'.$field->mode.'"]) '.$selector;
       }
       if ($field->viewport !== 'all') {
-        $rule = '@media('.($field->viewport === 'narrow' ? 'max-width:767px' : 'min-width:768px').'){'.$rule.'}';
+        $prefix = '@media('.($field->viewport === 'narrow' ? 'max-width:767px' : 'min-width:768px').'){';
+        $suffix = '}';
       }
-      $css .= $rule."\n";
+      $auto = $field->mode === 'all' ? null : [$prefix.'@media(prefers-color-scheme:'.$field->mode.'){', ':where(html[data-mode="auto"]) .wb-public-body '.$target, '}'.$suffix];
+      $rules[] = [$prefix, $selector, $suffix, $property, $value, $layer, $auto];
     }
+
+    // Merge only adjacent equivalent selector/media/layer contexts. Preserve
+    // cascade order, duplicate declarations and shorthand/longhand ordering.
+    $previous = null;
+    $declarations = '';
+    $flush = static function () use (&$css, &$previous, &$declarations): void {
+      if ($previous !== null) {
+        [$before, $selector, $after, $layer, $auto] = $previous;
+        $css .= $before.$selector.'{'.$declarations.'}'.$after."\n";
+        if ($auto !== null) {
+          $css .= $auto[0].$auto[1].'{'.$declarations.'}'.$auto[2]."\n";
+        }
+      }
+    };
+    foreach ($rules as [$before, $selector, $after, $property, $value, $layer, $auto]) {
+      $key = [$before, $selector, $after, $layer, $auto];
+      if ($key !== $previous) {
+        $flush();
+        $previous = $key;
+        $declarations = '';
+      }
+      $declarations .= $property.':'.$value.';';
+    }
+    $flush();
 
     return $css;
   }

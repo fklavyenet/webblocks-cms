@@ -1,6 +1,7 @@
 <?php
 
 return [
+  'inherited' => 'Valor heredado',
   'variant' => 'Variante',
   'variants' => ['all' => 'Todas las variantes', 'primary' => 'Principal', 'secondary' => 'Secundaria'],
   'unsupported_badge' => 'Sin compatibilidad de estilos',

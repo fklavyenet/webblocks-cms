@@ -162,7 +162,7 @@ final class AppearanceTest extends TestCase
     $this->assertSame('Regular', app(BlockStyleCatalog::class)->label($field->options[0]));
     $styles = app(BlockStyles::class);
     app(SaveSiteBlockStyles::class)->execute($site, $type, [$context => '400'], 0, $styles->dependencies($site), null);
-    $this->assertStringContainsString('[data-wb-style="card.title"]:not([data-wb-style-explicit~="font_weight"]){font-weight:400;}', $styles->css($site));
+    $this->assertStringContainsString('[data-wb-style="card.title"]{font-weight:400;}', $styles->css($site));
     app(BlockStyleCatalog::class)->sync();
     $this->assertDatabaseHas('wbcms_style_properties', ['id' => $property, 'owner' => 'installation']);
     $this->assertDatabaseHas('wbcms_site_style_values', ['context_id' => $context, 'text_value' => '400']);
@@ -308,6 +308,56 @@ final class AppearanceTest extends TestCase
     $contexts = $workspace->viewData('fields');
     $this->assertSame($contexts->count(), $contexts->pluck('property_key')->unique()->count());
     $this->assertSame(['secondary'], $contexts->pluck('variant')->unique()->values()->all());
+  }
+
+  public function test_empty_inherited_values_are_no_op_and_invalid_numeric_overrides_do_not_clear_settings(): void
+  {
+    $this->withoutMiddleware(EnsureInstalled::class);
+    if (! class_exists(User::class)) {
+      class_alias(MaintenanceTestUser::class, User::class);
+    }
+    $actor = $this->cmsActor((new User)->forceFill(['role' => 'super_admin', 'name' => 'Operator', 'is_active' => true]));
+    $this->actingAs($actor);
+    $site = Site::query()->create(['name' => 'Inheritance', 'handle' => 'inheritance']);
+    app(CoreBlockTypeCatalogSyncer::class)->sync();
+    AppearanceSchema::ensure();
+    $type = BlockType::query()->where('slug', 'content_header')->firstOrFail();
+    $field = app(BlockStyleCatalog::class)->fields($type->id)->first(fn ($f) => $f->property_key === 'title.font_size' && $f->mode === 'all' && $f->state === 'normal');
+    $styles = app(BlockStyles::class);
+    $endpoint = route('admin.appearance.types.update', ['site' => $site->id, 'blockType' => $type->id]);
+    $data = ['expected_revision' => 0, 'dependencies' => $styles->dependencies($site), 'values' => [$field->context_id => '']];
+    $this->patchJson($endpoint, $data)->assertOk()->assertJsonPath('revision', 0);
+    $this->assertDatabaseCount('wbcms_site_style_values', 0);
+    $this->assertDatabaseCount('wbcms_site_style_events', 0);
+    $data['values'][$field->context_id] = '36';
+    $this->patchJson($endpoint, $data)->assertOk()->assertJsonPath('revision', 1);
+    $data = ['expected_revision' => 1, 'dependencies' => $styles->dependencies($site), 'values' => [$field->context_id => 'invalid']];
+    $this->patchJson($endpoint, $data)->assertUnprocessable()->assertJsonValidationErrors('values.'.$field->context_id);
+    $this->assertDatabaseHas('wbcms_site_style_values', ['site_id' => $site->id, 'context_id' => $field->context_id, 'number_value' => 36]);
+    $this->assertDatabaseCount('wbcms_site_style_events', 1);
+  }
+
+  public function test_appearance_browser_fixture(): void
+  {
+    $this->withoutMiddleware(EnsureInstalled::class);
+    if (! class_exists(User::class)) {
+      class_alias(MaintenanceTestUser::class, User::class);
+    }
+    $actor = $this->cmsActor((new User)->forceFill(['role' => 'super_admin', 'name' => 'Fixture operator', 'is_active' => true]));
+    $this->actingAs($actor);
+    $site = Site::query()->create(['name' => 'Northstar Studio', 'handle' => 'northstar-studio']);
+    app(CoreBlockTypeCatalogSyncer::class)->sync();
+    AppearanceSchema::ensure();
+    $type = BlockType::query()->where('slug', 'content_header')->firstOrFail();
+    $html = $this->get(route('admin.appearance.index', ['site' => $site->id, 'block_type_id' => $type->id]))
+      ->assertOk()->assertSee('wb-appearance-settings', false)->assertDontSee('data-appearance-status', false)->getContent();
+    $this->assertStringContainsString('data-kind="number"', $html);
+    if ($path = getenv('WEBBLOCKS_APPEARANCE_FIXTURE')) {
+      $scene = app(BlockStylePreviewBuilder::class)->render($site, $type, [], 'light', 'default');
+      $scene = str_replace('http://localhost/', '/', $scene);
+      $payload = '<script type="application/json" id="appearance-fixture-scene">'.json_encode($scene, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT).'</script>';
+      file_put_contents($path, str_replace('</body>', $payload.'</body>', $html));
+    }
   }
 
   private function previewCss(string $html): string

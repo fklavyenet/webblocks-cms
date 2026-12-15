@@ -5,6 +5,26 @@
   const form = root.querySelector('[data-appearance-form]');
   const error = root.querySelector('[data-appearance-error]');
   const frames = Array.from(root.querySelectorAll('[data-appearance-frame]'));
+  // Keep the submitted override separate from its effective, inherited display.
+  const fields = Array.from(root.querySelectorAll('[data-appearance-field]'));
+  fields.forEach(field => {
+    const control = field.querySelector('[data-appearance-value]');
+    const value = document.createElement('input');
+    value.type = 'hidden'; value.name = control.name;
+    value.value = control.tagName === 'INPUT' ? control.getAttribute('value') ?? control.value : control.value;
+    value.disabled = control.disabled; value.dataset.appearanceValue = '';
+    control.removeAttribute('name'); control.removeAttribute('data-appearance-value');
+    control.dataset.appearanceControl = '';
+    control.insertAdjacentElement('afterend', value);
+    const inherited = document.createElement('span');
+    inherited.className = 'wb-text-sm wb-text-muted'; inherited.dataset.appearanceInherited = '';
+    inherited.id = control.id + '-inherited'; inherited.hidden = true;
+    control.setAttribute('aria-describedby', [control.getAttribute('aria-describedby'), inherited.id].filter(Boolean).join(' '));
+    field.append(inherited);
+  });
+  // CSS can resolve to fractional/out-of-range values. Only explicit overrides
+  // are validated by the authoritative FormRequest, not the inherited display.
+  form.noValidate = true;
   const initial = new URLSearchParams(new FormData(form)).toString();
   let generation = 0;
   let controller;
@@ -12,16 +32,53 @@
   let pendingNavigation;
   const dirty = () => new URLSearchParams(new FormData(form)).toString() !== initial;
   const rows = () => {
-    root.querySelectorAll('[data-appearance-field]').forEach(field => {
-      const input = field.querySelector('[data-appearance-value]');
-      const row = root.querySelector(`[data-appearance-row="${field.dataset.contextId}"]`);
-      const status = row?.querySelector('[data-appearance-status]');
-      if (status) status.textContent = input.value !== field.dataset.saved ? root.dataset.changedLabel : root.dataset.unchangedLabel;
+    root.querySelectorAll('[data-appearance-row]').forEach(row => {
+      const cell = row.querySelector('[data-side="candidate"]');
+      const changed = row.dataset.current !== undefined && row.dataset.candidate !== undefined && row.dataset.current !== row.dataset.candidate;
+      cell.replaceChildren();
+      cell.classList.toggle('wb-appearance-change', changed);
+      if (changed) {
+        const strong = document.createElement('strong');
+        strong.textContent = row.dataset.candidate;
+        const label = document.createElement('span');
+        label.className = 'wb-sr-only'; label.textContent = root.dataset.changedLabel + ': ';
+        cell.append(label, strong);
+      }
     });
   };
   const rgb = value => {
     const m = value.match(/^rgba?\(\s*([\d.]+)[, ]+([\d.]+)[, ]+([\d.]+)(?:\s*[,/]\s*([\d.]+))?\s*\)$/);
     return m ? [Number(m[1]), Number(m[2]), Number(m[3]), m[4] === undefined ? 1 : Number(m[4])] : null;
+  };
+  const hex = value => {
+    if (/^#[0-9a-f]{6}$/i.test(value)) return value;
+    const colour = rgb(value);
+    return colour && colour[3] === 1 ? '#' + colour.slice(0, 3).map(v => Math.round(v).toString(16).padStart(2, '0')).join('') : null;
+  };
+  const showEffective = (field, computed, style) => {
+    const value = field.querySelector('[data-appearance-value]');
+    const control = field.querySelector('[data-appearance-control]');
+    const help = field.querySelector('[data-appearance-inherited]');
+    help.hidden = value.value !== '' || !computed;
+    help.textContent = help.hidden ? '' : root.dataset.inheritedLabel + ' · ' + computed;
+    if (value.value !== '' || !computed || document.activeElement === control) return;
+    const swatch = field.querySelector('[data-appearance-colour]');
+    const colour = hex(computed);
+    if (swatch && colour) swatch.value = colour;
+    if (control.tagName === 'SELECT') {
+      const option = Array.from(control.options).find(option => option.value === computed);
+      const inherit = control.querySelector('option[value=""]');
+      if (inherit) inherit.textContent = root.dataset.inheritLabel + ' · ' + computed;
+      control.value = option ? option.value : '';
+    } else if (control.type === 'number') {
+      const parts = computed.trim().split(/\s+/);
+      let number = parts.every(part => part === parts[0]) ? Number.parseFloat(parts[0]) : NaN;
+      if (field.dataset.binding === 'line_height' && computed.endsWith('px')) number /= Number.parseFloat(style.fontSize);
+      control.value = Number.isFinite(number) ? String(Math.round(number * 1000) / 1000) : '';
+      control.placeholder = computed;
+    } else {
+      control.value = colour || computed;
+    }
   };
   const background = (element, win) => {
     let node = element;
@@ -56,24 +113,31 @@
     const side = frame.dataset.appearanceFrame;
     root.querySelectorAll('[data-appearance-field][data-context-id]').forEach(field => {
       const target = doc.querySelector(`[data-wb-style-part="${field.dataset.part}"]`);
-      const cell = root.querySelector(`[data-appearance-row="${field.dataset.contextId}"] [data-side="${side}"]`);
-      const computed = target ? win.getComputedStyle(target).getPropertyValue(field.dataset.cssProperty) : null;
-      if (cell) cell.textContent = computed || root.dataset.unknownLabel;
-      const input = field.querySelector('[data-appearance-value]');
-      const swatch = field.querySelector('[data-appearance-colour]');
-      const colour = computed ? rgb(computed) : null;
-      if (side === 'candidate' && input.value === '' && swatch && colour && colour[3] === 1) {
-        swatch.value = '#' + colour.slice(0, 3).map(v => Math.round(v).toString(16).padStart(2, '0')).join('');
+      const row = root.querySelector(`[data-appearance-row="${field.dataset.contextId}"]`);
+      const style = target ? win.getComputedStyle(target) : null;
+      const computed = style?.getPropertyValue(field.dataset.cssProperty).trim();
+      if (row) {
+        if (computed) row.dataset[side] = computed; else delete row.dataset[side];
+        if (side === 'current') row.querySelector('[data-side="current"]').textContent = computed || root.dataset.unknownLabel;
       }
+      if (side === 'candidate') showEffective(field, computed, style);
     });
+    rows();
     if (side === 'candidate') {
       root.querySelectorAll('[data-site-token]').forEach(field => {
-        const input = field.querySelector('[data-appearance-value]');
-        if (input.value !== '') return;
-        const value = win.getComputedStyle(doc.body).getPropertyValue(field.dataset.siteToken).trim();
-        const parsed = rgb(value);
-        const hex = /^#[0-9a-f]{6}$/i.test(value) ? value : parsed && parsed[3] === 1 ? '#' + parsed.slice(0, 3).map(v => Math.round(v).toString(16).padStart(2, '0')).join('') : null;
-        if (hex) field.querySelector('[data-appearance-colour]').value = hex;
+        showEffective(field, win.getComputedStyle(doc.body).getPropertyValue(field.dataset.siteToken).trim());
+      });
+      root.querySelectorAll('[data-site-font]').forEach(field => {
+        const heading = field.dataset.siteFont === 'brand_font_heading';
+        let target = heading ? doc.querySelector('h1,h2,h3,h4,.wb-content-title,.wb-promo-title') : doc.body;
+        let probe;
+        if (!target) {
+          probe = doc.createElement('h2'); probe.hidden = true;
+          (doc.querySelector('[data-wb-appearance-scene]') || doc.body).append(probe);
+          target = probe;
+        }
+        showEffective(field, win.getComputedStyle(target).fontFamily);
+        probe?.remove();
       });
     }
     root.querySelectorAll('[data-appearance-contrast]').forEach(row => {
@@ -127,20 +191,34 @@
     }
   };
   const schedule = () => { rows(); clearTimeout(timer); timer = setTimeout(preview, 350); };
-  form.addEventListener('input', event => {
+  const edit = event => {
     const field = event.target.closest('[data-appearance-field]');
-    if (event.target.matches('[data-appearance-colour]')) field.querySelector('[data-appearance-value]').value = event.target.value;
-    const colour = field?.querySelector('[data-appearance-colour]');
-    if (colour && /^#[0-9a-f]{6}$/i.test(event.target.value)) colour.value = event.target.value;
+    if (field) {
+      const value = field.querySelector('[data-appearance-value]');
+      const control = field.querySelector('[data-appearance-control]');
+      if (event.target.matches('[data-appearance-colour]')) control.value = event.target.value;
+      value.value = control.type === 'number' && control.validity.badInput ? 'invalid' : control.value;
+      field.querySelector('[data-appearance-inherited]').hidden = value.value !== '';
+      const swatch = field.querySelector('[data-appearance-colour]');
+      if (swatch && /^#[0-9a-f]{6}$/i.test(control.value)) swatch.value = control.value;
+    }
     schedule();
+  };
+  form.addEventListener('input', edit);
+  form.addEventListener('change', edit);
+  form.addEventListener('focusout', event => {
+    if (event.target.matches('[data-appearance-control]')) {
+      try { measure(frames.find(frame => frame.dataset.appearanceFrame === 'candidate')); } catch { /* Preview may be loading. */ }
+    }
   });
-  form.addEventListener('change', schedule);
   root.querySelectorAll('[data-appearance-reset]').forEach(button => button.addEventListener('click', () => {
-    button.closest('[data-appearance-field]').querySelector('[data-appearance-value]').value = '';
+    const field = button.closest('[data-appearance-field]');
+    field.querySelector('[data-appearance-value]').value = '';
+    field.querySelector('[data-appearance-control]').value = '';
     schedule();
   }));
   root.querySelector('[data-appearance-reset-all]')?.addEventListener('click', () => {
-    form.querySelectorAll('[data-appearance-value]').forEach(input => { input.value = ''; });
+    form.querySelectorAll('[data-appearance-value], [data-appearance-control]').forEach(input => { input.value = ''; });
     const reset = document.createElement('input');
     reset.type = 'hidden'; reset.name = 'reset_type'; reset.value = '1';
     if (!form.querySelector('[name="reset_type"]')) form.append(reset);
