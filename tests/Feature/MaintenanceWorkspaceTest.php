@@ -173,7 +173,7 @@ class MaintenanceWorkspaceTest extends TestCase
   #[Test]
   public function authorized_domain_cleanup_is_in_history_without_making_the_job_web_step_capable(): void
   {
-    $this->app->instance(MaintenanceCleanup::class, Mockery::mock(MaintenanceCleanup::class)->shouldReceive('run')->once()->with('asset-revisions')->andReturn(new MaintenanceCleanupResult(0, 0))->getMock());
+    $this->app->instance(MaintenanceCleanup::class, Mockery::mock(MaintenanceCleanup::class)->shouldReceive('run')->once()->with('asset-revisions', 'manual', true)->andReturn(new MaintenanceCleanupResult(0, 0))->getMock());
     $result = app(RunMaintenanceCleanup::class)->execute('asset-revisions', source: 'api');
     $this->assertSame(0, $result->deletedCount);
     $this->assertDatabaseHas('wbcms_job_runs', ['job_key' => 'cleanup-asset-revisions', 'source' => 'api', 'reason' => 'nothing_to_do']);
