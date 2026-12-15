@@ -1,5 +1,27 @@
 # Upgrading and Installation Topologies
 
+## 1.160.1: generated site Appearance stylesheets
+
+Saved site palette and block type defaults now load from
+`/cms/appearance/{site}/{sha256}/appearance.css`, after theme CSS and before custom
+site CSS. The derived files are created atomically on public rendering under
+`storage/app/cms/appearance`; that directory must be writable and available to
+every application node serving the generated URLs. Existing saved settings need
+no conversion and no new migration. Old content-addressed files remain available
+for previously rendered pages. Removing this derived cache does not remove SQL
+settings; a fresh page render recreates the needed file. Do not remove it while
+serving cached HTML that still references old files.
+
+Appearance and theme previews use private data-URL stylesheet resources and never
+write candidate CSS to this public cache. Allow `data:` in a host-managed preview
+`style-src` policy. Public pages use same-origin CSS URLs. Clear cached views and
+routes when upgrading, as in the normal update workflow. Host layouts overriding
+the public head must adopt the new stylesheet link; the old inline style IDs are
+no longer emitted. Custom block views should call `publicStyleAttributes()` or
+retain its new `data-wb-style="type.part"` hook alongside the existing hooks.
+The explicit-setting marker and variant/context behavior remain supported.
+
+
 ## 1.160.0: site Appearance workspace
 
 Run the normal package migration flow and republish `webblocks-cms-assets` for a

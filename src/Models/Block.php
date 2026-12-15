@@ -1548,7 +1548,8 @@ class Block extends CmsModel
     }
 
     return ['data-wb-style-type' => $slug, 'data-wb-style-part' => $part, 'data-wb-style-variant' => $variant]
-      + ($explicit ? ['data-wb-style-explicit' => implode(' ', $explicit)] : []);
+      + ($explicit ? ['data-wb-style-explicit' => implode(' ', $explicit)] : [])
+      + ['data-wb-style' => $slug.'.'.$part];
   }
 
   public function renderPage(): ?Page

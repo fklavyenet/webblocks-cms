@@ -162,7 +162,7 @@ final class AppearanceTest extends TestCase
     $this->assertSame('Regular', app(BlockStyleCatalog::class)->label($field->options[0]));
     $styles = app(BlockStyles::class);
     app(SaveSiteBlockStyles::class)->execute($site, $type, [$context => '400'], 0, $styles->dependencies($site), null);
-    $this->assertStringContainsString('[data-wb-style-part="title"]:not([data-wb-style-explicit~="font_weight"]){font-weight:400;}', $styles->css($site));
+    $this->assertStringContainsString('[data-wb-style="card.title"]:not([data-wb-style-explicit~="font_weight"]){font-weight:400;}', $styles->css($site));
     app(BlockStyleCatalog::class)->sync();
     $this->assertDatabaseHas('wbcms_style_properties', ['id' => $property, 'owner' => 'installation']);
     $this->assertDatabaseHas('wbcms_site_style_values', ['context_id' => $context, 'text_value' => '400']);
@@ -188,8 +188,8 @@ final class AppearanceTest extends TestCase
     $state = $this->getJson($endpoint)->assertOk()->json();
     $data = ['expected_revision' => 0, 'dependencies' => $state['dependencies'], 'values' => [$field->context_id => '#aabbcc']];
     $preview = $this->postJson($endpoint.'/preview', $data)->assertOk()->assertHeader('Cache-Control', 'no-store, private');
-    $this->assertStringContainsString('background-color:#aabbcc', $preview->json('candidate'));
-    $this->assertStringNotContainsString('background-color:#aabbcc', $preview->json('current'));
+    $this->assertStringContainsString('background-color:#aabbcc', $this->previewCss($preview->json('candidate')));
+    $this->assertStringNotContainsString('background-color:#aabbcc', $this->previewCss($preview->json('current')));
     $this->assertDatabaseCount('wbcms_site_style_values', 0);
     $this->assertDatabaseCount('wbcms_blocks', 0);
     $this->patchJson($endpoint, array_replace($data, ['values' => [$field->context_id => 'red;display:none']]))->assertUnprocessable()->assertJsonValidationErrors('values.'.$field->context_id);
@@ -308,5 +308,12 @@ final class AppearanceTest extends TestCase
     $contexts = $workspace->viewData('fields');
     $this->assertSame($contexts->count(), $contexts->pluck('property_key')->unique()->count());
     $this->assertSame(['secondary'], $contexts->pluck('variant')->unique()->values()->all());
+  }
+
+  private function previewCss(string $html): string
+  {
+    preg_match('/href="data:text\/css;base64,([^" ]+)"/', $html, $match);
+
+    return isset($match[1]) ? (string) base64_decode($match[1], true) : '';
   }
 }

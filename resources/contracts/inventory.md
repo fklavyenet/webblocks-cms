@@ -3739,9 +3739,21 @@ revision/dependency checks; no-op saves do not add events. Cancel discards unsav
 values. Field/type reset stages inheritance until Save. Absent SQL override means
 inheritance, never a copied theme value. Events record revisions and actors but
 are not complete appearance restoration snapshots. Page/Shared Slot revision
-restore does not restore global styles. Styles are emitted after brand CSS and
-before custom site CSS, without `!important`; cascade and explicit settings can
-affect the result. Existing explicit text alignment on Heading, Plain text and
+restore does not restore global styles. From 1.160.1, saved palette CSS and block defaults share a site-scoped
+content-addressed `/cms/appearance/{site}/{sha256}/appearance.css` resource, after
+theme CSS and before custom site CSS, without `!important`. SQL remains the
+authority. Rendering atomically creates or repairs the derived file in
+`storage/app/cms/appearance`; unchanged content retains the URL and file. Old
+files remain for cached pages. The public resource verifies its checksum and
+uses CSS MIME, nosniff, immutable caching and ETag/304 responses. Missing or
+corrupt resources return 404 until a fresh page render repairs them. Multi-node
+installs must share the generated-file directory. Appearance/theme candidate
+previews use document-local data-URL stylesheets and never write shared files.
+Block selector targets use `data-wb-style="type.part"`; existing type, part,
+variant and explicit-setting hooks remain. The public body scope, context
+qualifiers and explicit-setting exclusions still constrain each rule. Host
+head overrides must adopt the stylesheet link, and custom block views must
+retain the combined hook. Cascade and explicit settings can affect the result. Existing explicit text alignment on Heading, Plain text and
 Content header remains protected. No override rows emit no new style rules.
 
 Assets continues to own CSS/JS and font files. Appearance selects declared site,

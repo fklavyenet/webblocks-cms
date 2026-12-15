@@ -58,6 +58,13 @@
         // operator input by design — never populate this from untrusted/visitor sources.
         $customHeadHtml = trim((string) ($resolvedSite?->custom_head_html ?? ''));
         $brandPaletteCss = app(\WebBlocks\Cms\Support\Theme\BrandPaletteRenderer::class)->render($resolvedSite, $themePackage !== null);
+        $blockStylesCss = app(\WebBlocks\Cms\Support\Appearance\BlockStyles::class)->css($resolvedSite, $blockStyleCandidate ?? [], $themePackage, $blockStylePreviewState ?? null);
+        $appearanceCss = $brandPaletteCss.($brandPaletteCss !== '' && $blockStylesCss !== '' ? "\n" : '').$blockStylesCss;
+        // Candidate/theme preview CSS lives only in this private document. It must
+        // never create a public cache file, even when the candidate equals saved data.
+        $appearanceCssUrl = isset($themePreview) || ($appearancePreview ?? false)
+            ? ($appearanceCss !== '' ? 'data:text/css;base64,'.base64_encode($appearanceCss) : null)
+            : app(\WebBlocks\Cms\Support\Appearance\SiteAppearanceStylesheet::class)->url($resolvedSite, $appearanceCss);
         $applicationAssets = $applicationAssets ?? ['css' => collect(), 'head_js' => collect(), 'body_end_js' => collect(), 'has_applications' => false];
         $applicationRuntimePath = public_path('cms/js/public/application-runtime.js');
     @endphp
@@ -108,16 +115,9 @@
         @if ($themePackage)
             <link rel="stylesheet" href="{{ $themePackage['url'] }}" data-wb-theme-stylesheet>
         @endif
-        {{-- Site brand palette: derived public theme tokens. Overrides the preset,
-             stays overridable by the site CSS asset below. --}}
-        @if ($brandPaletteCss !== '')
-            <style id="wb-public-brand">{!! $brandPaletteCss !!}</style>
-        @endif
-        @php
-            $blockStylesCss = app(\WebBlocks\Cms\Support\Appearance\BlockStyles::class)->css($resolvedSite, $blockStyleCandidate ?? [], $themePackage, $blockStylePreviewState ?? null);
-        @endphp
-        @if ($blockStylesCss !== '')
-            <style id="wb-public-block-styles">{!! $blockStylesCss !!}</style>
+        {{-- Generated palette and block defaults follow the theme, before custom CSS. --}}
+        @if ($appearanceCssUrl)
+            <link rel="stylesheet" href="{{ $appearanceCssUrl }}" data-wb-appearance-stylesheet>
         @endif
         @if ($siteCssPath)
             <link rel="stylesheet" href="{{ $siteCssPath }}">

@@ -5,8 +5,7 @@ namespace WebBlocks\Cms\Support\Theme;
 use WebBlocks\Cms\Models\Site;
 
 /**
- * Turns a site's brand palette into the single `<style id="wb-public-brand">`
- * block the public layout emits.
+ * Turns a site's brand palette into CSS for its generated Appearance stylesheet.
  *
  * The renderer writes token declarations and the two typography rules only —
  * it is not a general CSS injection point. Values are produced by

@@ -214,7 +214,7 @@ final class BlockStyles
         continue;
       }
       $value = $this->value((object) $validated).$field->unit;
-      $target = '[data-wb-style-type="'.$field->slug.'"][data-wb-style-part="'.$field->part_key.'"]';
+      $target = '[data-wb-style="'.$field->slug.'.'.$field->part_key.'"]';
       if ($field->variant !== 'all') {
         $target .= '[data-wb-style-variant="'.$field->variant.'"]';
       }
@@ -224,13 +224,13 @@ final class BlockStyles
         default => ':'.$field->state,
       };
       $property = BlockStyleCatalog::BINDINGS[$field->binding_key][0];
-      $rule = 'body[data-wb-public-theme] '.$target.'{'.$property.':'.$value.';}';
+      $rule = '.wb-public-body '.$target.'{'.$property.':'.$value.';}';
       if ($field->mode !== 'all') {
         $rule = ':where(html[data-mode="'.$field->mode.'"]) '.$rule;
         if ($field->mode === 'dark') {
-          $rule .= '@media(prefers-color-scheme:dark){:where(html[data-mode="auto"]) body[data-wb-public-theme] '.$target.'{'.$property.':'.$value.';}}';
+          $rule .= '@media(prefers-color-scheme:dark){:where(html[data-mode="auto"]) .wb-public-body '.$target.'{'.$property.':'.$value.';}}';
         } else {
-          $rule .= '@media(prefers-color-scheme:light){:where(html[data-mode="auto"]) body[data-wb-public-theme] '.$target.'{'.$property.':'.$value.';}}';
+          $rule .= '@media(prefers-color-scheme:light){:where(html[data-mode="auto"]) .wb-public-body '.$target.'{'.$property.':'.$value.';}}';
         }
       }
       if ($field->viewport !== 'all') {

@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.160.1
+- Serve saved site palette and block type defaults from one content-addressed `appearance.css` file per site, with immutable caching, ETag support and atomic cache repair. Keep relational settings authoritative and custom site CSS later in the cascade.
+- Simplify block style selectors with a combined type/part hook while retaining variant, mode, state, viewport and explicit block-setting protections.
+- Keep unsaved Appearance and theme preview CSS inside their private documents as temporary stylesheet resources; never publish candidate values into shared CSS files.
+
 ## 1.160.0
 
 - Add Structure and design → Appearance with explicit site identity, a selector for multiple accessible sites, and the shared illustrated block-type picker. Move public preset, palette and font selection out of Edit Site; keep CSS, JS and font files in Assets.
