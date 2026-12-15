@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.159.2
+
+- Refresh maintenance measurements after cleanup for system backups, asset revisions, generated media variants, temporary workspaces, page revisions and Shared Slot revisions. Preserve the completed cleanup result if reporting fails; withhold invalidated action previews instead of presenting deleted items as current candidates.
+- Release report-request leases owned by an interrupted PHP request during shutdown. Preserve other owners' locks and the existing expiry/retry boundary for hard termination; a blocked refresh no longer claims that another process is known to be running.
+- Keep cleanup execution summaries current, use localized operation timestamps, and link blocked report requests to saved job history. Existing retention, authorization, confirmation, manual-operation and scheduling preferences remain unchanged. No schema migration or UI dependency change is required.
+- Include grammatical picker count labels for zero, one and multiple results across the bundled languages and Russian language-pack source.
+
 ## 1.159.1
 
 - Search block types as you type in page and Shared Slot dialogs without reloading the page or requesting search results from the server. Match the complete eligible catalog by canonical/localized names and descriptions, category or slug.

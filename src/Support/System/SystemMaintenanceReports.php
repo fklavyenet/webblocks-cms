@@ -3,10 +3,12 @@
 namespace WebBlocks\Cms\Support\System;
 
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
 use RuntimeException;
 use Throwable;
 use WebBlocks\Cms\Queries\SystemHealthQuery;
+use WebBlocks\Cms\Support\Jobs\ReportRefreshRecovery;
 use WebBlocks\Cms\Support\WebBlocks;
 
 /** Transient, timestamped reporting cache. It never authorizes deletion or restore. */
@@ -26,7 +28,8 @@ class SystemMaintenanceReports
     try {
       $report = app(MaintenanceReportSnapshot::class)->decode(Cache::get($this->cacheKey()));
       if ($report !== null) {
-        $report['status'] = $report['generation'] === $this->generation()
+        $report['invalidated'] = $report['generation'] !== $this->generation();
+        $report['status'] = ! $report['invalidated']
           && now()->timestamp - $report['checked_at'] < self::FRESH_SECONDS ? 'fresh' : 'stale';
 
         return $report;
@@ -35,7 +38,7 @@ class SystemMaintenanceReports
       // Missing reporting infrastructure must not make ordinary panel requests expensive.
     }
 
-    return ['status' => 'missing', 'checked_at' => null, 'backup' => null, 'cleanup' => null];
+    return ['status' => 'missing', 'checked_at' => null, 'backup' => null, 'cleanup' => null, 'invalidated' => false];
   }
 
   public function generation(): string
@@ -58,10 +61,13 @@ class SystemMaintenanceReports
     if (! $lock->get()) {
       return false;
     }
+    $recovery = ReportRefreshRecovery::watch(fn () => $lock->release());
     try {
       $snapshot = app(MaintenanceReportSnapshot::class);
       $previous = Cache::get($this->cacheKey());
-      app(BackupArchiveValidation::class)->validatePending($validationLimit);
+      if ($validationLimit > 0) {
+        app(BackupArchiveValidation::class)->validatePending($validationLimit);
+      }
       app(SystemBackupManager::class)->markStaleBackupsAsFailed();
       $generation = $this->generation();
       $report = [
@@ -95,6 +101,21 @@ class SystemMaintenanceReports
       return true;
     } finally {
       $lock->release();
+      ReportRefreshRecovery::forget($recovery);
+    }
+  }
+
+  /** Explicit cleanup writes remeasure the report without starting archive backfill. */
+  public function afterCleanup(): void
+  {
+    if ($this->read()['status'] === 'missing') {
+      return;
+    }
+    try {
+      $this->refresh(0);
+    } catch (Throwable $exception) {
+      // Completed deletions stay successful. Invalidated previews remain unavailable.
+      Log::warning('Post-cleanup maintenance report could not be refreshed.', ['exception' => $exception::class]);
     }
   }
 }

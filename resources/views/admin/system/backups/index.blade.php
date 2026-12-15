@@ -44,7 +44,9 @@
         <div class="wb-alert wb-alert-info wb-flex wb-items-center wb-justify-between wb-gap-3 wb-flex-wrap">
             <div class="wb-stack wb-gap-1">
                 <div class="wb-alert-title">{{ $adminText('backups.cleanup_status', ['status' => $backupCleanupSettings['enabled'] ? $adminText('common.enabled') : $adminText('common.disabled')]) }}</div>
-                @if ($backupCleanupPreview)
+                @if ($maintenanceReport['invalidated'] ?? false)
+                <div>{{ $adminTranslator->get('maintenance_reports.cleanup_preview_stale', $adminLocale) }} <a href="{{ route('admin.system.cleanup.index', ['tab' => 'settings']) }}" class="wb-link">{{ $adminText('backups.manage_cleanup_settings') }}</a></div>
+                @elseif ($backupCleanupPreview)
                 <div>{{ $adminText('backups.cleanup_status_help', ['days' => $backupCleanupSettings['pre_update_days'], 'keep' => $backupCleanupSettings['keep_latest_pre_update'], 'count' => $backupCleanupPreview->candidateCount()]) }} <a href="{{ route('admin.system.cleanup.index', ['tab' => 'settings']) }}" class="wb-link">{{ $adminText('backups.manage_cleanup_settings') }}</a></div>
                 @else
                 <a href="{{ route('admin.system.cleanup.index', ['tab' => 'settings']) }}" class="wb-link">{{ $adminText('backups.manage_cleanup_settings') }}</a>
@@ -55,7 +57,7 @@
                 class="wb-btn wb-btn-danger"
                 data-wb-toggle="modal"
                 data-wb-target="#backups-cleanup-run-modal"
-                @disabled(($backupCleanupPreview?->candidateCount() ?? 0) === 0)
+                @disabled(($maintenanceReport['invalidated'] ?? false) || ($backupCleanupPreview?->candidateCount() ?? 0) === 0)
             >{{ $adminText('backups.clean_up_now') }}</button>
         </div>
         @if (! $backupTableExists)

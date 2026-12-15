@@ -122,6 +122,7 @@ class MaintenanceCleanup
     } finally {
       app(SystemMaintenanceReports::class)->invalidate();
       $lock->release();
+      app(SystemMaintenanceReports::class)->afterCleanup();
     }
   }
 

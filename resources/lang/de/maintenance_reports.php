@@ -2,7 +2,8 @@
 
 return [
   'refresh_completed' => 'Prüfungen und Wartungsberichte wurden aktualisiert.',
-  'refresh_pending' => 'Eine andere Berichtsaktualisierung läuft bereits. Warten Sie auf den Abschluss und laden Sie diese Seite erneut.',
+  'refresh_pending' => 'Eine frühere Berichtsanfrage hält noch eine Ausführungssperre. Ihr Abschluss wurde nicht bestätigt. Prüfen Sie vor einem erneuten Versuch „Aufgaben und Automatisierung“. Eine verwaiste Sperre läuft automatisch ab.',
+  'cleanup_preview_stale' => 'Die Bereinigungsdaten haben sich seit diesem Bericht geändert. Aktualisieren Sie die Speicher- und Wartungsberichte, bevor Sie eine weitere Bereinigung auswählen.',
   'refreshing' => 'Wartungsberichte werden aktualisiert…',
   'cleanup_report_unavailable' => 'Speicher- und Verlaufsdaten sind nach Abschluss des ersten Berichts verfügbar. Aktualisieren Sie die Speicher- und Wartungsberichte, um ihn zu erstellen. Aufbewahrungseinstellungen bleiben im nächsten Tab verfügbar.',
   'cleanup_actions_unavailable' => 'Bereinigungsvorschauen sind nach Abschluss des ersten Berichts verfügbar. Aktualisieren Sie die Speicher- und Wartungsberichte, um geeignete Einträge vor einer Bereinigung zu ermitteln.',

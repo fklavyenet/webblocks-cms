@@ -75,6 +75,8 @@ class JobRunner
     if (! $claimed) {
       return $run->refresh();
     }
+    $recovery = $run->job_key === 'reports'
+      ? ReportRefreshRecovery::watch(fn () => $this->interruptReport($run->id, $token)) : null;
     try {
       self::$executing[$run->job_key] = true;
       $result = ($step ?? $definition->step)($run->refresh(), max(1, min($source === 'cli' ? 40 : 5, $seconds)));
@@ -106,8 +108,25 @@ class JobRunner
         'active_key' => $terminal ? null : $current->active_key, 'completed_at' => $terminal ? now() : null]);
       DB::table('wbcms_job_attempts')->where('run_id', $run->id)->where('token', $token)->update(['state' => $result['state'], 'reason' => $result['reason'] ?? null, 'completed_at' => now()]);
     });
+    if ($recovery !== null) {
+      ReportRefreshRecovery::forget($recovery);
+    }
 
     return $run->refresh();
+  }
+
+  private function interruptReport(int $id, string $token): void
+  {
+    DB::transaction(function () use ($id, $token): void {
+      $run = JobRun::query()->lockForUpdate()->find($id);
+      if (! $run || $run->job_key !== 'reports' || $run->state !== 'running' || $run->lease_token !== $token) {
+        return;
+      }
+      $run->update(['state' => 'failed', 'reason' => 'execution_failed', 'active_key' => null,
+        'lease_token' => null, 'lease_until' => null, 'completed_at' => now(), 'progress_at' => now()]);
+      DB::table('wbcms_job_attempts')->where('run_id', $id)->where('token', $token)->whereNull('completed_at')
+        ->update(['state' => 'interrupted', 'reason' => 'request_interrupted', 'completed_at' => now()]);
+    });
   }
 
   public function tick(string $source, bool $automatic = true): void

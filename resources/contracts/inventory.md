@@ -3230,6 +3230,20 @@ execution in health, while cleanup CLI failure codes remain compatible.
 No new tables, schema migration or UI pin change
 is introduced.
 
+From 1.159.2, completed cleanup remeasures the shared maintenance snapshot after
+releasing its domain operation lease. This applies to backups and every Cleanup
+category through panel, API and existing CLI/scheduled execution. Post-cleanup
+measurement does not start archive-validation backfill. A reporting failure or
+busy report lease does not reverse or relabel completed deletion; changed-data
+previews and their repeat-action controls remain unavailable until a report
+completes. Last measured storage and live execution history stay distinguishable.
+Report requests register shutdown recovery for their own cache and SQL job
+leases. Recovery checks ownership before releasing a lock or marking a report
+attempt interrupted; it cannot change another owner's run. Hard process/server
+termination still relies on lease expiry and explicit retry. A blocked refresh
+reports unconfirmed completion and links to job history, without asserting a
+second live process. Passive GET requests never retry or perform maintenance.
+
 System Health exposes two explicit refresh operations. `scope=checks` refreshes
 diagnostics without archive reconciliation or storage traversal;
 `scope=maintenance` refreshes storage/maintenance reports and the health snapshot.

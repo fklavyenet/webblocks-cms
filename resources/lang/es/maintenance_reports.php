@@ -2,7 +2,8 @@
 
 return [
   'refresh_completed' => 'Se han actualizado las comprobaciones y los informes de mantenimiento.',
-  'refresh_pending' => 'Ya hay otra actualización de informes en curso. Espera a que termine y vuelve a cargar esta página.',
+  'refresh_pending' => 'Una solicitud de informe anterior aún mantiene un bloqueo de ejecución. No se ha confirmado que haya terminado. Revisa las tareas y la automatización antes de reintentarlo; un bloqueo abandonado caduca automáticamente.',
+  'cleanup_preview_stale' => 'Los datos de limpieza han cambiado desde este informe. Actualiza los informes de almacenamiento y mantenimiento antes de elegir otra acción de limpieza.',
   'refreshing' => 'Actualizando informes de mantenimiento…',
   'cleanup_report_unavailable' => 'Los datos de almacenamiento e historial estarán disponibles cuando termine el primer informe. Actualiza los informes de almacenamiento y mantenimiento para generarlo. Los ajustes de retención siguen disponibles en la siguiente pestaña.',
   'cleanup_actions_unavailable' => 'Las vistas previas de limpieza estarán disponibles cuando termine el primer informe. Actualiza los informes de almacenamiento y mantenimiento para calcular los elementos aptos antes de elegir una acción de limpieza.',

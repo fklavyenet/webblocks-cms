@@ -7,6 +7,7 @@ use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Storage;
 use Mockery;
@@ -14,11 +15,17 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use RuntimeException;
 use WebBlocks\Cms\Http\Middleware\RedirectIfNotInstalled;
+use WebBlocks\Cms\Models\JobRun;
+use WebBlocks\Cms\Models\Media;
+use WebBlocks\Cms\Models\Page;
+use WebBlocks\Cms\Models\SharedSlot;
 use WebBlocks\Cms\Models\Site;
 use WebBlocks\Cms\Models\SystemBackup;
 use WebBlocks\Cms\Queries\SystemHealthQuery;
 use WebBlocks\Cms\Queries\SystemHealthSiteQuery;
 use WebBlocks\Cms\Support\Jobs\JobRegistry;
+use WebBlocks\Cms\Support\Jobs\JobRunner;
+use WebBlocks\Cms\Support\Jobs\ReportRefreshRecovery;
 use WebBlocks\Cms\Support\System\AdminBackupLauncher;
 use WebBlocks\Cms\Support\System\BackupArchiveValidation;
 use WebBlocks\Cms\Support\System\BackupRestoreArchiveInspector;
@@ -338,7 +345,7 @@ class SystemMaintenanceReportsTest extends TestCase
         $response = $this->post(route('admin.system.health.refresh'), $parameters);
         $response->assertSessionHas('maintenance_refresh_pending', true)->assertSessionMissing('status');
         $this->get($response->headers->get('Location'))->assertOk()
-          ->assertSee('Another report refresh is already in progress.')
+          ->assertSee(__('webblocks-cms::maintenance_reports.refresh_pending'))
           ->assertSee('role="status"', false)
           ->assertDontSee('Checks and maintenance reports refreshed.');
       }
@@ -651,5 +658,186 @@ class SystemMaintenanceReportsTest extends TestCase
     $this->assertCount(1, $events);
     $this->assertSame('* * * * *', $events->first()->expression);
     $this->assertSame('*/5 * * * *', app(JobRegistry::class)->get('reports')->cron);
+  }
+
+  public static function cleanupCategories(): array
+  {
+    return array_map(fn ($category) => [$category], ['backups', ...MaintenanceCleanup::RUNNABLE]);
+  }
+
+  private function seedCleanupCandidate(string $category): void
+  {
+    $settings = app(SystemSettings::class);
+    if ($category === 'backups') {
+      $settings->save([SystemSettings::BACKUP_LIFECYCLE_KEYS['manual_enabled'] => true,
+        SystemSettings::BACKUP_LIFECYCLE_KEYS['keep_latest_manual'] => 1]);
+      $this->archive(80);
+      $this->archive(1);
+    } elseif ($category === 'asset-revisions') {
+      $directory = storage_path('app/cms/site-assets/1/revisions/css');
+      File::ensureDirectoryExists($directory);
+      foreach (range(1, 21) as $index) {
+        $path = $directory.'/20260101000000-'.str_pad((string) $index, 64, '0', STR_PAD_LEFT).'.css';
+        file_put_contents($path, 'synthetic');
+        touch($path, now()->subDays(120)->addMinutes($index)->timestamp);
+      }
+    } elseif ($category === 'media-variants') {
+      $media = Media::create(['disk' => 'public', 'path' => 'media/original.png', 'filename' => 'original.png', 'kind' => 'image', 'size' => 8]);
+      Storage::disk('public')->put('media/original.png', 'original');
+      Storage::disk('public')->put('media/transforms/'.$media->id.'/obsolete/test.webp', 'synthetic');
+    } elseif ($category === 'temporary-workspaces') {
+      $directory = storage_path('app/temp/system-backups/20260101000000-abcdefgh');
+      File::ensureDirectoryExists($directory);
+      file_put_contents($directory.'/synthetic.sql', 'synthetic');
+      touch($directory.'/synthetic.sql', now()->subDays(2)->timestamp);
+      touch($directory, now()->subDays(2)->timestamp);
+    } else {
+      $site = Site::create(['name' => 'Synthetic', 'handle' => 'synthetic']);
+      $page = $category === 'page-revisions';
+      $model = $page ? Page::class : SharedSlot::class;
+      $owner = $model::create(['site_id' => $site->id, 'name' => 'Synthetic', 'handle' => 'synthetic', 'title' => 'Synthetic', 'slug' => 'synthetic']);
+      $table = $page ? 'wbcms_page_revisions' : 'wbcms_shared_slot_revisions';
+      foreach (range(1, 51) as $index) {
+        DB::table($table)->insert([$page ? 'page_id' : 'shared_slot_id' => $owner->id, 'site_id' => $site->id,
+          'snapshot_bytes' => 10, 'created_at' => now()->subDays(120)->addSeconds($index)]);
+      }
+    }
+  }
+
+  #[Test]
+  #[DataProvider('cleanupCategories')]
+  public function each_cleanup_card_remeasures_actual_remaining_candidates_after_the_explicit_post(string $category): void
+  {
+    $root = sys_get_temp_dir().'/cms-cleanup-report-'.bin2hex(random_bytes(6));
+    $this->app->useStoragePath($root);
+    try {
+      $this->seedCleanupCandidate($category);
+      $reports = app(SystemMaintenanceReports::class);
+      $this->assertTrue($reports->refresh());
+      $key = match ($category) {
+        'page-revisions' => 'page_revision_cleanup', 'shared-slot-revisions' => 'shared_slot_revision_cleanup',
+        default => str_replace('-', '_', $category),
+      };
+      $before = $reports->read();
+      $candidate = $category === 'backups' ? $before['backup'] : $before['cleanup'][$key];
+      $this->assertGreaterThan(0, $category === 'backups' ? $candidate->candidateCount() : $candidate->candidateCount);
+      // A cleanup must not start another expensive archive-validation batch.
+      $this->app->instance(BackupArchiveValidation::class, Mockery::mock(BackupArchiveValidation::class)->makePartial()->shouldNotReceive('validatePending')->getMock());
+      $this->post(route('admin.system.cleanup.run', $category))->assertRedirect(route('admin.system.cleanup.index', ['tab' => 'actions']))->assertSessionHasNoErrors();
+      $after = $reports->read();
+      $this->assertSame('fresh', $after['status']);
+      $this->assertFalse($after['invalidated']);
+      $this->assertNotSame($before['snapshot_id'], $after['snapshot_id']);
+      $remaining = $category === 'backups' ? $after['backup'] : $after['cleanup'][$key];
+      $this->assertSame(0, $category === 'backups' ? $remaining->candidateCount() : $remaining->candidateCount);
+      $response = $this->get(route('admin.system.cleanup.index', ['tab' => 'actions']))->assertOk();
+      $dom = new \DOMDocument;
+      @$dom->loadHTML($response->getContent());
+      $xpath = new \DOMXPath($dom);
+      $this->assertSame(0, $xpath->query('//*[@id="cleanup-actions-panel"]//button[@data-wb-target="#cleanup-'.$category.'-modal"]')->length);
+      $this->assertStringContainsString(__('webblocks-cms::storage.nothing_to_clean'), $xpath->query('//*[@id="cleanup-actions-panel"]')->item(0)->textContent);
+      if ($output = getenv('CMS_CLEANUP_FIXTURE_DIR')) {
+        File::ensureDirectoryExists($output);
+        file_put_contents($output.'/'.$category.'.html', $response->getContent());
+      }
+    } finally {
+      File::deleteDirectory($root);
+    }
+  }
+
+  #[Test]
+  public function completed_cleanup_survives_report_failure_and_all_invalidated_actions_are_withheld(): void
+  {
+    app(SystemSettings::class)->save([SystemSettings::BACKUP_LIFECYCLE_KEYS['manual_enabled'] => true, SystemSettings::BACKUP_LIFECYCLE_KEYS['keep_latest_manual'] => 1]);
+    $old = $this->archive(80);
+    $this->archive(1);
+    $reports = app(SystemMaintenanceReports::class);
+    $reports->refresh();
+    $this->app->instance(MaintenanceCleanup::class, Mockery::mock(MaintenanceCleanup::class)->shouldReceive('overview')->once()->andThrow(new RuntimeException('Synthetic measurement failure'))->getMock());
+    $this->post(route('admin.system.cleanup.run', 'backups'))->assertSessionHasNoErrors();
+    $this->assertDatabaseMissing('wbcms_system_backups', ['id' => $old->id]);
+    Storage::disk('backups')->assertMissing($old->archive_path);
+    $this->assertTrue($reports->read()['invalidated']);
+    $this->forbidExpensiveReads();
+    $response = $this->get(route('admin.system.cleanup.index', ['tab' => 'actions']))->assertOk()->assertSee(__('webblocks-cms::maintenance_reports.cleanup_preview_stale'));
+    $dom = new \DOMDocument;
+    @$dom->loadHTML($response->getContent());
+    $xpath = new \DOMXPath($dom);
+    $this->assertSame(0, $xpath->query('//*[@id="cleanup-actions-panel"]//button[@data-wb-toggle="modal"]')->length);
+    $this->assertStringNotContainsString('Current cleanup preview', $xpath->query('//*[@id="cleanup-actions-panel"]')->item(0)->textContent);
+    if ($output = getenv('CMS_CLEANUP_FIXTURE_DIR')) {
+      File::ensureDirectoryExists($output);
+      file_put_contents($output.'/invalidated.html', $response->getContent());
+    }
+    $this->get(route('admin.system.backups.index'))->assertOk()->assertSee(__('webblocks-cms::maintenance_reports.cleanup_preview_stale'));
+  }
+
+  #[Test]
+  public function interrupted_report_releases_only_its_owned_leases_and_allows_a_new_explicit_request(): void
+  {
+    $reports = app(SystemMaintenanceReports::class);
+    $reports->refresh();
+    $previous = $reports->read();
+    $this->app->instance(MaintenanceCleanup::class, Mockery::mock(MaintenanceCleanup::class)->shouldReceive('overview')->once()->andReturnUsing(function (): array {
+      ReportRefreshRecovery::interrupt();
+      throw new RuntimeException('Synthetic interrupted request');
+    })->getMock());
+    $this->post(route('admin.system.health.refresh'))->assertSessionHasErrors('health');
+    $run = JobRun::where('job_key', 'reports')->sole();
+    $this->assertSame('failed', $run->state);
+    $this->assertNull($run->active_key);
+    $this->assertNull($run->lease_token);
+    $this->assertEquals($previous, $reports->read());
+    $lock = Cache::lock($reports->cacheKey().':refresh', 900);
+    $this->assertTrue($lock->get());
+    $lock->release();
+    $this->app->forgetInstance(MaintenanceCleanup::class);
+    $this->post(route('admin.system.health.refresh'))->assertSessionHasNoErrors()->assertSessionHas('status', __('webblocks-cms::maintenance_reports.refresh_completed'));
+    $this->assertSame(2, JobRun::where('job_key', 'reports')->count());
+  }
+
+  #[Test]
+  public function an_unexpired_report_lease_is_not_stolen_and_an_expired_one_can_be_retried(): void
+  {
+    $runner = app(JobRunner::class);
+    $run = $runner->request('reports');
+    $run->update(['state' => 'running', 'lease_token' => 'other-owner', 'lease_until' => now()->addMinutes(15)]);
+    $this->post(route('admin.system.health.refresh'))->assertSessionHas('maintenance_refresh_pending', true);
+    $this->assertSame('other-owner', $run->fresh()->lease_token);
+    $this->assertSame('running', $run->fresh()->state);
+    $this->get(route('admin.system.health.index'))->assertSee(__('webblocks-cms::maintenance_reports.refresh_pending'))->assertDontSee('Another report refresh is already in progress.');
+    $this->travel(901)->seconds();
+    $this->post(route('admin.system.health.refresh'))->assertSessionHas('status', __('webblocks-cms::maintenance_reports.refresh_completed'));
+    $this->assertSame('complete', $run->fresh()->state);
+    $this->assertNull($run->fresh()->lease_token);
+    $this->travelBack();
+  }
+
+  #[Test]
+  public function shutdown_recovery_never_releases_a_replacement_owners_job_or_cache_lock(): void
+  {
+    $runner = app(JobRunner::class);
+    $run = $runner->request('reports');
+    $replacement = null;
+    $finished = $runner->advance($run, step: function ($owned) use (&$replacement): array {
+      $reports = app(SystemMaintenanceReports::class);
+      $lock = Cache::lock($reports->cacheKey().':refresh', 900);
+      $this->assertTrue($lock->get());
+      ReportRefreshRecovery::watch(fn () => $lock->release());
+      $lock->release();
+      $replacement = Cache::lock($reports->cacheKey().':refresh', 900);
+      $this->assertTrue($replacement->get());
+      $owned->update(['lease_token' => 'replacement-owner']);
+      ReportRefreshRecovery::interrupt();
+
+      return ['state' => 'complete'];
+    });
+    try {
+      $this->assertSame('running', $finished->state);
+      $this->assertSame('replacement-owner', $finished->lease_token);
+      $this->assertFalse(Cache::lock(app(SystemMaintenanceReports::class)->cacheKey().':refresh', 900)->get());
+    } finally {
+      $replacement?->release();
+    }
   }
 }

@@ -26,8 +26,9 @@ class SystemBackupCleanup
     if (! $force && ! $this->settings->backupCleanupEnabled()) {
       return $this->preview();
     }
+    $completed = false;
     try {
-      return app(BackupOperations::class)->run(function () use ($source): SystemBackupCleanupResult {
+      return app(BackupOperations::class)->run(function () use ($source, &$completed): SystemBackupCleanupResult {
         $preview = $this->preview();
         if (! ($preview->overview['ready'] ?? false)) {
           return new SystemBackupCleanupResult([], 0, failures: [['id' => 0, 'message' => 'schema_missing']], overview: $preview->overview);
@@ -61,6 +62,7 @@ class SystemBackupCleanup
 
         app(SystemMaintenanceReports::class)->invalidate();
         $state->finish('backups', new MaintenanceCleanupResult(count($preview->candidateIds), $preview->candidateBytes, count($deletedIds), $deletedBytes, $failures));
+        $completed = true;
 
         return new SystemBackupCleanupResult($preview->candidateIds, $preview->candidateBytes, $deletedIds, $deletedBytes, $failures, $preview->overview);
       });
@@ -68,6 +70,10 @@ class SystemBackupCleanup
       Log::warning('Backup cleanup could not acquire its operation lease.', ['exception' => $throwable::class]);
 
       return new SystemBackupCleanupResult([], 0, failures: [['id' => 0, 'message' => 'unavailable']]);
+    } finally {
+      if ($completed) {
+        app(SystemMaintenanceReports::class)->afterCleanup();
+      }
     }
   }
 }

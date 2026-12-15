@@ -64,6 +64,7 @@
     ];
     $cleanupJobs = app(\WebBlocks\Cms\Support\Jobs\JobRegistry::class)->all();
     $scheduleTime = fn ($key) => (new \Cron\CronExpression($cleanupJobs[$key]->cron))->getNextRunDate(now(), 0, false, config('app.timezone'))->format('Y-m-d H:i T');
+    $previewAvailable = ! ($maintenanceReport['invalidated'] ?? false);
 @endphp
 
 @extends('webblocks-cms::layouts.admin', ['title' => $text('title'), 'heading' => $text('title')])
@@ -320,6 +321,7 @@
     @unless ($overview)
         @include('webblocks-cms::admin.partials.cleanup-report-unavailable', ['refreshCleanupTab' => 'actions'])
     @endunless
+    @include('webblocks-cms::admin.partials.date-timezone')
     <div class="wb-grid wb-grid-2 wb-gap-4 wb-mt-4">
         @foreach ($cards as $category => $card)
             <div class="wb-card">
@@ -334,27 +336,29 @@
                             <div class="wb-table-wrap">
                                 <table class="wb-table wb-table-sm wb-table-striped wb-table-break" aria-label="{{ $storageText('last_run') }}">
                                     <tbody>
-                                        <tr><th scope="row" class="wb-table-key">{{ $storageText('last_run') }}</th><td>{{ $execution['finished_at'] ?? $execution['started_at'] }}</td></tr>
+                                        <tr><th scope="row" class="wb-table-key">{{ $storageText('last_run') }}</th><td>@include('webblocks-cms::admin.partials.date-time', ['dateValue' => $execution['finished_at'] ?? $execution['started_at'], 'dateSeconds' => true])</td></tr>
                                         <tr><th scope="row" class="wb-table-key">{{ $translator->admin('common.status', $adminLocale) }}</th><td>{{ $storageText($execution['status']) }}</td></tr>
                                         <tr><th scope="row" class="wb-table-key">{{ $translator->admin('record_tables.source', $adminLocale) }}</th><td>{{ $storageText($execution['source']) }}</td></tr>
                                         <tr><th scope="row" class="wb-table-key">{{ $translator->admin('record_tables.removed_items', $adminLocale) }}</th><td>{{ $execution['deleted_count'] }}</td></tr>
                                         <tr><th scope="row" class="wb-table-key">{{ $translator->admin('record_tables.freed_space', $adminLocale) }}</th><td>{{ $formatBytes($execution['deleted_bytes']) }}</td></tr>
                                         <tr><th scope="row" class="wb-table-key">{{ $translator->admin('record_tables.failures', $adminLocale) }}</th><td>{{ $execution['failure_count'] }}</td></tr>
-                                        <tr><th scope="row" class="wb-table-key">{{ $storageText('last_success') }}</th><td>{{ $execution['last_success_at'] ?? '—' }}</td></tr>
+                                        <tr><th scope="row" class="wb-table-key">{{ $storageText('last_success') }}</th><td>@include('webblocks-cms::admin.partials.date-time', ['dateValue' => $execution['last_success_at'] ?? null, 'dateSeconds' => true, 'dateMissing' => 'never'])</td></tr>
                                     </tbody>
                                 </table>
                             </div>
                         @else
                             <p class="wb-text-sm wb-text-muted">{{ $storageText('never') }}</p>
                         @endif
-                    @if ($category === 'backups' || $card['result']->failures === [])
+                    @if (! $previewAvailable)
+                        <div class="wb-alert wb-alert-warning" role="status"><div>{{ $translator->get('maintenance_reports.cleanup_preview_stale', $adminLocale) }}</div></div>
+                    @elseif ($category === 'backups' || $card['result']->failures === [])
                         <div class="wb-alert wb-alert-info"><div><div class="wb-alert-title">{{ $text('preview') }}</div><div>{{ $text('eligible', ['count' => $card['count'], 'size' => $formatBytes($card['bytes'])]) }}</div></div></div>
                     @endif
                 </div>
                 <div class="wb-card-footer wb-cluster wb-cluster-end">
-                    @if ($card['count'] > 0)
+                    @if ($previewAvailable && $card['count'] > 0)
                         <button type="button" class="wb-btn wb-btn-danger" data-wb-toggle="modal" data-wb-target="#cleanup-{{ $category }}-modal">{{ $text('clean_now') }}</button>
-                    @elseif ($category === 'backups' || $card['result']->failures === [])
+                    @elseif ($previewAvailable && ($category === 'backups' || $card['result']->failures === []))
                         <span class="wb-text-sm wb-text-muted">{{ $storageText('nothing_to_clean') }}</span>
                     @endif
                 </div>
@@ -368,7 +372,7 @@
 @endsection
 
 @push('overlays')
-    @foreach ($cards as $category => $card)
+    @foreach ($previewAvailable ? $cards : [] as $category => $card)
         @component('webblocks-cms::admin.partials.destructive-confirmation-modal', [
             'id' => 'cleanup-'.$category.'-modal', 'title' => $card['title'], 'description' => $text('confirm'),
             'pendingOperation' => 'cleaning',

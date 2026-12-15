@@ -2,7 +2,8 @@
 
 return [
   'refresh_completed' => 'Les vérifications et les rapports de maintenance ont été actualisés.',
-  'refresh_pending' => 'Une autre actualisation des rapports est déjà en cours. Attendez sa fin, puis rechargez cette page.',
+  'refresh_pending' => 'Une demande de rapport précédente détient encore un verrou d’exécution. Sa fin n’a pas été confirmée. Consultez les tâches et l’automatisation avant de réessayer ; un verrou abandonné expire automatiquement.',
+  'cleanup_preview_stale' => 'Les données de nettoyage ont changé depuis ce rapport. Actualisez les rapports de stockage et de maintenance avant de choisir une autre action de nettoyage.',
   'refreshing' => 'Actualisation des rapports de maintenance…',
   'cleanup_report_unavailable' => 'Les données de stockage et d’historique seront disponibles après le premier rapport. Actualisez les rapports de stockage et de maintenance pour le générer. Les paramètres de conservation restent disponibles dans l’onglet suivant.',
   'cleanup_actions_unavailable' => 'Les aperçus de nettoyage seront disponibles après le premier rapport. Actualisez les rapports de stockage et de maintenance pour calculer les éléments éligibles avant de choisir une action de nettoyage.',
