@@ -12,4 +12,4 @@
   }
 @endphp
 
-<div>{!! $trustedHtml['content'] ?? $block->content !!}</div>
+<div {{ $block->publicStyleAttributes() }}>{!! $trustedHtml['content'] ?? $block->content !!}</div>

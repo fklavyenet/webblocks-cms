@@ -6,6 +6,8 @@ use Composer\Semver\Semver;
 use Illuminate\Validation\ValidationException;
 use InvalidArgumentException;
 use JsonException;
+use WebBlocks\Cms\Support\Appearance\BlockStyleCatalog;
+use WebBlocks\Cms\Support\Appearance\BlockStyles;
 use WebBlocks\Cms\Support\Extensions\ExtensionOperation;
 use WebBlocks\Cms\Support\Pages\PageLayoutCatalog;
 use WebBlocks\Cms\Support\WebBlocks;
@@ -61,8 +63,9 @@ final class ThemePackage
       }
 
       return [
-        'version' => collect($manifest)->except('layouts')->all() + ['checksum' => hash_file('sha256', $path)],
+        'version' => collect($manifest)->except(['layouts', 'style_defaults'])->all() + ['checksum' => hash_file('sha256', $path)],
         'layouts' => $manifest['layouts'],
+        'style_defaults' => $manifest['style_defaults'] ?? [],
         'assets' => $assets,
       ];
     } finally {
@@ -101,7 +104,7 @@ final class ThemePackage
         continue;
       }
       $limit = match ($name) {
-        self::MANIFEST => 8192,
+        self::MANIFEST => 65536,
         self::STYLESHEET => 131072,
         default => 2097152,
       };
@@ -127,8 +130,10 @@ final class ThemePackage
       $this->invalid('invalid_manifest');
     }
 
-    if (! is_array($manifest) || ($manifest['format_version'] ?? null) !== 1
-      || array_diff(array_keys($manifest), ['format_version', 'handle', 'version', 'name', 'license', 'cms', 'ui', 'layouts', 'button_corners']) !== []) {
+    $format = $manifest['format_version'] ?? null;
+    if (! is_array($manifest) || ! in_array($format, [1, 2], true)
+      || ($format === 1 && strlen($json) > 8192)
+      || array_diff(array_keys($manifest), ['format_version', 'handle', 'version', 'name', 'license', 'cms', 'ui', 'layouts', 'button_corners', ...($format === 2 ? ['style_defaults'] : [])]) !== []) {
       $this->invalid('invalid_manifest');
     }
 
@@ -172,8 +177,36 @@ final class ThemePackage
     unset($manifest['format_version']);
     $manifest['layouts'] = array_values(array_unique($layouts));
     $manifest['button_corners'] ??= false;
+    $manifest['style_defaults'] = $format === 2 ? $this->styleDefaults($manifest['style_defaults'] ?? null) : [];
 
     return $manifest;
+  }
+
+  private function styleDefaults(mixed $defaults): array
+  {
+    if (! is_array($defaults) || ! array_is_list($defaults) || count($defaults) > 400) {
+      $this->invalid('invalid_manifest');
+    }
+    $fields = app(BlockStyleCatalog::class)->fields();
+    $result = [];
+    foreach ($defaults as $default) {
+      if (! is_array($default) || array_diff(array_keys($default), ['type', 'property', 'mode', 'state', 'variant', 'viewport', 'value']) !== [] || ! array_key_exists('value', $default)) {
+        $this->invalid('invalid_manifest');
+      }
+      $field = $fields->first(fn ($row) => $row->slug === ($default['type'] ?? null) && $row->property_key === ($default['property'] ?? null)
+        && $row->mode === ($default['mode'] ?? 'all') && $row->state === ($default['state'] ?? 'normal')
+        && $row->variant === ($default['variant'] ?? 'all') && $row->viewport === ($default['viewport'] ?? 'all'));
+      if (! $field || isset($result[$field->context_id])) {
+        $this->invalid('invalid_manifest');
+      }
+      try {
+        $result[$field->context_id] = app(BlockStyles::class)->typed(null, $field, $default['value'], 'package');
+      } catch (ValidationException) {
+        $this->invalid('invalid_manifest');
+      }
+    }
+
+    return $result;
   }
 
   private function stylesheet(string $css, array $entries, string $handle): string

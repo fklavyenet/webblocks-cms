@@ -136,7 +136,7 @@
 
 <div
     class="{{ $galleryClasses }}"
-    data-wb-public-block-type="{{ $block->publicBlockTypeAttribute() }}"
+    data-wb-public-block-type="{{ $block->publicBlockTypeAttribute() }}" {{ $block->publicStyleAttributes() }}
     data-wb-gallery-variant="{{ $variant }}"
     @if ($variant === 'weighted') data-wb-gallery-weights="{{ implode(' ', $block->galleryWeights()) }}" @endif
     @if ($variant === 'equal-height') data-wb-gallery-items-per-row="{{ $block->galleryColumns() }}" @endif

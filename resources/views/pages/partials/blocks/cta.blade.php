@@ -19,18 +19,18 @@
     ->values();
 @endphp
 
-<section class="{{ implode(' ', $ctaClasses) }}" data-wb-public-block-type="{{ $block->publicBlockTypeAttribute() }}"@if ($backgroundStyle !== null) style="{{ $backgroundStyle }}"@endif>
+<section class="{{ implode(' ', $ctaClasses) }}" data-wb-public-block-type="{{ $block->publicBlockTypeAttribute() }}" {{ $block->publicStyleAttributes() }}@if ($backgroundStyle !== null) style="{{ $backgroundStyle }}"@endif>
   <div class="wb-card-body wb-promo-copy wb-stack wb-gap-3">
     @if ($block->subtitle)
-      <p class="wb-eyebrow">{{ $block->subtitle }}</p>
+      <p {{ $block->publicStyleAttributes('body') }} class="wb-eyebrow">{{ $block->subtitle }}</p>
     @endif
 
     @if ($block->title)
-      <h2 class="wb-promo-title">{{ $block->title }}</h2>
+      <h2 {{ $block->publicStyleAttributes('title') }} class="wb-promo-title">{{ $block->title }}</h2>
     @endif
 
     @if ($block->content)
-      <p class="wb-promo-text">{{ $block->content }}</p>
+      <p {{ $block->publicStyleAttributes('body') }} class="wb-promo-text">{{ $block->content }}</p>
     @endif
 
     @include('webblocks-cms::pages.partials.blocks._actions', [

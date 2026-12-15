@@ -47,7 +47,7 @@
 @endphp
 
 @if ($imageSource)
-  <figure @if($cardMediaFrame ?? false) class="{{ \WebBlocks\Cms\Support\Blocks\CardMedia::frameClass($block) }}" style="{{ \WebBlocks\Cms\Support\Blocks\CardMedia::focusStyle($block) }}" @else class="wb-stack wb-gap-2" @endif data-wb-public-block-type="{{ $block->publicBlockTypeAttribute() }}">
+  <figure @if($cardMediaFrame ?? false) class="{{ \WebBlocks\Cms\Support\Blocks\CardMedia::frameClass($block) }}" style="{{ \WebBlocks\Cms\Support\Blocks\CardMedia::focusStyle($block) }}" @else class="wb-stack wb-gap-2" @endif data-wb-public-block-type="{{ $block->publicBlockTypeAttribute() }}" {{ $block->publicStyleAttributes() }}>
     @if ($cardMediaFrame ?? false)<div class="wb-card-media-viewport">@endif
     @if ($href !== '' || $opensViewer)
       <a

@@ -17,14 +17,14 @@
     $success = session('rating_success_block_id') === $block->id ? session('rating_success_message') : null;
 @endphp
 
-<section class="wb-card" id="rating-{{ $block->id }}" data-wb-public-block-type="rating">
+<section class="wb-card" id="rating-{{ $block->id }}" data-wb-public-block-type="rating" {{ $block->publicStyleAttributes() }} >
     <div class="wb-card-body wb-stack wb-gap-3">
         @if ($title !== '')
-            <h3>{{ $title }}</h3>
+            <h3 {{ $block->publicStyleAttributes('title') }}>{{ $title }}</h3>
         @endif
 
         @if ($subtitle !== '')
-            <p class="wb-text-muted">{{ $subtitle }}</p>
+            <p {{ $block->publicStyleAttributes('body') }} class="wb-text-muted">{{ $subtitle }}</p>
         @endif
 
         @if ($success)

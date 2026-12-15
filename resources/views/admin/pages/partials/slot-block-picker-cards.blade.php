@@ -23,6 +23,9 @@
         <strong id="{{ $cardId }}-name">{{ $blockType->displayName($slotBlockPickerAdminLocale) }}</strong>
         <div class="wb-cluster wb-cluster-2 wb-flex-wrap">
           <span class="wb-badge {{ $kindBadgeClass($blockType) }}">{{ $kindText($blockType) }}</span>
+          @if (($pickerPurpose ?? '') === 'design' && ! $blockType->appearance_supported)
+            <span class="wb-badge wb-badge-warning">{{ __('webblocks-cms::appearance.unsupported_badge') }}</span>
+          @endif
           @if ($blockType->is_system && in_array($blockType->category, ['layout', 'content', 'navigation', 'advanced'], true))
             <span class="wb-badge">{{ $slotBlockPickerText('tabs.'.$blockType->category) }}</span>
           @endif

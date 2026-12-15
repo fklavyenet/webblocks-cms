@@ -8,7 +8,7 @@
 @endphp
 
 @if ($downloadUrl || $block->title || $block->content)
-    <div class="wb-card wb-card-muted" data-wb-public-block-type="{{ $block->publicBlockTypeAttribute() }}">
+    <div class="wb-card wb-card-muted" data-wb-public-block-type="{{ $block->publicBlockTypeAttribute() }}" {{ $block->publicStyleAttributes() }}>
         <div class="wb-card-body wb-stack wb-gap-2">
             @if ($block->title)
                 <strong>{{ $block->title }}</strong>

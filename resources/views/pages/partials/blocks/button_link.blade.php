@@ -7,5 +7,5 @@
 @endphp
 
 @if ($buttonUrl)
-    <a href="{{ $buttonUrl }}" class="{{ $block->buttonLinkVariantClass() }}"@if ($blankTarget) target="_blank" rel="noopener noreferrer"@endif>{{ $block->boundPublicValue('title', $block->title) }}</a>
+    <a href="{{ $buttonUrl }}" {{ $block->publicStyleAttributes() }}  class="{{ $block->buttonLinkVariantClass() }}"@if ($blankTarget) target="_blank" rel="noopener noreferrer"@endif>{{ $block->boundPublicValue('title', $block->title) }}</a>
 @endif

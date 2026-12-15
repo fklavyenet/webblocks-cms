@@ -12,7 +12,7 @@
 
 @if ($sections !== [])
     @php $title = $block->tocTitle(); @endphp
-    <nav class="wb-section-nav"@if ($title !== null) aria-label="{{ $title }}"@endif>
+    <nav class="wb-section-nav" {{ $block->publicStyleAttributes() }} @if ($title !== null) aria-label="{{ $title }}"@endif>
         @if ($title !== null)
             <div class="wb-section-nav-title">{{ $title }}</div>
         @endif

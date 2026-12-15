@@ -58,29 +58,15 @@ class SiteFormStructureTest extends TestCase
   }
 
   #[Test]
-  public function the_brand_palette_fields_live_in_the_appearance_tab(): void
+  public function public_design_fields_live_in_the_separate_appearance_workspace(): void
   {
-    $form = $this->form();
-
-    $brandStart = strpos($form, "wb-tabs-panel {{ \$siteTab === 'theme'");
-    $nextPanel = strlen($form);
-
-    $this->assertNotFalse($brandStart);
-    $this->assertLessThan($nextPanel, $brandStart);
-
-    $brandingPanel = substr($form, $brandStart, $nextPanel - $brandStart);
-
-    foreach ([
-      'brand_palette',
-      'brand_accent',
-      'brand_accent_secondary',
-      'brand_surface',
-      'brand_text',
-      'brand_font_heading',
-      'brand_font_body',
-    ] as $field) {
-      $this->assertStringContainsString($field, $brandingPanel);
+    $this->assertNotContains('theme', Site::ADMIN_FORM_TABS);
+    $this->assertStringNotContainsString('$'."siteTab === 'theme'", $this->form());
+    $workspace = (string) file_get_contents(dirname(__DIR__, 2).'/resources/views/admin/appearance/index.blade.php');
+    foreach (['public_theme_preset', 'brand_accent', 'brand_accent_secondary', 'brand_surface', 'brand_text', 'brand_font_heading', 'brand_font_body'] as $field) {
+      $this->assertStringContainsString($field, $workspace);
     }
+    $this->assertStringContainsString('data-wb-slot-block-picker', (string) file_get_contents(dirname(__DIR__, 2).'/resources/views/admin/pages/partials/slot-block-picker.blade.php'));
   }
 
   #[Test]

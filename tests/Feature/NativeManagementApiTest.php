@@ -238,7 +238,7 @@ class NativeManagementApiTest extends TestCase
   public function native_site_clone_preserves_existing_html_and_delete_uses_its_own_authority(): void
   {
     $this->token([Caps::SITES_MANAGE, Caps::SITES_CLONE, Caps::SITES_DELETE]);
-    $this->mock(SitePublicDirectoryManager::class)->shouldReceive('ensureAssetDirectories')->andReturn([]);
+    $this->partialMock(SitePublicDirectoryManager::class)->shouldReceive('ensureAssetDirectories')->andReturn([]);
     $site = Site::create(['name' => 'Synthetic', 'handle' => 'html-source']);
     $page = Page::create(['site_id' => $site->id, 'status' => 'draft']);
     $type = BlockType::create(['slug' => 'html', 'name' => 'HTML', 'is_system' => true]);

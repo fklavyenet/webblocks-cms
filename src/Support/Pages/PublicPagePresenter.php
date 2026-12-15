@@ -308,6 +308,7 @@ class PublicPagePresenter
 
     $attributes['class'] = $classes;
     $attributes['data-wb-public-block-type'] = $navbar->publicBlockTypeAttribute();
+    $attributes = array_merge($attributes, $navbar->publicStyleAttributeMap());
 
     return array_merge($wrapper, [
       'preset' => 'navbar',

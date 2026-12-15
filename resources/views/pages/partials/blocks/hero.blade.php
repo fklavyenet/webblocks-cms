@@ -55,18 +55,18 @@
     ->values();
 @endphp
 
-<section class="{{ implode(' ', $heroClasses) }}" data-wb-public-block-type="{{ $block->publicBlockTypeAttribute() }}"@if ($backgroundStyle !== null) style="{{ $backgroundStyle }}"@endif>
+<section class="{{ implode(' ', $heroClasses) }}" data-wb-public-block-type="{{ $block->publicBlockTypeAttribute() }}" {{ $block->publicStyleAttributes() }}@if ($backgroundStyle !== null) style="{{ $backgroundStyle }}"@endif>
   <div class="{{ implode(' ', $copyClasses) }}">
     @if ($eyebrow !== '')
-      <p class="wb-eyebrow">{{ $eyebrow }}</p>
+      <p {{ $block->publicStyleAttributes('body') }} class="wb-eyebrow">{{ $eyebrow }}</p>
     @endif
 
     @if ($title !== '')
-      <{{ $headingTag }} class="wb-promo-title">{{ $title }}</{{ $headingTag }}>
+      <{{ $headingTag }} {{ $block->publicStyleAttributes('title') }} class="wb-promo-title">{{ $title }}</{{ $headingTag }}>
     @endif
 
     @if ($content !== '')
-      <p class="wb-promo-text">{{ $content }}</p>
+      <p {{ $block->publicStyleAttributes('body') }} class="wb-promo-text">{{ $content }}</p>
     @endif
 
     @include('webblocks-cms::pages.partials.blocks._actions', [

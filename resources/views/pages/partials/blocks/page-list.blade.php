@@ -16,7 +16,7 @@
 
 @if ($items->isNotEmpty())
     @if ($settings->rendersCards())
-        <div class="wb-grid {{ $settings->gridColumnsClass() }}" data-wb-public-block-type="{{ $block->publicBlockTypeAttribute() }}">
+        <div class="wb-grid {{ $settings->gridColumnsClass() }}" data-wb-public-block-type="{{ $block->publicBlockTypeAttribute() }}" {{ $block->publicStyleAttributes() }}>
             @foreach ($items as $item)
                 @php($thumbnailUrl = $settings->showThumbnail ? $item->thumbnailUrl() : null)
 
@@ -52,7 +52,7 @@
             @endforeach
         </div>
     @else
-        <div class="wb-link-list" data-wb-public-block-type="{{ $block->publicBlockTypeAttribute() }}">
+        <div class="wb-link-list" data-wb-public-block-type="{{ $block->publicBlockTypeAttribute() }}" {{ $block->publicStyleAttributes() }}>
             @foreach ($items as $item)
                 @php($thumbnailUrl = $settings->showThumbnail ? $item->thumbnailUrl() : null)
 

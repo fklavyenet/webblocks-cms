@@ -2681,3 +2681,17 @@ input.wb-admin-table-grid-input:focus {
 .wb-cms-maintenance-refresh { max-width: 100%; }
 .wb-cms-maintenance-refresh .wb-btn { max-width: 100%; white-space: normal; text-align: start; }
 .wb-cms-maintenance-refresh [data-wb-busy-text] { min-width: 0; overflow-wrap: anywhere; }
+
+/* Site appearance workspace; public content remains isolated in preview frames. */
+.wb-appearance-workspace { display: grid; grid-template-columns: minmax(260px, 340px) minmax(0, 1fr); gap: 1rem; align-items: start; }
+.wb-appearance-comparison { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+.wb-appearance-frame { display: block; width: 100%; min-width: 0; height: 420px; border: 1px solid var(--wb-border); border-radius: var(--wb-radius); background: var(--wb-surface); }
+.wb-appearance-comparison.is-narrow .wb-appearance-frame { max-width: 375px; margin-inline: auto; }
+@media (max-width: 1100px) { .wb-appearance-workspace { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 640px) { .wb-appearance-comparison { grid-template-columns: minmax(0, 1fr); } }
+.wb-appearance-field-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .5rem; align-items: center; }
+.wb-appearance-field-row.has-colour { grid-template-columns: auto minmax(0, 1fr) auto; }
+.wb-appearance-field-row > .wb-input { min-width: 0; width: 100%; }
+.wb-appearance-preview-controls { flex-wrap: wrap; }
+.wb-appearance-preview-controls .wb-input { width: auto; min-width: 7rem; max-width: 100%; }
+.wb-appearance-actions { position: sticky; bottom: 0; z-index: 2; }

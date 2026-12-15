@@ -7,11 +7,19 @@ use Illuminate\Http\Client\Factory;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
+use WebBlocks\Cms\Actions\Sites\SaveSiteBlockStyles;
 use WebBlocks\Cms\Http\Middleware\EnsureInstalled;
+use WebBlocks\Cms\Models\BlockType;
 use WebBlocks\Cms\Models\Locale;
 use WebBlocks\Cms\Models\Page;
 use WebBlocks\Cms\Models\Site;
+use WebBlocks\Cms\Support\Appearance\AppearanceSchema;
+use WebBlocks\Cms\Support\Appearance\BlockStyleCatalog;
+use WebBlocks\Cms\Support\Appearance\BlockStyles;
+use WebBlocks\Cms\Support\Blocks\CoreBlockTypeCatalogSyncer;
 use WebBlocks\Cms\Support\InternalApiTokens\CmsApiTokenIssuer;
+use WebBlocks\Cms\Support\PublicRendering\RequestMemo;
+use WebBlocks\Cms\Support\Theme\PublicThemes;
 use WebBlocks\Cms\Tests\Support\MaintenanceTestUser;
 use WebBlocks\Cms\Tests\TestCase;
 use ZipArchive;
@@ -60,7 +68,8 @@ final class PublicThemesTest extends TestCase
     $checksum = DB::table('wbcms_theme_versions')->value('checksum');
     $overview = route('admin.sites.themes.index', $site);
 
-    $this->get(route('admin.sites.edit', [$site, 'tab' => 'theme']))->assertOk()->assertSee($overview);
+    $this->get(route('admin.sites.edit', [$site, 'tab' => 'theme']))->assertRedirect(route('admin.appearance.index', ['site' => $site->id]));
+    $this->get(route('admin.appearance.index', ['site' => $site->id]))->assertOk()->assertSee($overview);
     $this->assertDatabaseCount('wbcms_site_theme_changes', 0);
     $comparison = route('admin.sites.themes.comparison', [$site, $version]);
     $this->get($overview)->assertOk()->assertSee('Site theme: one')->assertSee('Status on this site')
@@ -304,6 +313,35 @@ final class PublicThemesTest extends TestCase
     $this->withToken($token)->postJson($url.'/update', ['version' => '1.0.0', 'checksum' => $release['sha256']])->assertConflict();
   }
 
+  public function test_format_two_defaults_follow_the_active_theme_and_reset_restores_inheritance(): void
+  {
+    $this->actingAs($this->actor());
+    [$site] = $this->sitePage('styled', true);
+    app(CoreBlockTypeCatalogSyncer::class)->sync();
+    AppearanceSchema::ensure();
+    $type = BlockType::query()->where('slug', 'card')->firstOrFail();
+    $catalog = app(BlockStyleCatalog::class);
+    $field = $catalog->fields($type->id)->first(fn ($r) => $r->property_key === 'root.background' && $r->mode === 'all' && $r->state === 'normal');
+    $themes = app(PublicThemes::class);
+    $file = $this->archive(styleDefaults: [['type' => 'card', 'property' => 'root.background', 'value' => '#aabbcc']]);
+    $version = $themes->install($file->getRealPath());
+    $this->assertDatabaseHas('wbcms_style_defaults', ['context_id' => $field->context_id, 'colour_value' => '#aabbcc']);
+    DB::table('wbcms_site_theme_changes')->insert(['site_id' => $site->id, 'theme_version_id' => $version->id, 'button_corners' => 'default', 'created_at' => now()]);
+    app(RequestMemo::class)->clear();
+    $styles = app(BlockStyles::class);
+    $appearance = $themes->appearance($version, 'default');
+    $this->assertStringContainsString('background-color:#aabbcc', $styles->css($site, theme: $appearance));
+    $save = app(SaveSiteBlockStyles::class);
+    $save->execute($site, $type, [$field->context_id => '#112233'], 0, $styles->dependencies($site), null);
+    $css = $styles->css($site, theme: $appearance);
+    $this->assertTrue(strpos($css, '#aabbcc') < strpos($css, '#112233'));
+    $save->execute($site, $type, [], 1, $styles->dependencies($site), null, resetType: true);
+    $this->assertStringContainsString('background-color:#aabbcc', $styles->css($site, theme: $appearance));
+    $this->assertStringNotContainsString('#112233', $styles->css($site, theme: $appearance));
+    $this->post(route('admin.system.themes.store'), ['package' => $this->archive('1.1.0', styleDefaults: [['type' => 'card', 'property' => 'root.background', 'value' => 'red;display:none']])])->assertSessionHasErrors('package');
+    $this->assertDatabaseCount('wbcms_theme_versions', 1);
+  }
+
   private function actor(): User
   {
     return User::query()->findOrFail($this->cmsActor((new User)->forceFill(['role' => 'super_admin']))->id);
@@ -319,14 +357,15 @@ final class PublicThemesTest extends TestCase
     return [$site, $page];
   }
 
-  private function archive(string $version = '1.0.0', string $css = ':scope { background-image: url(assets/dot.png); }', array $layouts = ['default']): UploadedFile
+  private function archive(string $version = '1.0.0', string $css = ':scope { background-image: url(assets/dot.png); }', array $layouts = ['default'], ?array $styleDefaults = null): UploadedFile
   {
     $path = tempnam(sys_get_temp_dir(), 'wbcms-test-theme-');
     $zip = new ZipArchive;
     $zip->open($path, ZipArchive::OVERWRITE);
     $zip->addFromString('webblocks-theme.json', json_encode([
-      'format_version' => 1, 'name' => 'Editorial', 'handle' => 'editorial', 'version' => $version,
+      'format_version' => $styleDefaults === null ? 1 : 2, 'name' => 'Editorial', 'handle' => 'editorial', 'version' => $version,
       'license' => 'MIT', 'cms' => '^1.131.1', 'ui' => '^2.35.1', 'layouts' => $layouts, 'button_corners' => true,
+      ...($styleDefaults === null ? [] : ['style_defaults' => $styleDefaults]),
     ], JSON_THROW_ON_ERROR));
     $zip->addFromString('theme.css', $css);
     $zip->addFromString('assets/dot.png', base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+a6O0AAAAASUVORK5CYII='));

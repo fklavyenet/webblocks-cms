@@ -786,3 +786,25 @@ such as Browse plugins and Private catalog connection may stay in the page
 header. Keep record actions in the Actions cell. Show each collection count once
 beside its list title; preserve distinct total/filtered counts with explicit
 scope rather than duplicating an unexplained badge.
+
+
+## Appearance extensions
+
+Appearance is a site-wide block-type defaults workspace, separate from Assets and
+individual block Settings. Its controls/options/context labels and typed values
+live in relational tables; add properties only with existing allowlisted bindings
+and declared renderer parts. New executable CSS behavior requires a code adapter.
+Never add raw selectors, arbitrary CSS expressions or persistent JSON bags.
+
+Keep actual semantic roots in public renderers, including promoted navbar paths;
+use `Block::publicStyleAttributes()` instead of adding generic wrapper elements.
+Explicit block behavior and Shared Slot ownership must remain intact. Unsaved
+samples use the real renderer but suppress scripts, actions and remote sources.
+Keep both preview sides identical apart from candidate appearance. Do not treat
+computed values or contrast measurements as persistence authority or full QA.
+
+Plugins may opt in through the optional `appearance(parts, sampleClass)` definition
+and `PluginBlockStyleSample`; do not expand the mandatory block extension
+interface. Samples must be unsaved, site-scoped and free of external side effects.
+Undeclared plugins remain visible with a support explanation. Preserve retired
+values and fail unsupported transfers rather than silently dropping them.

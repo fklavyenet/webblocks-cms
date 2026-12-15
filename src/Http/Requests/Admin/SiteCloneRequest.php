@@ -30,6 +30,7 @@ class SiteCloneRequest extends FormRequest
       'with_media' => ['nullable', 'boolean'],
       'copy_media_files' => ['nullable', 'boolean'],
       'with_translations' => ['nullable', 'boolean'],
+      'with_appearance' => ['nullable', 'boolean'],
       'overwrite_target' => ['nullable', 'boolean'],
       'dry_run' => ['nullable', 'boolean'],
     ];
@@ -44,6 +45,7 @@ class SiteCloneRequest extends FormRequest
       'with_media' => $this->boolean('with_media'),
       'copy_media_files' => $this->boolean('copy_media_files'),
       'with_translations' => $this->boolean('with_translations'),
+      'with_appearance' => $this->has('with_appearance') ? $this->boolean('with_appearance') : null,
       'overwrite_target' => $this->boolean('overwrite_target'),
       'dry_run' => $this->boolean('dry_run'),
     ]);

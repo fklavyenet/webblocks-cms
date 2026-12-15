@@ -7,7 +7,7 @@
 @endphp
 
 @if ($audioSource || $block->title || $block->content)
-    <div class="wb-card wb-card-muted" data-wb-public-block-type="{{ $block->publicBlockTypeAttribute() }}">
+    <div class="wb-card wb-card-muted" data-wb-public-block-type="{{ $block->publicBlockTypeAttribute() }}" {{ $block->publicStyleAttributes() }}>
         <div class="wb-card-body wb-stack wb-gap-3">
             @if ($block->title || $block->content)
                 <div class="wb-stack wb-gap-1">

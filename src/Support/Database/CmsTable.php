@@ -2,6 +2,8 @@
 
 namespace WebBlocks\Cms\Support\Database;
 
+use WebBlocks\Cms\Support\Appearance\AppearanceSchema;
+
 final class CmsTable
 {
   public const PREFIX = 'wbcms_';
@@ -10,6 +12,7 @@ final class CmsTable
    * @var array<int, string>
    */
   public const TABLES = [
+    ...AppearanceSchema::TABLES,
     'system_pages',
     'seo_source_versions',
     'seo_audits',

@@ -23,6 +23,7 @@ use WebBlocks\Cms\Models\PageTranslation;
 use WebBlocks\Cms\Models\SharedSlot;
 use WebBlocks\Cms\Models\Site;
 use WebBlocks\Cms\Models\SiteVariable;
+use WebBlocks\Cms\Support\Appearance\SiteAppearanceTransfer;
 use WebBlocks\Cms\Support\Contact\ContactFormFields;
 use WebBlocks\Cms\Support\Pages\PageAssetPathValidator;
 use WebBlocks\Cms\Support\Pages\PublicPageAccess;
@@ -123,6 +124,7 @@ class SiteExportDataBuilder
       ->get();
 
     return [
+      'appearance' => app(SiteAppearanceTransfer::class)->export($site),
       // Everything the Edit Site form owns travels with the site. Carrying only
       // name/handle/domain silently dropped five of its nine tabs, so an
       // imported site lost its brand palette and fell back to the product

@@ -29,9 +29,9 @@
 
 @if ($hasRegionChildren)
     @if ($cardUrl !== null)
-        <a href="{{ $cardUrl }}" class="{{ $cardClass }} wb-no-decoration" data-wb-public-block-type="{{ $block->publicBlockTypeAttribute() }}"@if ($cardTarget === '_blank') target="_blank" rel="noopener noreferrer"@endif @if ($backgroundStyle !== null) style="{{ $backgroundStyle }}"@endif>
+        <a href="{{ $cardUrl }}" class="{{ $cardClass }} wb-no-decoration" data-wb-public-block-type="{{ $block->publicBlockTypeAttribute() }}" {{ $block->publicStyleAttributes() }}@if ($cardTarget === '_blank') target="_blank" rel="noopener noreferrer"@endif @if ($backgroundStyle !== null) style="{{ $backgroundStyle }}"@endif>
     @else
-        <article class="{{ $cardClass }}" data-wb-public-block-type="{{ $block->publicBlockTypeAttribute() }}"@if ($backgroundStyle !== null) style="{{ $backgroundStyle }}"@endif>
+        <article class="{{ $cardClass }}" data-wb-public-block-type="{{ $block->publicBlockTypeAttribute() }}" {{ $block->publicStyleAttributes() }}@if ($backgroundStyle !== null) style="{{ $backgroundStyle }}"@endif>
     @endif
         @foreach ($regionChildren as $child)
             @include('webblocks-cms::pages.partials.block', ['block' => $child])
@@ -53,7 +53,7 @@
         $renderedDescription = app(\WebBlocks\Cms\Support\Formatting\InlineRichTextRenderer::class)->render($description);
     @endphp
 
-    <article class="{{ $cardClass }}" data-wb-public-block-type="{{ $block->publicBlockTypeAttribute() }}"@if ($backgroundStyle !== null) style="{{ $backgroundStyle }}"@endif>
+    <article class="{{ $cardClass }}" data-wb-public-block-type="{{ $block->publicBlockTypeAttribute() }}" {{ $block->publicStyleAttributes() }}@if ($backgroundStyle !== null) style="{{ $backgroundStyle }}"@endif>
         @if ($subtitle !== '')
             <div class="wb-card-header">{{ $subtitle }}</div>
         @endif
@@ -61,11 +61,11 @@
         @if ($title !== '' || $description !== '')
             <div class="wb-card-body wb-stack wb-gap-2">
                 @if ($title !== '')
-                    <strong>{{ $title }}</strong>
+                    <strong {{ $block->publicStyleAttributes('title') }}>{{ $title }}</strong>
                 @endif
 
                 @if ($description !== '')
-                    <p class="wb-m-0">{!! $renderedDescription !!}</p>
+                    <p {{ $block->publicStyleAttributes('body') }} class="wb-m-0">{!! $renderedDescription !!}</p>
                 @endif
             </div>
         @endif

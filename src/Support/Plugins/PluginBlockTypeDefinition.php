@@ -3,6 +3,7 @@
 namespace WebBlocks\Cms\Support\Plugins;
 
 use WebBlocks\Cms\Support\Plugins\Contracts\PluginBlockExtension;
+use WebBlocks\Cms\Support\Plugins\Contracts\PluginBlockStyleSample;
 
 class PluginBlockTypeDefinition implements PluginBlockExtension
 {
@@ -22,6 +23,33 @@ class PluginBlockTypeDefinition implements PluginBlockExtension
 
   /** @var list<string> */
   private array $translatedFields = [];
+
+  private array $appearanceParts = [];
+
+  private ?string $appearanceSample = null;
+
+  /** Optional declaration; existing plugin blocks keep their current behavior. */
+  public function appearance(array $parts, string $sampleClass): self
+  {
+    if ($parts === [] || array_diff($parts, ['root', 'title', 'body']) !== [] || ! in_array('root', $parts, true)
+      || ! is_subclass_of($sampleClass, PluginBlockStyleSample::class)) {
+      throw new PluginException('Invalid block appearance declaration.');
+    }
+    $this->appearanceParts = array_values(array_unique($parts));
+    $this->appearanceSample = $sampleClass;
+
+    return $this;
+  }
+
+  public function appearanceParts(): array
+  {
+    return $this->appearanceParts;
+  }
+
+  public function appearanceSampleClass(): ?string
+  {
+    return $this->appearanceSample;
+  }
 
   /**
    * @param  array<string, mixed>  $metadata

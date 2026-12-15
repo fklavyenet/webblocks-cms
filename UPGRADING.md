@@ -1,5 +1,31 @@
 # Upgrading and Installation Topologies
 
+## 1.160.0: site Appearance workspace
+
+Run the normal package migration flow and republish `webblocks-cms-assets` for a
+manual Composer update, then clear compiled views. The additive fresh/update
+migration creates typed relational style catalog, profile/default, site value,
+revision and event tables. Existing site palette/preset values remain on Site;
+existing pages, block settings and Shared Slot ownership are preserved. Empty
+site style tables produce no override rules. The migration can safely retry
+missing unique/primary and foreign keys after partial DDL. Rollback refuses to
+remove saved values or custom definitions; an unused schema can be rolled back.
+Restore a verified backup for a data-bearing rollback.
+WebBlocks UI remains pinned to 2.45.1.
+
+Public design moves to **Structure and design → Appearance**; Edit Site's
+Appearance tab is removed and old appearance/theme tab links redirect. Assets
+continues to manage custom code and font files. Host-published block views need
+the package's `publicStyleAttributes()` hooks to participate in the new editor.
+Review host overrides against the updated package renderers before rollout.
+
+Theme manifest format 1 remains supported. Optional format 2 adds validated
+literal block style defaults; it requires CMS 1.160.0 or later.
+Do not advertise format 2 to older consumers. Site export format 2 includes
+portable appearance settings, and import still accepts format 1. Older CMS
+versions will reject format-2 exports. Install matching themes and block types
+before import; custom CSS/font file dependencies remain separate for cloning.
+
 ## 1.159.4: Image purpose persistence
 
 Use the normal signed package update or the existing manual Composer upgrade

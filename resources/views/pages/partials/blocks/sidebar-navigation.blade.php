@@ -53,7 +53,7 @@
 @endphp
 
 @if ($items->isNotEmpty())
-  <nav class="wb-sidebar-nav" aria-label="{{ $label }}">
+  <nav class="wb-sidebar-nav" {{ $block->publicStyleAttributes() }}  aria-label="{{ $label }}">
     <div class="wb-sidebar-section">
       @foreach ($items as $item)
         @if ($menuKey !== null)

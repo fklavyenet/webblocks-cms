@@ -25,7 +25,7 @@
       return (bool) $item->resolvedUrlForBlock($block);
     })->values();
   };
-  $items = $renderableItems(app(\WebBlocks\Cms\Support\Navigation\NavigationTree::class)
+  $items = $appearanceNavigationItems ?? $renderableItems(app(\WebBlocks\Cms\Support\Navigation\NavigationTree::class)
     ->buildPublicMenuTree($menuKey, $site?->id));
   $a11y = fn (string $key) => app(\WebBlocks\Cms\Support\Translations\CmsTranslator::class)
     ->get('blocks.a11y.'.$key, strtolower((string) ($block->renderLocaleCode() ?? app()->getLocale())));
@@ -170,18 +170,18 @@
   @endphp
 
   <button
-    type="button"
+ {{ $block->publicStyleAttributes() }}     type="button"
     class="wb-navbar-toggle"
     data-wb-collapse="{{ $drawerId }}"
     aria-expanded="false"
     aria-controls="{{ $drawerId }}"
     aria-label="{{ $a11y('toggle_navigation') }}"
-    data-wb-public-block-type="{{ $block->publicBlockTypeAttribute() }}"
+    data-wb-public-block-type="{{ $block->publicBlockTypeAttribute() }}" {{ $block->publicStyleAttributes() }}
   >
     <span></span><span></span><span></span>
   </button>
 
-  <div class="wb-navbar-links">
+  <div class="wb-navbar-links" {{ $block->publicStyleAttributes() }} >
     <ul class="wb-navbar-nav {{ $activeIndicatorClass }}" aria-label="{{ $label }}">
       {!! $renderItems($items) !!}
     </ul>

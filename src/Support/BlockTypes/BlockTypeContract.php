@@ -44,6 +44,7 @@ class BlockTypeContract
     public readonly ?array $contentCollectionChildTypeSlugs,
     public readonly bool $ownsPublicRootHelper,
     public readonly ?string $undocumentedMessage = null,
+    public readonly array $appearanceParts = [],
   ) {}
 
   public function toAuditArray(): array
@@ -73,6 +74,7 @@ class BlockTypeContract
       'supports_content_collection' => $this->supportsContentCollection,
       'content_collection_child_type_slugs' => $this->contentCollectionChildTypeSlugs,
       'owns_public_root_helper' => $this->ownsPublicRootHelper,
+      'appearance_parts' => $this->appearanceParts,
       'current_contract_status' => $this->currentContractStatus,
       'known_gaps' => $this->knownGaps,
       'undocumented_message' => $this->undocumentedMessage,

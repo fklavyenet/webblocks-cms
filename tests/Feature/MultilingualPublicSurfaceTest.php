@@ -84,8 +84,8 @@ class MultilingualPublicSurfaceTest extends TestCase
     $html = $this->renderFullPage($page);
 
     $this->assertSame(1, substr_count($html, '<h1'), 'A page must ship exactly one h1.');
-    $this->assertStringContainsString('<h1 class="wb-content-title">Heading 1</h1>', $html);
-    $this->assertStringContainsString('<h2 class="wb-content-title">Heading 2</h2>', $html);
+    $this->assertMatchesRegularExpression('/<h1\b[^>]*class="wb-content-title"[^>]*>Heading 1<\/h1>/', $html);
+    $this->assertMatchesRegularExpression('/<h2\b[^>]*class="wb-content-title"[^>]*>Heading 2<\/h2>/', $html);
   }
 
   #[Test]

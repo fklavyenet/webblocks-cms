@@ -14,6 +14,7 @@ class SiteCloneOptions
     public readonly bool $withTranslations = true,
     public readonly bool $overwriteTarget = false,
     public readonly bool $dryRun = false,
+    public readonly ?bool $withAppearance = null,
   ) {}
 
   public static function fromArray(array $data): self
@@ -28,6 +29,7 @@ class SiteCloneOptions
       withTranslations: (bool) ($data['with_translations'] ?? true),
       overwriteTarget: (bool) ($data['overwrite_target'] ?? false),
       dryRun: (bool) ($data['dry_run'] ?? false),
+      withAppearance: isset($data['with_appearance']) ? (bool) $data['with_appearance'] : null,
     );
   }
 

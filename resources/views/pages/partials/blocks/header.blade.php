@@ -7,4 +7,4 @@
     $anchorAttribute = $anchor !== '' ? ' id="'.e($anchor).'"' : '';
 @endphp
 
-<{{ $level }}{!! $classAttribute !!}{!! $anchorAttribute !!} data-wb-public-block-type="{{ $block->publicBlockTypeAttribute() }}">{{ $text }}</{{ $level }}>
+<{{ $level }}{!! $classAttribute !!}{!! $anchorAttribute !!} data-wb-public-block-type="{{ $block->publicBlockTypeAttribute() }}" {{ $block->publicStyleAttributes() }}>{{ $text }}</{{ $level }}>

@@ -22,6 +22,8 @@ class SiteCloneCommand extends Command
     {--copy-media-files : Duplicate asset records and physical files instead of linking existing shared assets}
     {--with-translations : Clone page and block translation rows}
     {--without-translations : Skip non-canonical translation rows}
+    {--with-appearance : Copy theme, palette and block style settings}
+    {--without-appearance : Keep the target appearance unchanged}
     {--overwrite-target : Replace existing target site content before cloning}
     {--dry-run : Validate and summarize without writing}';
 
@@ -62,6 +64,9 @@ class SiteCloneCommand extends Command
     $this->line('files copied: '.$result->count('files_copied'));
     $this->line('target domain set: '.($result->targetDomain() ?: 'not set'));
     $this->line('dry-run: '.($result->dryRun ? 'yes' : 'no'));
+    foreach ($result->messages as $message) {
+      $this->warn($message);
+    }
 
     return self::SUCCESS;
   }
@@ -76,6 +81,7 @@ class SiteCloneCommand extends Command
       'with_media' => $this->booleanOption('with-media', 'without-media', true),
       'copy_media_files' => (bool) $this->option('copy-media-files'),
       'with_translations' => $this->booleanOption('with-translations', 'without-translations', true),
+      'with_appearance' => $this->option('with-appearance') || $this->option('without-appearance') ? $this->booleanOption('with-appearance', 'without-appearance', true) : null,
       'overwrite_target' => (bool) $this->option('overwrite-target'),
       'dry_run' => (bool) $this->option('dry-run'),
     ]);

@@ -70,6 +70,7 @@
                         <label class="wb-nowrap"><input type="hidden" name="with_media" value="0"><input type="checkbox" name="with_media" value="1" @checked(old('with_media', true))> <span>{{ $adminText('clone_media_references') }}</span></label>
                         <label class="wb-nowrap"><input type="hidden" name="copy_media_files" value="0"><input type="checkbox" name="copy_media_files" value="1" @checked(old('copy_media_files'))> <span>{{ $adminText('copy_media_files') }}</span></label>
                         <label class="wb-nowrap"><input type="hidden" name="with_translations" value="0"><input type="checkbox" name="with_translations" value="1" @checked(old('with_translations', true))> <span>{{ $adminText('clone_translations') }}</span></label>
+                        <label class="wb-nowrap"><input type="hidden" name="with_appearance" value="0"><input type="checkbox" name="with_appearance" value="1" @checked(old('with_appearance', true))> <span>{{ __('webblocks-cms::appearance.clone_settings') }}</span></label>
                         <label class="wb-nowrap"><input type="hidden" name="overwrite_target" value="0"><input type="checkbox" name="overwrite_target" value="1" @checked(old('overwrite_target'))> <span>{{ $adminText('overwrite_target') }}</span></label>
                         <label class="wb-nowrap"><input type="hidden" name="dry_run" value="0"><input type="checkbox" name="dry_run" value="1" @checked(old('dry_run'))> <span>{{ $adminText('dry_run_only') }}</span></label>
                     </div>

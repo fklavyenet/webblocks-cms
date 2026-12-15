@@ -64,6 +64,9 @@
 
     <head>
         <meta charset="utf-8">
+        @if ($appearancePreview ?? false)
+            <meta http-equiv="Content-Security-Policy" content="script-src 'none'; object-src 'none'; frame-src 'none'; form-action 'none'; base-uri 'none'">
+        @endif
         <meta name="viewport" content="width=device-width, initial-scale=1">
         @unless (isset($themePreview))
             <meta name="csrf-token" content="{{ csrf_token() }}">
@@ -109,6 +112,12 @@
              stays overridable by the site CSS asset below. --}}
         @if ($brandPaletteCss !== '')
             <style id="wb-public-brand">{!! $brandPaletteCss !!}</style>
+        @endif
+        @php
+            $blockStylesCss = app(\WebBlocks\Cms\Support\Appearance\BlockStyles::class)->css($resolvedSite, $blockStyleCandidate ?? [], $themePackage, $blockStylePreviewState ?? null);
+        @endphp
+        @if ($blockStylesCss !== '')
+            <style id="wb-public-block-styles">{!! $blockStylesCss !!}</style>
         @endif
         @if ($siteCssPath)
             <link rel="stylesheet" href="{{ $siteCssPath }}">
@@ -156,7 +165,7 @@
         @if ($headSeoMarker)<!--/{{ $headSeoMarker }}:site-head-->@endif
         @endif
     </head>
-    <body class="{{ $publicBodyClass ?? 'wb-public-body' }}" data-wb-public-theme="{{ $publicThemePreset }}"@if ($themePackage) data-wb-theme-package="{{ $themePackage['handle'] }}" data-wb-theme-corners="{{ $themePackage['corners'] }}"@endif@isset($themePreview) inert@endisset>
+    <body class="{{ $publicBodyClass ?? 'wb-public-body' }}" data-wb-public-theme="{{ $publicThemePreset }}"@if ($themePackage) data-wb-theme-package="{{ $themePackage['handle'] }}" data-wb-theme-corners="{{ $themePackage['corners'] }}"@endif @if (isset($themePreview)) inert @endif>
         @if ($previewMode ?? false)
             <div class="wb-alert wb-alert-warning wb-m-0" role="status">
                 <strong>{{ $publicText('preview.title') }}</strong> - {{ $publicText('preview.body') }}

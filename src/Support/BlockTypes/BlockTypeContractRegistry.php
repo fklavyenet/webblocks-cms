@@ -4,6 +4,7 @@ namespace WebBlocks\Cms\Support\BlockTypes;
 
 use WebBlocks\Cms\Models\Block;
 use WebBlocks\Cms\Models\BlockType;
+use WebBlocks\Cms\Support\Appearance\BlockStyleCatalog;
 use WebBlocks\Cms\Support\Blocks\BlockTranslationRegistry;
 use WebBlocks\Cms\Support\Blocks\CoreBlockTypeCatalogSyncer;
 use WebBlocks\Cms\Support\Blocks\MobileBlockMedia;
@@ -91,6 +92,7 @@ class BlockTypeContractRegistry
       supportsContentCollection: (bool) ($contract['content_collection']['enabled'] ?? false),
       contentCollectionChildTypeSlugs: $contract['content_collection']['child_types'] ?? null,
       ownsPublicRootHelper: $block->ownsPublicRoot(),
+      appearanceParts: app(BlockStyleCatalog::class)->capabilities($slug),
     );
   }
 
@@ -126,6 +128,7 @@ class BlockTypeContractRegistry
       supportsContentCollection: (bool) data_get($definition->metadataValues(), 'content_collection.enabled', false),
       contentCollectionChildTypeSlugs: $this->contentCollectionChildTypes($definition->metadataValues()),
       ownsPublicRootHelper: $block->ownsPublicRoot(),
+      appearanceParts: $definition->appearanceParts(),
     );
   }
 

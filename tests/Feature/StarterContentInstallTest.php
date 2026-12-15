@@ -91,7 +91,8 @@ class StarterContentInstallTest extends TestCase
     $this->assertSame(1, preg_match('/<div class="wb-cluster[^"]*wb-flex-nowrap[^"]*"[^>]*>(.*?)<\/header>/s', $html, $lockup));
 
     $logoAt = strpos($lockup[1], 'logo-mark.png');
-    $headingAt = strpos($lockup[1], '<h1 class="wb-content-title">WebBlocks CMS</h1>');
+    $this->assertSame(1, preg_match('/<h1\b[^>]*class="wb-content-title"[^>]*>WebBlocks CMS<\/h1>/', $lockup[1], $heading, PREG_OFFSET_CAPTURE));
+    $headingAt = $heading[0][1];
 
     $this->assertIsInt($logoAt, 'The lockup should contain the logo.');
     $this->assertIsInt($headingAt, 'The lockup should contain the heading.');

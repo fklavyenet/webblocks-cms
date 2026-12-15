@@ -11,7 +11,7 @@
 @endphp
 
 @if ($searchPath)
-    <form action="{{ $searchPath }}" method="GET" role="search" class="wb-cluster wb-cluster-2" data-wb-public-search-inline data-wb-public-block-type="{{ $block->publicBlockTypeAttribute() }}">
+    <form action="{{ $searchPath }}" method="GET" role="search" class="wb-cluster wb-cluster-2" data-wb-public-search-inline data-wb-public-block-type="{{ $block->publicBlockTypeAttribute() }}" {{ $block->publicStyleAttributes() }}>
         <input type="hidden" name="cms_search" value="1">
         @if ($pathPrefix !== null)
             <input type="hidden" name="path_prefix" value="{{ $pathPrefix }}">

@@ -20,7 +20,7 @@
 @if ($definition)
     <section
         class="wb-application wb-application--{{ $definition->renderMode }} wb-application--{{ $width }}"
-        data-wb-public-block-type="{{ $block->publicBlockTypeAttribute() }}"
+        data-wb-public-block-type="{{ $block->publicBlockTypeAttribute() }}" {{ $block->publicStyleAttributes() }}
         data-wb-application="{{ $definition->handle }}"
         data-wb-application-instance="application-block-{{ $block->id }}"
         data-wb-application-settings="{{ json_encode($settings, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) }}"
@@ -49,7 +49,7 @@
         @endif
     </section>
 @elseif ($showFailureState)
-    <div class="wb-alert wb-alert-warning" data-wb-public-block-type="{{ $block->publicBlockTypeAttribute() }}" role="status">
+    <div class="wb-alert wb-alert-warning" data-wb-public-block-type="{{ $block->publicBlockTypeAttribute() }}" {{ $block->publicStyleAttributes() }} role="status">
         {{ app(\WebBlocks\Cms\Support\Translations\CmsTranslator::class)->public('applications.unavailable', $block->renderLocaleCode()) }}
     </div>
 @endif

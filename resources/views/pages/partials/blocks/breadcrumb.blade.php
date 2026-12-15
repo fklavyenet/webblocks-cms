@@ -32,7 +32,7 @@
 
 @if ($isHomePage)
   @if ($includeCurrent && $currentLabel)
-    <nav class="wb-breadcrumb" aria-label="{{ $a11y('breadcrumb') }}">
+    <nav class="wb-breadcrumb" {{ $block->publicStyleAttributes() }}  aria-label="{{ $a11y('breadcrumb') }}">
       <ol class="wb-breadcrumb-list">
         <li class="wb-breadcrumb-item">
           <span class="wb-breadcrumb-current" aria-current="page">{{ $currentLabel }}</span>
@@ -41,7 +41,7 @@
     </nav>
   @endif
 @elseif ($currentLabel || $homeLabel)
-  <nav class="wb-breadcrumb" aria-label="{{ $a11y('breadcrumb') }}">
+  <nav class="wb-breadcrumb" {{ $block->publicStyleAttributes() }} aria-label="{{ $a11y('breadcrumb') }}">
     <ol class="wb-breadcrumb-list">
       <li class="wb-breadcrumb-item">
         <a class="wb-breadcrumb-link" href="{{ $homePath }}">{{ $homeLabel }}</a>

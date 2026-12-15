@@ -33,6 +33,7 @@ use WebBlocks\Cms\Models\SiteDomain;
 use WebBlocks\Cms\Models\SiteImport;
 use WebBlocks\Cms\Models\SlotType;
 use WebBlocks\Cms\Models\SystemPage;
+use WebBlocks\Cms\Support\Appearance\SiteAppearanceTransfer;
 use WebBlocks\Cms\Support\Blocks\BlockTranslationWriter;
 use WebBlocks\Cms\Support\Blocks\CoreBlockTypeCatalogSyncer;
 use WebBlocks\Cms\Support\Catalog\CoreLayoutCatalogSyncer;
@@ -344,6 +345,7 @@ class ImportDataMapper
         break;
       case 'domains':
         $site = $this->stateSite($state);
+        app(SiteAppearanceTransfer::class)->import($site, $payload['appearance'] ?? [], replace: true);
         $this->importSiteDomains($site, $payload, $options, $log);
         $state['site_domain'] = $site->fresh()?->domain;
         break;

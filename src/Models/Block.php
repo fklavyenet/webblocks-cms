@@ -10,10 +10,12 @@ use Illuminate\Database\Eloquent\Relations\HasManyThrough;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\App;
 use Illuminate\Support\Facades\View;
+use Illuminate\Support\HtmlString;
 use Illuminate\Support\Str;
 use Illuminate\Support\Stringable;
 use WebBlocks\Cms\Models\Concerns\HasRevisionIdentity;
 use WebBlocks\Cms\Models\Concerns\ReusesMediaRelationAliases;
+use WebBlocks\Cms\Support\Appearance\BlockStyleCatalog;
 use WebBlocks\Cms\Support\Applications\ApplicationDefinition;
 use WebBlocks\Cms\Support\Applications\ApplicationRegistry;
 use WebBlocks\Cms\Support\Blocks\BlockCopyCatalog;
@@ -1497,6 +1499,56 @@ class Block extends CmsModel
   public function publicBlockTypeAttribute(): string
   {
     return str_replace('_', '-', (string) $this->typeSlug());
+  }
+
+  public function publicStyleAttributes(string $part = 'root'): HtmlString
+  {
+    $attributes = [];
+    foreach ($this->publicStyleAttributeMap($part) as $name => $value) {
+      $attributes[] = $name.'="'.e($value).'"';
+    }
+
+    return new HtmlString(implode(' ', $attributes));
+  }
+
+  public function publicStyleAttributeMap(string $part = 'root'): array
+  {
+    $slug = $this->typeSlug();
+    if ($slug === null || ! in_array($part, app(BlockStyleCatalog::class)->capabilities($slug), true)) {
+      return [];
+    }
+    $variant = match ($slug) {
+      'header' => $this->headerLevel(),
+      'button_link' => $this->variant === 'secondary' ? 'secondary' : 'primary',
+      'card' => $this->cardVariant(),
+      default => trim((string) $this->variant) ?: 'default',
+    };
+
+    $explicit = [];
+    if (in_array($slug, ['header', 'plain_text', 'content_header'], true) && in_array($this->appearanceSetting('alignment'), ['left', 'center', 'right'], true)) {
+      $explicit[] = 'alignment';
+    }
+    if ($part === 'root') {
+      if ($slug === 'section' && $this->sectionSpacingClass()) {
+        $explicit = [...$explicit, 'padding', 'padding_block'];
+      }
+      if ($slug === 'container' && $this->containerWidthClass()) {
+        $explicit[] = 'max_width';
+      }
+      $gap = match ($slug) {
+        'stack' => $this->stackSpacingClass(),
+        'split' => $this->splitGapClass(),
+        'cluster' => $this->clusterGapClass(),
+        'grid' => $this->gridGapClass(),
+        default => null,
+      };
+      if ($gap) {
+        $explicit = [...$explicit, 'gap', 'row_gap', 'column_gap'];
+      }
+    }
+
+    return ['data-wb-style-type' => $slug, 'data-wb-style-part' => $part, 'data-wb-style-variant' => $variant]
+      + ($explicit ? ['data-wb-style-explicit' => implode(' ', $explicit)] : []);
   }
 
   public function renderPage(): ?Page

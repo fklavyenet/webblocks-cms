@@ -216,7 +216,7 @@
               <h2 class="wb-modal-title" id="slot-block-picker-title">{{ $slotBlockPickerText('title') }}</h2>
               <span class="wb-status-pill wb-status-info" data-slot-block-picker-count data-total="{{ $pickerTotal }}" data-total-label="{{ $slotBlockPickerText('count_total') }}" data-filtered-label="{{ $slotBlockPickerText('count_filtered') }}" role="status" aria-live="polite" aria-atomic="true"><bdi dir="ltr" data-wb-slot-block-picker-count-value aria-hidden="true">{{ $showSearchResults ? $pickerBlockTypeCount.'/'.$pickerTotal : $pickerTotal }}</bdi><span class="wb-sr-only" data-wb-slot-block-picker-count-label>{{ $pickerCountLabel }}</span></span>
             </div>
-            <span class="wb-text-sm wb-text-muted">{{ $slotBlockPickerText('description') }}@if ($pickerParentBlock) {{ $slotBlockPickerText('parent_context', ['type' => $pickerParentBlock->adminTypeName()]) }}@endif</span>
+            <span class="wb-text-sm wb-text-muted">{{ ($pickerPurpose ?? '') === 'design' ? __('webblocks-cms::appearance.picker_help') : $slotBlockPickerText('description') }}@if ($pickerParentBlock) {{ $slotBlockPickerText('parent_context', ['type' => $pickerParentBlock->adminTypeName()]) }}@endif</span>
           </div>
 
           <a href="{{ $closeUrl }}" class="wb-modal-close" data-wb-dismiss="modal" aria-label="{{ $slotBlockPickerText('close_modal_aria') }}">

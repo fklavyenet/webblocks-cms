@@ -3,7 +3,7 @@
     $backgroundStyle = $block->publicBackgroundMediaStyle();
 @endphp
 
-<section class="{{ $class }}" data-wb-public-block-type="{{ $block->publicBlockTypeAttribute() }}"@if ($backgroundStyle !== null) style="{{ $backgroundStyle }}"@endif>
+<section class="{{ $class }}" data-wb-public-block-type="{{ $block->publicBlockTypeAttribute() }}" {{ $block->publicStyleAttributes() }}@if ($backgroundStyle !== null) style="{{ $backgroundStyle }}"@endif>
     @foreach (app(\WebBlocks\Cms\Support\ContentSources\ContentCollectionRenderer::class)->children($block) as $child)
         @include('webblocks-cms::pages.partials.block', ['block' => $child])
     @endforeach

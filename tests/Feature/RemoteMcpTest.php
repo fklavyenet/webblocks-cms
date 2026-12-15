@@ -857,8 +857,8 @@ class RemoteMcpTest extends TestCase
     $this->assertSame(['English heading', 'İkinci taslak başlığı'], $draft->blocks()->firstOrFail()->textTranslations()->orderBy('locale_id')->pluck('title')->all());
     $this->assertSame('Türkçe metin', $draft->blocks()->firstOrFail()->textTranslations()->whereNotNull('content')->value('content'));
 
-    $this->get($written['preview_url'])->assertOk()->assertHeader('X-Robots-Tag', 'noindex, nofollow')
-      ->assertSee('<h1 class="wb-promo-title">İkinci taslak başlığı</h1>', false);
+    $preview = $this->get($written['preview_url'])->assertOk()->assertHeader('X-Robots-Tag', 'noindex, nofollow');
+    $this->assertMatchesRegularExpression('/<h1\b[^>]*class="wb-promo-title"[^>]*>İkinci taslak başlığı<\/h1>/u', $preview->getContent());
     app('auth')->forgetGuards();
     $this->get($written['preview_url'])->assertRedirect();
   }

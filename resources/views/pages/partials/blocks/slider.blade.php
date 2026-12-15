@@ -20,7 +20,7 @@
 
 <section
     class="{{ $classes }}"
-    data-wb-public-block-type="{{ $block->publicBlockTypeAttribute() }}"
+    data-wb-public-block-type="{{ $block->publicBlockTypeAttribute() }}" {{ $block->publicStyleAttributes() }}
     data-wb-slider
     data-wb-slider-autoplay="{{ $block->sliderBooleanSetting('autoplay', false) ? 'true' : 'false' }}"
     data-wb-slider-interval="{{ $block->sliderIntervalMs() }}"

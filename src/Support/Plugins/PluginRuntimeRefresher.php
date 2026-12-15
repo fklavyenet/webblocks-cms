@@ -3,7 +3,9 @@
 namespace WebBlocks\Cms\Support\Plugins;
 
 use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\Schema;
 use Throwable;
+use WebBlocks\Cms\Support\Appearance\BlockStyleCatalog;
 use WebBlocks\Cms\Support\ContentSources\ContentBindingResolver;
 use WebBlocks\Cms\Support\ContentSources\ContentCollectionRenderer;
 use WebBlocks\Cms\Support\ContentSources\ContentSourceEditor;
@@ -96,6 +98,9 @@ class PluginRuntimeRefresher
      * before activating it and while the old provider is still in this process.
      */
     $blockTypes = app(PluginBlockTypeCatalogSyncer::class)->sync();
+    if (Schema::hasTable('wbcms_style_properties')) {
+      app(BlockStyleCatalog::class)->sync();
+    }
 
     /*
      * Catalog updates publish the installed package's assets separately,

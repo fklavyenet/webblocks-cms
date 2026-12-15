@@ -32,7 +32,7 @@
 <article
     dir="{{ \WebBlocks\Cms\Support\Translations\LocaleDirection::for($block->renderLocaleCode() ?? $publicLocaleCode ?? app()->getLocale()) }}"
     class="{{ $classes }}"
-    data-wb-public-block-type="{{ $block->publicBlockTypeAttribute() }}"
+    data-wb-public-block-type="{{ $block->publicBlockTypeAttribute() }}" {{ $block->publicStyleAttributes() }}
     @if ($label !== '') aria-label="{{ $label }}"@endif
 >
     @if ($mediaUrl !== null)

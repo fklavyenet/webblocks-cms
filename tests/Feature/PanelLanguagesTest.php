@@ -54,6 +54,7 @@ class PanelLanguagesTest extends TestCase
   public function test_bundled_languages_render_panel_appearance_and_operation_feedback_in_the_selected_language(): void
   {
     $this->actingAs($actor = $this->actor());
+    $site = Site::query()->create(['name' => 'Appearance locale fixture', 'handle' => 'appearance-locale-fixture']);
 
     foreach ([
       'en' => ['Select', 'Page Layout created successfully.', 'Keep editing'],
@@ -71,7 +72,7 @@ class PanelLanguagesTest extends TestCase
         ->assertSee('data-wb-dirty-keep-editing="'.e($keepEditing).'"', false)
         ->assertDontSee('admin.common.select');
 
-      $this->get(route('admin.sites.create'))->assertOk()
+      $this->get(route('admin.appearance.index', ['site' => $site->id]))->assertOk()
         ->assertSee(__('webblocks-cms::admin-feedback.panel_copy.font_sans', [], $locale))
         ->assertSee(__('webblocks-cms::admin-feedback.panel_copy.font_monospace', [], $locale));
 

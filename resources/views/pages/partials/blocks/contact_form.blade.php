@@ -26,18 +26,18 @@
     $privacyNoticeUrl = app(\WebBlocks\Cms\Support\Contact\ContactPrivacyNotice::class)->url($block);
 @endphp
 
-<section class="wb-card wb-public-contact-form-card" id="contact-form-{{ $block->id }}">
+<section class="wb-card wb-public-contact-form-card" {{ $block->publicStyleAttributes() }}  id="contact-form-{{ $block->id }}">
     <div class="wb-card-body wb-stack wb-gap-4">
         @if ($block->title)
             <div class="wb-stack wb-gap-2">
-                <h2>{{ $block->title }}</h2>
+                <h2 {{ $block->publicStyleAttributes('title') }}>{{ $block->title }}</h2>
 
                 @if ($block->content)
-                    <p>{{ $block->content }}</p>
+                    <p {{ $block->publicStyleAttributes('body') }}>{{ $block->content }}</p>
                 @endif
             </div>
         @elseif ($block->content)
-            <p>{{ $block->content }}</p>
+            <p {{ $block->publicStyleAttributes('body') }}>{{ $block->content }}</p>
         @endif
 
         @if ($hasTargetedErrors)
@@ -109,7 +109,7 @@
             </div>
 
             @if ($privacyNoticeUrl)
-                <p class="wb-m-0"><a class="wb-link" href="{{ $privacyNoticeUrl }}">{{ $translator->get('blocks.contact_form.privacy_notice', $block->renderLocaleCode()) }}</a></p>
+                <p {{ $block->publicStyleAttributes('body') }} class="wb-m-0"><a class="wb-link" href="{{ $privacyNoticeUrl }}">{{ $translator->get('blocks.contact_form.privacy_notice', $block->renderLocaleCode()) }}</a></p>
             @endif
 
             @if ($consentUnavailable)
@@ -135,8 +135,8 @@
 
             @if ($successMessage !== null)
                 <div id="contact-form-success-{{ $block->id }}" class="wb-alert wb-alert-success" role="status" tabindex="-1">
-                    <strong class="wb-alert-title">{{ $translator->public('toast.contact_message_sent', $block->renderLocaleCode()) }}</strong>
-                    <p>{{ $successMessage }}</p>
+                    <strong {{ $block->publicStyleAttributes('title') }} class="wb-alert-title">{{ $translator->public('toast.contact_message_sent', $block->renderLocaleCode()) }}</strong>
+                    <p {{ $block->publicStyleAttributes('body') }}>{{ $successMessage }}</p>
                 </div>
             @endif
         </form>

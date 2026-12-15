@@ -4,7 +4,7 @@
     $headerClass = trim('wb-card-header'.($iconClass !== null ? ' wb-icon-card' : ''));
 @endphp
 
-<div class="{{ $headerClass }}" data-wb-public-block-type="{{ $block->publicBlockTypeAttribute() }}">
+<div class="{{ $headerClass }}" data-wb-public-block-type="{{ $block->publicBlockTypeAttribute() }}" {{ $block->publicStyleAttributes() }}>
     @if ($iconClass !== null)
         <i class="{{ $iconClass }}" aria-hidden="true"></i>
     @endif

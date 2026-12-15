@@ -276,6 +276,8 @@ class InternalApiDiscoveryController extends Controller
       'admin_render_system_updates_html' => '/webadmin/api/admin-render/system-updates?format=html',
       'theme_packages' => '/webadmin/api/system/themes',
       'site_themes' => '/webadmin/api/sites/{site}/themes',
+      'site_appearance' => '/webadmin/api/sites/{site}/appearance',
+      'site_block_styles' => '/webadmin/api/sites/{site}/appearance/block-types/{blockType}',
       'panel_languages' => '/webadmin/api/system/panel-languages',
       'language_pack_install' => '/webadmin/api/system/panel-languages/packages',
       'system_updates_check' => '/webadmin/api/system/updates/check',
@@ -477,6 +479,24 @@ class InternalApiDiscoveryController extends Controller
       '/system/themes/{version}' => [
         'parameters' => [$themeParameter('version', 'path', ['type' => 'integer'])],
         'delete' => $themeOperation('Remove an installed version unused in site theme history', 'themes.manage'),
+      ],
+      '/sites/{site}/appearance' => [
+        'parameters' => $siteThemePath,
+        'get' => $themeOperation('Read site style revision, dependencies, property schemas and saved values', 'site-settings.write'),
+        'patch' => $themeOperation('Save site preset and brand fields with expected_revision and dependencies', 'site-settings.write'),
+      ],
+      '/sites/{site}/appearance/preview' => [
+        'parameters' => $siteThemePath,
+        'post' => $themeOperation('Render the same private sample with saved and unsaved site appearance; no persistence', 'site-settings.write'),
+      ],
+      '/sites/{site}/appearance/block-types/{blockType}' => [
+        'parameters' => [...$siteThemePath, $themeParameter('blockType', 'path', ['type' => 'integer'])],
+        'get' => $themeOperation('Read supported typed properties and saved site-wide defaults for this block type', 'site-settings.write'),
+        'patch' => $themeOperation('Atomically set or inherit values keyed by context id; expected_revision and dependencies are required; reset_type removes this type overrides', 'site-settings.write'),
+      ],
+      '/sites/{site}/appearance/block-types/{blockType}/preview' => [
+        'parameters' => [...$siteThemePath, $themeParameter('blockType', 'path', ['type' => 'integer'])],
+        'post' => $themeOperation('Compare actual public block rendering with unsaved typed values; fixed content and no persistence', 'site-settings.write'),
       ],
       '/sites/{site}/themes' => [
         'parameters' => $siteThemePath,

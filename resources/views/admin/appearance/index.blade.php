@@ -1,0 +1,150 @@
+@php
+  $text = fn (string $key, array $replace = []) => app(\WebBlocks\Cms\Support\Translations\CmsTranslator::class)->get('appearance.'.$key, app(\WebBlocks\Cms\Support\Translations\AdminLocaleResolver::class)->locale(), $replace);
+  $appearanceContext = ['site' => $site?->id, 'block_type_id' => $type?->id, 'edit_mode' => $mode, 'state' => $state, 'variant' => $variant];
+  $formRoute = $type ? 'admin.appearance.types.update' : 'admin.appearance.update';
+  $previewRoute = $type ? 'admin.appearance.types.preview' : 'admin.appearance.preview';
+  $routeArgs = $site ? ['site' => $site, 'blockType' => $type] : [];
+@endphp
+
+@extends('webblocks-cms::layouts.admin', ['title' => $text('title'), 'heading' => $text('title')])
+
+@section('content')
+  @include('webblocks-cms::admin.partials.page-header', ['title' => $text('title'), 'description' => $text('description')])
+  @include('webblocks-cms::admin.partials.flash')
+  @if (! $site)
+    <div class="wb-alert wb-alert-info">{{ $text('no_site') }}</div>
+  @else
+    <div data-wb-appearance data-preview-enabled="{{ $previewSupported ? '1' : '0' }}" data-preview-url="{{ route($previewRoute, $routeArgs) }}" data-preview-error="{{ $text('preview_error') }}" data-inherit-label="{{ $text('inherit') }}" data-changed-label="{{ $text('changed') }}" data-unchanged-label="{{ $text('unchanged') }}" data-unknown-label="{{ $text('unmeasured') }}" data-pass-label="{{ $text('contrast_pass') }}" data-low-label="{{ $text('contrast_low') }}">
+      <section class="wb-card wb-mb-4">
+        <div class="wb-card-body wb-cluster wb-cluster-between wb-flex-wrap">
+          <div class="wb-stack wb-stack-1"><strong>{{ $text('editing_site', ['name' => $site->name]) }}</strong><span class="wb-text-sm wb-text-muted">{{ $site->domain ?: $site->handle }}</span></div>
+          <div class="wb-cluster wb-cluster-2"><span>{{ $text('theme') }}:</span><strong>{{ $currentTheme?->name ? $currentTheme->name.' · '.$currentTheme->version : ucfirst($site->resolvedPublicThemePreset()) }}</strong></div>
+          @if ($sites->count() > 1)
+            <form method="GET" action="{{ route('admin.appearance.index') }}" class="wb-cluster wb-cluster-2" data-appearance-context-form>
+              <label for="appearance-site">{{ $text('site') }}</label>
+              <select id="appearance-site" name="site" class="wb-input">@foreach ($sites as $option)<option value="{{ $option->id }}" @selected($site->id === $option->id)>{{ $option->name }} · {{ $option->domain ?: $option->handle }}</option>@endforeach</select>
+              <button class="wb-btn wb-btn-secondary" type="submit">{{ $text('select') }}</button>
+            </form>
+          @endif
+        </div>
+      </section>
+      <div class="wb-cluster wb-cluster-between wb-flex-wrap wb-mb-4">
+        <div class="wb-cluster wb-cluster-2"><a class="wb-btn wb-btn-secondary" href="{{ route('admin.appearance.index', ['site' => $site->id]) }}" data-appearance-navigation>{{ $text('site_design') }}</a><a class="wb-btn wb-btn-secondary" href="{{ route('admin.appearance.index', $appearanceContext + ['picker' => 1]) }}" data-appearance-navigation>{{ $text('choose_type') }}</a>@if ($type)<strong>{{ $type->displayName() }}</strong>@endif</div>
+        @if (app(\WebBlocks\Cms\Policies\CmsNavigationPolicy::class)->visible(auth()->user(), 'admin.site-assets.index'))
+          <a class="wb-link" href="{{ route('admin.site-assets.index', ['site' => $site->id, 'tab' => 'fonts']) }}" data-appearance-navigation>{{ $text('manage_assets') }}</a>
+        @endif
+      </div>
+      @if ($retainedValues->isNotEmpty())
+        <div class="wb-alert wb-alert-warning wb-mb-4">
+          <p>{{ $text('retained_help') }}</p>
+          <details class="wb-collapse-panel"><summary class="wb-collapse-trigger">{{ $text('values') }}</summary><div class="wb-collapse-body"><div class="wb-table-wrap"><table class="wb-table"><thead><tr><th scope="col">{{ $text('setting') }}</th><th scope="col">{{ $text('saved_value') }}</th></tr></thead><tbody>@foreach ($retainedValues as $retained)<tr><th scope="row">{{ $retained->slug }} · {{ $retained->property_key }}</th><td>{{ $styles->value($retained) }}</td></tr>@endforeach</tbody></table></div></div></details>
+        </div>
+      @endif
+      @if ($type)
+        <form method="GET" action="{{ route('admin.appearance.index') }}" class="wb-filter-bar wb-filter-bar--fields wb-mb-4" data-appearance-context-form>
+          <input type="hidden" name="site" value="{{ $site->id }}"><input type="hidden" name="block_type_id" value="{{ $type->id }}">
+          <div class="wb-filter-bar-fields">
+            <div class="wb-field"><label class="wb-label" for="appearance-edit-mode">{{ $text('colour_mode') }}</label><select class="wb-input" name="edit_mode" id="appearance-edit-mode">@foreach (['all','light','dark'] as $option)<option value="{{ $option }}" @selected($mode === $option)>{{ $text('modes.'.$option) }}</option>@endforeach</select></div>
+            <div class="wb-field"><label class="wb-label" for="appearance-state">{{ $text('state') }}</label><select class="wb-input" name="state" id="appearance-state">@foreach (['normal','hover','focus-visible','active'] as $option)<option value="{{ $option }}" @selected($state === $option)>{{ $text('states.'.$option) }}</option>@endforeach</select></div>
+            @if ($type->slug === 'header')<div class="wb-field"><label class="wb-label" for="appearance-variant">{{ $text('heading_level') }}</label><select class="wb-input" name="variant" id="appearance-variant">@foreach (range(1,6) as $level)<option value="h{{ $level }}" @selected($variant === 'h'.$level)>H{{ $level }}</option>@endforeach</select></div>
+            @elseif ($variants->count() > 1)<div class="wb-field"><label class="wb-label" for="appearance-variant">{{ $text('variant') }}</label><select class="wb-input" name="variant" id="appearance-variant">@foreach ($variants as $option)<option value="{{ $option }}" @selected($variant === $option)>{{ $text('variants.'.$option) }}</option>@endforeach</select></div>@endif
+            <div class="wb-filter-bar-actions"><button class="wb-btn wb-btn-secondary" type="submit">{{ $text('select') }}</button></div>
+          </div>
+        </form>
+      @endif
+      <form method="POST" action="{{ route($formRoute, $routeArgs + ['edit_mode' => $mode, 'state' => $state, 'variant' => $variant]) }}" data-appearance-form>
+        @csrf @method('PATCH')
+        <input type="hidden" name="expected_revision" value="{{ $revision }}"><input type="hidden" name="dependencies" value="{{ $dependencies }}">
+        <div class="wb-appearance-workspace">
+          <section class="wb-card">
+            <div class="wb-card-header wb-cluster wb-cluster-between"><strong>{{ $type ? $text('type_settings') : $text('site_design') }}</strong>@if ($type && $canWrite)<button type="button" class="wb-btn wb-btn-sm wb-btn-secondary" data-appearance-reset-all>{{ $text('reset_type') }}</button>@endif</div>
+            <div class="wb-card-body wb-stack wb-stack-4">
+              <p class="wb-text-sm wb-text-muted">{{ $type ? $text('type_scope') : $text('site_scope') }}</p>
+              @if (! $canWrite)<div class="wb-alert wb-alert-info">{{ $text('read_only') }}</div>@endif
+              @if ($type)
+                @forelse ($fields->groupBy('part_key') as $part => $partFields)
+                  <div class="wb-stack wb-stack-3" role="group" aria-labelledby="appearance-part-{{ $part }}">
+                    <h2 class="wb-text-lg" id="appearance-part-{{ $part }}">{{ $text('parts.'.$part) }}</h2>
+                    @foreach ($partFields as $field)
+                      @php
+                        $saved = $styles->value($values->get($field->context_id));
+                        $value = old('values.'.$field->context_id, $saved);
+                        $label = app(\WebBlocks\Cms\Support\Appearance\BlockStyleCatalog::class)->label($field);
+                        $id = 'appearance-value-'.$field->context_id;
+                      @endphp
+                      <div class="wb-field wb-stack wb-stack-1" data-appearance-field data-context-id="{{ $field->context_id }}" data-part="{{ $part }}" data-css-property="{{ \WebBlocks\Cms\Support\Appearance\BlockStyleCatalog::BINDINGS[$field->binding_key][0] }}" data-saved="{{ $saved }}">
+                        <label class="wb-label" for="{{ $id }}">{{ $label }}@if ($field->unit) ({{ $field->unit }})@endif</label>
+                        <div class="wb-appearance-field-row {{ $field->value_kind === 'colour' ? 'has-colour' : '' }}">
+                          @if ($field->value_kind === 'colour')<input type="color" class="wb-color" value="{{ $value ?: '#000000' }}" aria-label="{{ $label }}" data-appearance-colour @disabled(! $canWrite)>@endif
+                          @if (in_array($field->value_kind, ['font','option'], true))
+                            <select class="wb-input" id="{{ $id }}" name="values[{{ $field->context_id }}]" data-appearance-value @disabled(! $canWrite)>
+                              <option value="">{{ $text('inherit') }}</option>
+                              @if ($field->value_kind === 'font')
+                                @if ($value && ! array_key_exists($value, $fonts))<option value="{{ $value }}" selected>{{ $text('font_unavailable', ['font' => $value]) }}</option>@endif
+                                @foreach ($fonts as $stack => $fontLabel)<option value="{{ $stack }}" @selected($value === $stack)>{{ $fontLabel }}</option>@endforeach
+                              @else @foreach ($field->options as $option)<option value="{{ $option->value }}" @selected($value === $option->value)>{{ app(\WebBlocks\Cms\Support\Appearance\BlockStyleCatalog::class)->label($option) }}</option>@endforeach @endif
+                            </select>
+                          @else
+                            <input class="wb-input" id="{{ $id }}" type="{{ $field->value_kind === 'number' ? 'number' : 'text' }}" name="values[{{ $field->context_id }}]" value="{{ $value }}" placeholder="{{ $text('inherit') }}" @if ($field->value_kind === 'number') min="{{ $field->minimum }}" max="{{ $field->maximum }}" step="{{ $field->step }}" @endif data-appearance-value @disabled(! $canWrite)>
+                          @endif
+                          <button type="button" class="wb-action-btn" data-appearance-reset aria-label="{{ $text('reset_field', ['field' => $label]) }}" @disabled(! $canWrite)><i class="wb-icon wb-icon-rotate-ccw" aria-hidden="true"></i></button>
+                        </div>
+                        @error('values.'.$field->context_id)<div class="wb-text-danger wb-text-sm">{{ $message }}</div>@enderror
+                      </div>
+                    @endforeach
+                  </div>
+                @empty
+                  <div class="wb-alert wb-alert-info">{{ $text($previewSupported ? 'no_state_fields' : 'unsupported_help') }}</div>
+                @endforelse
+              @else
+                <div class="wb-field"><label class="wb-label" for="appearance-preset">{{ $text('preset') }}</label><select id="appearance-preset" class="wb-input" name="public_theme_preset" @disabled(! $canWrite)>@foreach (\WebBlocks\Cms\Models\Site::PUBLIC_THEME_PRESETS as $preset)<option value="{{ $preset }}" @selected(old('public_theme_preset', $site->resolvedPublicThemePreset()) === $preset)>{{ ucfirst($preset) }}</option>@endforeach</select></div>
+                @if ($canWrite)<a class="wb-link" href="{{ route('admin.sites.themes.index', $site) }}" data-appearance-navigation>{{ $text('manage_theme') }}</a>@endif
+                @foreach (['brand_accent','brand_accent_secondary','brand_surface','brand_text'] as $key)
+                  <div class="wb-field wb-stack wb-stack-1" data-appearance-field data-site-token="{{ ['brand_accent' => '--wb-public-accent', 'brand_accent_secondary' => '--wb-public-tone-accent-value', 'brand_surface' => '--wb-public-page-bg', 'brand_text' => '--wb-public-text'][$key] }}" data-saved="{{ $site->{$key} }}"><label class="wb-label" for="appearance-{{ $key }}">{{ app(\WebBlocks\Cms\Support\Translations\CmsTranslator::class)->admin('site_form.'.$key) }}</label><div class="wb-appearance-field-row has-colour"><input type="color" class="wb-color" value="{{ old($key, $site->{$key}) ?: '#000000' }}" data-appearance-colour aria-label="{{ app(\WebBlocks\Cms\Support\Translations\CmsTranslator::class)->admin('site_form.'.$key) }}" @disabled(! $canWrite)><input class="wb-input" type="text" id="appearance-{{ $key }}" name="{{ $key }}" value="{{ old($key, $site->{$key}) }}" placeholder="{{ $text('inherit') }}" data-appearance-value @disabled(! $canWrite)><button type="button" class="wb-btn wb-btn-secondary" data-appearance-reset @disabled(! $canWrite)>{{ $text('reset') }}</button></div></div>
+                @endforeach
+                @foreach (['brand_font_heading','brand_font_body'] as $key)
+                  <div class="wb-field"><label class="wb-label" for="appearance-{{ $key }}">{{ app(\WebBlocks\Cms\Support\Translations\CmsTranslator::class)->admin('site_form.'.$key) }}</label><select id="appearance-{{ $key }}" name="{{ $key }}" class="wb-input" @disabled(! $canWrite)><option value="">{{ $text('inherit') }}</option>@if ($site->{$key} && ! array_key_exists($site->{$key}, $fonts))<option value="{{ $site->{$key} }}" selected>{{ $site->{$key} }}</option>@endif @foreach ($fonts as $stack => $fontLabel)<option value="{{ $stack }}" @selected(old($key, $site->{$key}) === $stack)>{{ $fontLabel }}</option>@endforeach</select></div>
+                @endforeach
+              @endif
+            </div>
+          </section>
+          <div class="wb-stack wb-stack-4">
+            <section class="wb-card">
+              <div class="wb-card-header wb-cluster wb-cluster-between wb-flex-wrap"><strong>{{ $text('preview') }}</strong><div class="wb-cluster wb-cluster-2 wb-appearance-preview-controls"><label for="appearance-preview-mode">{{ $text('preview_mode') }}</label><select class="wb-input" id="appearance-preview-mode" data-appearance-mode>@foreach (['light','dark','auto'] as $option)<option value="{{ $option }}" @selected($mode === $option)>{{ $text('modes.'.$option) }}</option>@endforeach</select><label for="appearance-preview-width">{{ $text('width') }}</label><select class="wb-input" id="appearance-preview-width" data-appearance-width><option value="wide">{{ $text('wide') }}</option><option value="narrow">{{ $text('narrow') }}</option></select></div></div>
+              <div class="wb-card-body">
+                <div class="wb-alert wb-alert-danger wb-mb-3" data-appearance-error role="alert" hidden></div>
+                @if ($previewSupported)
+                <div class="wb-appearance-comparison" data-appearance-comparison>
+                  @foreach (['current','candidate'] as $side)<div class="wb-stack wb-stack-2"><strong>{{ $text($side) }}</strong><iframe class="wb-appearance-frame" title="{{ $text($side) }}" sandbox="allow-same-origin" data-appearance-frame="{{ $side }}"></iframe></div>@endforeach
+                </div>
+                @else
+                  <div class="wb-alert wb-alert-info">{{ $text('unsupported_help') }}</div>
+                @endif
+                <p class="wb-text-sm wb-text-muted wb-mt-3">{{ $text('preview_help') }}</p>
+              </div>
+            </section>
+            <section class="wb-card">
+              <div class="wb-card-header wb-cluster"><strong>{{ $text('contrast') }}</strong><div class="wb-popover" data-wb-popover><button type="button" class="wb-action-btn" data-wb-toggle="popover" aria-controls="appearance-contrast-help" aria-label="{{ $text('contrast') }}" data-wb-tooltip="{{ $text('contrast_help') }}" data-wb-tooltip-wrap><i class="wb-icon wb-icon-info" aria-hidden="true"></i></button><div class="wb-popover-panel" id="appearance-contrast-help" popover="manual"><div class="wb-popover-body">{{ $text('contrast_help') }}</div></div></div></div>
+              <div class="wb-card-body"><div class="wb-table-wrap"><table class="wb-table"><thead><tr><th scope="col">{{ $text('pair') }}</th><th scope="col">{{ $text('current') }}</th><th scope="col">{{ $text('candidate') }}</th></tr></thead><tbody>@foreach (['text','link','button'] as $pair)<tr data-appearance-contrast="{{ $pair }}"><th scope="row" class="wb-table-key">{{ $text('pairs.'.$pair) }}</th><td data-side="current">{{ $text('unmeasured') }}</td><td data-side="candidate">{{ $text('unmeasured') }}</td></tr>@endforeach</tbody></table></div></div>
+            </section>
+            @if ($type)
+              <section class="wb-card"><div class="wb-card-header"><strong>{{ $text('values') }}</strong></div><div class="wb-card-body"><div class="wb-table-wrap"><table class="wb-table"><thead><tr><th scope="col">{{ $text('setting') }}</th><th scope="col">{{ $text('saved_value') }}</th><th scope="col">{{ $text('current') }}</th><th scope="col">{{ $text('candidate') }}</th><th scope="col">{{ $text('status') }}</th></tr></thead><tbody>@foreach ($fields as $field)<tr data-appearance-row="{{ $field->context_id }}"><th scope="row">{{ $text('parts.'.$field->part_key) }} · {{ app(\WebBlocks\Cms\Support\Appearance\BlockStyleCatalog::class)->label($field) }}</th><td>{{ $styles->value($values->get($field->context_id)) ?? $text('inherit') }}</td><td data-side="current">{{ $text('unmeasured') }}</td><td data-side="candidate">{{ $text('unmeasured') }}</td><td data-appearance-status>{{ $text('unchanged') }}</td></tr>@endforeach</tbody></table></div></div></section>
+            @endif
+          </div>
+        </div>
+        <div class="wb-card wb-mt-4 wb-appearance-actions"><div class="wb-card-footer wb-cluster wb-cluster-between wb-flex-wrap"><span class="wb-text-sm wb-text-muted">{{ $text('save_help') }}</span><div class="wb-action-group"><button class="wb-btn wb-btn-primary" type="submit" @disabled(! $canWrite)>{{ $text('save') }}</button><a class="wb-btn wb-btn-secondary" href="{{ route('admin.appearance.index', $appearanceContext) }}" data-appearance-cancel>{{ $text('cancel') }}</a></div></div></div>
+      </form>
+      <dialog class="wb-modal" id="appearance-unsaved" aria-labelledby="appearance-unsaved-title"><div class="wb-modal-dialog"><div class="wb-modal-header"><h2 class="wb-modal-title" id="appearance-unsaved-title">{{ $text('unsaved') }}</h2></div><div class="wb-modal-body">{{ $text('unsaved_help') }}</div><div class="wb-modal-footer"><button type="button" class="wb-btn wb-btn-secondary" data-wb-dismiss="modal">{{ $text('keep_editing') }}</button><button type="button" class="wb-btn wb-btn-primary" data-appearance-discard>{{ $text('discard') }}</button></div></div></dialog>
+    </div>
+    @include('webblocks-cms::admin.pages.partials.slot-block-picker', [
+      'pickerPurpose' => 'design', 'pickerSearch' => request('block_type_search', ''), 'isPickerOpen' => request()->boolean('picker'), 'slotModalMode' => 'select', 'pickerParentBlock' => null,
+      'pickerBlockTypes' => $types, 'blockTypes' => $types, 'activeLocale' => (object) ['is_default' => true],
+      'slotBlockRoute' => function (array $params = []) use ($site, $type) { if (isset($params['block_type_id'])) { unset($params['picker']); } return route('admin.appearance.index', array_merge(['site' => $site->id, 'block_type_id' => $type?->id], $params)); },
+      'slotBlockBaseRoute' => fn (array $params = []) => route('admin.appearance.index', ['site' => $site->id] + $params),
+    ])
+  @endif
+@endsection
+
+@push('admin-scripts')
+  @include('webblocks-cms::admin.partials.admin-script', ['path' => 'cms/js/admin/appearance.js'])
+@endpush

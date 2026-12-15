@@ -17,7 +17,7 @@
     $formCheckName = $formCheck->fieldName($block);
 @endphp
 
-<section class="wb-card wb-public-comments" id="comments-{{ $block->id }}" data-wb-public-block-type="comments">
+<section class="wb-card wb-public-comments" id="comments-{{ $block->id }}" data-wb-public-block-type="comments" {{ $block->publicStyleAttributes() }} >
     @if ($success || ! $tableReady)
         <div class="wb-card-body wb-stack wb-stack-2">
             @if ($success)
@@ -36,7 +36,7 @@
     @if ($tableReady && $showApproved)
         <section class="wb-card-body wb-public-comments__list" aria-labelledby="comments-list-title-{{ $block->id }}">
             <header class="wb-cluster wb-cluster-2">
-                <h3 class="wb-card-title" id="comments-list-title-{{ $block->id }}">{{ $translator->get('blocks.comments.list_title', $localeCode) }}</h3>
+                <h3 {{ $block->publicStyleAttributes('title') }} class="wb-card-title" id="comments-list-title-{{ $block->id }}">{{ $translator->get('blocks.comments.list_title', $localeCode) }}</h3>
                 <span class="wb-badge">{{ $comments->total() }}</span>
             </header>
             <div class="wb-public-comments__items">
@@ -44,16 +44,16 @@
                     <article class="wb-public-comments__item">
                         <div class="wb-cluster wb-cluster-2 wb-public-comments__meta">
                             @if ($showAuthorName && $comment->author_name)
-                                <strong>{{ $comment->author_name }}</strong>
+                                <strong {{ $block->publicStyleAttributes('title') }}>{{ $comment->author_name }}</strong>
                             @endif
                             <time class="wb-text-sm wb-text-muted" datetime="{{ $comment->created_at?->toIso8601String() }}">{{ $comment->created_at?->format('Y-m-d') }}</time>
                         </div>
                         <div class="wb-public-comments__body">
-                            @foreach (preg_split('/\R/', $comment->body) as $line)<p>{{ $line }}</p>@endforeach
+                            @foreach (preg_split('/\R/', $comment->body) as $line)<p {{ $block->publicStyleAttributes('body') }}>{{ $line }}</p>@endforeach
                         </div>
                     </article>
                 @empty
-                    <p class="wb-text-sm wb-text-muted">{{ $translator->get('blocks.comments.no_approved', $localeCode) }}</p>
+                    <p {{ $block->publicStyleAttributes('body') }} class="wb-text-sm wb-text-muted">{{ $translator->get('blocks.comments.no_approved', $localeCode) }}</p>
                 @endforelse
                 @if ($comments instanceof \Illuminate\Contracts\Pagination\LengthAwarePaginator && $comments->hasPages())
                     @include('webblocks-cms::pages.partials.blocks.engagement-pagination', ['paginator' => $comments])
@@ -64,7 +64,7 @@
 
     @if ($formEnabled)
         <section class="wb-card-body wb-public-comments__form-region" aria-labelledby="comments-form-title-{{ $block->id }}">
-            <h3 class="wb-card-title" id="comments-form-title-{{ $block->id }}">{{ $translator->get('blocks.comments.form_title', $localeCode) }}</h3>
+            <h3 {{ $block->publicStyleAttributes('title') }} class="wb-card-title" id="comments-form-title-{{ $block->id }}">{{ $translator->get('blocks.comments.form_title', $localeCode) }}</h3>
             @if ($hasTargetedErrors)
                 <div class="wb-alert wb-alert-danger" role="alert">
                     <div>

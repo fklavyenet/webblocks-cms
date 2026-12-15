@@ -44,7 +44,6 @@ class Site extends CmsModel
     'head',
     'contact',
     'variables',
-    'theme',
   ];
 
   /**

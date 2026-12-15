@@ -29,7 +29,7 @@
 
 @switch($columnsVariant)
     @case('plain')
-        <div class="wb-icon-card wb-items-start">
+        <div class="wb-icon-card wb-items-start" {{ $block->publicStyleAttributes() }} >
             {!! $renderIcon() !!}
 
             <div class="wb-stack wb-gap-2">
@@ -38,18 +38,18 @@
                 @endif
 
                 @if ($title !== null)
-                    <strong>{{ $title }}</strong>
+                    <strong {{ $block->publicStyleAttributes('title') }}>{{ $title }}</strong>
                 @endif
 
                 @if ($content !== null)
-                    <p class="wb-m-0">{{ $content }}</p>
+                    <p {{ $block->publicStyleAttributes('body') }} class="wb-m-0">{{ $content }}</p>
                 @endif
             </div>
         </div>
         @break
 
     @case('stats')
-        <div class="wb-stat">
+        <div class="wb-stat" {{ $block->publicStyleAttributes() }} >
             @if ($iconClass !== null || $badgeLabel !== null)
                 <div class="wb-cluster wb-gap-2">
                     {!! $renderIcon() !!}
@@ -76,7 +76,7 @@
 
     @case('cards')
     @default
-        <div class="wb-card">
+        <div class="wb-card" {{ $block->publicStyleAttributes() }} >
             <div class="wb-card-body wb-stack wb-gap-2">
                 @if ($itemUrl)
                     <a href="{{ $itemUrl }}" class="wb-no-decoration">
@@ -89,11 +89,11 @@
                                 @endif
 
                                 @if ($title !== null)
-                                    <strong>{{ $title }}</strong>
+                                    <strong {{ $block->publicStyleAttributes('title') }}>{{ $title }}</strong>
                                 @endif
 
                                 @if ($content !== null)
-                                    <p class="wb-m-0">{{ $content }}</p>
+                                    <p {{ $block->publicStyleAttributes('body') }} class="wb-m-0">{{ $content }}</p>
                                 @endif
                             </div>
                         </div>
@@ -108,11 +108,11 @@
                             @endif
 
                             @if ($title !== null)
-                                <strong>{{ $title }}</strong>
+                                <strong {{ $block->publicStyleAttributes('title') }}>{{ $title }}</strong>
                             @endif
 
                             @if ($content !== null)
-                                <p class="wb-m-0">{{ $content }}</p>
+                                <p {{ $block->publicStyleAttributes('body') }} class="wb-m-0">{{ $content }}</p>
                             @endif
                         </div>
                     </div>

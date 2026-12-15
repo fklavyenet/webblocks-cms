@@ -51,7 +51,7 @@
     $mobileOrder = $block->appearanceSetting('columns') === '2' ? $block->appearanceSetting('mobile_order') : null;
     $pairs = $children->values()->chunk(2);
 @endphp
-<div class="{{ $class }}" data-wb-public-block-type="{{ $block->publicBlockTypeAttribute() }}">
+<div class="{{ $class }}" data-wb-public-block-type="{{ $block->publicBlockTypeAttribute() }}" {{ $block->publicStyleAttributes() }}>
     @foreach ($pairs as $pair)
         @php($reverseOnMobile = $pair->count() === 2 && \WebBlocks\Cms\Support\Blocks\MobileContentOrder::reversesPair($mobileOrder, $pair->first(), $pair->last()))
         @if ($reverseOnMobile)

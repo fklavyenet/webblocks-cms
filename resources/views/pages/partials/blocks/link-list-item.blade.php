@@ -23,7 +23,7 @@
 @endphp
 
 @if ($href !== null && $title !== null)
-    <a href="{{ $href }}" @class(['wb-link-list-item', 'wb-link-list-item--media' => $hasLeadingVisual])>
+    <a href="{{ $href }}" {{ $block->publicStyleAttributes() }}  @class(['wb-link-list-item', 'wb-link-list-item--media' => $hasLeadingVisual])>
         @if ($thumbnailUrl !== null)
             @if ($block->publicMobileMediaUrl('thumbnail') !== null)
                 <picture>

@@ -24,7 +24,7 @@
 @endphp
 
 @if ($rows->isNotEmpty())
-    <div class="wb-stack wb-gap-2">
+    <div class="wb-stack wb-gap-2" {{ $block->publicStyleAttributes() }} >
         @if ($block->title)
             <h3>{{ $block->title }}</h3>
         @endif

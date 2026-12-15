@@ -8,7 +8,7 @@
 @endphp
 
 @if ($href !== null && $label !== null)
-    <a href="{{ $href }}" class="{{ $linkClass }}{{ $isActive ? ' is-active' : '' }}"@if ($isActive) aria-current="page"@endif @if ($target) target="_blank" rel="noopener noreferrer"@endif>
+    <a {{ $item->publicStyleAttributes() }} href="{{ $href }}" class="{{ $linkClass }}{{ $isActive ? ' is-active' : '' }}"@if ($isActive) aria-current="page"@endif @if ($target) target="_blank" rel="noopener noreferrer"@endif>
         @if ($icon !== null)
             <i class="wb-icon wb-icon-{{ $icon }} wb-sidebar-icon" aria-hidden="true"></i>
         @endif

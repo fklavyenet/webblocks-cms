@@ -5,5 +5,5 @@
 @endphp
 
 @if ($rendered !== '')
-    <div class="wb-rich-text">{!! $rendered !!}</div>
+    <div class="wb-rich-text" {{ $block->publicStyleAttributes() }} >{!! $rendered !!}</div>
 @endif

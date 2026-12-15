@@ -10,7 +10,7 @@ class SiteTransferPackage
 
   public const FEATURE_VERSION = 1;
 
-  public const FORMAT_VERSION = 1;
+  public const FORMAT_VERSION = 2;
 
   public const REQUIRED_DATA_FILES = [
     'data/site.json',
@@ -33,6 +33,7 @@ class SiteTransferPackage
   ];
 
   public const OPTIONAL_DATA_FILES = [
+    'data/appearance.json',
     'data/shared_slots.json',
     'data/site_domains.json',
     'data/site_public_assets.json',

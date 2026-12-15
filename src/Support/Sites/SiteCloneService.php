@@ -8,6 +8,8 @@ use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use RuntimeException;
+use WebBlocks\Cms\Actions\Sites\SaveSite;
+use WebBlocks\Cms\Actions\Sites\SaveSiteAppearance;
 use WebBlocks\Cms\Models\Block;
 use WebBlocks\Cms\Models\BlockButtonTranslation;
 use WebBlocks\Cms\Models\BlockContactFormTranslation;
@@ -24,6 +26,8 @@ use WebBlocks\Cms\Models\PageSlot;
 use WebBlocks\Cms\Models\PageTranslation;
 use WebBlocks\Cms\Models\SharedSlot;
 use WebBlocks\Cms\Models\Site;
+use WebBlocks\Cms\Support\Appearance\BlockStyleCatalog;
+use WebBlocks\Cms\Support\Appearance\SiteAppearanceTransfer;
 use WebBlocks\Cms\Support\Blocks\BlockTranslationWriter;
 use WebBlocks\Cms\Support\Contact\ContactFormFields;
 use WebBlocks\Cms\Support\SharedSlots\SharedSlotSourcePageManager;
@@ -44,6 +48,10 @@ class SiteCloneService
 
     if ($targetSite && $targetSite->is($sourceSite)) {
       throw new RuntimeException(__('webblocks-cms::admin-feedback.panel_validation.clone_same_site'));
+    }
+
+    if ($options->withAppearance === true && ! app(BlockStyleCatalog::class)->ready()) {
+      throw new RuntimeException(__('webblocks-cms::appearance.transfer_unsupported'));
     }
 
     if ($options->dryRun) {
@@ -97,13 +105,23 @@ class SiteCloneService
         $this->cloneNavigation($sourceSite, $targetSite, $pageMap, $options, $counts);
       }
 
+      $messages = [];
+      if (($options->withAppearance ?? $targetCreated) && app(BlockStyleCatalog::class)->ready()) {
+        $appearance = app(SiteAppearanceTransfer::class);
+        app(SaveSite::class)->execute($sourceSite->only(SaveSiteAppearance::FIELDS), $targetSite);
+        $appearance->import($targetSite->fresh(), $appearance->export($sourceSite), replace: true);
+        if (app(SiteAssetStore::class)->read($sourceSite, 'css')['contents'] !== '') {
+          $messages[] = __('webblocks-cms::appearance.clone_assets_separate');
+        }
+      }
+
       return new SiteCloneResult(
         sourceSite: $sourceSite,
         targetSite: $targetSite->fresh(['locales']),
         targetCreated: $targetCreated,
         dryRun: false,
         counts: $counts,
-        messages: [],
+        messages: $messages,
       );
     });
   }

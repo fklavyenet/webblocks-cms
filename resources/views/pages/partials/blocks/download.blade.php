@@ -8,7 +8,7 @@
 @endphp
 
 @if ($downloadUrl)
-  <div class="wb-stack wb-gap-2" data-wb-public-block-type="{{ $block->publicBlockTypeAttribute() }}">
+  <div class="wb-stack wb-gap-2" data-wb-public-block-type="{{ $block->publicBlockTypeAttribute() }}" {{ $block->publicStyleAttributes() }}>
     <a href="{{ $downloadUrl }}" class="{{ $variantClass }}" download>
       {{ $block->title ?: 'Download file' }}
     </a>

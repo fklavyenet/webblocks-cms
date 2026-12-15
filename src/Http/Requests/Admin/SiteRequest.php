@@ -42,6 +42,14 @@ class SiteRequest extends FormRequest
           ? SiteHandle::normalize($rawHandle)
           : ($site?->exists ? (string) $site->handle : SiteHandle::normalize($name));
 
+    // Appearance has its own form. An unrelated site edit must preserve omitted fields.
+    $appearance = [];
+    foreach (['public_theme_preset', 'brand_accent', 'brand_accent_secondary', 'brand_surface', 'brand_text', 'brand_font_heading', 'brand_font_body'] as $field) {
+      if ($site && ! $this->has($field)) {
+        $appearance[$field] = $site->{$field};
+      }
+    }
+
     $this->merge([
       'is_primary' => NativeManagementResponse::active() && $site && ! $this->has('is_primary') ? $site->is_primary : $this->boolean('is_primary'),
       'name' => $name,
@@ -66,6 +74,7 @@ class SiteRequest extends FormRequest
       'brand_font_body' => BrandPalette::normalizeFontStack($this->input('brand_font_body')),
       '_site_tab' => trim((string) $this->input('_site_tab', 'site')),
     ]);
+    $this->merge($appearance);
   }
 
   public function messages(): array

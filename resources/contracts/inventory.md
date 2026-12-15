@@ -3636,7 +3636,7 @@ and operations remain unchanged.
 
 API package management requires the explicit `themes.manage` capability on an
 installation-wide system token owned by an active Super admin. Packages contain
-a format-1 `webblocks-theme.json` manifest, root `theme.css` and optional
+a format-1 or format-2 `webblocks-theme.json` manifest, root `theme.css` and optional
 declared-by-path local WOFF2 or raster assets under `assets/`. The manifest
 defines identity, version, license, CMS and WebBlocks UI constraints, supported
 core layout handles and the optional `button_corners` setting
@@ -3644,8 +3644,10 @@ core layout handles and the optional `button_corners` setting
 are relational. Versions referenced by site history are retained for restoration.
 
 The Edit Site header links to the site theme list through Manage Site Theme.
-The Appearance tab groups the Public Preset and Preset Preview cards above
-Brand palette. Installed versions show whether they are active, can be
+Public design settings live under Structure and design → Appearance. Edit Site no
+longer has an Appearance tab; legacy `tab=appearance` and `tab=theme` links redirect
+to the new site workspace. Omitted palette/preset fields in unrelated site edits
+preserve their saved values. Installed versions show whether they are active, can be
 activated, or have compatibility issues on the selected site, with reasons
 for blocked activation. Versions eligible for preview offer an eye action
 that opens their own comparison page with a standard filter card and Apply.
@@ -3669,6 +3671,106 @@ Unsupported layouts or unavailable package styles fall back to the site's built-
 preset at render time. Returning to the preset or a previous revision changes
 the theme selection and its typed setting only. The package adds no new block
 type, locale, shell or template override.
+
+
+### Site-wide block type Appearance
+
+Available from CMS 1.160.0. Theme manifest format 2 and site export format 2
+require CMS 1.160.0 or later on the destination.
+
+Structure and design → Appearance edits the selected site's public appearance.
+The site identity is always visible; a selector appears only when the operator
+can access more than one site. Site settings read/update permissions govern
+viewing and saving. The API uses `site-settings.write`, with the existing token
+site restrictions, for GET/PATCH `/sites/{site}/appearance`, GET/PATCH
+`/sites/{site}/appearance/block-types/{blockType}`, and POST preview under each
+path, relative to `/webadmin/api`. GET exposes revision, dependency fingerprint,
+SQL field metadata, saved values, retained unsupported values, theme and fonts.
+PATCH and preview require `expected_revision` and `dependencies`; stale requests
+return 409. Preview is private, no-store and makes no content or style writes.
+
+Site design keeps the existing preset, four palette colours and two font stacks
+on Site. Choose block type opens the shared illustrated picker to edit defaults
+for that type across this site. It does not edit a placed block, rewrite Shared
+Slots or change page publication. All 58 published core types expose their real
+root; Card, Quote, Hero, CTA, Content header, Stat card, Alert, Contact form,
+Comments, Rating, Column item and the delegated Feature item also expose owned
+title/body parts where present. Seven draft legacy types remain unavailable for
+new selection. Native media controls and embedded application interiors remain
+outside the owned surface. Host renderer overrides must retain the style hooks. Blocks without a resolved
+type emit no new style attributes.
+
+The left controls come from relational property/option/context/label rows.
+Seeded bindings cover background/text/border colours, border width/style, radius,
+padding, font, font size, line height, alignment, opacity and container gaps.
+Non-root parts expose text and typography; Application omits inherited text and
+font controls for its iframe. Heading font size distinguishes H1–H6. Button link
+can target all variants, primary or secondary. The panel shows one editable
+context per property for the selected variant, falling back to an all-variant
+context where the property has no variant-specific context. All/light/dark modes and
+normal/hover/keyboard-focus/pressed colour states have separate contexts.
+The initial panel edits the all-width context; preview width changes only the
+scene viewport. Registered narrow/wide contexts are available through the API.
+
+Properties can be added in SQL using existing typed controls, allowed bindings
+and declared renderer parts. SQL labels/options support locale rows with English
+fallback. New CSS behavior or a new renderer part requires code. No arbitrary
+selector, CSS value, JavaScript or JSON settings bag is stored. Unsupported or
+retired overrides remain inert and visible; reset type also removes those rows
+when saved. Synchronization does not replace installation-owned properties. An unused schema
+can be rolled back; rollback refuses to remove saved values, history, defaults
+or custom definitions. Restore a verified backup for a data-bearing rollback.
+Migration retry repairs missing unique/primary keys and foreign keys without
+deleting saved values.
+
+Current and Edited preview render identical fixed, unsaved samples with active
+theme, palette, saved defaults and applicable site CSS. Edited adds only the
+candidate form values. Customer scripts, visitor actions and remote data binding
+are suppressed; a script-free sandbox/CSP protects the scene. The preview is a
+static style comparison, not a full interaction or content check. Computed values
+are advisory browser observations. Contrast uses separate text/link/button rows
+and an info popover/tooltip; 4.5:1 is a normal-text reference, not a complete
+accessibility verdict. Unmeasurable pairs do not pass automatically. Ancestor opacity, filters,
+backdrop filters and blend modes make the pair unmeasurable even when the local
+background is opaque.
+
+Save applies immediately using a site/asset lock, typed validation and optimistic
+revision/dependency checks; no-op saves do not add events. Cancel discards unsaved
+values. Field/type reset stages inheritance until Save. Absent SQL override means
+inheritance, never a copied theme value. Events record revisions and actors but
+are not complete appearance restoration snapshots. Page/Shared Slot revision
+restore does not restore global styles. Styles are emitted after brand CSS and
+before custom site CSS, without `!important`; cascade and explicit settings can
+affect the result. Existing explicit text alignment on Heading, Plain text and
+Content header remains protected. No override rows emit no new style rules.
+
+Assets continues to own CSS/JS and font files. Appearance selects declared site,
+active theme and system font stacks; missing saved fonts are retained and shown
+as unavailable, but are not emitted as active site overrides. It does not upload
+files or alter custom CSS. Theme format 1 remains CSS based. Format 2 adds up to
+400 literal typed `style_defaults` descriptors within a 65 KiB manifest; each
+identifies type/property plus optional mode/state/variant/viewport and value.
+Installation validates and writes immutable relational profile/default rows.
+Installation alone does not activate a theme. Site overrides survive theme
+switches; theme restoration does not roll back these overrides. Token-reference
+defaults are not part of this format.
+
+Plugins can opt in through `PluginBlockTypeDefinition::appearance(parts,
+sampleClass)` and `PluginBlockStyleSample`. Existing plugin interfaces remain
+compatible. Parts are root/title/body with root required; samples must be unsaved,
+site-scoped fixed scenes. Enabled declarations opt into the same renderer hooks;
+undeclared/disabled plugins are not given editable style support. No plugin is
+installed or enabled by this feature.
+
+Site transfer exports format 2 with `data/appearance.json`, using portable
+property/context descriptors rather than installation IDs. Import accepts old
+format 1 and new format 2. A matching intact compatible theme version must already
+be installed; unsupported retained properties fail transfer explicitly. New-site
+clones copy appearance settings by default; existing targets preserve theirs
+unless `with_appearance` is explicit. Custom CSS/font files remain the separate
+Assets workflow and clone reports this dependency. Full site export's existing
+media/file option governs file transfer. The appearance payload is interchange,
+not persistent JSON authority.
 
 
 ### Site fonts and asset recovery

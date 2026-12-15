@@ -12,6 +12,7 @@ use Illuminate\Support\Facades\Schema;
 use Illuminate\Validation\ValidationException;
 use WebBlocks\Cms\Models\Page;
 use WebBlocks\Cms\Models\Site;
+use WebBlocks\Cms\Support\Appearance\BlockStyles;
 use WebBlocks\Cms\Support\Extensions\ExtensionOperation;
 use WebBlocks\Cms\Support\PublicRendering\RequestMemo;
 use WebBlocks\Cms\Support\PublicRendering\SiteAssetResolver;
@@ -99,6 +100,12 @@ final class PublicThemes
         DB::table(self::LAYOUTS)->insert(array_map(fn (string $layout) => ['theme_version_id' => $id, 'layout' => $layout], $package['layouts']));
         foreach ($package['assets'] as $path => $asset) {
           DB::table(self::ASSETS)->insert($asset + ['theme_version_id' => $id, 'path' => $path]);
+        }
+        if ($package['style_defaults'] !== []) {
+          $profile = DB::table('wbcms_style_profiles')->insertGetId(['theme_version_id' => $id]);
+          foreach ($package['style_defaults'] as $contextId => $value) {
+            DB::table('wbcms_style_defaults')->insert($value + ['profile_id' => $profile, 'context_id' => $contextId]);
+          }
         }
 
         return $id;
@@ -208,6 +215,7 @@ final class PublicThemes
     }
 
     return [
+      'version_id' => (int) $version->id,
       'handle' => $version->handle,
       'corners' => $corners,
       'url' => route('public-theme-assets.show', [
@@ -337,6 +345,7 @@ final class PublicThemes
     return hash('sha256', serialize([
       $expected, $site->resolvedPublicThemePreset(), $site->brandPalette(),
       $this->siteAssets->cssPathFor($site),
+      app(BlockStyles::class)->dependencies($site),
     ]));
   }
 

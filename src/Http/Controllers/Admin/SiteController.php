@@ -145,9 +145,13 @@ class SiteController extends Controller
       ->with('status', __('webblocks-cms::admin-feedback.sites.created').($warnings ? ' '.implode(' ', $warnings) : ''));
   }
 
-  public function edit(Site $site): View
+  public function edit(Site $site): View|RedirectResponse
   {
     $this->authorization->abortUnlessSiteSettingsView(request()->user(), $site);
+
+    if (in_array(request()->query('tab'), ['theme', 'appearance'], true)) {
+      return redirect()->route('admin.appearance.index', ['site' => $site->id]);
+    }
 
     $site->loadMissing(['locales', 'faviconAsset', 'socialImageAsset', 'siteDomains', 'siteVariables']);
 
@@ -256,7 +260,7 @@ class SiteController extends Controller
       $this->sitePublicDirectories->ensureAssetDirectories($result->targetSite);
       }
 
-      return Native::ok(['dry_run' => $result->dryRun, 'source_site_id' => $result->sourceSite->id, 'target_site_id' => $result->targetSite?->id, 'counts' => $result->counts]);
+      return Native::ok(['dry_run' => $result->dryRun, 'source_site_id' => $result->sourceSite->id, 'target_site_id' => $result->targetSite?->id, 'counts' => $result->counts, 'warnings' => $result->messages]);
     }
     $summary = __($result->dryRun ? 'webblocks-cms::admin-feedback.sites.clone_validated' : 'webblocks-cms::admin-feedback.sites.clone_completed', [
       'pages' => $result->count('pages_cloned'),
@@ -269,7 +273,7 @@ class SiteController extends Controller
       return back()->with('status', $summary);
     }
 
-    $warnings = $this->sitePublicDirectories->ensureAssetDirectories($result->targetSite);
+    $warnings = array_merge($result->messages, $this->sitePublicDirectories->ensureAssetDirectories($result->targetSite));
 
     return redirect()
       ->route('admin.sites.edit', $result->targetSite)

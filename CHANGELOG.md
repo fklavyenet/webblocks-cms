@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.160.0
+
+- Add Structure and design → Appearance with explicit site identity, a selector for multiple accessible sites, and the shared illustrated block-type picker. Move public preset, palette and font selection out of Edit Site; keep CSS, JS and font files in Assets.
+- Edit site-wide defaults for all 58 published core block types through typed relational controls. Compare the same real renderer sample before and after editing, inspect saved/computed values and contrast rows, and use field/type reset with Save and Cancel. Support separate colour modes, interaction colour states, heading levels and primary/secondary button variants.
+- Preserve placed block settings, Shared Slot ownership, page publication and existing custom CSS. Static previews suppress scripts and visitor actions; stale saves reject changed dependencies, unsupported saved values remain retained, and optional plugin style declarations do not change existing plugin interfaces.
+- Support optional theme manifest format 2 with validated literal block-style defaults while accepting format 1. Export portable appearance settings in site package format 2, accept legacy format-1 imports, and copy appearance to new-site clones by default. Existing clone targets retain their appearance unless explicitly selected; custom CSS/font files remain separate. Older CMS versions cannot import new format-2 exports.
+- Add retryable relational style catalog, profile/default, site value, revision and event tables with explicit short keys. Recover missing unique/primary/foreign keys after partial DDL without removing saved values; reject schema rollback when it would erase saved appearance data or custom definitions.
+- Translate the workspace in all six bundled languages and update the Russian language-pack source. Run package migrations, republish package assets and clear compiled views for manual upgrades. WebBlocks UI remains pinned to 2.45.1.
+
 ## 1.159.4
 
 - Keep Image purpose → Logo and Gallery Viewer settings after saving Image blocks in page and Shared Slot editors. Reopening the form retains the saved purpose; editing translated caption or alt text preserves the common purpose and viewer group.

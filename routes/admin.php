@@ -2,6 +2,7 @@
 
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
+use WebBlocks\Cms\Http\Controllers\Admin\AppearanceController;
 use WebBlocks\Cms\Http\Controllers\Admin\AutomaticPageController;
 use WebBlocks\Cms\Http\Controllers\Admin\BlockController;
 use WebBlocks\Cms\Http\Controllers\Admin\BlockTypeController;
@@ -156,6 +157,15 @@ Route::middleware(['web', 'install.required', 'throttle:internal-content-api', '
   ->name('internal-content-api.')
   ->group(function () use ($themePackageRoutes, $siteThemeRoutes) {
     NativeManagementOperations::routes();
+    Route::prefix('sites/{site}/appearance')->name('sites.appearance.')->middleware('internal-api.capability:site-settings.write')->group(function (): void {
+      Route::get('/', [AppearanceController::class, 'show'])->name('show');
+      Route::patch('/', [AppearanceController::class, 'update'])->name('update');
+      Route::post('/preview', [AppearanceController::class, 'preview'])->name('preview');
+      Route::get('/block-types/{blockType}', [AppearanceController::class, 'show'])->whereNumber('blockType')->name('types.show');
+      Route::patch('/block-types/{blockType}', [AppearanceController::class, 'update'])->whereNumber('blockType')->name('types.update');
+      Route::post('/block-types/{blockType}/preview', [AppearanceController::class, 'preview'])->whereNumber('blockType')->name('types.preview');
+    });
+
     Route::prefix('system/themes')->name('system.themes.')->middleware('internal-api.capability:themes.manage')->group($themePackageRoutes);
     Route::prefix('sites/{site}/themes')->name('sites.themes.')->middleware('internal-api.capability:site-settings.write')->group(fn () => $siteThemeRoutes(true));
     Route::prefix('notes')->name('notes.')->group(function () {
@@ -455,6 +465,11 @@ Route::middleware(['web', 'install.required', UseCmsAuthenticationRedirect::clas
     Route::post('/pages/{page}/assets/{type}', [PageAssetController::class, 'store'])->name('pages.assets.store');
     Route::put('/pages/{page}/assets/{page_asset}', [PageAssetController::class, 'update'])->name('pages.assets.update');
     Route::delete('/pages/{page}/assets/{page_asset}', [PageAssetController::class, 'destroy'])->name('pages.assets.destroy');
+    Route::get('/appearance', [AppearanceController::class, 'index'])->name('appearance.index');
+    Route::patch('/sites/{site}/appearance', [AppearanceController::class, 'update'])->name('appearance.update');
+    Route::post('/sites/{site}/appearance/preview', [AppearanceController::class, 'preview'])->name('appearance.preview');
+    Route::patch('/sites/{site}/appearance/block-types/{blockType}', [AppearanceController::class, 'update'])->whereNumber('blockType')->name('appearance.types.update');
+    Route::post('/sites/{site}/appearance/block-types/{blockType}/preview', [AppearanceController::class, 'preview'])->whereNumber('blockType')->name('appearance.types.preview');
     Route::get('/assets', [SiteAssetController::class, 'index'])->name('site-assets.index');
     Route::put('/sites/{site}/assets/{type}', [SiteAssetController::class, 'update'])->name('sites.assets.update');
     Route::post('/sites/{site}/fonts', [SiteAssetController::class, 'uploadFont'])->name('sites.assets.fonts.store');

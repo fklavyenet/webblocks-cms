@@ -11,20 +11,20 @@ $resolvedLocaleCode = strtolower((string) ($block->getAttribute('resolved_locale
 $learnMoreLabel = $translator->get('blocks.stat_card.learn_more', $resolvedLocaleCode);
 @endphp
 
-<div class="wb-stat">
+<div class="wb-stat" {{ $block->publicStyleAttributes() }} >
   @if(!blank($label))
     <div class="wb-stat-label">{{ $label }}</div>
   @endif
 
   @if($hasValue)
-    <div class="wb-stat-value">{{ $value }}</div>
+    <div {{ $block->publicStyleAttributes('title') }} class="wb-stat-value">{{ $value }}</div>
   @endif
 
   @if(!blank($detail))
-    <div class="wb-stat-meta">{{ $detail }}</div>
+    <div {{ $block->publicStyleAttributes('body') }} class="wb-stat-meta">{{ $detail }}</div>
   @endif
 
   @if($url !== null)
-    <div class="wb-stat-meta"><a href="{{ $url }}">{{ $learnMoreLabel }}</a></div>
+    <div {{ $block->publicStyleAttributes('body') }} class="wb-stat-meta"><a href="{{ $url }}">{{ $learnMoreLabel }}</a></div>
   @endif
 </div>

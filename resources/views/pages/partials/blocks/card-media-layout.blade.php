@@ -10,9 +10,9 @@
     $cardStyle = trim(($cardStyle ?? '')." --wb-card-media-width: {$mediaWidth}%;");
 @endphp
 @if ($cardUrl)
-<a href="{{ $cardUrl }}" class="{{ $cardClass }} wb-no-decoration" style="{{ $cardStyle }}" @if($block->cardTarget() === '_blank') target="_blank" rel="noopener noreferrer" @endif data-wb-public-block-type="{{ $block->publicBlockTypeAttribute() }}">
+<a href="{{ $cardUrl }}" class="{{ $cardClass }} wb-no-decoration" style="{{ $cardStyle }}" @if($block->cardTarget() === '_blank') target="_blank" rel="noopener noreferrer" @endif data-wb-public-block-type="{{ $block->publicBlockTypeAttribute() }}" {{ $block->publicStyleAttributes() }}>
 @else
-<article class="{{ $cardClass }}" style="{{ $cardStyle }}" data-wb-public-block-type="{{ $block->publicBlockTypeAttribute() }}">
+<article class="{{ $cardClass }}" style="{{ $cardStyle }}" data-wb-public-block-type="{{ $block->publicBlockTypeAttribute() }}" {{ $block->publicStyleAttributes() }}>
 @endif
     @if ($mediaLayout === 'overlay')
         @php

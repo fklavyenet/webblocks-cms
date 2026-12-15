@@ -48,12 +48,15 @@ class ImportArchiveInspector
         throw new RuntimeException(__('webblocks-cms::admin-feedback.panel_copy.site_import_type_unsupported'));
       }
 
-      if ((int) ($manifest['format_version'] ?? 0) !== SiteTransferPackage::FORMAT_VERSION) {
+      if (! in_array((int) ($manifest['format_version'] ?? 0), [1, SiteTransferPackage::FORMAT_VERSION], true)) {
         throw new RuntimeException(__('webblocks-cms::admin-feedback.panel_copy.site_import_format_unsupported'));
       }
 
       foreach (SiteTransferPackage::REQUIRED_DATA_FILES as $file) {
         $this->decodeJsonFile($archive, $file);
+      }
+      if ((int) $manifest['format_version'] === 2) {
+        $this->decodeJsonFile($archive, 'data/appearance.json');
       }
 
       foreach (SiteTransferPackage::OPTIONAL_DATA_FILES as $file) {

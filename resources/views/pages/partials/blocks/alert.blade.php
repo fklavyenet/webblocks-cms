@@ -4,12 +4,12 @@
     $variantClass = $block->alertVariantClass();
 @endphp
 
-<div class="wb-alert {{ $variantClass }}">
+<div class="wb-alert {{ $variantClass }}" {{ $block->publicStyleAttributes() }} >
     @if ($title !== '')
-        <h3 class="wb-alert-title">{{ $title }}</h3>
+        <h3 {{ $block->publicStyleAttributes('title') }} class="wb-alert-title">{{ $title }}</h3>
     @endif
 
     @if ($content !== '')
-        <p>{{ $content }}</p>
+        <p {{ $block->publicStyleAttributes('body') }}>{{ $content }}</p>
     @endif
 </div>

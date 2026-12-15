@@ -16,7 +16,7 @@
 @endphp
 
 @if ($logoUrl !== null || $hasCopy)
-    <a href="{{ $href }}" class="wb-sidebar-brand"@if ($linkLabel) aria-label="{{ $linkLabel }}"@endif @if ($target) target="_blank" rel="noopener noreferrer"@endif>
+    <a href="{{ $href }}" {{ $block->publicStyleAttributes() }}  class="wb-sidebar-brand"@if ($linkLabel) aria-label="{{ $linkLabel }}"@endif @if ($target) target="_blank" rel="noopener noreferrer"@endif>
         @if ($logoUrl !== null)
             @if ($logoSources['webp'])
                 <picture class="wb-flex">

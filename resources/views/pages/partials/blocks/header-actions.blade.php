@@ -36,7 +36,7 @@
 @endphp
 
 @if ($showModeToggle || $showAccentToggle || ($showSearch && $searchPath) || $localeLinks->count() > 1)
-    <div class="wb-navbar-end wb-ms-auto" data-wb-header-actions>
+    <div class="wb-navbar-end wb-ms-auto" {{ $block->publicStyleAttributes() }}  data-wb-header-actions>
         <div class="wb-cluster">
             @if ($showSearch && $searchPath)
                 <a

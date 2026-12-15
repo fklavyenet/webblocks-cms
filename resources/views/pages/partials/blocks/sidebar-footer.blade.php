@@ -5,7 +5,7 @@
 @endphp
 
 @if ($title !== null || $content !== null || $subtitle !== null)
-    <div class="wb-sidebar-footer">
+    <div class="wb-sidebar-footer" {{ $block->publicStyleAttributes() }} >
         @if ($title !== null || $content !== null)
             <div class="wb-callout {{ $block->sidebarFooterVariantClass() }}">
                 @if ($title !== null)

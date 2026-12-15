@@ -10,7 +10,7 @@
 @endphp
 
 @if ($items->isNotEmpty())
-    <div class="wb-stack wb-gap-3">
+    <div class="wb-stack wb-gap-3" {{ $block->publicStyleAttributes() }} >
         @if ($introMeta !== null || $introTitle !== null || $introDescription !== null)
             <div class="wb-stack wb-gap-1">
                 @if ($introMeta !== null)

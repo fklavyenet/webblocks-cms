@@ -3,14 +3,19 @@
 namespace WebBlocks\Cms\Tests\Feature;
 
 use PHPUnit\Framework\Attributes\Test;
+use WebBlocks\Cms\Models\Block;
 use WebBlocks\Cms\Models\BlockType;
+use WebBlocks\Cms\Models\Site;
+use WebBlocks\Cms\Support\Appearance\BlockStyleCatalog;
 use WebBlocks\Cms\Support\Blocks\CoreBlockTypeCatalogSyncer;
+use WebBlocks\Cms\Support\Plugins\Contracts\PluginBlockStyleSample;
 use WebBlocks\Cms\Support\Plugins\PluginBlockCatalog;
 use WebBlocks\Cms\Support\Plugins\PluginBlockTypeCatalogSyncer;
 use WebBlocks\Cms\Support\Plugins\PluginBlockTypeDefinition;
 use WebBlocks\Cms\Support\Plugins\PluginDefinition;
 use WebBlocks\Cms\Support\Plugins\PluginRegistry;
 use WebBlocks\Cms\Support\Plugins\PluginRuntimeRefresher;
+use WebBlocks\Cms\Support\PublicRendering\RequestMemo;
 use WebBlocks\Cms\Tests\TestCase;
 
 /**
@@ -192,6 +197,27 @@ class PluginBlockTypeCatalogSyncTest extends TestCase
     $this->assertSame(1, BlockType::query()->where('slug', 'appointments-form')->count());
     $this->assertSame('draft', $blockType->fresh()->status);
     $this->assertSame(12, $blockType->fresh()->sort_order);
+  }
+
+  #[Test]
+  public function appearance_is_optional_and_only_enabled_declarations_expose_style_parts(): void
+  {
+    $sample = new class implements PluginBlockStyleSample
+    {
+      public function block(Site $site, BlockType $type, string $variant): Block
+      {
+        throw new \LogicException('Contract-only fixture; rendering is not invoked.');
+      }
+    };
+    $legacy = PluginBlockTypeDefinition::make('appointments::form');
+    $this->assertSame([], $legacy->appearanceParts());
+    $declared = $legacy->appearance(['root', 'title'], $sample::class);
+    $plugin = $this->pluginDefinition()->blockTypes([$declared]);
+    $this->syncerFor($plugin)->sync();
+    $this->assertSame(['root', 'title'], app(BlockStyleCatalog::class)->capabilities('appointments-form'));
+    $this->bindRegistryFor($plugin, false);
+    app(RequestMemo::class)->clear();
+    $this->assertSame([], app(BlockStyleCatalog::class)->capabilities('appointments-form'));
   }
 
   private function pluginWithForm(): PluginDefinition

@@ -11,8 +11,8 @@
   // page is published, so archiving a page drops its link from every menu.
   $linksToUnpublishedPage = fn ($item) => $item->link_type === \WebBlocks\Cms\Models\NavigationItem::LINK_PAGE
     && ($item->page?->status !== \WebBlocks\Cms\Models\Page::STATUS_PUBLISHED || $item->resolvedUrlForBlock($block) === null);
-  $items = app(\WebBlocks\Cms\Support\Navigation\NavigationTree::class)
-    ->buildPublicMenuTree($menuKey, $siteScope)
+  $items = ($appearanceNavigationItems ?? app(\WebBlocks\Cms\Support\Navigation\NavigationTree::class)
+    ->buildPublicMenuTree($menuKey, $siteScope))
     ->filter(fn ($item) => $item->isVisible() && (! $item->page || ! app(\WebBlocks\Cms\Support\Pages\PublicPageAccess::class)->protected($item->page)) && ! $linksToUnpublishedPage($item));
 
   $renderNavigationBranch = function ($branch, bool $buttonRoot = false) use (&$renderNavigationBranch, $linksToUnpublishedPage, $block) {
@@ -49,7 +49,7 @@
 @endphp
 
 @if ($items->isNotEmpty())
-  <nav class="wb-stack wb-gap-2" aria-label="{{ $menuLabel }}" data-wb-menu-key="{{ $menuKey }}">
+  <nav class="wb-stack wb-gap-2" {{ $block->publicStyleAttributes() }}  aria-label="{{ $menuLabel }}" data-wb-menu-key="{{ $menuKey }}">
     @if (in_array($menuKey, [\WebBlocks\Cms\Models\NavigationItem::MENU_FOOTER, \WebBlocks\Cms\Models\NavigationItem::MENU_LEGAL], true))
       <ul class="wb-stack wb-gap-1">{!! $renderNavigationBranch($items) !!}</ul>
     @else

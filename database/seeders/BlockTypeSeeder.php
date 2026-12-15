@@ -3,9 +3,11 @@
 namespace WebBlocks\Cms\Database\Seeders;
 
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\Schema;
 use RuntimeException;
 use WebBlocks\Cms\Models\Block;
 use WebBlocks\Cms\Models\BlockType;
+use WebBlocks\Cms\Support\Appearance\BlockStyleCatalog;
 use WebBlocks\Cms\Support\Blocks\CoreBlockTypeCatalogSyncer;
 
 class BlockTypeSeeder extends Seeder
@@ -24,6 +26,9 @@ class BlockTypeSeeder extends Seeder
 
     $this->syncer->sync();
     $this->deleteLegacyHeadingBlockType();
+    if (Schema::hasTable('wbcms_style_properties')) {
+      app(BlockStyleCatalog::class)->sync();
+    }
   }
 
   private function deleteLegacyHeadingBlockType(): void
