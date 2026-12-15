@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.159.4
+
+- Keep Image purpose → Logo and Gallery Viewer settings after saving Image blocks in page and Shared Slot editors. Reopening the form retains the saved purpose; editing translated caption or alt text preserves the common purpose and viewer group.
+- Preserve primary and mobile media, independent caption and alt text, links and publication state. Failed preparation of a newly selected logo rolls back the block save. Saved Logo settings also remain present in editor previews.
+- No schema migration or UI dependency change is required. Previously lost purpose or viewer selections must be selected and saved again; no automatic content backfill is performed. Unsaved Image purpose changes remain outside preview and draft recovery.
+
 ## 1.159.3
 
 - Combine Cleanup actions into one table showing eligible items, reclaimable space and totals for all six categories. Replace the individual cleanup buttons with one confirmed Clean up now action and remove the time-zone line from this date-free summary.

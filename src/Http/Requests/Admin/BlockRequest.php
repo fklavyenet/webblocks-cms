@@ -1749,7 +1749,6 @@ class BlockRequest extends FormRequest
           : (trim((string) ($data['url'] ?? '')) ?: null);
         $data['variant'] = null;
         $data['meta'] = null;
-        $data['settings'] = null;
       }
 
       if ($blockType?->slug === 'gallery') {

@@ -1,5 +1,22 @@
 # Upgrading and Installation Topologies
 
+## 1.159.4: Image purpose persistence
+
+Use the normal signed package update or the existing manual Composer upgrade
+procedure. This fix requires no new database migration, configuration change or
+UI dependency update; WebBlocks UI remains pinned to 2.45.1.
+
+Image block saves now retain Logo purpose and Gallery Viewer settings in page
+and Shared Slot editors. Translation edits preserve those common settings, and
+editor previews retain the saved Logo role. New logo selections are validated
+during save; failed preparation preserves the previously saved block.
+
+This update cannot infer selections lost before the fix. Review affected Image
+blocks in the default content editor, select the intended purpose and viewer
+settings, then save them again. Existing media and publication states are
+preserved. Unsaved Image purpose changes remain outside preview and draft
+recovery; save the purpose before previewing it.
+
 ## 1.159.3: Combined Cleanup actions
 
 Use the normal signed package update. For a manual Composer upgrade, republish
