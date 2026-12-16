@@ -1,5 +1,43 @@
 # Upgrading and Installation Topologies
 
+## 1.161.0: optional central contact Antispam
+
+Run the standard CMS upgrade migrations before enabling the connection. The new
+relational tables are `wbcms_antispam_sites`, `wbcms_contact_antispam` and
+`wbcms_antispam_feedback`. Both fresh and update paths reuse an idempotent schema
+helper with explicit short keys. Rollback retains credentials and moderation
+history; an empty fresh-install schema can be removed safely, while saved data
+blocks its rollback. Back up the database and application encryption key as usual.
+
+Local protection is the installation default; central checks and feedback sharing
+both default to off. A Super admin manages these once for all sites at
+System → Settings → Spam protection. Choosing local protection also turns off
+feedback sharing. Local operation needs no account, key or external endpoint.
+
+For central checks, the host sets `WEBBLOCKS_ANTISPAM_URL` to its HTTPS service
+origin and refreshes configuration caches. The same Spam protection tab lists
+all site connections for configuring each registered URL and encrypted site key.
+Site keys require assessment permission, and feedback permission only if sharing
+is enabled. Site editors cannot change installation preferences or connection
+keys. Sites without a configured connection continue local protection. Keys are
+never returned to the edit form or site exports/clones.
+
+Feedback sharing is separate from central scoring. While off, human decisions
+still update local protection, but create no central feedback. Already queued
+feedback is paused, including on retry. Enabling sharing sends no history
+automatically; previously queued feedback can be retried explicitly. Decisions
+made while sharing was off are not backfilled. Disabling central checks stops
+external calls for new submissions and retries, without deleting messages or
+changing their saved editorial status. Updating CMS alone sends nothing externally.
+
+Failed checks and feedback remain in SQL. Contact message detail shows pending
+operations and an explicit retry. Retry preserves earlier user decisions and
+does not resend old notifications. Service origin/site URL or content changes
+block sending an old operation through another scope. The service's own feature
+retention/revision conflicts require operator review; they never become success.
+No cron, queue daemon, new frontend assets, dependency or PHP floor change is
+required. Comments, plugin forms and public form markup are unchanged.
+
 ## 1.160.4: native SVG rating vote buttons
 
 The bundled WebBlocks UI runtime advances from v2.46.0 to v2.46.1. Manual

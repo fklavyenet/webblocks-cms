@@ -4,6 +4,7 @@ namespace WebBlocks\Cms\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Support\Str;
 
 class ContactMessage extends CmsModel
@@ -49,6 +50,11 @@ class ContactMessage extends CmsModel
   public static function statuses(): array
   {
     return ['new', 'quarantined', 'read', 'replied', 'archived', 'spam'];
+  }
+
+  public function antispam(): HasOne
+  {
+    return $this->hasOne(ContactAntispam::class, 'contact_message_id');
   }
 
   public function block(): BelongsTo

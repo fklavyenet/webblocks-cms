@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.161.0
+
+- Add an optional per-site WebBlocks Antispam connection for native contact forms, with encrypted site keys, durable assessment identity, service scores and model metadata. Keep local protection and withhold notifications while the service decision is unavailable.
+- Share authorized spam/normal moderation only after a separate installation opt-in, as ordered, idempotent feedback. Preserve pending revisions and human decisions across retries; expose status and manual retry in Contact messages without requiring a queue or scheduler.
+- Add installation-wide local/central protection and independent learning-feedback preferences under System → Settings → Spam protection. Default to local protection with sharing off; manage site connection keys from the same tab, with six-language panel copy and additive relational migrations with safe partial-DDL retry.
+
 ## 1.160.4
 
 - Bundle WebBlocks UI v2.46.1 so native rating vote buttons use the same SVG star as rating summaries. Preserve existing button HTML and fallback text, submitted values/hidden fields, localized accessible labels, pressed state, keyboard focus and shared processing feedback.

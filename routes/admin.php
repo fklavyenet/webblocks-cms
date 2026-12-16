@@ -9,6 +9,7 @@ use WebBlocks\Cms\Http\Controllers\Admin\BlockTypeController;
 use WebBlocks\Cms\Http\Controllers\Admin\CmsApiTokenController;
 use WebBlocks\Cms\Http\Controllers\Admin\CmsRoleController;
 use WebBlocks\Cms\Http\Controllers\Admin\ConsentController;
+use WebBlocks\Cms\Http\Controllers\Admin\ContactAntispamController;
 use WebBlocks\Cms\Http\Controllers\Admin\ContactMessageController as AdminContactMessageController;
 use WebBlocks\Cms\Http\Controllers\Admin\DashboardController;
 use WebBlocks\Cms\Http\Controllers\Admin\DynamicContentAuthoringController;
@@ -544,6 +545,8 @@ Route::middleware(['web', 'install.required', UseCmsAuthenticationRedirect::clas
     Route::post('navigation/reorder', [NavigationItemController::class, 'reorder'])->name('navigation.reorder');
     Route::patch('navigation/{navigation}/visibility', [NavigationItemController::class, 'toggleVisibility'])->name('navigation.visibility');
     Route::resource('navigation', NavigationItemController::class)->except(['show']);
+    Route::post('contact-messages/{contactMessage}/antispam/retry', [ContactAntispamController::class, 'retry'])->name('contact-messages.antispam.retry');
+    Route::post('contact-messages/{contactMessage}/antispam/feedback', [ContactAntispamController::class, 'feedback'])->name('contact-messages.antispam.feedback');
     Route::get('contact-messages', [AdminContactMessageController::class, 'index'])->middleware('can:manage-site-operations')->name('contact-messages.index');
     Route::patch('contact-messages/bulk/status', [AdminContactMessageController::class, 'bulkUpdateStatus'])->middleware('can:manage-site-operations')->name('contact-messages.bulk-status');
     Route::delete('contact-messages/bulk', [AdminContactMessageController::class, 'bulkDestroy'])->middleware('can:manage-site-operations')->name('contact-messages.bulk-destroy');
@@ -661,6 +664,9 @@ Route::middleware(['web', 'install.required', UseCmsAuthenticationRedirect::clas
         Route::post('/packages', [PanelLanguageController::class, 'store'])->name('store');
       });
       Route::get('system/settings', [SystemSettingsController::class, 'edit'])->name('system.settings.edit');
+      Route::put('system/settings/antispam', [ContactAntispamController::class, 'updateInstallation'])->name('system.settings.antispam.update');
+      Route::get('system/settings/antispam/sites/{site}', [ContactAntispamController::class, 'edit'])->name('system.settings.antispam.sites.edit');
+      Route::put('system/settings/antispam/sites/{site}', [ContactAntispamController::class, 'update'])->name('system.settings.antispam.sites.update');
       Route::get('system/scheduler', [SystemHealthController::class, 'scheduler'])->name('system.scheduler.index');
       Route::get('system/health', [SystemHealthController::class, 'index'])->name('system.health.index');
       Route::post('dashboard/health', [SystemHealthController::class, 'checkDashboard'])->middleware('throttle:6,1')->name('dashboard.health.check');

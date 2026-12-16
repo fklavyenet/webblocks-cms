@@ -15,6 +15,7 @@
         'mail' => $systemText('mail'),
         'privacy' => $systemText('privacy'),
         'security' => $systemText('security'),
+        ...($canManageAntispam ? ['antispam' => __('webblocks-cms::antispam.title')] : []),
         ...($canManageLogFormat ? ['logging' => $systemText('logging')] : []),
         'mcp' => __('webblocks-cms::mcp.title'),
         'runtime' => $systemText('runtime_information'),
@@ -281,6 +282,11 @@
                         </div>
                     </div>
 
+                    @if ($canManageAntispam)
+                    <div class="wb-tabs-panel {{ $systemTab === 'antispam' ? 'is-active' : '' }}" id="system-settings-antispam-panel">
+                        @include('webblocks-cms::admin.system.partials.antispam')
+                    </div>
+                    @endif
                     @if($canManageLogFormat)
                     <div class="wb-tabs-panel {{ $systemTab === 'logging' ? 'is-active' : '' }}" id="system-settings-logging-panel">
                         <form method="POST" action="{{ route('admin.system.settings.update') }}" class="wb-card wb-card-muted">

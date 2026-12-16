@@ -4,10 +4,11 @@ namespace WebBlocks\Cms\Http\Controllers\Public;
 
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Routing\Controller;
+use WebBlocks\Cms\Actions\ContactMessages\StoreContactMessage;
 use WebBlocks\Cms\Http\Requests\ContactMessageRequest;
 use WebBlocks\Cms\Models\Block;
-use WebBlocks\Cms\Models\ContactMessage;
 use WebBlocks\Cms\Models\Site;
+use WebBlocks\Cms\Support\Antispam\ContactAntispamService;
 use WebBlocks\Cms\Support\Blocks\BlockTranslationResolver;
 use WebBlocks\Cms\Support\Contact\ContactFormRedirects;
 use WebBlocks\Cms\Support\Contact\ContactMessageNotifier;
@@ -62,7 +63,7 @@ class ContactMessageController extends Controller
       $payload['elapsed_seconds'],
     );
 
-    $contactMessage = ContactMessage::create([
+    $contactMessage = app(StoreContactMessage::class)->execute([
       'block_id' => $block->id,
       'page_id' => $block->page_id,
       'name' => $payload['name'],
@@ -86,9 +87,13 @@ class ContactMessageController extends Controller
       'notification_recipient' => $notificationRecipient['email'],
       'notification_recipient_source' => $notificationRecipient['source'],
       'notification_status' => 'pending',
-    ]);
+    ], $payload['elapsed_seconds']);
 
-    if ($spamSignal['decision'] !== SubmissionDecision::ALLOW) {
+    $central = app(ContactAntispamService::class);
+    $central->sync($contactMessage);
+    $contactMessage->refresh();
+
+    if (in_array($contactMessage->status, ['spam', 'quarantined'], true)) {
       $contactMessage->update([
         'notification_status' => 'skipped',
       ]);

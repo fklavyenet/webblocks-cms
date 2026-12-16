@@ -12,8 +12,10 @@ use WebBlocks\Cms\Http\Requests\Admin\CmsMailTestEmailRequest;
 use WebBlocks\Cms\Http\Requests\Admin\McpSettingsRequest;
 use WebBlocks\Cms\Http\Requests\Admin\SystemSettingsRequest;
 use WebBlocks\Cms\Models\CmsRole;
+use WebBlocks\Cms\Policies\ContactAntispamPolicy;
 use WebBlocks\Cms\Policies\LogFormatPolicy;
 use WebBlocks\Cms\Policies\VerificationEmailPolicy;
+use WebBlocks\Cms\Queries\AntispamSettingsQuery;
 use WebBlocks\Cms\Support\Auth\TwoFactorAuthentication;
 use WebBlocks\Cms\Support\InternalContentApi\NativeManagementResponse as Native;
 use WebBlocks\Cms\Support\Logging\LogFormatSettings;
@@ -74,6 +76,8 @@ class SystemSettingsController extends Controller
       'canManageVerificationEmail' => $canManageVerificationEmail,
       'verificationLocale' => $verificationLocale,
       'verificationTemplates' => $canManageVerificationEmail ? app(VerificationEmailTemplates::class)->templates($verificationLocale) : [],
+      'canManageAntispam' => app(ContactAntispamPolicy::class)->installation(request()->user()),
+      ...(app(ContactAntispamPolicy::class)->installation(request()->user()) ? app(AntispamSettingsQuery::class)->forInstallation() : []),
       'canManageLogFormat' => app(LogFormatPolicy::class)->update(request()->user()),
       'twoFactorAvailable' => app(TwoFactorAuthentication::class)->available(),
       'twoFactorPolicy' => app(TwoFactorAuthentication::class)->available() ? app(TwoFactorAuthentication::class)->policy() : [],

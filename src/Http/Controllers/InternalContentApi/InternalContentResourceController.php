@@ -2092,7 +2092,7 @@ class InternalContentResourceController extends Controller
       $payload['spam_behavior'] = [
         'check_field' => 'renderer-generated form_check_{token} field signed by _form_check_name',
         'check_response' => 'generic success redirect without storing or notifying when the generated check field is filled or invalid',
-        'classification' => 'stored submissions are allowed, quarantined, or classified as spam by the local shared submission-protection service',
+        'classification' => 'stored submissions default to local protection; an installation-wide opt-in adds central WebBlocks Antispam assessments for configured sites, with separate learning-feedback sharing; unavailable enabled central results remain pending for review',
         'delivery' => 'quarantined and spam submissions are retained for review without sending notifications or running external actions',
       ];
       $payload['storage_behavior'] = 'Legitimate submissions are stored in contact_messages before email notification is attempted; notification status fields do not change the editorial message status.';

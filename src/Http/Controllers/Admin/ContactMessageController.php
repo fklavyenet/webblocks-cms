@@ -5,14 +5,17 @@ namespace WebBlocks\Cms\Http\Controllers\Admin;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controller;
-use Illuminate\Validation\Rule;
 use Illuminate\View\View;
+use WebBlocks\Cms\Actions\ContactMessages\ModerateContactMessage;
 use WebBlocks\Cms\Actions\ContactMessages\UpdateSelectedContactMessageReadStatus;
 use WebBlocks\Cms\Http\Requests\Admin\BulkDeleteContactMessagesRequest;
 use WebBlocks\Cms\Http\Requests\Admin\BulkUpdateContactMessageStatusRequest;
 use WebBlocks\Cms\Http\Requests\Admin\ContactMessageIndexRequest;
+use WebBlocks\Cms\Http\Requests\Admin\UpdateContactMessageStatusRequest;
 use WebBlocks\Cms\Models\ContactMessage;
 use WebBlocks\Cms\Models\Site;
+use WebBlocks\Cms\Policies\ContactAntispamPolicy;
+use WebBlocks\Cms\Queries\ContactAntispamStateQuery;
 use WebBlocks\Cms\Support\Admin\AdminPagination;
 use WebBlocks\Cms\Support\ContactMessages\ContactMessageBulkDeleter;
 use WebBlocks\Cms\Support\ContactMessages\ContactMessageIndexState;
@@ -103,7 +106,7 @@ class ContactMessageController extends Controller
     $protectionSiteIds = (clone $messageSites)->when($siteId > 0, fn ($query) => $query->whereKey($siteId))->pluck('id');
 
     $messages = $filteredQuery
-      ->with(['page', 'block.slotType', 'block.blockType'])
+      ->with(['page', 'block.slotType', 'block.blockType', 'antispam'])
       ->latest()
       ->paginate(AdminPagination::perPage())
       ->withQueryString();
@@ -147,34 +150,19 @@ class ContactMessageController extends Controller
       'message' => $contactMessage,
       'pageTitle' => $contactMessage->detailPageTitle(),
       'statuses' => ContactMessage::statuses(),
+      'canModerateAntispam' => app(ContactAntispamPolicy::class)->moderate(request()->user(), $contactMessage),
+      ...app(ContactAntispamStateQuery::class)->forMessage($contactMessage),
     ]);
   }
 
-  public function updateStatus(Request $request, ContactMessage $contactMessage): RedirectResponse
+  public function updateStatus(UpdateContactMessageStatusRequest $request, ContactMessage $contactMessage): RedirectResponse
   {
     $this->authorization->abortUnlessSiteAccess($request->user(), $contactMessage);
-    $validated = $request->validate([
-      'status' => ['required', Rule::in(ContactMessage::statuses())],
-    ]);
+    $validated = $request->validated();
 
-    $previousStatus = $contactMessage->status;
-
-    $contactMessage->update([
-      'status' => $validated['status'],
-    ]);
-
-    $outcome = match (true) {
-      $validated['status'] === 'spam' && $previousStatus !== 'spam' => 'spam',
-      in_array($previousStatus, ['spam', 'quarantined'], true) && in_array($validated['status'], ['new', 'read', 'replied'], true) => 'ham',
-      default => null,
-    };
-
-    if ($outcome) {
-      $siteId = (int) ($contactMessage->page?->site_id ?? $contactMessage->page()->value('site_id'));
-      $this->submissionProtection->recordOutcome($siteId, [
-        'subject' => $contactMessage->subject,
-        'message' => $contactMessage->message,
-      ], $outcome);
+    $synced = app(ModerateContactMessage::class)->execute($contactMessage, $validated['status']);
+    if (! $synced) {
+      return back()->with('warning', __('webblocks-cms::antispam.status_saved_pending'));
     }
 
     return redirect()

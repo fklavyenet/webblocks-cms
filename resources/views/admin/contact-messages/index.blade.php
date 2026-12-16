@@ -175,7 +175,10 @@
                                     </td>
                                     <td>
                                         <span class="wb-status-pill {{ $message->statusClass() }}">{{ $message->status }}</span>
-                                        @if ($message->spam_score > 0)
+                                        @if ($message->antispam && (! $message->antispam->assessment_id || $message->antispam->error_code))
+                                            <div class="wb-text-sm wb-text-muted">{{ __('webblocks-cms::antispam.pending_short') }}</div>
+                                        @endif
+                                        @if ($message->spam_score > 0 || $message->antispam?->assessment_id)
                                             <div class="wb-text-sm wb-text-muted">{{ $adminText('spam_score', ['score' => $message->spam_score]) }}</div>
                                         @endif
                                     </td>

@@ -10,6 +10,10 @@
         : session('status');
 @endphp
 
+@if (session('warning'))
+    <div class="wb-alert wb-alert-warning" role="alert"><div>{{ session('warning') }}</div></div>
+@endif
+
 @if ($statusMessage)
     <div class="wb-alert wb-alert-success" role="status">
         <div>

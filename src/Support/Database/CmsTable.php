@@ -13,6 +13,7 @@ final class CmsTable
    */
   public const TABLES = [
     ...AppearanceSchema::TABLES,
+    'antispam_sites', 'contact_antispam', 'antispam_feedback',
     'system_pages',
     'seo_source_versions',
     'seo_audits',

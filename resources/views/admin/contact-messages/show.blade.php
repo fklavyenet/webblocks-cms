@@ -81,6 +81,8 @@
         </div>
     </div>
 
+    @include('webblocks-cms::admin.contact-messages.antispam-state')
+
     <details class="wb-contact-message-detail wb-collapse-panel" id="contact-message-details">
         <summary class="wb-collapse-trigger">
             <strong>{{ $adminText('technical_details') }}</strong>
