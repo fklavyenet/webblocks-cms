@@ -312,6 +312,37 @@ class EngagementManagementTest extends TestCase
   }
 
   #[Test]
+  public function rating_summaries_keep_fractional_percentages_and_empty_span_markup_for_svg_rendering(): void
+  {
+    foreach ([[[5, 5, 5, 4, 3], 88], [[5], 100], [[2, 3], 50]] as [$values, $percent]) {
+      $page = $this->page();
+      $block = $this->block($page, 'rating', ['data_scope' => 'page']);
+      foreach ($values as $value) {
+        $this->rating($page, $value);
+      }
+      $before = ContentRating::count();
+      $html = view('webblocks-cms::pages.partials.blocks.rating', compact('block', 'page'))->render();
+      $document = new \DOMDocument;
+      $this->assertTrue($document->loadHTML($html, LIBXML_NOERROR | LIBXML_NOWARNING));
+      $xpath = new \DOMXPath($document);
+      $summary = $xpath->query('//span[@class="wb-rating-stars"]')->item(0);
+      $this->assertNotNull($summary);
+      $this->assertSame(0, $summary->childNodes->length);
+      $this->assertSame('img', $summary->getAttribute('role'));
+      $this->assertSame('Average rating '.(array_sum($values) / count($values)).' out of 5', $summary->getAttribute('aria-label'));
+      $this->assertStringContainsString('--wb-rating-value: '.$percent.'%;', $summary->getAttribute('style'));
+      $this->assertStringContainsString('--wb-rating-size: 1.35rem;', $summary->getAttribute('style'));
+      $buttons = $xpath->query('//form[contains(@class,"wb-rating-input")]/button');
+      $this->assertSame(5, $buttons->length);
+      foreach ($buttons as $index => $button) {
+        $this->assertSame((string) ($index + 1), $button->getAttribute('value'));
+        $this->assertSame('submit', $button->getAttribute('type'));
+      }
+      $this->assertSame($before, ContentRating::count());
+    }
+  }
+
+  #[Test]
   public function public_comments_render_only_approved_content_and_paginate_beyond_25(): void
   {
     $page = $this->page();

@@ -3132,6 +3132,29 @@
     ]
   },
   {
+    "slug": "star-filled",
+    "label": "Star Filled",
+    "css_class": "wb-icon-star-filled",
+    "source": "webblocks-ui",
+    "categories": [
+      "editorial"
+    ],
+    "contexts": [
+      "editorial",
+      "rating",
+      "state"
+    ],
+    "keywords": [
+      "star",
+      "filled",
+      "content",
+      "editorial",
+      "solid",
+      "rating",
+      "favorite"
+    ]
+  },
+  {
     "slug": "sticky-note",
     "label": "Sticky Note",
     "css_class": "wb-icon-sticky-note",
