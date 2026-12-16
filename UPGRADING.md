@@ -1,5 +1,19 @@
 # Upgrading and Installation Topologies
 
+## 1.160.3: WebBlocks UI v2.46.0
+
+The bundled WebBlocks UI runtime advances from v2.45.1 to v2.46.0. Manual
+upgrades must republish CMS public assets and clear compiled views; the normal
+CMS update workflow performs both steps. Do not copy UI files into an installed
+package or change the page's asset links independently of its CMS update.
+
+Read-only rating summaries now use fixed SVG stars while retaining the existing
+empty span, percentage API, size/color properties and accessible numeric labels.
+Partial and half-star fill remain supported without added icon CSS or JavaScript.
+The row is five square tiles wide, so its dimensions no longer depend on the
+text font. Native vote input buttons and stored ratings remain unchanged. No
+schema migration is introduced by this dependency update.
+
 ## 1.160.2: Appearance controls and grouped rules
 
 No new migration or conversion of saved settings is required. Republish CMS
