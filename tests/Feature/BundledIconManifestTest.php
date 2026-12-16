@@ -52,6 +52,7 @@ class BundledIconManifestTest extends TestCase
     // fresh install, because only navigation slugs were seeded.
     $this->assertTrue(IconCatalogItem::query()->active()->tagged('content')->exists());
     $this->assertTrue(IconCatalogItem::query()->active()->tagged('navigation')->exists());
+    $this->assertTrue(IconCatalogItem::query()->active()->where('slug', 'star-filled')->where('css_class', 'wb-icon-star-filled')->exists());
   }
 
   #[Test]
@@ -77,7 +78,11 @@ class BundledIconManifestTest extends TestCase
 
     app(CatalogRepairer::class)->repair(['icons'], dryRun: false);
 
-    $this->assertSame(200, IconCatalogItem::query()->count());
+    $manifest = json_decode((string) file_get_contents(WebBlocksIconManifestSyncer::bundledManifestPath()), true, flags: JSON_THROW_ON_ERROR);
+    $this->assertSame(count($manifest), IconCatalogItem::query()->count());
+    $filledStar = IconCatalogItem::query()->active()->where('slug', 'star-filled')->first();
+    $this->assertNotNull($filledStar);
+    $this->assertSame('wb-icon-star-filled', $filledStar->css_class);
     $this->assertSame($homeId, IconCatalogItem::query()->where('slug', 'home')->value('id'));
     $this->assertSame('message-square', SystemSetting::query()->where('key', 'plugins.sidebar_icon.example-chat')->value('value'));
     foreach (['message-circle', 'message-circle-more', 'clock', 'tag', 'link', 'unlink', 'graduation-cap', 'blocks', 'component', 'network', 'mouse-pointer-click', 'database-backup', 'archive-restore', 'clipboard-list', 'list-checks', 'headset'] as $slug) {
@@ -86,6 +91,7 @@ class BundledIconManifestTest extends TestCase
     $this->assertTrue(IconCatalogItem::query()->active()->tagged('content')->exists());
 
     app(CatalogRepairer::class)->repair(['icons'], dryRun: false);
-    $this->assertSame(200, IconCatalogItem::query()->count());
+    $this->assertSame(count($manifest), IconCatalogItem::query()->count());
+    $this->assertSame($filledStar->id, IconCatalogItem::query()->where('slug', 'star-filled')->value('id'));
   }
 }
