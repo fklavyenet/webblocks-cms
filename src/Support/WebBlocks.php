@@ -10,9 +10,9 @@ final class WebBlocks
 
   public const HANDLE = 'webblocks-cms';
 
-  public const VERSION = '1.160.3';
+  public const VERSION = '1.160.4';
 
-  public const UI_VERSION = 'v2.46.0';
+  public const UI_VERSION = 'v2.46.1';
 
   public const UI_PUBLIC_BASE = '/cms/webblocks-ui/'.self::UI_VERSION;
 

@@ -1,6 +1,6 @@
 @charset "UTF-8";
 /*!
- * WebBlocks UI v2.46.0 (https://webblocksui.com/)
+ * WebBlocks UI v2.46.1 (https://webblocksui.com/)
  * Copyright 2026 WebBlocks UI
  * Licensed under MIT
  */
@@ -6869,8 +6869,11 @@ display: flex;
 flex-direction: column;
 gap: var(--wb-s2);
 }
-.wb-rating-stars {
+.wb-rating-stars,
+.wb-rating-input {
 --wb-rating-star-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cg fill='currentColor'%3E %3Cpath d='M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.123 2.123 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.123 2.123 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.122 2.122 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.122 2.122 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.122 2.122 0 0 0 1.597-1.16z'/%3E %3C/g%3E%3C/svg%3E");
+}
+.wb-rating-stars {
 --wb-rating-color: #f59e0b;
 --wb-rating-empty: var(--wb-border);
 --wb-rating-size: 1.5rem;
@@ -6923,21 +6926,45 @@ line-height: 1;
 color: var(--wb-rating-empty, var(--wb-border));
 transition: color 0.08s ease, transform 0.08s ease;
 }
-.wb-rating-input button:hover,
-.wb-rating-input button:has(~ button:hover) {
+.wb-rating-input button:not(.is-busy) {
+position: relative;
+flex: 0 0 auto;
+width: calc(1em + 4px);
+height: 1em;
+overflow: hidden;
+text-indent: -100em;
+white-space: nowrap;
+}
+.wb-rating-input button:not(.is-busy)::before {
+content: "";
+position: absolute;
+inset: 0 2px;
+background-color: currentColor;
+-webkit-mask-image: var(--wb-rating-star-mask);
+mask-image: var(--wb-rating-star-mask);
+-webkit-mask-size: 100% 100%;
+mask-size: 100% 100%;
+-webkit-mask-repeat: no-repeat;
+mask-repeat: no-repeat;
+}
+.wb-rating-input button[aria-pressed="true"],
+.wb-rating-input button:has(~ button[aria-pressed="true"]) {
 color: var(--wb-rating-color, #f59e0b);
 }
-.wb-rating-input button:hover {
+.wb-rating-input:has(button:enabled:not([aria-disabled="true"]):hover) :where(button) {
+color: var(--wb-rating-empty, var(--wb-border));
+}
+.wb-rating-input button:enabled:not([aria-disabled="true"]):hover,
+.wb-rating-input button:has(~ button:enabled:not([aria-disabled="true"]):hover) {
+color: var(--wb-rating-color, #f59e0b);
+}
+.wb-rating-input button:enabled:not([aria-disabled="true"]):hover {
 transform: scale(1.08);
 }
 .wb-rating-input button:focus-visible {
 outline: 2px solid var(--wb-rating-color, #f59e0b);
 outline-offset: 2px;
 border-radius: 3px;
-}
-.wb-rating-input button[aria-pressed="true"],
-.wb-rating-input button:has(~ button[aria-pressed="true"]) {
-color: var(--wb-rating-color, #f59e0b);
 }
 .wb-collapse {
 overflow: hidden;
