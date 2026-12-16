@@ -203,7 +203,9 @@ class PersistentStorageCutoverTest extends TestCase
   public function unchanged_icon_sync_avoids_per_icon_writes_and_retains_operator_settings(): void
   {
     $syncer = app(WebBlocksIconManifestSyncer::class);
-    $first = $syncer->sync(WebBlocksIconManifestSyncer::bundledManifestPath());
+    $manifestPath = WebBlocksIconManifestSyncer::bundledManifestPath();
+    $expectedCount = count(json_decode((string) file_get_contents($manifestPath), true, flags: JSON_THROW_ON_ERROR));
+    $first = $syncer->sync($manifestPath);
     $icon = IconCatalogItem::first();
     $icon->update(['is_active' => false, 'sort_order' => 23]);
     $this->travel(5)->seconds();
@@ -212,8 +214,8 @@ class PersistentStorageCutoverTest extends TestCase
     $second = $syncer->sync(WebBlocksIconManifestSyncer::bundledManifestPath());
     $queries = DB::getQueryLog();
     DB::disableQueryLog();
-    $this->assertSame(200, $first['created']);
-    $this->assertSame(200, $second['unchanged']);
+    $this->assertSame($expectedCount, $first['created']);
+    $this->assertSame($expectedCount, $second['unchanged']);
     $this->assertSame(0, $second['updated']);
     $this->assertFalse($icon->fresh()->is_active);
     $this->assertSame(23, $icon->fresh()->sort_order);
