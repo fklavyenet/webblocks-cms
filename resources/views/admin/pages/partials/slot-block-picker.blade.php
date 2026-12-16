@@ -235,9 +235,9 @@
             @endif
             <input type="hidden" name="block_type_tab" value="{{ $pickerClientTab }}" data-wb-slot-block-picker-tab-input>
             <div class="wb-filter-bar-fields">
-              <div class="wb-field wb-filter-bar-search">
+              <div @class(['wb-field wb-filter-bar-search', 'is-filtered' => $pickerSearch !== ''])>
                 <label for="slot_block_type_search" class="wb-label">{{ $slotBlockPickerText('search_label') }}</label>
-                <input id="slot_block_type_search" name="block_type_search" type="search" class="wb-input" value="{{ $pickerSearch }}" placeholder="{{ $slotBlockPickerText('search_placeholder') }}" autocomplete="off" data-wb-slot-block-picker-search>
+                <input data-wb-filter-default="" id="slot_block_type_search" name="block_type_search" type="search" class="wb-input" value="{{ $pickerSearch }}" placeholder="{{ $slotBlockPickerText('search_placeholder') }}" autocomplete="off" data-wb-slot-block-picker-search>
               </div>
             </div>
           </form>

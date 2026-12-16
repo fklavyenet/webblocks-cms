@@ -12,6 +12,7 @@ use WebBlocks\Cms\Support\WebBlocks;
 final class BrowserFixtureServer
 {
   private const SCENARIOS = [
+    'filter-fields' => ['ListingFiltersDatesTest', 'WEBBLOCKS_FILTER_FIELDS_FIXTURE', 'selected_fields_compare_explicit_defaults'],
     'appearance' => ['AppearanceTest', 'WEBBLOCKS_APPEARANCE_FIXTURE', 'appearance_browser_fixture'],
     'adjacent-feedback' => ['AdjacentActionFeedbackTest', 'WEBBLOCKS_ADJACENT_FEEDBACK_FIXTURE', 'short_actions_render'],
     'editor-save' => ['EditorRecoveryTest', 'WEBBLOCKS_EDITOR_SAVE_FIXTURE', 'editor_save_browser_fixture'],
@@ -96,7 +97,7 @@ final class BrowserFixtureServer
     ];
     $script = match ($scenario) {
       'job-progress' => '/cms/js/admin/jobs.js',
-      'consent-admin', 'system-picker', 'block-picker' => '/cms/js/admin/core.js',
+      'filter-fields', 'consent-admin', 'system-picker', 'block-picker' => '/cms/js/admin/core.js',
       'consent' => '/cms/js/privacy-consent-sync.js',
       'dirty-overlay' => '/cms/js/admin/core.js',
       'asset-picker', 'brand-media' => '/cms/js/admin/asset-picker.js',
@@ -129,6 +130,7 @@ final class BrowserFixtureServer
       $assets[] = '/cms/js/admin/editor-preview-frame.js';
     }
     $file = match (true) {
+      $path === '/fixture.js' && $scenario === 'filter-fields' => $root.'/tests/Browser/filter-fields-fixture.js',
       $path === '/fixture.js' && $scenario === 'appearance' => $root.'/tests/Browser/appearance-fixture.js',
       $path === '/fixture.js' && $scenario === 'block-picker' => $root.'/tests/Browser/block-picker-fixture.js',
       $path === '/fixture.js' && $scenario === 'brand-media' => $root.'/tests/Browser/brand-media-fixture.js',
@@ -202,7 +204,7 @@ final class BrowserFixtureServer
     $head .= '<script src="/cms/webblocks-ui/'.$version.'/webblocks-ui.js" defer></script>';
     if (! in_array($scenario, ['appearance', 'parent', 'job-progress', 'update-progress', 'update-attention', 'retention', 'scheduler', 'health', 'consent', 'asset-picker', 'brand-media', 'adjacent-feedback'], true)) {
       $script = match ($scenario) {
-        'consent-admin', 'system-picker', 'block-picker' => 'core',
+        'filter-fields', 'consent-admin', 'system-picker', 'block-picker' => 'core',
         'dirty-overlay' => 'core',
         'asset-picker' => 'asset-picker',
         'editor-save' => 'editor-recovery',

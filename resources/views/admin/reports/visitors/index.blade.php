@@ -86,9 +86,9 @@
             <input type="hidden" name="tab" value="{{ $reportTab }}" data-wb-visitor-reports-tab-input>
 
             <div class="wb-filter-bar-fields" data-admin-listing-filters-fields>
-                <div class="wb-field">
+                <div @class(['wb-field', 'is-filtered' => $filters['date_range'] !== 'last_30_days'])>
                     <label class="wb-label" for="visitor_reports_date_range">{{ $adminText('date_range') }}</label>
-                    <select id="visitor_reports_date_range" name="date_range" class="wb-filter-select">
+                    <select id="visitor_reports_date_range" data-wb-filter-default="{{ 'last_30_days' }}" name="date_range" class="wb-filter-select">
                         <option value="today" @selected($filters['date_range'] === 'today')>{{ $adminText('today') }}</option>
                         <option value="last_7_days" @selected($filters['date_range'] === 'last_7_days')>{{ $adminText('last_7_days') }}</option>
                         <option value="last_30_days" @selected($filters['date_range'] === 'last_30_days')>{{ $adminText('last_30_days') }}</option>
@@ -97,19 +97,19 @@
                     </select>
                 </div>
 
-                <div class="wb-field">
+                <div @class(['wb-field', 'is-filtered' => $filters['from'] !== \Carbon\CarbonImmutable::today()->subDays(29)->toDateString()])>
                     <label class="wb-label" for="visitor_reports_from">{{ $adminText('from') }}</label>
-                    <input id="visitor_reports_from" name="from" type="date" class="wb-input" value="{{ $filters['from'] }}">
+                    <input id="visitor_reports_from" data-wb-filter-default="{{ \Carbon\CarbonImmutable::today()->subDays(29)->toDateString() }}" name="from" type="date" class="wb-input" value="{{ $filters['from'] }}">
                 </div>
 
-                <div class="wb-field">
+                <div @class(['wb-field', 'is-filtered' => $filters['to'] !== \Carbon\CarbonImmutable::today()->toDateString()])>
                     <label class="wb-label" for="visitor_reports_to">{{ $adminText('to') }}</label>
-                    <input id="visitor_reports_to" name="to" type="date" class="wb-input" value="{{ $filters['to'] }}">
+                    <input id="visitor_reports_to" data-wb-filter-default="{{ \Carbon\CarbonImmutable::today()->toDateString() }}" name="to" type="date" class="wb-input" value="{{ $filters['to'] }}">
                 </div>
 
-                <div class="wb-field">
+                <div @class(['wb-field', 'is-filtered' => $filters['site'] !== 'all'])>
                     <label class="wb-label" for="visitor_reports_site">{{ $adminText('site') }}</label>
-                    <select id="visitor_reports_site" name="site" class="wb-filter-select">
+                    <select id="visitor_reports_site" data-wb-filter-default="{{ 'all' }}" name="site" class="wb-filter-select">
                         <option value="all" @selected($filters['site'] === 'all')>{{ $adminText('all_sites') }}</option>
                         @foreach ($sites as $site)
                             <option value="{{ $site->id }}" @selected($filters['site'] === (string) $site->id)>{{ $site->name }}</option>
@@ -117,9 +117,9 @@
                     </select>
                 </div>
 
-                <div class="wb-field">
+                <div @class(['wb-field', 'is-filtered' => $filters['locale'] !== 'all'])>
                     <label class="wb-label" for="visitor_reports_locale">{{ $adminText('locale') }}</label>
-                    <select id="visitor_reports_locale" name="locale" class="wb-filter-select">
+                    <select id="visitor_reports_locale" data-wb-filter-default="{{ 'all' }}" name="locale" class="wb-filter-select">
                         <option value="all" @selected($filters['locale'] === 'all')>{{ $adminText('all_locales') }}</option>
                         @foreach ($locales as $locale)
                             <option value="{{ $locale->id }}" @selected($filters['locale'] === (string) $locale->id)>{{ $locale->name }} ({{ strtoupper($locale->code) }})</option>
@@ -127,9 +127,9 @@
                     </select>
                 </div>
 
-                <div class="wb-field">
+                <div @class(['wb-field', 'is-filtered' => ($filters['traffic'] ?? 'all') !== 'all'])>
                     <label class="wb-label" for="visitor_reports_traffic">{{ $adminText('traffic') }}</label>
-                    <select id="visitor_reports_traffic" name="traffic" class="wb-filter-select">
+                    <select id="visitor_reports_traffic" data-wb-filter-default="{{ 'all' }}" name="traffic" class="wb-filter-select">
                         <option value="all" @selected(($filters['traffic'] ?? 'all') === 'all')>{{ $adminText('all_traffic') }}</option>
                         <option value="human" @selected(($filters['traffic'] ?? 'all') === 'human')>{{ $adminText('human_only') }}</option>
                         <option value="bots" @selected(($filters['traffic'] ?? 'all') === 'bots')>{{ $adminText('bots_only') }}</option>

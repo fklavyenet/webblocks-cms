@@ -1263,7 +1263,7 @@ and does not claim that no ZIP package is installed.
 | Editable content | Optional locale-aware heading and supporting text (`title`, `subtitle`) use text translations. Legacy `settings.title` remains a render fallback; normal labels are product-translated. |
 | Settings and variants | `scale`: fixed 5; `allow_change`: boolean; `show_summary`: boolean; `data_scope` (CMS 1.97.0): `block` (default, preserves separate feedback areas) or `page` (same stored site/page, survives block replacement). Both editor and block PATCH support scope. |
 | Children/media | Uses `content_ratings`; no children. |
-| HTML | Root-owning `<section class="wb-card">` with optional H3, partially filled `.wb-rating-stars`, summary, and no-JS `.wb-rating-input` submit buttons. Bundled WebBlocks UI v2.46.1 draws the read-only average with five fixed SVG masks, preserving the empty span, `--wb-rating-value` percentage, size/color properties and localized accessible numeric label. Continuous partial fill follows inline start in LTR/RTL without icon CSS or JavaScript; native input buttons draw the same SVG while retaining original `★` fallback text, name/value, hidden fields, localized accessible labels and server-rendered `aria-pressed`. Enabled hover previews the pointed value, leaving restores selection and disabled controls do not preview. Native keyboard focus/activation and shared busy spinner/label or adjacent feedback remain supported; cleanup restores the SVG. |
+| HTML | Root-owning `<section class="wb-card">` with optional H3, partially filled `.wb-rating-stars`, summary, and no-JS `.wb-rating-input` submit buttons. Bundled WebBlocks UI v2.47.0 draws the read-only average with five fixed SVG masks, preserving the empty span, `--wb-rating-value` percentage, size/color properties and localized accessible numeric label. Continuous partial fill follows inline start in LTR/RTL without icon CSS or JavaScript; native input buttons draw the same SVG while retaining original `★` fallback text, name/value, hidden fields, localized accessible labels and server-rendered `aria-pressed`. Enabled hover previews the pointed value, leaving restores selection and disabled controls do not preview. Native keyboard focus/activation and shared busy spinner/label or adjacent feedback remain supported; cleanup restores the SVG. |
 | Example appearance | Five-star page rating with average and response count. |
 | Note | Only active 5-point votes enter the public summary. Page scope keeps the visitor-session hash stable across block replacement, serializes writes under a page lock, and recognizes surviving block-scoped hashes for the current session. Orphaned legacy hashes cannot be matched or deduplicated automatically; existing rows remain unchanged until a recognized vote is updated. The form marks the current session vote with `aria-pressed` and disables repeat input when `allow_change` is false; the server also enforces it. GET does not create a visitor ID. |
 
@@ -3350,6 +3350,21 @@ replaying effects. Completion remains visible until explicit close or viewing
 results, with the outcome retained in the page. Existing server scheduling and
 optional independent execution policies are unchanged.
 
+From 1.161.2, bundled WebBlocks UI v2.47.0 supplies the accent border and soft
+fill for `wb-field is-filtered`. Shared administration list filters, visitor
+reports, Dynamic Content/Automatic Pages list restrictions and the block type
+picker compare selected values with scoped defaults. The shared listing partial
+accepts explicit `default` values for search, extra search, selects and dates;
+empty filters default to empty strings, while placeholder-free context selects
+use their selected context unless an explicit default is declared. Sorting and
+search modes declare their actual nonempty defaults. The CMS synchronizes state
+on input, change, search clearing, reset, history restoration and its dynamic
+content initialization. Native reset is measured after restored values; canceled
+reset retains current values. Selection does not confirm applied results.
+Mandatory editing-workspace context selectors remain separate. Labels, values,
+queries, scope-preserving reset links, saved views, publication, focus and UI-owned
+disabled/error styles remain unchanged. No content or schema conversion occurs.
+
 CMS-generated feedback stays in persistent page content without toast
 notifications. Contextual results use native alerts; short copy/generation
 acknowledgements use the pinned UI's adjacent result primitive. Block publication outcomes remain beside their switch; failures
@@ -4046,7 +4061,7 @@ Reconnect explicitly without a remote read. Pairing failures retain the form and
 existing credential without flashing its code. Independent native UI accordions
 hold pairing instructions and installation identity; UI owns their chevrons and
 browser-owned open state. Check, Connect/Reconnect and confirmed Disconnect stay
-in the owning card footer. The shared UI runtime is pinned to 2.46.1, retaining
+in the owning card footer. The shared UI runtime is pinned to 2.47.0, retaining
 its light/dark dropdown open, hover, selection and keyboard-focus states.
 
 `GET /webadmin/api/plugins/catalog-connection` reads safe status. POST the same

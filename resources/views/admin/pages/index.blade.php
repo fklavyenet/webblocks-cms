@@ -82,6 +82,7 @@
                     [
                         'id' => 'pages_sort',
                         'name' => 'sort',
+                        'default' => 'created_at',
                         'label' => $adminText('common.sort_by'),
                         'selected' => $filters['sort'],
                         'options' => [
@@ -97,6 +98,7 @@
                     [
                         'id' => 'pages_direction',
                         'name' => 'direction',
+                        'default' => 'desc',
                         'label' => $adminText('common.direction'),
                         'selected' => $filters['direction'],
                         'options' => [

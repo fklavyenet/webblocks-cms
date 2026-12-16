@@ -19,7 +19,7 @@
 </nav>
 <form method="GET" class="wb-filter-bar" action="{{ route('admin.automatic-pages.index') }}">
   @foreach ($tableSort->filterFields() as $sortField => $sortValue)<input type="hidden" name="{{ $sortField }}" value="{{ $sortValue }}">@endforeach
-  <div class="wb-field"><label for="ap-site">{{ $ap('site') }}</label><select id="ap-site" name="site" class="wb-select"><option value="">{{ app(\WebBlocks\Cms\Support\Translations\CmsTranslator::class)->get('dynamic-content.all_sites', $apLocale) }}</option>@foreach ($sites as $site)<option value="{{ $site->id }}" @selected($siteId === $site->id)>{{ $site->name }}</option>@endforeach</select></div>
+  <div @class(['wb-field', 'is-filtered' => (string) ($siteId ?? '') !== ''])><label for="ap-site">{{ $ap('site') }}</label><select id="ap-site" data-wb-filter-default="" name="site" class="wb-select"><option value="">{{ app(\WebBlocks\Cms\Support\Translations\CmsTranslator::class)->get('dynamic-content.all_sites', $apLocale) }}</option>@foreach ($sites as $site)<option value="{{ $site->id }}" @selected($siteId === $site->id)>{{ $site->name }}</option>@endforeach</select></div>
   <button type="submit" class="wb-btn wb-btn-secondary">{{ $ap('choose_site') }}</button>
   @if ($ready && $sites->isNotEmpty())<a class="wb-btn wb-btn-primary" href="{{ route('admin.automatic-pages.create', ['site' => $siteId]) }}">{{ $ap('create') }}</a>@endif
 </form>

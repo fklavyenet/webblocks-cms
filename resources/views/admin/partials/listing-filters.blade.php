@@ -37,7 +37,7 @@
 
     <div class="wb-filter-bar-fields" data-admin-listing-filters-fields>
         @if ($search)
-            <div class="wb-field wb-filter-bar-search" data-admin-listing-filters-search>
+            <div @class(['wb-field wb-filter-bar-search', 'is-filtered' => (string) $search['value'] !== (string) ($search['default'] ?? '')]) data-admin-listing-filters-search>
                 <label for="{{ $search['id'] }}" class="wb-label">{{ $search['label'] }}</label>
                 <input
                     id="{{ $search['id'] }}"
@@ -45,6 +45,7 @@
                     type="{{ $liveSearch ? 'search' : 'text' }}"
                     class="wb-input"
                     value="{{ $search['value'] }}"
+                    data-wb-filter-default="{{ $search['default'] ?? '' }}"
                     placeholder="{{ $search['placeholder'] ?? '' }}"
                     @if ($liveSearch) data-wb-slot-block-search autocomplete="off" @endif
                 >
@@ -53,7 +54,7 @@
 
         @foreach ($extraSearches as $extraSearch)
             @php($hintId = $extraSearch['id'].'_hint')
-            <div class="wb-field wb-filter-bar-extra-search">
+            <div @class(['wb-field wb-filter-bar-extra-search', 'is-filtered' => (string) $extraSearch['value'] !== (string) ($extraSearch['default'] ?? '')])>
                 @if (! empty($extraSearch['hintLabel']) && ! empty($extraSearch['hint']))
                     <div class="wb-cluster wb-gap-1">
                         <label for="{{ $extraSearch['id'] }}" class="wb-label">{{ $extraSearch['label'] }}</label>
@@ -69,7 +70,7 @@
                 @else
                     <label for="{{ $extraSearch['id'] }}" class="wb-label">{{ $extraSearch['label'] }}</label>
                 @endif
-                <input dir="auto" id="{{ $extraSearch['id'] }}" name="{{ $extraSearch['name'] }}" type="search" class="wb-input" value="{{ $extraSearch['value'] }}" @if (! empty($extraSearch['hint'])) aria-describedby="{{ $hintId }}" @endif>
+                <input dir="auto" id="{{ $extraSearch['id'] }}" name="{{ $extraSearch['name'] }}" type="search" class="wb-input" value="{{ $extraSearch['value'] }}" data-wb-filter-default="{{ $extraSearch['default'] ?? '' }}" @if (! empty($extraSearch['hint'])) aria-describedby="{{ $hintId }}" @endif>
                 @if (! empty($extraSearch['hint']) && empty($extraSearch['hintLabel']))
                     <div id="{{ $hintId }}" class="wb-field-hint">{{ $extraSearch['hint'] }}</div>
                 @endif
@@ -80,9 +81,10 @@
             @foreach ($selects as $select)
                 @php($selectedValue = (string) ($select['selected'] ?? $select['value'] ?? ''))
                 @php($includePlaceholder = ! array_key_exists('placeholder', $select) || $select['placeholder'] !== null)
-                <div class="wb-field">
+                @php($filterDefault = (string) (array_key_exists('default', $select) ? $select['default'] : ($includePlaceholder ? '' : $selectedValue)))
+                <div @class(['wb-field', 'is-filtered' => $selectedValue !== $filterDefault])>
                     <label for="{{ $select['id'] }}" class="wb-label">{{ $select['label'] }}</label>
-                    <select id="{{ $select['id'] }}" name="{{ $select['name'] }}" class="wb-filter-select" @if (! empty($select['submitOnChange'])) data-wb-submit-on-change @endif>
+                    <select id="{{ $select['id'] }}" name="{{ $select['name'] }}" class="wb-filter-select" data-wb-filter-default="{{ $filterDefault }}" @if (! empty($select['submitOnChange'])) data-wb-submit-on-change @endif>
                         @if ($includePlaceholder)
                             <option value="">{{ $select['placeholder'] ?? 'All' }}</option>
                         @endif
@@ -94,7 +96,7 @@
             @endforeach
 
             @foreach ($dates as $date)
-                <div class="wb-field">
+                <div @class(['wb-field', 'is-filtered' => (string) ($date['value'] ?? '') !== (string) ($date['default'] ?? '')])>
                     <label for="{{ $date['id'] }}" class="wb-label">{{ $date['label'] }}</label>
                     <input
                         id="{{ $date['id'] }}"
@@ -102,6 +104,7 @@
                         type="date"
                         class="wb-input"
                         value="{{ $date['value'] ?? '' }}"
+                        data-wb-filter-default="{{ $date['default'] ?? '' }}"
                         @if (! empty($date['submitOnChange'])) data-wb-submit-on-change @endif
                     >
                 </div>

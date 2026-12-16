@@ -57,6 +57,7 @@
                     [
                         'id' => 'media_search_mode',
                         'name' => 'search_mode',
+                        'default' => MediaSearchMode::Literal->value,
                         'label' => $adminText('search_mode'),
                         'selected' => $searchMode->value,
                         'placeholder' => null,
@@ -92,6 +93,7 @@
                     [
                         'id' => 'media_sort',
                         'name' => 'sort',
+                        'default' => 'updated_at',
                         'label' => $adminText('sort_by'),
                         'selected' => $sort,
                         'options' => [
@@ -107,6 +109,7 @@
                     [
                         'id' => 'media_direction',
                         'name' => 'direction',
+                        'default' => 'desc',
                         'label' => $adminText('direction'),
                         'selected' => $direction,
                         'options' => [

@@ -6,7 +6,7 @@
             ? ['id' => 'engagement_status', 'name' => 'status', 'label' => $adminText('status'), 'selected' => $filters['status'] ?? '', 'placeholder' => $adminText('all_statuses'), 'options' => collect($statuses)->mapWithKeys(fn ($status) => [$status => $adminText('status_'.$status)])->all()]
             : ['id' => 'engagement_rating', 'name' => 'rating', 'label' => $adminText('rating'), 'selected' => $filters['rating'] ?? '', 'placeholder' => $adminText('all_ratings'), 'options' => collect($ratingOptions)->mapWithKeys(fn ($value) => [$value => (string) $value])->all()];
     } else {
-        $selects[] = ['id' => 'engagement_sort', 'name' => 'sort', 'label' => $adminText('sort'), 'selected' => $filters['sort'] ?? 'pending', 'placeholder' => null, 'options' => collect(['pending', 'votes', 'average', 'activity'])->mapWithKeys(fn ($value) => [$value => $adminText('sort_'.$value)])->all()];
+        $selects[] = ['default' => 'pending', 'id' => 'engagement_sort', 'name' => 'sort', 'label' => $adminText('sort'), 'selected' => $filters['sort'] ?? 'pending', 'placeholder' => null, 'options' => collect(['pending', 'votes', 'average', 'activity'])->mapWithKeys(fn ($value) => [$value => $adminText('sort_'.$value)])->all()];
     }
 @endphp
 <div class="wb-card wb-card-muted"><div class="wb-card-body">

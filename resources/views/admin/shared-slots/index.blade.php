@@ -75,6 +75,7 @@
                         [
                             'id' => 'shared_slots_sort',
                             'name' => 'sort',
+                        'default' => 'updated_at',
                             'label' => $adminText('sort_by'),
                             'selected' => $filters['sort'],
                             'options' => [
@@ -88,6 +89,7 @@
                         [
                             'id' => 'shared_slots_direction',
                             'name' => 'direction',
+                        'default' => 'desc',
                             'label' => $adminText('direction'),
                             'selected' => $filters['direction'],
                             'options' => [

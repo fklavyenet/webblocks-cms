@@ -837,6 +837,33 @@
         });
     };
 
+    function syncFilterField(control) {
+        var field = control.closest('.wb-field');
+        if (field && field.closest('.wb-filter-bar')) {
+            field.classList.toggle('is-filtered', control.value !== control.getAttribute('data-wb-filter-default'));
+        }
+    }
+
+    function syncFilterFields(root) {
+        root.querySelectorAll('[data-wb-filter-default]').forEach(syncFilterField);
+    }
+
+    function bindFilterFieldState() {
+        ['input', 'change', 'search'].forEach(function (name) {
+            document.addEventListener(name, function (event) {
+                if (event.target.matches('[data-wb-filter-default]')) syncFilterField(event.target);
+            });
+        });
+        document.addEventListener('reset', function (event) {
+            if (event.target.matches('.wb-filter-bar')) {
+                // Native reset updates values after the event; canceled resets keep current values.
+                setTimeout(function () { syncFilterFields(event.target); }, 0);
+            }
+        });
+        window.addEventListener('pageshow', function () { syncFilterFields(document); });
+        syncFilterFields(document);
+    }
+
     function bindSubmitOnChange() {
         document.addEventListener('change', function (event) {
             var field = event.target.closest('[data-wb-submit-on-change]');
@@ -855,6 +882,7 @@
     admin.bindUpdateIndicator = bindUpdateIndicator;
     admin.bindBusySubmitButtons = bindBusySubmitButtons;
     admin.initializeDynamicContent = function (root) {
+        syncFilterFields(root || document);
         bootstrapAdminAutoloadOverlays();
         bindDirtyOverlayGuards();
         bindBusySubmitButtons();
@@ -964,5 +992,6 @@
     bindUpdateIndicator();
     checkPanelPluginUpdates();
     bindBusySubmitButtons();
+    bindFilterFieldState();
     bindSubmitOnChange();
 }());

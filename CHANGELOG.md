@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.161.2
+
+- Bundle WebBlocks UI v2.47.0 and activate its native selected-filter field state throughout shared administration list filters, visitor reports, Dynamic Content, Automatic Pages and the block type picker.
+- Highlight selected values that differ from their scoped defaults with the shared theme accent. Update on selection, typing, search clearing and native form reset; preserve context selectors, default sort/search modes, zero values, labels, focus, errors and disabled states. Selection does not imply that results have been applied.
+- Refresh the bundled UI runtime, checksum manifest and matching icon catalog. Manual upgrades must republish CMS public assets and clear compiled views; the normal updater handles both. No schema migration is introduced.
+
 ## 1.161.1
 
 - Open Values and changes from the Appearance preview header in a named native dialog, keeping the four comparison columns and live computed measurements available while it is open.

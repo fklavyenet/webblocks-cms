@@ -398,6 +398,16 @@ Use the shared **Filter** and **Reset** labels for submitted list filters.
 Reset returns the list to its default filters. Live search uses the search
 input's built-in clear control.
 
+With WebBlocks UI v2.47.0, use `wb-field is-filtered` for selected filter
+values that differ from scoped defaults. The shared listing partial accepts a
+`default` for search, extra search, select and date fields; ordinary empty
+filters default to an empty string. A select without a placeholder retains its
+selected context as the baseline unless given an explicit default. Declare real
+nonempty defaults for sorting and search modes. CMS updates the state through
+`data-wb-filter-default` on input, change, search clear, form reset and history
+restoration; UI owns all styling. Do not equate selected edits with applied
+results, add status text/chips or style mandatory workspace context as a filter.
+
 Use the pinned WebBlocks UI `WBActionFeedback` registry for CMS-owned action
 feedback. Opt in owning admin/auth/recovery shells and individual public CMS
 forms with localized `data-wb-action-feedback` / `data-wb-action-label` hooks;

@@ -1,5 +1,20 @@
 # Upgrading and Installation Topologies
 
+## 1.161.2: selected filter fields and WebBlocks UI v2.47.0
+
+Republish CMS public assets and clear compiled views during manual upgrades;
+the normal CMS updater performs both steps. Keep the CMS-managed versioned
+runtime links. No database migration or saved-content conversion is required.
+
+Shared administration list filters, visitor reports, Dynamic Content, Automatic
+Pages and the block type picker now emphasize selections that differ from their
+scoped defaults. Typing, selection, search clearing and native form reset update
+the appearance immediately; submitted lists still require Filter to apply edits.
+Context selectors and default sorting/search modes remain neutral. Plugin views
+using the shared listing partial may declare each field's `default`; selects
+with `placeholder: null` retain the current context as their neutral baseline
+unless an explicit default is supplied. No plugin API change is required.
+
 ## 1.161.1: Appearance comparison dialog
 
 Republish CMS public assets and clear compiled views during manual upgrades;

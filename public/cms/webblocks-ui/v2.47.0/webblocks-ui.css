@@ -1,6 +1,6 @@
 @charset "UTF-8";
 /*!
- * WebBlocks UI v2.46.1 (https://webblocksui.com/)
+ * WebBlocks UI v2.47.0 (https://webblocksui.com/)
  * Copyright 2026 WebBlocks UI
  * Licensed under MIT
  */
@@ -4965,6 +4965,10 @@ transition: border-color var(--wb-t), box-shadow var(--wb-t);
 .wb-filter-select:focus {
 border-color: var(--wb-primary);
 box-shadow: 0 0 0 3px var(--wb-primary-soft);
+}
+.wb-filter-bar .wb-field.is-filtered > :is(.wb-input, .wb-select, .wb-filter-select):not(:disabled, [aria-invalid="true"], .wb-input-error, .wb-select-error) {
+border-color: var(--wb-accent);
+background-color: var(--wb-accent-soft);
 }
 .wb-filter-count {
 display: inline-flex;
