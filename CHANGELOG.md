@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.160.4
+
+- Bundle WebBlocks UI v2.46.1 so native rating vote buttons use the same SVG star as rating summaries. Preserve existing button HTML and fallback text, submitted values/hidden fields, localized accessible labels, pressed state, keyboard focus and shared processing feedback.
+- Preview the enabled hovered value even below the saved selection and restore selection on pointer leave. Average ratings retain continuous partial fill; stored votes and server submission rules are unchanged.
+- Refresh versioned public assets, their checksum manifest and the matching icon catalog. Manual upgrades must republish CMS public assets and clear compiled views; the normal updater handles both. No schema migration is introduced.
+
 ## 1.160.3
 
 - Bundle WebBlocks UI v2.46.0 and its new `star-filled` icon. Read-only rating summaries use fixed SVG stars with continuous partial fill, retaining the existing HTML, percentage API, accessible numeric labels and size/color settings. Native rating inputs and stored votes remain unchanged.

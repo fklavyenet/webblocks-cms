@@ -1,5 +1,22 @@
 # Upgrading and Installation Topologies
 
+## 1.160.4: native SVG rating vote buttons
+
+The bundled WebBlocks UI runtime advances from v2.46.0 to v2.46.1. Manual
+upgrades must republish CMS public assets and clear compiled views; the normal
+CMS update workflow performs both steps. Keep the CMS-managed versioned asset
+links rather than replacing files in an installed package.
+
+Native `wb-rating-input` buttons now draw SVG stars while retaining their `★`
+fallback text, names/values, hidden fields, localized accessible labels and
+server-rendered pressed state. Enabled hover previews the pointed value and
+pointer leave restores the saved selection; disabled controls do not preview.
+Keyboard focus/activation and shared processing feedback remain supported.
+Idle buttons use square tiles sized by the existing rating size plus 2 px
+horizontal padding on each side; review tight custom layouts previously relying
+on font glyph widths. Average percentage/partial fill, stored votes and server
+submission rules are unchanged. No schema migration is introduced.
+
 ## 1.160.3: WebBlocks UI v2.46.0
 
 The bundled WebBlocks UI runtime advances from v2.45.1 to v2.46.0. Manual

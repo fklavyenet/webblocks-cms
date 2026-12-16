@@ -1262,7 +1262,7 @@ and does not claim that no ZIP package is installed.
 | Editable content | Optional locale-aware heading and supporting text (`title`, `subtitle`) use text translations. Legacy `settings.title` remains a render fallback; normal labels are product-translated. |
 | Settings and variants | `scale`: fixed 5; `allow_change`: boolean; `show_summary`: boolean; `data_scope` (CMS 1.97.0): `block` (default, preserves separate feedback areas) or `page` (same stored site/page, survives block replacement). Both editor and block PATCH support scope. |
 | Children/media | Uses `content_ratings`; no children. |
-| HTML | Root-owning `<section class="wb-card">` with optional H3, partially filled `.wb-rating-stars`, summary, and no-JS `.wb-rating-input` submit buttons. Bundled WebBlocks UI v2.46.0 draws the read-only average with five fixed SVG masks, preserving the empty span, `--wb-rating-value` percentage, size/color properties and localized accessible numeric label. Continuous partial fill follows inline start in LTR/RTL without icon CSS or JavaScript; the native input buttons retain their text stars. |
+| HTML | Root-owning `<section class="wb-card">` with optional H3, partially filled `.wb-rating-stars`, summary, and no-JS `.wb-rating-input` submit buttons. Bundled WebBlocks UI v2.46.1 draws the read-only average with five fixed SVG masks, preserving the empty span, `--wb-rating-value` percentage, size/color properties and localized accessible numeric label. Continuous partial fill follows inline start in LTR/RTL without icon CSS or JavaScript; native input buttons draw the same SVG while retaining original `★` fallback text, name/value, hidden fields, localized accessible labels and server-rendered `aria-pressed`. Enabled hover previews the pointed value, leaving restores selection and disabled controls do not preview. Native keyboard focus/activation and shared busy spinner/label or adjacent feedback remain supported; cleanup restores the SVG. |
 | Example appearance | Five-star page rating with average and response count. |
 | Note | Only active 5-point votes enter the public summary. Page scope keeps the visitor-session hash stable across block replacement, serializes writes under a page lock, and recognizes surviving block-scoped hashes for the current session. Orphaned legacy hashes cannot be matched or deduplicated automatically; existing rows remain unchanged until a recognized vote is updated. The form marks the current session vote with `aria-pressed` and disables repeat input when `allow_change` is false; the server also enforces it. GET does not create a visitor ID. |
 
@@ -4042,7 +4042,7 @@ Reconnect explicitly without a remote read. Pairing failures retain the form and
 existing credential without flashing its code. Independent native UI accordions
 hold pairing instructions and installation identity; UI owns their chevrons and
 browser-owned open state. Check, Connect/Reconnect and confirmed Disconnect stay
-in the owning card footer. The shared UI runtime is pinned to 2.46.0, retaining
+in the owning card footer. The shared UI runtime is pinned to 2.46.1, retaining
 its light/dark dropdown open, hover, selection and keyboard-focus states.
 
 `GET /webadmin/api/plugins/catalog-connection` reads safe status. POST the same
