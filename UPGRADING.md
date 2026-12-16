@@ -1,5 +1,15 @@
 # Upgrading and Installation Topologies
 
+## 1.161.1: Appearance comparison dialog
+
+Republish CMS public assets and clear compiled views during manual upgrades;
+the normal CMS updater performs both steps. Values and changes now opens from
+the preview header in a native dialog. Changed edited values use bold accent
+text without a background fill; unchanged edited cells remain empty. Closing
+the dialog preserves staged settings. Save, Cancel, reset, inheritance and
+public stylesheet generation retain their existing behavior. No database
+migration, UI pin change or saved-content conversion is required by this fix.
+
 ## 1.161.0: optional central contact Antispam
 
 Run the standard CMS upgrade migrations before enabling the connection. The new

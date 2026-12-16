@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.161.1
+
+- Open Values and changes from the Appearance preview header in a named native dialog, keeping the four comparison columns and live computed measurements available while it is open.
+- Emphasize only changed Edited appearance values with bold accent text and no background fill; leave unchanged edited cells empty. Closing the dialog preserves unsaved settings and keyboard focus returns to its trigger.
+- Preserve Save, Cancel, reset, inheritance and public stylesheet generation. Manual upgrades must republish CMS public assets and clear compiled views; the normal updater handles both. No schema or UI dependency change is required.
+
 ## 1.161.0
 
 - Add an optional per-site WebBlocks Antispam connection for native contact forms, with encrypted site keys, durable assessment identity, service scores and model metadata. Keep local protection and withhold notifications while the service decision is unavailable.

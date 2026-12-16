@@ -3721,10 +3721,13 @@ not guessed overrides. Reset restores inheritance; merely loading, resizing or
 changing preview mode never pins defaults. Explicit submitted values remain
 server validated, including invalid/incomplete numeric input. Desktop settings
 have a named keyboard-focusable scrolling region beside the preview. Narrow
-layouts provide a Preview anchor. Values and changes occupies a full-width card
-below the workspace: Setting, Saved value, Current appearance, Edited appearance.
-There is no Status column. Unchanged edited cells stay empty; actual computed
-differences use accent styling plus bold text and an assistive change label.
+layouts provide a Preview anchor. The preview header's Values and changes button
+opens a shared, named modal: Setting, Saved value, Current appearance, Edited
+appearance. The table keeps receiving measured values when the shared overlay
+manager moves its dialog. There is no Status column. Unchanged edited cells stay
+empty; actual computed differences use accent-coloured bold text and an assistive
+change label, without a cell background fill. Closing the modal does not save or
+discard the staged settings.
 
 
 Properties can be added in SQL using existing typed controls, allowed bindings

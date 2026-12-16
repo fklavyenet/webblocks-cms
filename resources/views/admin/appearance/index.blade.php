@@ -110,7 +110,7 @@
           </section>
           <div class="wb-stack wb-stack-4">
             <section class="wb-card wb-appearance-preview" id="appearance-preview">
-              <div class="wb-card-header wb-cluster wb-cluster-between wb-flex-wrap"><strong>{{ $text('preview') }}</strong><div class="wb-cluster wb-cluster-2 wb-appearance-preview-controls"><label for="appearance-preview-mode">{{ $text('preview_mode') }}</label><select class="wb-input" id="appearance-preview-mode" data-appearance-mode>@foreach (['light','dark','auto'] as $option)<option value="{{ $option }}" @selected($mode === $option)>{{ $text('modes.'.$option) }}</option>@endforeach</select><label for="appearance-preview-width">{{ $text('width') }}</label><select class="wb-input" id="appearance-preview-width" data-appearance-width><option value="wide">{{ $text('wide') }}</option><option value="narrow">{{ $text('narrow') }}</option></select></div></div>
+              <div class="wb-card-header wb-cluster wb-cluster-between wb-flex-wrap"><strong>{{ $text('preview') }}</strong><div class="wb-cluster wb-cluster-2 wb-appearance-preview-controls"><label for="appearance-preview-mode">{{ $text('preview_mode') }}</label><select class="wb-input" id="appearance-preview-mode" data-appearance-mode>@foreach (['light','dark','auto'] as $option)<option value="{{ $option }}" @selected($mode === $option)>{{ $text('modes.'.$option) }}</option>@endforeach</select><label for="appearance-preview-width">{{ $text('width') }}</label><select class="wb-input" id="appearance-preview-width" data-appearance-width><option value="wide">{{ $text('wide') }}</option><option value="narrow">{{ $text('narrow') }}</option></select>@if ($type)<button type="button" class="wb-btn wb-btn-secondary" data-wb-toggle="modal" data-wb-target="#appearance-values" aria-haspopup="dialog">{{ $text('values') }}</button>@endif</div></div>
               <div class="wb-card-body">
                 <div class="wb-alert wb-alert-danger wb-mb-3" data-appearance-error role="alert" hidden></div>
                 @if ($previewSupported)
@@ -130,11 +130,33 @@
 
           </div>
         </div>
-            @if ($type)
-              <section class="wb-card wb-mt-4"><div class="wb-card-header"><strong>{{ $text('values') }}</strong></div><div class="wb-card-body"><div class="wb-table-wrap"><table class="wb-table"><thead><tr><th scope="col">{{ $text('setting') }}</th><th scope="col">{{ $text('saved_value') }}</th><th scope="col">{{ $text('current') }}</th><th scope="col">{{ $text('candidate') }}</th></tr></thead><tbody>@foreach ($fields as $field)<tr data-appearance-row="{{ $field->context_id }}"><th scope="row">{{ $text('parts.'.$field->part_key) }} · {{ app(\WebBlocks\Cms\Support\Appearance\BlockStyleCatalog::class)->label($field) }}</th><td>{{ $styles->value($values->get($field->context_id)) ?? $text('inherit') }}</td><td data-side="current">{{ $text('unmeasured') }}</td><td data-side="candidate"></td></tr>@endforeach</tbody></table></div></div></section>
-            @endif
         <div class="wb-card wb-mt-4 wb-appearance-actions"><div class="wb-card-footer wb-cluster wb-cluster-between wb-flex-wrap"><span class="wb-text-sm wb-text-muted">{{ $text('save_help') }}</span><div class="wb-action-group"><a class="wb-btn wb-btn-secondary wb-appearance-preview-jump" href="#appearance-preview">{{ $text('preview') }}</a><button class="wb-btn wb-btn-primary" type="submit" @disabled(! $canWrite)>{{ $text('save') }}</button><a class="wb-btn wb-btn-secondary" href="{{ route('admin.appearance.index', $appearanceContext) }}" data-appearance-cancel>{{ $text('cancel') }}</a></div></div></div>
       </form>
+      @if ($type)
+        <dialog class="wb-modal wb-modal-xl" id="appearance-values" aria-labelledby="appearance-values-title">
+          <div class="wb-modal-dialog">
+            <div class="wb-modal-header"><h2 class="wb-modal-title" id="appearance-values-title">{{ $text('values') }}</h2></div>
+            <div class="wb-modal-body">
+              <div class="wb-table-wrap">
+                <table class="wb-table" aria-labelledby="appearance-values-title">
+                  <thead><tr><th scope="col">{{ $text('setting') }}</th><th scope="col">{{ $text('saved_value') }}</th><th scope="col">{{ $text('current') }}</th><th scope="col">{{ $text('candidate') }}</th></tr></thead>
+                  <tbody>
+                    @foreach ($fields as $field)
+                      <tr data-appearance-row="{{ $field->context_id }}">
+                        <th scope="row" class="wb-table-wrap-text">{{ $text('parts.'.$field->part_key) }} · {{ app(\WebBlocks\Cms\Support\Appearance\BlockStyleCatalog::class)->label($field) }}</th>
+                        <td class="wb-table-wrap-text">{{ $styles->value($values->get($field->context_id)) ?? $text('inherit') }}</td>
+                        <td class="wb-table-wrap-text" data-side="current">{{ $text('unmeasured') }}</td>
+                        <td class="wb-table-wrap-text" data-side="candidate"></td>
+                      </tr>
+                    @endforeach
+                  </tbody>
+                </table>
+              </div>
+            </div>
+            <div class="wb-modal-footer"><button type="button" class="wb-btn wb-btn-secondary" data-wb-dismiss="modal">{{ app(\WebBlocks\Cms\Support\Translations\CmsTranslator::class)->admin('common.close') }}</button></div>
+          </div>
+        </dialog>
+      @endif
       <dialog class="wb-modal" id="appearance-unsaved" aria-labelledby="appearance-unsaved-title"><div class="wb-modal-dialog"><div class="wb-modal-header"><h2 class="wb-modal-title" id="appearance-unsaved-title">{{ $text('unsaved') }}</h2></div><div class="wb-modal-body">{{ $text('unsaved_help') }}</div><div class="wb-modal-footer"><button type="button" class="wb-btn wb-btn-secondary" data-wb-dismiss="modal">{{ $text('keep_editing') }}</button><button type="button" class="wb-btn wb-btn-primary" data-appearance-discard>{{ $text('discard') }}</button></div></div></dialog>
     </div>
     @include('webblocks-cms::admin.pages.partials.slot-block-picker', [

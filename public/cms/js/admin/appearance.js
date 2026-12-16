@@ -5,6 +5,8 @@
   const form = root.querySelector('[data-appearance-form]');
   const error = root.querySelector('[data-appearance-error]');
   const frames = Array.from(root.querySelectorAll('[data-appearance-frame]'));
+  // The shared modal manager can move the values dialog out of this workspace.
+  const valueRows = new Map(Array.from(document.querySelectorAll('#appearance-values [data-appearance-row]')).map(row => [row.dataset.appearanceRow, row]));
   // Keep the submitted override separate from its effective, inherited display.
   const fields = Array.from(root.querySelectorAll('[data-appearance-field]'));
   fields.forEach(field => {
@@ -32,7 +34,7 @@
   let pendingNavigation;
   const dirty = () => new URLSearchParams(new FormData(form)).toString() !== initial;
   const rows = () => {
-    root.querySelectorAll('[data-appearance-row]').forEach(row => {
+    valueRows.forEach(row => {
       const cell = row.querySelector('[data-side="candidate"]');
       const changed = row.dataset.current !== undefined && row.dataset.candidate !== undefined && row.dataset.current !== row.dataset.candidate;
       cell.replaceChildren();
@@ -113,7 +115,7 @@
     const side = frame.dataset.appearanceFrame;
     root.querySelectorAll('[data-appearance-field][data-context-id]').forEach(field => {
       const target = doc.querySelector(`[data-wb-style-part="${field.dataset.part}"]`);
-      const row = root.querySelector(`[data-appearance-row="${field.dataset.contextId}"]`);
+      const row = valueRows.get(field.dataset.contextId);
       const style = target ? win.getComputedStyle(target) : null;
       const computed = style?.getPropertyValue(field.dataset.cssProperty).trim();
       if (row) {

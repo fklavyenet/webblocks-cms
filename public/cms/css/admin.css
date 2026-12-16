@@ -2699,7 +2699,7 @@ input.wb-admin-table-grid-input:focus {
 /* Appearance controls scroll independently so lower fields keep a live comparison. */
 .wb-appearance-settings { min-width: 0; }
 .wb-appearance-settings > .wb-card-body { min-height: 0; }
-.wb-appearance-change { color: var(--wb-accent); background: var(--wb-accent-soft); }
+.wb-appearance-change { color: var(--wb-accent); }
 .wb-appearance-preview-jump { display: none; }
 #appearance-preview { scroll-margin-top: 5rem; }
 @media (min-width: 1101px) {
