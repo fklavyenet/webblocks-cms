@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.160.3
+
+- Bundle WebBlocks UI v2.46.0 and its new `star-filled` icon. Read-only rating summaries use fixed SVG stars with continuous partial fill, retaining the existing HTML, percentage API, accessible numeric labels and size/color settings. Native rating inputs and stored votes remain unchanged.
+- Refresh the bundled runtime checksum manifest and matching icon catalog. Republish CMS public assets and clear compiled views during manual upgrades; the standard CMS updater handles this automatically. No schema migration is added by the UI update.
+
 ## 1.160.2
 
 - Combine adjacent compatible block style declarations into one selector rule, preserving cascade, media contexts and explicit placed-block settings. Retain conservative property guards for plugin and host renderer overrides.
