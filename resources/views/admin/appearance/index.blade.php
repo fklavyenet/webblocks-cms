@@ -105,6 +105,9 @@
                 @foreach (['brand_font_heading','brand_font_body'] as $key)
                   <div class="wb-field" data-appearance-field data-kind="font" data-site-font="{{ $key }}" data-saved="{{ $site->{$key} }}"><label class="wb-label" for="appearance-{{ $key }}">{{ app(\WebBlocks\Cms\Support\Translations\CmsTranslator::class)->admin('site_form.'.$key) }}</label><select id="appearance-{{ $key }}" name="{{ $key }}" class="wb-input" data-appearance-value @disabled(! $canWrite)><option value="">{{ $text('inherit') }}</option>@if ($site->{$key} && ! array_key_exists($site->{$key}, $fonts))<option value="{{ $site->{$key} }}" selected>{{ $site->{$key} }}</option>@endif @foreach ($fonts as $stack => $fontLabel)<option value="{{ $stack }}" @selected(old($key, $site->{$key}) === $stack)>{{ $fontLabel }}</option>@endforeach</select></div>
                 @endforeach
+                @if ($slotColorsReady)
+                  @include('webblocks-cms::admin.appearance.slot-colors')
+                @endif
               @endif
             </div>
           </section>
@@ -125,7 +128,20 @@
             </section>
             <section class="wb-card">
               <div class="wb-card-header wb-cluster"><strong>{{ $text('contrast') }}</strong><div class="wb-popover" data-wb-popover><button type="button" class="wb-action-btn" data-wb-toggle="popover" aria-controls="appearance-contrast-help" aria-label="{{ $text('contrast') }}" data-wb-tooltip="{{ $text('contrast_help') }}" data-wb-tooltip-wrap><i class="wb-icon wb-icon-info" aria-hidden="true"></i></button><div class="wb-popover-panel" id="appearance-contrast-help" popover="manual"><div class="wb-popover-body">{{ $text('contrast_help') }}</div></div></div></div>
-              <div class="wb-card-body"><div class="wb-table-wrap"><table class="wb-table"><thead><tr><th scope="col">{{ $text('pair') }}</th><th scope="col">{{ $text('current') }}</th><th scope="col">{{ $text('candidate') }}</th></tr></thead><tbody>@foreach (['text','link','button'] as $pair)<tr data-appearance-contrast="{{ $pair }}"><th scope="row" class="wb-table-key">{{ $text('pairs.'.$pair) }}</th><td data-side="current">{{ $text('unmeasured') }}</td><td data-side="candidate">{{ $text('unmeasured') }}</td></tr>@endforeach</tbody></table></div></div>
+              <div class="wb-card-body"><div class="wb-table-wrap"><table class="wb-table">
+                <thead><tr><th scope="col">{{ $text('pair') }}</th><th scope="col">{{ $text('current') }}</th><th scope="col">{{ $text('candidate') }}</th></tr></thead>
+                <tbody>
+                  @if ($type)
+                    @foreach (['text','link','button'] as $pair)
+                      <tr data-appearance-contrast="{{ $pair }}"><th scope="row" class="wb-table-key">{{ $text('pairs.'.$pair) }}</th><td data-side="current">{{ $text('unmeasured') }}</td><td data-side="candidate">{{ $text('unmeasured') }}</td></tr>
+                    @endforeach
+                  @else
+                    @foreach ($appearanceSlots as $slot)
+                      <tr data-appearance-slot-contrast="{{ $slot->slug }}"><th scope="row" class="wb-table-key">{{ $slot->name }} · {{ $text('pairs.text') }}</th><td data-side="current">{{ $text('unmeasured') }}</td><td data-side="candidate">{{ $text('unmeasured') }}</td></tr>
+                    @endforeach
+                  @endif
+                </tbody>
+              </table></div></div>
             </section>
 
           </div>

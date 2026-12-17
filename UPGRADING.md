@@ -1,5 +1,26 @@
 # Upgrading and Installation Topologies
 
+## 1.163.0: slot colours
+
+Run the normal package update migrations, republish CMS public assets and clear
+compiled views during a manual upgrade. The standard CMS updater performs these
+steps. The additive `wbcms_site_slot_colors` table stores background/text values
+per site, slot type and colour mode. Existing sites keep their current appearance
+until a slot colour is saved. No content conversion or UI dependency change is
+required.
+
+Slot colours apply to the existing slot wrappers without changing page content,
+workflow state or Shared Slot bindings. A saved override remains when changing
+themes; reset it in Appearance to inherit the new theme. Page and Shared Slot
+revisions do not restore these site-wide settings. Database rollback refuses to
+remove saved slot colours; use a verified full backup for a data-bearing rollback.
+
+Exports with slot colours use appearance payload schema 2, which requires
+1.163.0 or later and matching slot types at the destination. Exports without
+slot colours continue to use schema 1, and schema-1 imports remain supported.
+Replacing appearance from a schema-1 payload clears the target slot overrides;
+preserving target appearance preserves them.
+
 ## 1.161.4: local submission link counting
 
 Upgrade through the normal CMS package update flow. No schema migration, public

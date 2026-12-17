@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.163.0
+
+- Add site-wide slot background and text colours under Appearance, including custom slots, separate all/light/dark values, colour pickers, HEX input and per-field inheritance/reset. Keep existing appearance unchanged until a colour is saved.
+- Compare the same unsaved public-renderer slot samples and text/background contrast before saving. Preserve Shared Slot ownership, page publication, background images, explicit block colours and custom CSS precedence; nested native navbars follow the slot background unless a block override takes precedence.
+- Extend the existing site Appearance API and revision protection, and carry slot colours through cloning and portable appearance schema 2. Accept schema 1 and retain the existing target-appearance options; slot-colour transfers require a destination that supports schema 2 and matching slot types.
+- Add typed relational slot-colour storage with short unique/foreign key names, safe partial-DDL retry and a rollback guard for saved colours. Manual upgrades must run package update migrations, republish CMS public assets and clear compiled views; the normal updater handles these steps. No WebBlocks UI pin change is required.
+
 ## 1.162.1
 
 - Keep native Accordion and Accordion item picker previews inert so clicking anywhere on the card, including a decorative heading or body, opens the block editor. Preserve the existing card link, keyboard activation and owning page or Shared Slot context.

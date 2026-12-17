@@ -18,6 +18,7 @@ use WebBlocks\Cms\Queries\AppearanceQuery;
 use WebBlocks\Cms\Support\Appearance\BlockStyleCatalog;
 use WebBlocks\Cms\Support\Appearance\BlockStylePreviewBuilder;
 use WebBlocks\Cms\Support\Appearance\BlockStyles;
+use WebBlocks\Cms\Support\Appearance\SlotColors;
 use WebBlocks\Cms\Support\Theme\BrandPalette;
 use WebBlocks\Cms\Support\Theme\PublicThemes;
 
@@ -50,6 +51,9 @@ final class AppearanceController
       'values' => $site ? $this->styles->values($site) : collect(),
       'fonts' => $site ? $this->styles->fonts($site) : [],
       'currentTheme' => $site ? app(PublicThemes::class)->current($site) : null,
+      'slotColors' => $site ? app(SlotColors::class)->values($site) : [],
+      'appearanceSlots' => $site ? app(SlotColors::class)->slots($site) : collect(),
+      'slotColorsReady' => app(SlotColors::class)->ready(),
       'styles' => $this->styles,
       'previewSupported' => ! $type || (bool) $type->appearance_supported,
       'retainedValues' => $site ? $this->styles->retainedValues($site, $type?->id) : collect(),
@@ -63,6 +67,9 @@ final class AppearanceController
       'fields' => $this->catalog->fields($blockType?->id)->values(),
       'values' => $this->styles->values($site)->filter(fn ($row) => $this->catalog->fields($blockType?->id)->has($row->context_id))->values(),
       'retained_values' => $this->styles->retainedValues($site, $blockType?->id),
+      'site_settings' => $site->only(SaveSiteAppearance::FIELDS),
+      'slots' => app(SlotColors::class)->slots($site)->map->only(['id', 'slug', 'name'])->values(),
+      'slot_colors' => (object) app(SlotColors::class)->values($site),
       'theme' => app(PublicThemes::class)->current($site), 'fonts' => $this->styles->fonts($site),
     ])->header('Cache-Control', 'private, no-store');
   }
@@ -72,7 +79,7 @@ final class AppearanceController
     $data = $request->validated();
     $revision = $blockType
       ? app(SaveSiteBlockStyles::class)->execute($site, $blockType, $request->validated('values', []), (int) $data['expected_revision'], $data['dependencies'], $request->user()?->id, $request->boolean('reset_type'))
-      : app(SaveSiteAppearance::class)->execute($site, $this->baseValues($site, $data), (int) $data['expected_revision'], $data['dependencies'], $request->user()?->id);
+      : app(SaveSiteAppearance::class)->execute($site, $this->baseValues($site, $data), (int) $data['expected_revision'], $data['dependencies'], $request->user()?->id, $request->validated('slot_colors', []));
     if ($request->expectsJson()) {
       return response()->json(['revision' => $revision, 'dependencies' => $this->styles->dependencies($site->fresh())]);
     }
@@ -84,15 +91,25 @@ final class AppearanceController
   {
     abort_unless($this->styles->revision($site) === $request->integer('expected_revision') && hash_equals($this->styles->dependencies($site), $request->validated('dependencies')), 409, __('webblocks-cms::appearance.stale'));
     $builder = app(BlockStylePreviewBuilder::class);
-    $type = $blockType ?? BlockType::query()->where('slug', 'card')->firstOrFail();
-    $fields = $this->catalog->fields($type->id);
-    abort_if($fields->isEmpty(), 422);
-    $values = $blockType ? $this->styles->validate($site, $fields, $this->submittedValues($request, $blockType)) : [];
+    $type = $blockType;
+    $values = [];
+    if ($type) {
+      $fields = $this->catalog->fields($type->id);
+      abort_if($fields->isEmpty(), 422);
+      $values = $this->styles->validate($site, $fields, $this->submittedValues($request, $type));
+    }
     $candidateSite = clone $site;
     if (! $blockType) {
       $candidateSite->fill($this->baseValues($site, $request->validated()));
     }
+    $slotColors = $blockType ? [] : app(SlotColors::class)->validate($site, $request->validated('slot_colors', []));
     $mode = $request->validated('mode', 'light');
+    if (! $blockType) {
+      return response()->json([
+        'current' => $builder->renderSite($site, [], $mode),
+        'candidate' => $builder->renderSite($candidateSite, $slotColors, $mode),
+      ])->header('Cache-Control', 'private, no-store')->header('X-Robots-Tag', 'noindex, nofollow');
+    }
     $variant = $request->validated('variant', $type->slug === 'header' ? 'h2' : 'default');
 
     return response()->json([

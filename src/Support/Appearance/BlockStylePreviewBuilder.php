@@ -10,13 +10,60 @@ use WebBlocks\Cms\Models\BlockType;
 use WebBlocks\Cms\Models\Locale;
 use WebBlocks\Cms\Models\NavigationItem;
 use WebBlocks\Cms\Models\Page;
+use WebBlocks\Cms\Models\PageSlot;
 use WebBlocks\Cms\Models\PageTranslation;
 use WebBlocks\Cms\Models\Site;
 use WebBlocks\Cms\Support\Plugins\PluginBlockCatalog;
+use WebBlocks\Cms\Support\PublicRendering\SlotWrapperResolver;
 use WebBlocks\Cms\Support\Theme\PublicThemes;
 
 final class BlockStylePreviewBuilder
 {
+  public function renderSite(Site $site, array $candidate, string $mode): string
+  {
+    $types = app(SlotColors::class)->slots($site);
+    if ($types->isEmpty()) {
+      return $this->render($site, BlockType::query()->where('slug', 'card')->firstOrFail(), [], $mode, 'default');
+    }
+    $textType = BlockType::query()->where('slug', 'plain_text')->firstOrFail();
+    $page = new Page(['site_id' => $site->id, 'title' => __('webblocks-cms::appearance.sample_title'), 'settings' => ['public_shell' => 'default']]);
+    $page->id = -1;
+    $page->setRelation('site', $site)->setRelation('translations', collect());
+    $navbarType = BlockType::query()->where('slug', 'sticky-navbar')->first();
+    $headingType = BlockType::query()->where('slug', 'header')->first();
+    $slots = $types->map(function ($type) use ($site, $page, $textType, $navbarType, $headingType): array {
+      $slot = new PageSlot(['slot_type_id' => $type->id]);
+      $slot->setRelation('page', $page)->setRelation('slotType', $type);
+      $block = $this->block($site, $textType);
+      $block->id = -$type->id;
+      $block->content = __('webblocks-cms::appearance.slot_sample', ['slot' => $type->name]);
+
+      $blocks = collect([$block]);
+      if ($type->slug === 'header' && $navbarType) {
+        $navbar = $this->block($site, $navbarType);
+        $navbar->setRelation('children', $blocks);
+        $blocks = collect([$navbar]);
+      }
+      if ($type->slug === 'main' && $headingType) {
+        $blocks->prepend($this->block($site, $headingType, 'h2'));
+      }
+      $wrapper = app(SlotWrapperResolver::class)->resolve($page, $slot);
+      if ($type->slug !== 'header') {
+        $wrapper['start_html'] = '<div class="wb-container wb-py-6">';
+        $wrapper['end_html'] = '</div>';
+      }
+
+      return ['slug' => $type->slug, 'name' => $type->name, 'wrapper' => $wrapper, 'blocks' => $blocks];
+    });
+
+    return view('webblocks-cms::admin.appearance.site-preview', [
+      'page' => $page, 'site' => $site, 'slots' => $slots, 'appearancePreview' => true,
+      'themePreview' => ['theme' => app(PublicThemes::class)->render($site, null), 'mode' => $mode, 'omit_site_css' => false],
+      'slotColorCandidate' => $candidate, 'errors' => new ViewErrorBag,
+      'publicLocaleCode' => app()->getLocale(),
+    ])->render();
+  }
+
   public function block(Site $site, BlockType $type, string $variant = 'default'): Block
   {
     $sample = app(PluginBlockCatalog::class)->enabledDefinitionForCatalogSlug($type->slug)?->appearanceSampleClass();

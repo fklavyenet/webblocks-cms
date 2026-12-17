@@ -1,6 +1,11 @@
 <?php
 
 return [
+  'slot_colors' => 'Slot renkleri',
+  'slot_scope' => 'Bu sitedeki her slotun zemin ve yazı renklerini belirleyin. Açık veya koyu moda özel değerler Tüm modlar değerlerini geçersiz kılar. Devral seçeneği mevcut stilleri izler; bloklara özel renkler ve özel CSS sonucu etkileyebilir.',
+  'no_slots' => 'Slotlar bu sitedeki bir sayfada kullanıldıklarında burada görünür.',
+  'slot_sample' => ':slot — Slot renklerini karşılaştırmak için örnek metin.',
+  'slot_field' => ':slot · :mode · :field',
   'inherited' => 'Devralınan değer',
   'variant' => 'Varyant',
   'variants' => ['all' => 'Tüm varyantlar', 'primary' => 'Birincil', 'secondary' => 'İkincil'],

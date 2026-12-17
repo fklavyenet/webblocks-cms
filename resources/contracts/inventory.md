@@ -3735,7 +3735,56 @@ PATCH and preview require `expected_revision` and `dependencies`; stale requests
 return 409. Preview is private, no-store and makes no content or style writes.
 
 Site design keeps the existing preset, four palette colours and two font stacks
-on Site. Choose block type opens the shared illustrated picker to edit defaults
+on Site. From CMS 1.163.0, Slot colours adds site-wide background/text defaults for the site's
+used slot types, including custom slots; saved colours keep a temporarily unused
+slot accessible. The identity is Site + Slot Type + mode (`all`, `light`, `dark`),
+not an individual Page Slot or Shared Slot source. `wbcms_site_slot_colors` stores
+nullable seven-character colours and a revision in typed relational columns.
+Only six-digit HEX colours are accepted. Omitted properties are preserved;
+null/empty resets a property to inheritance and empty rows are removed.
+
+Site Appearance GET also returns `site_settings`, `slots` (id, slug, name) and
+`slot_colors`, an object keyed by local Slot Type ID then mode then `background`
+and `text`. Site PATCH/preview accept the same `slot_colors` shape, at most 500
+slot types. Only used or previously saved slot types are writable for this site;
+unknown IDs, modes and properties are refused. Block-type endpoints refuse slot
+colour writes. Palette and slot changes save atomically under the existing
+site-settings permission, revision lock, dependency fingerprint and save event.
+
+An unset slot property emits no CSS and preserves the existing design. All-mode
+colours apply in both modes; explicit light/dark colours override them, including
+the corresponding system preference in auto mode. Generated CSS targets the
+existing `data-wb-slot` root, including promoted header navbars, Docs/columns and
+custom slots, without creating wrappers or rewriting page/shared content. Text
+sets inherited public/text tokens; background uses only `background-color` so
+authored background images survive. Nested native navbars follow the slot
+background through a lower-specificity adapter. Block-type overrides and explicit
+block styling retain their precedence; custom CSS can affect the final result.
+Links, muted text, borders, hover/focus colours and embedded application interiors
+have no new slot controls. Appearance Save applies site-wide immediately and
+does not publish a page or change a Shared Slot binding.
+
+The Site design preview shows fixed unsaved samples in the site's listed slots
+through the public layout and slot-wrapper resolver. Empty sites retain a block
+sample until slots are used. Current/Edited use identical sample content and
+disable scripts/actions. Each slot has a text/background contrast row; images,
+transparency and special block colours may remain unmeasurable or require real
+content review. Measurements, preview mode and viewport never persist defaults.
+Specific-mode inherited values are displayed only in the matching preview mode;
+reset returns that property to the applicable existing/common styles.
+
+Slot colours travel with Appearance through site cloning and export/import.
+Nonempty slot colours use appearance payload schema 2 with portable slot slugs,
+mode, background and text; schema 1 remains accepted and exported when no slot
+colours are saved. A destination must support schema 2 and have the matching slot
+types before importing slot colours (CMS 1.163.0 or later). Missing/invalid slots or duplicate slot/mode
+rows fail rather than losing settings. Replacing appearance from a legacy payload
+clears the target's slot overrides; preserving target appearance preserves them.
+Page and Shared Slot revisions do not snapshot site-wide slot colours. Schema
+rollback refuses saved rows; fresh/upgrade migrations repair missing unique/FK
+constraints on retry without discarding saved values.
+
+Choose block type opens the shared illustrated picker to edit defaults
 for that type across this site. It does not edit a placed block, rewrite Shared
 Slots or change page publication. All 60 published core types expose their real
 root; Card, Quote, Hero, CTA, Content header, Stat card, Alert, Contact form,

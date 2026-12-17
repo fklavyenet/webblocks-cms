@@ -1,6 +1,11 @@
 <?php
 
 return [
+  'slot_colors' => 'Colores de los slots',
+  'slot_scope' => 'Define los colores de fondo y texto de cada slot de este sitio. Los valores específicos del modo claro u oscuro tienen prioridad sobre Todos los modos. Heredar sigue los estilos existentes; los colores definidos expresamente en los bloques y el CSS personalizado pueden afectar al resultado.',
+  'no_slots' => 'Los slots aparecen aquí cuando se utilizan en una página de este sitio.',
+  'slot_sample' => ':slot — Texto de ejemplo para comparar los colores de los slots.',
+  'slot_field' => ':slot · :mode · :field',
   'inherited' => 'Valor heredado',
   'variant' => 'Variante',
   'variants' => ['all' => 'Todas las variantes', 'primary' => 'Principal', 'secondary' => 'Secundaria'],

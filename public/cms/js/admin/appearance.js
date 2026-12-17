@@ -142,10 +142,23 @@
         probe?.remove();
       });
     }
-    root.querySelectorAll('[data-appearance-contrast]').forEach(row => {
+    if (side === 'candidate') {
+      root.querySelectorAll('[data-appearance-field][data-slot]').forEach(field => {
+        const target = doc.querySelector(`[data-wb-slot="${field.dataset.slot}"]`);
+        const style = target ? win.getComputedStyle(target) : null;
+        const activeMode = doc.documentElement.dataset.mode;
+        const matches = field.dataset.slotMode === 'all' || field.dataset.slotMode === activeMode || (activeMode === 'auto' && field.dataset.slotMode === (win.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'));
+        const control = field.querySelector('[data-appearance-control]');
+        if (!matches && !field.querySelector('[data-appearance-value]').value) control.value = '';
+        showEffective(field, matches ? style?.getPropertyValue(field.dataset.cssProperty).trim() : null, style);
+      });
+    }
+    root.querySelectorAll('[data-appearance-contrast], [data-appearance-slot-contrast]').forEach(row => {
       const pair = row.dataset.appearanceContrast;
       const scene = doc.querySelector('[data-wb-appearance-scene]');
-      const target = pair === 'button' ? scene?.querySelector('.wb-btn') : pair === 'link' ? scene?.querySelector('a') : scene?.querySelector('[data-wb-style-part="body"],p,[data-wb-style-part="root"]');
+      const slot = row.dataset.appearanceSlotContrast;
+      const slotRoot = slot ? doc.querySelector(`[data-wb-slot="${slot}"]`) : null;
+      const target = slot ? slotRoot?.querySelector('p') || slotRoot : pair === 'button' ? scene?.querySelector('.wb-btn') : pair === 'link' ? scene?.querySelector('a') : scene?.querySelector('[data-wb-style-part="body"],p,[data-wb-style-part="root"]');
       const cell = row.querySelector(`[data-side="${side}"]`);
       const fg = target ? rgb(win.getComputedStyle(target).color) : null;
       const bg = target ? background(target, win) : null;

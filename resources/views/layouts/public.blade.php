@@ -59,7 +59,8 @@
         $customHeadHtml = trim((string) ($resolvedSite?->custom_head_html ?? ''));
         $brandPaletteCss = app(\WebBlocks\Cms\Support\Theme\BrandPaletteRenderer::class)->render($resolvedSite, $themePackage !== null);
         $blockStylesCss = app(\WebBlocks\Cms\Support\Appearance\BlockStyles::class)->css($resolvedSite, $blockStyleCandidate ?? [], $themePackage, $blockStylePreviewState ?? null);
-        $appearanceCss = $brandPaletteCss.($brandPaletteCss !== '' && $blockStylesCss !== '' ? "\n" : '').$blockStylesCss;
+        $slotColorsCss = app(\WebBlocks\Cms\Support\Appearance\SlotColors::class)->css($resolvedSite, $slotColorCandidate ?? []);
+        $appearanceCss = $slotColorsCss.$brandPaletteCss.($brandPaletteCss !== '' && $blockStylesCss !== '' ? "\n" : '').$blockStylesCss;
         // Candidate/theme preview CSS lives only in this private document. It must
         // never create a public cache file, even when the candidate equals saved data.
         $appearanceCssUrl = isset($themePreview) || ($appearancePreview ?? false)
@@ -190,7 +191,7 @@
             $publicShell = $page->resolvedPublicShellType();
             $slotCollection = collect($slots ?? []);
             if (($systemPageRuntime ?? false) && ! $slotCollection->contains('slug', 'main')) {
-                $main = ['slug' => 'main', 'blocks' => collect(), 'wrapper' => ['element' => 'main', 'attributes' => ['class' => 'wb-container']]];
+                $main = ['slug' => 'main', 'blocks' => collect(), 'wrapper' => ['element' => 'main', 'attributes' => ['class' => 'wb-container wb-slot-main', 'data-wb-slot' => 'main']]];
                 $footerIndex = $slotCollection->search(fn ($slot) => ($slot['slug'] ?? null) === 'footer');
                 $slotCollection->splice($footerIndex === false ? $slotCollection->count() : $footerIndex, 0, [$main]);
             }

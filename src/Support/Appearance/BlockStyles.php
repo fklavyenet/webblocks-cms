@@ -35,6 +35,7 @@ final class BlockStyles
 
     return hash('sha256', serialize([
       $this->revision($site), $current?->id, $current?->theme_version_id,
+      app(SlotColors::class)->values($site), app(SlotColors::class)->slots($site)->map->only(['id', 'slug', 'name'])->all(),
       $site->resolvedPublicThemePreset(), $site->brandPalette(),
       app(SiteAssetResolver::class)->cssPathFor($site), $this->fonts($site),
       $this->fontChecksums($site),

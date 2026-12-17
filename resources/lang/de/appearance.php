@@ -1,6 +1,11 @@
 <?php
 
 return [
+  'slot_colors' => 'Slot-Farben',
+  'slot_scope' => 'Legen Sie Hintergrund- und Textfarben für jeden Slot dieser Website fest. Eigene Werte für den hellen oder dunklen Modus haben Vorrang vor Alle Modi. Vererben übernimmt bestehende Stile; ausdrücklich festgelegte Blockfarben und eigenes CSS können das Ergebnis beeinflussen.',
+  'no_slots' => 'Slots erscheinen hier, sobald sie auf einer Seite dieser Website verwendet werden.',
+  'slot_sample' => ':slot — Beispieltext zum Vergleichen der Slot-Farben.',
+  'slot_field' => ':slot · :mode · :field',
   'inherited' => 'Geerbter Wert',
   'variant' => 'Variante',
   'variants' => ['all' => 'Alle Varianten', 'primary' => 'Primär', 'secondary' => 'Sekundär'],

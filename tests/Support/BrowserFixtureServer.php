@@ -14,6 +14,7 @@ final class BrowserFixtureServer
   private const SCENARIOS = [
     'accordion' => ['AccordionBlocksTest', 'WEBBLOCKS_ACCORDION_FIXTURE', 'browser_fixture_uses_real_editor'],
     'filter-fields' => ['ListingFiltersDatesTest', 'WEBBLOCKS_FILTER_FIELDS_FIXTURE', 'selected_fields_compare_explicit_defaults'],
+    'slot-colors' => ['SlotColorsTest', 'WEBBLOCKS_SLOT_COLORS_FIXTURE', 'workspace_and_browser_fixture'],
     'appearance' => ['AppearanceTest', 'WEBBLOCKS_APPEARANCE_FIXTURE', 'appearance_browser_fixture'],
     'adjacent-feedback' => ['AdjacentActionFeedbackTest', 'WEBBLOCKS_ADJACENT_FEEDBACK_FIXTURE', 'short_actions_render'],
     'editor-save' => ['EditorRecoveryTest', 'WEBBLOCKS_EDITOR_SAVE_FIXTURE', 'editor_save_browser_fixture'],
@@ -105,7 +106,7 @@ final class BrowserFixtureServer
       'rich-text' => '/cms/js/admin/rich-text-editor.js',
       'editor-save' => '/cms/js/admin/editor-recovery.js',
       'editor-preview' => '/cms/js/admin/editor-preview.js',
-      'appearance' => '/cms/js/admin/appearance.js',
+      'appearance', 'slot-colors' => '/cms/js/admin/appearance.js',
       'two-factor-policy' => '/cms/js/admin/two-factor-policy.js',
       default => null,
     };
@@ -132,6 +133,7 @@ final class BrowserFixtureServer
     }
     $file = match (true) {
       $path === '/fixture.js' && $scenario === 'filter-fields' => $root.'/tests/Browser/filter-fields-fixture.js',
+      $path === '/fixture.js' && $scenario === 'slot-colors' => $root.'/tests/Browser/slot-colors-fixture.js',
       $path === '/fixture.js' && $scenario === 'appearance' => $root.'/tests/Browser/appearance-fixture.js',
       $path === '/fixture.js' && $scenario === 'block-picker' => $root.'/tests/Browser/block-picker-fixture.js',
       $path === '/fixture.js' && $scenario === 'brand-media' => $root.'/tests/Browser/brand-media-fixture.js',
@@ -193,7 +195,7 @@ final class BrowserFixtureServer
     if (in_array($scenario, ['parent', 'dirty-overlay'], true)) {
       $html = '<!doctype html><html lang="en" data-wb-theme="light"><body><button type="button" class="wb-btn wb-btn-primary" data-wb-toggle="modal" data-wb-target="#slot-block-editor-modal">Open block</button>'.$html.'</body></html>';
     }
-    if ($scenario === 'appearance') {
+    if (in_array($scenario, ['appearance', 'slot-colors'], true)) {
       $html = preg_replace('~<head>.*?</head>|<script\b[^>]*src="[^"]+"[^>]*>.*?</script>~s', '', $html);
       $html = str_replace('http://localhost/', '/', $html);
     }
@@ -203,7 +205,7 @@ final class BrowserFixtureServer
       $head .= '<link rel="stylesheet" href="'.$css.'">';
     }
     $head .= '<script src="/cms/webblocks-ui/'.$version.'/webblocks-ui.js" defer></script>';
-    if (! in_array($scenario, ['appearance', 'parent', 'job-progress', 'update-progress', 'update-attention', 'retention', 'scheduler', 'health', 'consent', 'asset-picker', 'brand-media', 'adjacent-feedback'], true)) {
+    if (! in_array($scenario, ['appearance', 'slot-colors', 'parent', 'job-progress', 'update-progress', 'update-attention', 'retention', 'scheduler', 'health', 'consent', 'asset-picker', 'brand-media', 'adjacent-feedback'], true)) {
       $script = match ($scenario) {
         'accordion', 'filter-fields', 'consent-admin', 'system-picker', 'block-picker' => 'core',
         'dirty-overlay' => 'core',
@@ -234,7 +236,7 @@ final class BrowserFixtureServer
       $head .= '<script src="/fixture.js" defer></script>';
     }
     $head .= '</head>';
-    if ($scenario === 'appearance') {
+    if (in_array($scenario, ['appearance', 'slot-colors'], true)) {
       $head = str_replace('</head>', '<script src="/cms/js/admin/appearance.js" defer></script></head>', $head);
     }
     if ($scenario === 'job-progress') {

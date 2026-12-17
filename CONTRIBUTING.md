@@ -810,6 +810,17 @@ scope rather than duplicating an unexplained badge.
 
 ## Appearance extensions
 
+Slot colours are site-wide defaults for actual Slot Type identities, with typed
+background/text columns per site, slot and all/light/dark mode. Keep slot
+discovery site-scoped and retain saved settings for temporarily unused slots.
+Use the existing slot root hooks, including promoted navbars; do not copy blocks
+or change Shared Slot bindings. Leave unset properties untouched, preserve
+background images, and keep block overrides/custom CSS precedence. Preview uses
+unsaved public-renderer samples and per-slot contrast; measurements must never
+become persisted overrides. Site Appearance writes use the same permission,
+revision, transaction and event as palette changes. Portable transfers use slot
+slugs and refuse unsupported appearance schemas or missing slot dependencies.
+
 Appearance is a site-wide block-type defaults workspace, separate from Assets and
 individual block Settings. Its controls/options/context labels and typed values
 live in relational tables; add properties only with existing allowlisted bindings

@@ -1,6 +1,11 @@
 <?php
 
 return [
+  'slot_colors' => 'Slot colours',
+  'slot_scope' => 'Set background and text colours for each slot across this site. Specific light or dark values override All modes. Inherit follows existing styles; explicit block colours and custom CSS can affect the result.',
+  'no_slots' => 'Slots appear here after they are used on a page in this site.',
+  'slot_sample' => ':slot — Sample text for comparing slot colours.',
+  'slot_field' => ':slot · :mode · :field',
   'inherited' => 'Inherited value',
   'variant' => 'Variant',
   'variants' => ['all' => 'All variants', 'primary' => 'Primary', 'secondary' => 'Secondary'],

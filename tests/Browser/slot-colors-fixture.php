@@ -1,0 +1,28 @@
+<?php
+
+require dirname(__DIR__, 2).'/vendor/autoload.php';
+
+use Symfony\Component\Process\Process;
+use WebBlocks\Cms\Tests\Support\BrowserFixtureServer;
+
+// Synthetic test databases only. No browser process is started by this router.
+if (in_array(parse_url('http://'.($_SERVER['HTTP_HOST'] ?? ''), PHP_URL_HOST), ['127.0.0.1', 'localhost'], true) && $_SERVER['REQUEST_METHOD'] === 'POST' && preg_match('~^/webadmin/sites/\d+/appearance/preview$~', parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH))) {
+  $output = tempnam(sys_get_temp_dir(), 'cms-slot-preview-');
+  try {
+    $process = new Process([PHP_BINARY, 'vendor/bin/phpunit', 'tests/Feature/SlotColorsTest.php', '--filter', 'slot_preview_browser_response'], dirname(__DIR__, 2), [
+      'WEBBLOCKS_SLOT_PREVIEW_OUTPUT' => $output,
+      'WEBBLOCKS_SLOT_PREVIEW_INPUT' => json_encode($_POST, JSON_THROW_ON_ERROR),
+    ]);
+    $process->setTimeout(60)->mustRun();
+    $result = json_decode(file_get_contents($output), true, flags: JSON_THROW_ON_ERROR);
+    http_response_code($result['status']);
+    header('Content-Type: application/json');
+    header('Cache-Control: no-store');
+    echo json_encode($result['data'], JSON_THROW_ON_ERROR);
+  } finally {
+    unlink($output);
+  }
+
+  return;
+}
+BrowserFixtureServer::run('slot-colors');
