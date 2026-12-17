@@ -132,6 +132,7 @@ final class BrowserFixtureServer
       $assets[] = '/cms/js/admin/editor-preview-frame.js';
     }
     $file = match (true) {
+      $path === '/fixture-site.css' && $scenario === 'slot-colors' => $root.'/tests/Browser/slot-colors-site.css',
       $path === '/fixture.js' && $scenario === 'filter-fields' => $root.'/tests/Browser/filter-fields-fixture.js',
       $path === '/fixture.js' && $scenario === 'slot-colors' => $root.'/tests/Browser/slot-colors-fixture.js',
       $path === '/fixture.js' && $scenario === 'appearance' => $root.'/tests/Browser/appearance-fixture.js',

@@ -18,7 +18,7 @@ if (in_array(parse_url('http://'.($_SERVER['HTTP_HOST'] ?? ''), PHP_URL_HOST), [
     http_response_code($result['status']);
     header('Content-Type: application/json');
     header('Cache-Control: no-store');
-    echo json_encode($result['data'], JSON_THROW_ON_ERROR);
+    echo str_replace('http://localhost/', '/', json_encode($result['data'], JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES));
   } finally {
     unlink($output);
   }

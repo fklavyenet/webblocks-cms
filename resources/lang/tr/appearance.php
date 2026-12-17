@@ -50,6 +50,8 @@ return [
   'current' => 'Mevcut görünüm',
   'candidate' => 'Düzenlenen görünüm',
   'preview_help' => 'İki önizleme de aynı örnek içeriği ve gerçek site çizimini kullanır. Özel CSS sonucu etkileyebilir.',
+  'site_preview_help' => 'İki önizleme de varsa aynı yayımlanmış herkese açık sayfayı, yoksa örnek içeriği kullanır. Betikler, etkileşimli ve dinamik bloklar gösterilmez. Özel CSS uygulanır.',
+  'preview_omitted' => 'Bu renk önizlemesinde etkileşimli veya dinamik içerik gösterilmez.',
   'contrast' => 'Kontrast',
   'contrast_help' => 'Kontrast, metin ve zemin renginin karşılaştırılmasıdır. Bu satırlarda normal metin için 4,5:1 referansı kullanılır. Görseller, saydamlık ve diğer durumlar ayrıca incelenebilir. Ölçülemeyen bir değer uygun kabul edilmez.',
   'pair' => 'Renk çifti',

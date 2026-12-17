@@ -2,6 +2,7 @@
 
 namespace WebBlocks\Cms\Support\Pages;
 
+use Closure;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Str;
 use WebBlocks\Cms\Models\Block;
@@ -63,7 +64,7 @@ class PublicPagePresenter
    * rendering. Passing null keeps the public route's behaviour of resolving the
    * locale from the request.
    */
-  public function present(Page $page, bool $preview = false, Locale|string|null $locale = null): array
+  public function present(Page $page, bool $preview = false, Locale|string|null $locale = null, ?Closure $blockTransform = null): array
   {
     if (! $preview) {
       abort_unless(app(PublicPageAccess::class)->allows($page, request()), 403);
@@ -80,7 +81,7 @@ class PublicPagePresenter
 
     $slots = $page->slots
       ->sortBy(fn (PageSlot $slot) => sprintf('%010d-%010d', (int) $slot->sort_order, (int) $slot->id))
-      ->map(fn (PageSlot $slot) => $this->presentSlot($slot, $translatedTopLevelBlocks, $preview, $locale))
+      ->map(fn (PageSlot $slot) => $this->presentSlot($slot, $translatedTopLevelBlocks, $preview, $locale, $blockTransform))
       ->values();
 
     $slots = $this->separateHeaderNavbarsFromSiblingBlocks($slots);
@@ -256,11 +257,15 @@ class PublicPagePresenter
     return $this->siteLabel($page?->site);
   }
 
-  private function presentSlot(PageSlot $slot, Collection $topLevelBlocks, bool $preview, Locale|string|null $locale = null): array
+  private function presentSlot(PageSlot $slot, Collection $topLevelBlocks, bool $preview, Locale|string|null $locale = null, ?Closure $blockTransform = null): array
   {
     $page = $slot->page ?? $slot->page()->firstOrFail();
     $slug = $slot->slotType?->slug ?? 'main';
-    $blocks = $this->applyRenderContext($this->resolveSlotBlocks($slot, $topLevelBlocks, $locale), $page, $slug, $preview);
+    $blocks = $this->resolveSlotBlocks($slot, $topLevelBlocks, $locale);
+    if ($blockTransform) {
+      $blocks = $blocks->map($blockTransform);
+    }
+    $blocks = $this->applyRenderContext($blocks, $page, $slug, $preview);
     $wrapper = $this->slotWrapperResolver->resolve($page, $slot);
 
     if ($promotedNavbar = $this->promotedHeaderNavbar($slug, $blocks, $wrapper)) {

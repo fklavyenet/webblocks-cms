@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.163.1
+
+- Use a published public page for Site design comparisons, including its layout, Shared Slots, promoted navbar, static content, media and custom CSS. Prefer the public home page; retain synthetic samples when no eligible page exists. Omit executable, interactive, plugin and provider-bound content, and keep previews private, script-free and read-only.
+- Give Desktop and Phone previews real 1440×900 and 390×844 viewports scaled into the comparison cards, so responsive site styles use the intended breakpoint. Show inherited slot backgrounds after compositing transparent ancestors without saving measured values.
+- Apply slot text to native navbar labels and expose optional `--wb-cms-slot-background` / `--wb-cms-slot-text` tokens for custom CSS with existing-colour fallbacks. Preserve explicit block styles and custom CSS precedence.
+- Republish CMS public assets and clear compiled views during manual upgrades; the standard updater handles both. No schema migration or WebBlocks UI pin change is required.
+
 ## 1.163.0
 
 - Add site-wide slot background and text colours under Appearance, including custom slots, separate all/light/dark values, colour pickers, HEX input and per-field inheritance/reset. Keep existing appearance unchanged until a colour is saved.

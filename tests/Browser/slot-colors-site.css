@@ -1,0 +1,10 @@
+/* Synthetic site: reproduce a custom footer and promoted-navbar breakpoint. */
+body.wb-public-body[data-wb-public-theme] .wb-slot-footer {
+  background-color: var(--wb-cms-slot-background, #485e65);
+  color: var(--wb-cms-slot-text, #ffffff);
+  --wb-text: var(--wb-cms-slot-text, #ffffff);
+  --wb-muted: var(--wb-cms-slot-text, #ffffff);
+}
+body.wb-public-body[data-wb-public-theme] .wb-slot-footer p { color: inherit; }
+.wb-slot-header.wb-navbar { min-height: 100px; }
+@media (max-width: 1100px) { .wb-slot-header.wb-navbar { min-height: 64px; } }

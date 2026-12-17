@@ -1,5 +1,25 @@
 # Upgrading and Installation Topologies
 
+## 1.163.1: slot colour previews and custom CSS
+
+Republish CMS public assets and clear compiled views after updating the package.
+The standard updater handles these steps. No schema migration or UI dependency
+change is required by this fix.
+
+Site design now previews an eligible published public page with its actual layout,
+Shared Slot sources, static content and site CSS. The public home page is preferred;
+otherwise the first eligible page is used. Sites without an eligible page retain
+samples. Dynamic/provider-bound, executable, interactive and plugin blocks are
+replaced with an omission notice; scripts and visitor actions remain disabled.
+Desktop and Phone use scaled 1440×900 and 390×844 viewports.
+
+Custom CSS continues to load after generated Appearance CSS. If an existing slot
+rule fixes colours directly, update that rule to use the optional
+`--wb-cms-slot-background` and `--wb-cms-slot-text` tokens with its existing colours
+as fallbacks. This lets Appearance manage the slot while preserving the original
+appearance until a colour is saved. The upgrade never rewrites site assets or
+saves measured colours automatically.
+
 ## 1.163.0: slot colours
 
 Run the normal package update migrations, republish CMS public assets and clear

@@ -2685,8 +2685,10 @@ input.wb-admin-table-grid-input:focus {
 /* Site appearance workspace; public content remains isolated in preview frames. */
 .wb-appearance-workspace { display: grid; grid-template-columns: minmax(260px, 340px) minmax(0, 1fr); gap: 1rem; align-items: start; }
 .wb-appearance-comparison { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
-.wb-appearance-frame { display: block; width: 100%; min-width: 0; height: 420px; border: 1px solid var(--wb-border); border-radius: var(--wb-radius); background: var(--wb-surface); }
-.wb-appearance-comparison.is-narrow .wb-appearance-frame { max-width: 375px; margin-inline: auto; }
+.wb-appearance-viewport { --wb-appearance-scale: 1; direction: ltr; min-width: 0; overflow: hidden; height: calc(900px * var(--wb-appearance-scale)); border: 1px solid var(--wb-border); border-radius: var(--wb-radius); background: var(--wb-surface); }
+.wb-appearance-frame { display: block; width: 1440px; max-width: none; height: 900px; border: 0; transform: scale(var(--wb-appearance-scale)); transform-origin: top left; }
+.wb-appearance-comparison.is-narrow .wb-appearance-viewport { max-width: 390px; width: 100%; height: calc(844px * var(--wb-appearance-scale)); margin-inline: auto; }
+.wb-appearance-comparison.is-narrow .wb-appearance-frame { width: 390px; height: 844px; }
 @media (max-width: 1100px) { .wb-appearance-workspace { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 640px) { .wb-appearance-comparison { grid-template-columns: minmax(0, 1fr); } }
 .wb-appearance-field-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .5rem; align-items: center; }
@@ -2708,6 +2710,5 @@ input.wb-admin-table-grid-input:focus {
   .wb-appearance-settings > .wb-card-body { overflow-y: auto; scrollbar-gutter: stable; }
   .wb-appearance-workspace > .wb-stack { align-self: stretch; }
   .wb-appearance-preview { position: sticky; top: 5rem; z-index: 1; }
-  .wb-appearance-frame { height: clamp(240px, calc(100dvh - 24rem), 420px); }
 }
 @media (max-width: 1100px) { .wb-appearance-preview-jump { display: inline-flex; } }

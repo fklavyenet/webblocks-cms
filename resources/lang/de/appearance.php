@@ -50,6 +50,8 @@ return [
   'current' => 'Aktuelles Erscheinungsbild',
   'candidate' => 'Bearbeitetes Erscheinungsbild',
   'preview_help' => 'Beide Vorschauen verwenden denselben Beispielinhalt und den tatsächlichen öffentlichen Renderer. Eigenes CSS kann das Ergebnis beeinflussen.',
+  'site_preview_help' => 'Beide Vorschauen verwenden dieselbe veröffentlichte öffentliche Seite, sofern vorhanden, sonst Beispielinhalt. Skripte sowie interaktive und dynamische Blöcke werden ausgelassen. Eigenes CSS wird angewendet.',
+  'preview_omitted' => 'Interaktive oder dynamische Inhalte werden in dieser Farbvorschau ausgelassen.',
   'contrast' => 'Kontrast',
   'contrast_help' => 'Der Kontrast vergleicht Text- und Hintergrundfarbe. Diese Zeilen verwenden für normalen Text den Referenzwert 4,5:1. Bilder, Transparenz und andere Zustände erfordern gegebenenfalls eine eigene Prüfung. Ein nicht gemessener Wert gilt nicht als bestanden.',
   'pair' => 'Farbpaar',

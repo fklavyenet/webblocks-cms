@@ -815,9 +815,17 @@ background/text columns per site, slot and all/light/dark mode. Keep slot
 discovery site-scoped and retain saved settings for temporarily unused slots.
 Use the existing slot root hooks, including promoted navbars; do not copy blocks
 or change Shared Slot bindings. Leave unset properties untouched, preserve
-background images, and keep block overrides/custom CSS precedence. Preview uses
-unsaved public-renderer samples and per-slot contrast; measurements must never
-become persisted overrides. Site Appearance writes use the same permission,
+background images, and keep block overrides/custom CSS precedence. Site design previews a published public page through the normal presenter, using
+published Shared Slot sources and static native content; prefer the public home
+page and fall back to samples when no eligible page exists. Exclude protected,
+draft and other-site pages. Transform blocks before application asset collection
+and URL prefetch; replace executable/plugin/interactive/provider-bound blocks,
+and never query content providers. Keep scripts and actions disabled. Fixed
+1440×900 / 390×844 viewports scale into cards without changing breakpoints.
+Composite inherited slot backgrounds for the display only; measurements must
+never become persisted overrides. The optional `--wb-cms-slot-background` and
+`--wb-cms-slot-text` tokens let site CSS defer to overrides with authored fallbacks.
+Native navbar labels inherit slot text unless an explicit block style wins. Site Appearance writes use the same permission,
 revision, transaction and event as palette changes. Portable transfers use slot
 slugs and refuse unsupported appearance schemas or missing slot dependencies.
 

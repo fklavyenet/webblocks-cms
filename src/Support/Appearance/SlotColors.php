@@ -110,7 +110,10 @@ final class SlotColors
           }
           // Remap inherited semantic text without recolouring explicit block surfaces.
           if ($property === 'text') {
-            $declarations .= '--wb-public-text:'.$value.';--wb-text:'.$value.';';
+            $declarations .= '--wb-cms-slot-text:'.$value.';--wb-public-text:'.$value.';--wb-text:'.$value.';';
+          }
+          if ($property === 'background') {
+            $declarations .= '--wb-cms-slot-background:'.$value.';';
           }
           $declarations .= $binding.':'.$value.';';
         }
@@ -119,6 +122,12 @@ final class SlotColors
         }
         $target = '.wb-public-body [data-wb-slot="'.$slug.'"]';
         $rules = [$target => $declarations];
+        $text = $modes[$mode]['text'] ?? null;
+        if (is_string($text) && preg_match('/\A#[0-9a-fA-F]{6}\z/', $text)) {
+          // Normal menu labels use muted UI text; follow the navigation's own
+          // inherited foreground so explicit block foregrounds still take priority.
+          $rules[':where('.$target.') .wb-navbar-link'] = 'color:inherit;';
+        }
         $background = $modes[$mode]['background'] ?? null;
         if (is_string($background) && preg_match('/\A#[0-9a-fA-F]{6}\z/', $background)) {
           // A non-promoted navbar paints its own surface inside the slot. Keep

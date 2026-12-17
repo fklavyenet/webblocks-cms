@@ -118,12 +118,12 @@
                 <div class="wb-alert wb-alert-danger wb-mb-3" data-appearance-error role="alert" hidden></div>
                 @if ($previewSupported)
                 <div class="wb-appearance-comparison" data-appearance-comparison>
-                  @foreach (['current','candidate'] as $side)<div class="wb-stack wb-stack-2"><strong>{{ $text($side) }}</strong><iframe class="wb-appearance-frame" title="{{ $text($side) }}" sandbox="allow-same-origin" data-appearance-frame="{{ $side }}"></iframe></div>@endforeach
+                  @foreach (['current','candidate'] as $side)<div class="wb-stack wb-stack-2"><strong>{{ $text($side) }}</strong><div class="wb-appearance-viewport"><iframe class="wb-appearance-frame" title="{{ $text($side) }}" sandbox="allow-same-origin" data-appearance-frame="{{ $side }}"></iframe></div></div>@endforeach
                 </div>
                 @else
                   <div class="wb-alert wb-alert-info">{{ $text('unsupported_help') }}</div>
                 @endif
-                <p class="wb-text-sm wb-text-muted wb-mt-3">{{ $text('preview_help') }}</p>
+                <p class="wb-text-sm wb-text-muted wb-mt-3">{{ $text($type ? 'preview_help' : 'site_preview_help') }}</p>
               </div>
             </section>
             <section class="wb-card">

@@ -50,6 +50,8 @@ return [
   'current' => 'Current appearance',
   'candidate' => 'Edited appearance',
   'preview_help' => 'Both previews use the same sample content and the actual public renderer. Custom CSS may affect the result.',
+  'site_preview_help' => 'Both previews use the same published public page when available, otherwise sample content. Scripts, interactive and dynamic blocks are omitted. Custom CSS is included.',
+  'preview_omitted' => 'Interactive or dynamic content is omitted from this colour preview.',
   'contrast' => 'Contrast',
   'contrast_help' => 'Contrast measures a text and background colour pair. These rows use a 4.5:1 reference for normal text. Images, transparency and other states may require separate review. An unmeasured value is not a pass.',
   'pair' => 'Colour pair',

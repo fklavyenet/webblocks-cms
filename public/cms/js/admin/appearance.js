@@ -150,7 +150,12 @@
         const matches = field.dataset.slotMode === 'all' || field.dataset.slotMode === activeMode || (activeMode === 'auto' && field.dataset.slotMode === (win.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'));
         const control = field.querySelector('[data-appearance-control]');
         if (!matches && !field.querySelector('[data-appearance-value]').value) control.value = '';
-        showEffective(field, matches ? style?.getPropertyValue(field.dataset.cssProperty).trim() : null, style);
+        let computed = matches ? style?.getPropertyValue(field.dataset.cssProperty).trim() : null;
+        if (matches && target && field.dataset.cssProperty === 'background-color') {
+          const painted = background(target, win);
+          if (painted) computed = `rgb(${painted.slice(0, 3).map(v => Math.round(v)).join(', ')})`;
+        }
+        showEffective(field, computed, style);
       });
     }
     root.querySelectorAll('[data-appearance-contrast], [data-appearance-slot-contrast]').forEach(row => {
@@ -240,8 +245,18 @@
     schedule();
   });
   root.querySelector('[data-appearance-mode]').addEventListener('change', schedule);
+  // Scale a real viewport instead of changing its responsive breakpoints to fit the card.
+  const fit = () => frames.forEach(frame => {
+    const viewport = frame.parentElement;
+    const width = Number.parseFloat(getComputedStyle(frame).width);
+    viewport.style.setProperty('--wb-appearance-scale', Math.min(1, viewport.clientWidth / width));
+  });
+  const observer = new ResizeObserver(fit);
+  frames.forEach(frame => observer.observe(frame.parentElement));
   root.querySelector('[data-appearance-width]').addEventListener('change', event => {
     root.querySelector('[data-appearance-comparison]').classList.toggle('is-narrow', event.target.value === 'narrow');
+    fit();
+    frames.forEach(measure);
   });
   const guard = (event, navigate) => {
     if (!dirty()) return;

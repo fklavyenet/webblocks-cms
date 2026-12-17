@@ -3756,22 +3756,39 @@ colours apply in both modes; explicit light/dark colours override them, includin
 the corresponding system preference in auto mode. Generated CSS targets the
 existing `data-wb-slot` root, including promoted header navbars, Docs/columns and
 custom slots, without creating wrappers or rewriting page/shared content. Text
-sets inherited public/text tokens; background uses only `background-color` so
-authored background images survive. Nested native navbars follow the slot
+sets inherited public/text tokens and native navbar labels; background uses only
+`background-color` so authored background images survive. Nested native navbars follow the slot
 background through a lower-specificity adapter. Block-type overrides and explicit
 block styling retain their precedence; custom CSS can affect the final result.
 Links, muted text, borders, hover/focus colours and embedded application interiors
-have no new slot controls. Appearance Save applies site-wide immediately and
-does not publish a page or change a Shared Slot binding.
+have no new slot controls. From CMS 1.163.1, saved values also expose local
+`--wb-cms-slot-background` / `--wb-cms-slot-text` tokens. Custom slot CSS may use
+these with existing-colour fallbacks to defer to Appearance while preserving
+unset colours; the CMS never rewrites site assets automatically. Appearance Save
+applies site-wide immediately and does not publish a page or change a Shared Slot
+binding.
 
-The Site design preview shows fixed unsaved samples in the site's listed slots
-through the public layout and slot-wrapper resolver. Empty sites retain a block
-sample until slots are used. Current/Edited use identical sample content and
-disable scripts/actions. Each slot has a text/background contrast row; images,
-transparency and special block colours may remain unmeasurable or require real
-content review. Measurements, preview mode and viewport never persist defaults.
-Specific-mode inherited values are displayed only in the matching preview mode;
-reset returns that property to the applicable existing/common styles.
+From CMS 1.163.1, Site design previews an eligible published public page in an
+enabled site locale (prefer the global default locale). Prefer its public home
+page, otherwise the first eligible page by ID. Exclude protected, draft, system,
+Shared Slot source and other-site pages. Reuse the public presenter, layout,
+Shared Slot resolver and navbar promotion with static native content/media and
+custom CSS. Both sides use identical source content. Before render context,
+application asset collection and URL prefetch, detached blocks replace executable,
+plugin, interactive and provider-bound content with an omission notice. Dynamic
+bindings/loops never query a provider. Scripts/actions remain disabled by the
+preview layout, inert body, sandbox and CSP. No content, ownership, workflow or
+appearance writes occur. Sites without an eligible page retain fixed samples;
+empty sites retain a block sample until slots are used.
+
+Desktop and Phone use real 1440×900 and 390×844 viewports scaled into their cards,
+so comparison width does not trigger a mobile breakpoint in Desktop. Each slot
+has a text/background contrast row; transparent ancestors are composited for
+inherited background display. Images, transparency effects and special block
+colours may remain unmeasurable or require real content review. Measurements,
+preview mode and viewport never persist defaults. Specific-mode inherited values
+are displayed only in the matching preview mode; reset returns that property to
+the applicable existing/common styles.
 
 Slot colours travel with Appearance through site cloning and export/import.
 Nonempty slot colours use appearance payload schema 2 with portable slot slugs,

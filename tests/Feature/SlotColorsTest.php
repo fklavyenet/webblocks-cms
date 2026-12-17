@@ -4,13 +4,17 @@ namespace WebBlocks\Cms\Tests\Feature;
 
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Schema;
 use Symfony\Component\HttpKernel\Exception\HttpException;
 use WebBlocks\Cms\Actions\Sites\SaveSiteAppearance;
 use WebBlocks\Cms\Http\Middleware\EnsureInstalled;
 use WebBlocks\Cms\Models\Block;
+use WebBlocks\Cms\Models\BlockMedia;
 use WebBlocks\Cms\Models\BlockType;
 use WebBlocks\Cms\Models\Locale;
+use WebBlocks\Cms\Models\Media;
+use WebBlocks\Cms\Models\NavigationItem;
 use WebBlocks\Cms\Models\Page;
 use WebBlocks\Cms\Models\PageSlot;
 use WebBlocks\Cms\Models\SharedSlot;
@@ -26,6 +30,7 @@ use WebBlocks\Cms\Support\Blocks\CoreBlockTypeCatalogSyncer;
 use WebBlocks\Cms\Support\InternalApiTokens\CmsApiTokenIssuer;
 use WebBlocks\Cms\Support\Pages\PublicPagePresenter;
 use WebBlocks\Cms\Support\PublicRendering\RequestMemo;
+use WebBlocks\Cms\Support\PublicRendering\SiteAssetResolver;
 use WebBlocks\Cms\Support\SharedSlots\SharedSlotSourcePageManager;
 use WebBlocks\Cms\Support\Sites\SiteCloneOptions;
 use WebBlocks\Cms\Support\Sites\SiteCloneService;
@@ -160,8 +165,8 @@ class SlotColorsTest extends TestCase
     $id = SlotType::where('slug', 'main')->value('id');
     $this->save($site, [$id => ['all' => ['text' => '#112233'], 'light' => ['background' => '#fefefe'], 'dark' => ['background' => '#010203', 'text' => '#ffffff']]]);
     $css = $colors->css($site);
-    $this->assertStringContainsString('.wb-public-body [data-wb-slot="main"]{--wb-public-text:#112233;--wb-text:#112233;color:#112233;}', $css);
-    $this->assertStringContainsString(':where(html[data-mode="dark"]) .wb-public-body [data-wb-slot="main"]{background-color:#010203;', $css);
+    $this->assertStringContainsString('.wb-public-body [data-wb-slot="main"]{--wb-cms-slot-text:#112233;--wb-public-text:#112233;--wb-text:#112233;color:#112233;}', $css);
+    $this->assertStringContainsString(':where(html[data-mode="dark"]) .wb-public-body [data-wb-slot="main"]{--wb-cms-slot-background:#010203;background-color:#010203;', $css);
     $this->assertStringContainsString('@media(prefers-color-scheme:light){:where(html[data-mode="auto"])', $css);
     $this->assertStringContainsString('@media(prefers-color-scheme:dark){:where(html[data-mode="auto"])', $css);
     $this->assertStringNotContainsString('[data-wb-slot="footer"]', $css);
@@ -280,7 +285,7 @@ class SlotColorsTest extends TestCase
 
   public function test_workspace_and_browser_fixture_show_only_the_sites_slots_and_keep_saved_values(): void
   {
-    $site = $this->site();
+    $site = $this->publishedPreviewSite();
     $this->actingAs($this->actor());
     $html = $this->get(route('admin.appearance.index', ['site' => $site->id]))->assertOk()->assertSee('Slot colours')->getContent();
     $this->assertStringContainsString('data-slot="custom-band"', $html);
@@ -299,13 +304,139 @@ class SlotColorsTest extends TestCase
 
       return;
     }
-    $site = $this->site();
+    $site = $this->publishedPreviewSite();
     $this->actingAs($this->actor());
     $data = json_decode(getenv('WEBBLOCKS_SLOT_PREVIEW_INPUT'), true, flags: JSON_THROW_ON_ERROR);
     $response = $this->postJson(route('admin.appearance.preview', $site), $data);
     $this->assertContains($response->status(), [200, 409, 422]);
     $this->assertDatabaseCount(SlotColorSchema::TABLE, 0);
     file_put_contents($path, json_encode(['status' => $response->status(), 'data' => $response->json()], JSON_THROW_ON_ERROR));
+  }
+
+  private function publishedPreviewSite(string $handle = 'studio'): Site
+  {
+    $site = $this->site($handle);
+    $locale = Locale::where('code', 'en')->firstOrFail();
+    $site->locales()->syncWithoutDetaching([$locale->id => ['is_enabled' => true]]);
+    $page = $site->pages()->firstOrFail();
+    $page->update(['status' => 'published']);
+    $page->translations()->updateOrCreate(['locale_id' => $locale->id], ['name' => 'Studio home', 'slug' => 'studio-home', 'path' => '/']);
+    foreach (['header', 'footer'] as $slug) {
+      $slot = $page->slots()->whereHas('slotType', fn ($query) => $query->where('slug', $slug))->firstOrFail();
+      $shared = SharedSlot::create(['site_id' => $site->id, 'name' => ucfirst($slug).' fixture', 'handle' => $slug.'-fixture', 'slot_name' => $slug, 'is_active' => true]);
+      $source = app(SharedSlotSourcePageManager::class)->ensureFor($shared);
+      $type = BlockType::where('slug', $slug === 'header' ? 'sticky-navbar' : 'plain_text')->firstOrFail();
+      $block = Block::create(['page_id' => $source->id, 'slot_type_id' => $slot->slot_type_id, 'type' => $type->slug, 'block_type_id' => $type->id, 'status' => 'published', 'content' => 'Published studio footer']);
+      $assignment = $shared->slotBlocks()->create(['block_id' => $block->id, 'sort_order' => 0]);
+      if ($slug === 'header') {
+        $navType = BlockType::where('slug', 'navbar-navigation')->firstOrFail();
+        $nav = Block::create(['page_id' => $source->id, 'slot_type_id' => $slot->slot_type_id, 'parent_id' => $block->id, 'type' => $navType->slug, 'block_type_id' => $navType->id, 'status' => 'published']);
+        $shared->slotBlocks()->create(['block_id' => $nav->id, 'parent_id' => $assignment->id, 'sort_order' => 0]);
+        NavigationItem::create(['site_id' => $site->id, 'menu_key' => 'primary', 'title' => 'Studio projects', 'link_type' => 'custom_url', 'url' => '/projects', 'position' => 0, 'visibility' => 'visible']);
+      }
+      $slot->update(['source_type' => 'shared_slot', 'shared_slot_id' => $shared->id]);
+    }
+    $type = BlockType::where('slug', 'plain_text')->firstOrFail();
+    Block::create(['page_id' => $page->id, 'slot_type_id' => SlotType::where('slug', 'main')->value('id'), 'type' => $type->slug, 'block_type_id' => $type->id, 'status' => 'published', 'content' => 'Published studio introduction']);
+    app(RequestMemo::class)->clear();
+
+    $this->mock(SiteAssetResolver::class, function ($mock): void {
+      $mock->shouldReceive('cssPathFor')->andReturn('/fixture-site.css');
+      $mock->shouldReceive('jsPathFor')->andReturn(null);
+    });
+
+    return $site->fresh();
+  }
+
+  public function test_site_preview_uses_published_shared_structure_and_never_changes_sources_or_candidates(): void
+  {
+    $site = $this->publishedPreviewSite();
+    $page = $site->pages()->where('status', 'published')->firstOrFail();
+    $type = BlockType::where('slug', 'plain_text')->firstOrFail();
+    Block::create(['page_id' => $page->id, 'slot_type_id' => SlotType::where('slug', 'main')->value('id'), 'type' => $type->slug, 'block_type_id' => $type->id, 'status' => 'draft', 'content' => 'Unpublished secret']);
+    $tables = ['wbcms_pages', 'wbcms_blocks', 'wbcms_page_slots', 'wbcms_shared_slot_blocks', SlotColorSchema::TABLE];
+    $before = collect($tables)->mapWithKeys(fn ($table) => [$table => DB::table($table)->get()->toArray()]);
+    $candidate = [];
+    foreach (SlotType::whereIn('slug', ['header', 'footer'])->get() as $slot) {
+      $candidate[$slot->id] = ['all' => ['background' => '#a6c9af', 'text' => '#263b32']];
+    }
+    $builder = app(BlockStylePreviewBuilder::class);
+    $current = $builder->renderSite($site, [], 'light');
+    $edited = $builder->renderSite($site, $candidate, 'light');
+    foreach ([$current, $edited] as $html) {
+      $this->assertStringContainsString('Published studio introduction', $html);
+      $this->assertStringContainsString('Published studio footer', $html);
+      $this->assertStringContainsString('Studio projects', $html);
+      $this->assertStringContainsString('wb-page-studio-home', $html);
+      $this->assertStringContainsString('href="/fixture-site.css"', $html);
+      $this->assertMatchesRegularExpression('/<nav[^>]+data-wb-slot="header"/', $html);
+      $this->assertStringNotContainsString('Unpublished secret', $html);
+      $this->assertStringNotContainsString('<script', $html);
+    }
+    $this->assertStringNotContainsString('#a6c9af', $this->css($current));
+    $this->assertStringContainsString('--wb-cms-slot-background:#a6c9af', $this->css($edited));
+    $this->assertStringContainsString('.wb-navbar-link{color:inherit;}', $this->css($edited));
+    foreach ($tables as $table) {
+      $this->assertEquals($before[$table], DB::table($table)->get()->toArray(), $table.' changed during preview');
+    }
+  }
+
+  public function test_site_preview_omits_executable_and_dynamic_blocks_without_calling_providers(): void
+  {
+    $site = $this->publishedPreviewSite();
+    $page = $site->pages()->where('status', 'published')->firstOrFail();
+    foreach (['html', 'application', 'external-content', 'contact_form', 'comments', 'rating', 'cookie-settings', 'stack'] as $slug) {
+      $type = BlockType::where('slug', $slug)->firstOrFail();
+      Block::create(['page_id' => $page->id, 'slot_type_id' => SlotType::where('slug', 'main')->value('id'), 'type' => $slug, 'block_type_id' => $type->id, 'status' => 'published', 'content' => 'Unsafe '.$slug, 'settings' => $slug === 'stack' ? ['content_collection' => ['source' => 'unavailable-provider::records']] : []]);
+    }
+    Http::fake();
+    $html = app(BlockStylePreviewBuilder::class)->renderSite($site->fresh(), [], 'light');
+    $this->assertStringContainsString(__('webblocks-cms::appearance.preview_omitted'), $html);
+    $this->assertStringNotContainsString('Unsafe ', $html);
+    $this->assertStringNotContainsString('<form', $html);
+    $this->assertStringNotContainsString('<iframe', $html);
+    Http::assertNothingSent();
+  }
+
+  public function test_site_preview_retains_authored_media_and_gallery_relations(): void
+  {
+    $site = $this->publishedPreviewSite();
+    $page = $site->pages()->where('status', 'published')->firstOrFail();
+    $media = Media::create(['disk' => 'public', 'path' => 'synthetic/preview.svg', 'filename' => 'preview.svg', 'mime_type' => 'image/svg+xml', 'kind' => 'image', 'visibility' => 'public']);
+    foreach (['image', 'gallery'] as $slug) {
+      $type = BlockType::where('slug', $slug)->firstOrFail();
+      $block = Block::create(['page_id' => $page->id, 'slot_type_id' => SlotType::where('slug', 'main')->value('id'), 'type' => $slug, 'block_type_id' => $type->id, 'status' => 'published', 'media_id' => $media->id, 'subtitle' => 'Authored illustration', 'title' => 'Separate caption']);
+      if ($slug === 'gallery') {
+        BlockMedia::create(['block_id' => $block->id, 'media_id' => $media->id, 'role' => 'gallery_item', 'position' => 0]);
+      }
+    }
+    $html = app(BlockStylePreviewBuilder::class)->renderSite($site->fresh(), [], 'light');
+    $this->assertStringContainsString('synthetic/preview.svg', $html);
+    $this->assertStringContainsString('alt="Authored illustration"', $html);
+    $this->assertStringContainsString('Separate caption', $html);
+    $this->assertStringContainsString('wb-gallery', $html);
+    $this->assertStringNotContainsString('appearance-sample.svg', $html);
+  }
+
+  public function test_site_preview_never_selects_drafts_protected_or_other_site_pages(): void
+  {
+    $site = $this->publishedPreviewSite();
+    $other = $this->publishedPreviewSite('other');
+    $page = $site->pages()->where('status', 'published')->firstOrFail();
+    $page->accessRule()->create(['package_id' => null]);
+    $builder = app(BlockStylePreviewBuilder::class);
+    foreach (['protected', 'draft'] as $state) {
+      if ($state === 'draft') {
+        $page->accessRule()->delete();
+        $page->update(['status' => 'draft']);
+      }
+      app(RequestMemo::class)->clear();
+      $html = $builder->renderSite($site->fresh(), [], 'light');
+      $this->assertStringNotContainsString('Published studio introduction', $html);
+      $this->assertStringNotContainsString('Published studio footer', $html);
+      $this->assertStringContainsString('Sample text for comparing slot', $html);
+      $this->assertMatchesRegularExpression('/<nav[^>]+data-wb-slot="header"/', $html);
+    }
   }
 
   private function css(string $html): string

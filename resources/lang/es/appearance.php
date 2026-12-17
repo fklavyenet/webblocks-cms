@@ -50,6 +50,8 @@ return [
   'current' => 'Apariencia actual',
   'candidate' => 'Apariencia editada',
   'preview_help' => 'Ambas vistas previas usan el mismo contenido de ejemplo y el motor de renderizado público real. El CSS personalizado puede afectar al resultado.',
+  'site_preview_help' => 'Ambas vistas previas usan la misma página pública publicada, si existe, o contenido de ejemplo. Se omiten los scripts y los bloques interactivos o dinámicos. Se aplica el CSS personalizado.',
+  'preview_omitted' => 'El contenido interactivo o dinámico se omite de esta vista previa de colores.',
   'contrast' => 'Contraste',
   'contrast_help' => 'El contraste compara el color del texto con el del fondo. Estas filas usan la referencia 4,5:1 para texto normal. Las imágenes, la transparencia y otros estados pueden requerir una revisión aparte. Un valor no medido no se considera aprobado.',
   'pair' => 'Par de colores',

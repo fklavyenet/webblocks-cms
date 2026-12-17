@@ -50,6 +50,8 @@ return [
   'current' => 'Aspetto attuale',
   'candidate' => 'Aspetto modificato',
   'preview_help' => 'Entrambe le anteprime usano lo stesso contenuto di esempio e il renderer pubblico effettivo. Il CSS personalizzato può influire sul risultato.',
+  'site_preview_help' => 'Entrambe le anteprime usano la stessa pagina pubblica pubblicata, se disponibile, altrimenti contenuto di esempio. Gli script e i blocchi interattivi o dinamici sono esclusi. Il CSS personalizzato viene applicato.',
+  'preview_omitted' => 'Il contenuto interattivo o dinamico è escluso da questa anteprima dei colori.',
   'contrast' => 'Contrasto',
   'contrast_help' => 'Il contrasto confronta il colore del testo con quello dello sfondo. Queste righe usano il riferimento 4,5:1 per il testo normale. Immagini, trasparenza e altri stati possono richiedere una verifica separata. Un valore non misurato non è considerato conforme.',
   'pair' => 'Coppia di colori',

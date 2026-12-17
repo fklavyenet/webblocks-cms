@@ -21,6 +21,9 @@ final class BlockStylePreviewBuilder
 {
   public function renderSite(Site $site, array $candidate, string $mode): string
   {
+    if ($published = app(SiteAppearancePreview::class)->render($site, $candidate, $mode)) {
+      return $published;
+    }
     $types = app(SlotColors::class)->slots($site);
     if ($types->isEmpty()) {
       return $this->render($site, BlockType::query()->where('slug', 'card')->firstOrFail(), [], $mode, 'default');
@@ -48,6 +51,12 @@ final class BlockStylePreviewBuilder
         $blocks->prepend($this->block($site, $headingType, 'h2'));
       }
       $wrapper = app(SlotWrapperResolver::class)->resolve($page, $slot);
+      if ($type->slug === 'header' && $navbarType) {
+        $wrapper['element'] = 'nav';
+        $wrapper['attributes']['class'] .= ' wb-navbar '.$navbar->navbarPositionClass();
+        $wrapper['attributes'] = array_merge($wrapper['attributes'], $navbar->publicStyleAttributeMap());
+        $blocks = $navbar->children;
+      }
       if ($type->slug !== 'header') {
         $wrapper['start_html'] = '<div class="wb-container wb-py-6">';
         $wrapper['end_html'] = '</div>';

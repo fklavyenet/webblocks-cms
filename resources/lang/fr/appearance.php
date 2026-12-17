@@ -50,6 +50,8 @@ return [
   'current' => 'Apparence actuelle',
   'candidate' => 'Apparence modifiée',
   'preview_help' => 'Les deux aperçus utilisent le même exemple de contenu et le véritable moteur de rendu public. Le CSS personnalisé peut modifier le résultat.',
+  'site_preview_help' => 'Les deux aperçus utilisent la même page publique publiée, si elle existe, sinon un exemple de contenu. Les scripts et les blocs interactifs ou dynamiques sont exclus. Le CSS personnalisé est appliqué.',
+  'preview_omitted' => 'Le contenu interactif ou dynamique est exclu de cet aperçu des couleurs.',
   'contrast' => 'Contraste',
   'contrast_help' => 'Le contraste compare la couleur du texte à celle de son fond. Ces lignes utilisent la référence 4,5:1 pour le texte courant. Les images, la transparence et les autres états peuvent nécessiter un examen distinct. Une valeur non mesurée n’est pas considérée comme conforme.',
   'pair' => 'Paire de couleurs',
