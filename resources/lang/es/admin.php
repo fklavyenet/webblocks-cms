@@ -1648,6 +1648,8 @@ $translations = [
   ],
   'page_slot_block_picker' => [
     'block_types' => [
+      'accordion' => ['description' => 'Elementos desplegables cuyo cuerpo contiene bloques de contenido estructurados.'],
+      'accordion-item' => ['description' => 'Elemento de acordeón con un título y un cuerpo de bloques de contenido y diseño anidados.'],
       'card_media' => ['description' => 'Imagen de tarjeta opcional con controles de posición, ajuste, relación de aspecto y punto focal.'],
       'cookie-settings' => ['name' => 'Configuración de cookies', 'description' => 'Vuelve a abrir las preferencias de cookies y privacidad del sitio.'],
       'text' => ['description' => 'Antiguo bloque de texto de transición conservado como borrador en el catálogo por compatibilidad.'],

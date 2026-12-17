@@ -1811,6 +1811,10 @@ class InternalContentResourceController extends Controller
 
     $isToc = $block->typeSlug() === 'toc';
     $accepted = $isToc ? ['title' => 'title'] : $this->translationRegistry->blockFieldsForFamily($family);
+    if (in_array($block->typeSlug(), ['accordion', 'accordion-item'], true)) {
+      $fields = $this->translationRegistry->translatedFieldsFor($block);
+      $accepted = array_combine($fields, $fields);
+    }
 
     if ($family === 'image') {
       // Both spellings are accepted; the translation column name wins.
@@ -1829,7 +1833,7 @@ class InternalContentResourceController extends Controller
         sprintf(
           'A %s block only accepts these translated fields: %s.',
           $family,
-          implode(', ', $isToc ? ['title'] : $this->translationRegistry->translatedFieldMap($family)),
+          implode(', ', in_array($block->typeSlug(), ['accordion', 'accordion-item'], true) ? array_keys($accepted) : ($isToc ? ['title'] : $this->translationRegistry->translatedFieldMap($family))),
         ),
         'unsupported_block_translation_fields',
       );
@@ -1842,6 +1846,16 @@ class InternalContentResourceController extends Controller
       'contact_form' => BlockTranslationRegistry::CONTACT_FORM_FALLBACK_FIELDS,
       default => [],
     };
+    if ($block->typeSlug() === 'accordion-item') {
+      $rejectsEmpty = ['title'];
+    }
+    if (in_array($block->typeSlug(), ['accordion', 'accordion-item'], true)) {
+      foreach ($input as $field => $value) {
+        if (($value !== null && ! is_string($value)) || ($field === 'title' && is_string($value) && mb_strlen($value) > 255)) {
+          return $this->validationError('translations.'.$field, 'Use text for accordion fields and at most 255 characters for a title.');
+        }
+      }
+    }
 
     $payload = [];
 

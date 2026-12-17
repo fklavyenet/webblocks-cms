@@ -1,6 +1,8 @@
 <?php
 
 return [
+  'accordion' => 'Akordiyon',
+  'accordion-item' => 'Akordiyon ögesi',
   'card_media' => 'Kart medyası',
   'cookie-settings' => 'Çerez ayarları',
   'text' => 'Metin',

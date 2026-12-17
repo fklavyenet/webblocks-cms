@@ -49,6 +49,7 @@ class BlockTranslationRegistry
     }
 
     return match ($slug) {
+      'accordion', 'accordion-item' => 'text',
       'header', 'plain_text', 'rich-text', 'code', 'table', 'quote', 'html', 'content_header', 'hero', 'columns', 'column_item', 'feature-grid', 'feature-item', 'button_link', 'stat-card', 'gallery', 'download', 'file', 'external-content', 'video', 'audio', 'alert', 'cta', 'link-list', 'link-list-item', 'navbar-brand', 'sidebar-brand', 'sidebar-navigation', 'sidebar-nav-item', 'sidebar-nav-group', 'sidebar-footer', 'search-form', 'rating', 'toc' => 'text',
       'button' => 'button',
       'image', 'card_media' => 'image',
@@ -60,6 +61,8 @@ class BlockTranslationRegistry
   public function supportedTypes(): array
   {
     return [
+      'accordion',
+      'accordion-item',
       'header',
       'plain_text',
       'rich-text',
@@ -121,6 +124,10 @@ class BlockTranslationRegistry
     $slug = $block instanceof Block ? $block->typeSlug() : $block;
     if ($slug === 'toc') {
       return ['title'];
+    }
+
+    if (in_array($slug, ['accordion', 'accordion-item'], true)) {
+      return $slug === 'accordion' ? ['title', 'content'] : ['title'];
     }
 
     $family = $this->familyFor($block);

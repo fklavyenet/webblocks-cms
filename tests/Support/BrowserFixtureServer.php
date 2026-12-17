@@ -12,6 +12,7 @@ use WebBlocks\Cms\Support\WebBlocks;
 final class BrowserFixtureServer
 {
   private const SCENARIOS = [
+    'accordion' => ['AccordionBlocksTest', 'WEBBLOCKS_ACCORDION_FIXTURE', 'browser_fixture_uses_real_editor'],
     'filter-fields' => ['ListingFiltersDatesTest', 'WEBBLOCKS_FILTER_FIELDS_FIXTURE', 'selected_fields_compare_explicit_defaults'],
     'appearance' => ['AppearanceTest', 'WEBBLOCKS_APPEARANCE_FIXTURE', 'appearance_browser_fixture'],
     'adjacent-feedback' => ['AdjacentActionFeedbackTest', 'WEBBLOCKS_ADJACENT_FEEDBACK_FIXTURE', 'short_actions_render'],
@@ -83,7 +84,7 @@ final class BrowserFixtureServer
       return new Response('window.syntheticConsentScriptLoads = (window.syntheticConsentScriptLoads || 0) + 1;', 200, ['Content-Type' => 'application/javascript']);
     }
     $root = dirname(__DIR__, 2);
-    if (in_array($scenario, ['system-picker', 'block-picker'], true) && preg_match('~^/cms/block-previews/scenes/[a-z0-9-]+\.webp$~', $path) && is_file($root.'/public'.$path)) {
+    if (in_array($scenario, ['accordion', 'system-picker', 'block-picker'], true) && preg_match('~^/cms/block-previews/scenes/[a-z0-9-]+\.webp$~', $path) && is_file($root.'/public'.$path)) {
       return new BinaryFileResponse($root.'/public'.$path, 200, ['Content-Type' => 'image/webp']);
     }
     $version = WebBlocks::UI_VERSION;
@@ -97,7 +98,7 @@ final class BrowserFixtureServer
     ];
     $script = match ($scenario) {
       'job-progress' => '/cms/js/admin/jobs.js',
-      'filter-fields', 'consent-admin', 'system-picker', 'block-picker' => '/cms/js/admin/core.js',
+      'accordion', 'filter-fields', 'consent-admin', 'system-picker', 'block-picker' => '/cms/js/admin/core.js',
       'consent' => '/cms/js/privacy-consent-sync.js',
       'dirty-overlay' => '/cms/js/admin/core.js',
       'asset-picker', 'brand-media' => '/cms/js/admin/asset-picker.js',
@@ -204,7 +205,7 @@ final class BrowserFixtureServer
     $head .= '<script src="/cms/webblocks-ui/'.$version.'/webblocks-ui.js" defer></script>';
     if (! in_array($scenario, ['appearance', 'parent', 'job-progress', 'update-progress', 'update-attention', 'retention', 'scheduler', 'health', 'consent', 'asset-picker', 'brand-media', 'adjacent-feedback'], true)) {
       $script = match ($scenario) {
-        'filter-fields', 'consent-admin', 'system-picker', 'block-picker' => 'core',
+        'accordion', 'filter-fields', 'consent-admin', 'system-picker', 'block-picker' => 'core',
         'dirty-overlay' => 'core',
         'asset-picker' => 'asset-picker',
         'editor-save' => 'editor-recovery',
@@ -229,7 +230,10 @@ final class BrowserFixtureServer
     if ($scenario === 'brand-media') {
     $head .= '<script src="/cms/js/admin/core.js" defer></script>';
     }
-    $head .= '<script src="/fixture.js" defer></script></head>';
+    if ($scenario !== 'accordion') {
+      $head .= '<script src="/fixture.js" defer></script>';
+    }
+    $head .= '</head>';
     if ($scenario === 'appearance') {
       $head = str_replace('</head>', '<script src="/cms/js/admin/appearance.js" defer></script></head>', $head);
     }

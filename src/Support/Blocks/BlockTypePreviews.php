@@ -15,6 +15,12 @@ final class BlockTypePreviews
     $this->coreSlugs = $catalog->slugs();
   }
 
+  public function nativeView(BlockType $blockType): ?string
+  {
+    return in_array($blockType->slug, ['accordion', 'accordion-item'], true)
+      ? 'webblocks-cms::admin.blocks.partials.accordion-preview' : null;
+  }
+
   public function url(BlockType $blockType): string
   {
     $name = $this->frame($blockType)[0];
@@ -24,12 +30,12 @@ final class BlockTypePreviews
 
   public function key(BlockType $blockType): string
   {
-    return $this->frame($blockType)[1];
+    return $this->nativeView($blockType) ? $blockType->slug : $this->frame($blockType)[1];
   }
 
   private function frame(BlockType $blockType): array
   {
-    if (in_array($blockType->slug, $this->coreSlugs, true)) {
+    if (in_array($blockType->slug, $this->coreSlugs, true) && isset(BlockPreviewScenes::FRAMES[$blockType->slug])) {
       return BlockPreviewScenes::FRAMES[$blockType->slug];
     }
 

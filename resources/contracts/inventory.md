@@ -130,13 +130,15 @@ and the current URL. Direct search URLs retain server-rendered results and the
 underlying form keeps GET submission. Page and Shared Slot editors share this
 behavior.
 
-All 65 core catalog types have distinct miniature webpage scenes, including
+The 65 existing core catalog types have distinct miniature webpage scenes, including
 legacy compatibility types. Package-owned WebP sheets live in
 `public/cms/block-previews/scenes/`; a static allowlisted frame map and scoped
 CSS select each preview. English example text fills the artwork; the target
 component is teal and the surrounding page is grayscale. This light palette
 and LTR artwork stay fixed across panel themes and locales. Native images load
 lazily through same-origin, content-versioned URLs, sharing sheet downloads.
+
+Accordion and Accordion item use distinct decorative previews composed from the pinned native WebBlocks UI accordion classes. They follow the panel theme and localized labels, require no new CSS or JavaScript, and introduce no extra scene assets.
 
 Previews are decorative and hidden from assistive technology. Localized card
 names and descriptions supply the link's accessible name and explanation.
@@ -574,11 +576,11 @@ Underscores normalize to hyphens in `data-wb-public-block-type`; for example `co
 
 ## Quick Catalog Index
 
-The current published core catalog contains 58 rows:
+The current published core catalog contains 60 rows:
 
 | Group | Handles |
 | --- | --- |
-| Layout and composition | `section`, `container`, `stack`, `split`, `cluster`, `grid`, `card`, `card_header`, `card_body`, `card_footer`, `card_media`, `slider`, `slide` |
+| Layout and composition | `accordion`, `accordion-item`, `section`, `container`, `stack`, `split`, `cluster`, `grid`, `card`, `card_header`, `card_body`, `card_footer`, `card_media`, `slider`, `slide` |
 | Editorial and marketing | `header`, `plain_text`, `rich-text`, `content_header`, `hero`, `cta`, `columns`, `column_item`, `feature-grid`, `feature-item`, `stat-card`, `image`, `gallery`, `download`, `file`, `video`, `external-content`, `audio`, `code`, `button_link`, `table`, `quote`, `page-list`, `application` |
 | Navigation | `link-list`, `link-list-item`, `navigation-auto`, `toc`, `breadcrumb`, `header-actions`, `sticky-navbar`, `navbar-brand`, `navbar-navigation`, `sidebar-brand`, `sidebar-navigation`, `sidebar-nav-item`, `sidebar-nav-group`, `search-form`, `sidebar-footer` |
 | Pattern, form, and engagement | `alert`, `contact_form`, `rating`, `comments` |
@@ -586,6 +588,30 @@ The current published core catalog contains 58 rows:
 | Human-only advanced | `html` |
 
 ## Layout And Composition Blocks
+
+### `accordion` — Accordion
+
+| Contract area | Source-backed behavior |
+| --- | --- |
+| Purpose | Group collapsible items containing structured blocks. |
+| Admin-editable content | Optional translated `title` and introductory `content`. Uses the existing Block info, Block fields and Settings tabs. |
+| Settings | `single_open`: boolean, default `true`. Stored in typed relational navigation settings and independent revision snapshots. `false` allows several items to stay open. |
+| Children | Only `accordion-item`. Use the existing page/Shared Slot child picker and ordering controls. Incremental editing may create empty containers; content plans require children. |
+| HTML | Owns a section root around `wb-accordion`. Each item owns native `details > summary` and one body. Single-open groups use a unique native `name` for each render; multiple-open mode omits it. All items start closed. UI owns chevrons, keyboard focus and spacing; no custom CSS/JS is needed. |
+| Compatibility | Historical title/content child items still render safely without conversion or deletion. Draft `faq-list` retains its existing compatibility renderer. |
+
+### `accordion-item` — Accordion item
+
+| Contract area | Source-backed behavior |
+| --- | --- |
+| Purpose | Required translated heading and a body of ordered child blocks. |
+| Admin-editable content | `title`, required and at most 255 characters. The body uses existing child blocks and their own editors. There is no separate body text/settings field. |
+| Settings/media | No new item-specific settings or direct media. Image and other media children retain their existing fields, media relationships and independent localized captions/alt text. |
+| Placement | Must be a direct child of `accordion`; never a root block or an arbitrary container child. |
+| Body children | Derived from published core `content`, `layout`, `form` and `pattern` categories, plus `link-list`. This includes the usual editorial/media/layout blocks, Slider, external content, Contact form, Embedded Application and nested Accordion. Enabled plugin blocks declared in those categories are included without adding their slugs to an accordion-specific list. Child-only regions/items require their owning blocks; site navigation, system-only controls and advanced HTML are not direct body choices. Existing placement, published/enabled catalog discovery and authorization checks still apply. |
+| HTML | Owns `details.wb-accordion-item > summary.wb-accordion-trigger + div.wb-accordion-body`; existing public block renderers compose the body inside `wb-stack wb-stack-4`. |
+| Lifecycle | Shared Slot ownership, locale fallback, revisions, copying, staging and export/import continue through native block trees. API title updates cannot clear the required title. |
+
 
 ### `section` — Section
 
@@ -1318,7 +1344,6 @@ contact-info
 Renderer-only, alias, partial, or compatibility handles include examples such as:
 
 ```text
-accordion
 faq
 button
 callout
@@ -3709,7 +3734,7 @@ return 409. Preview is private, no-store and makes no content or style writes.
 Site design keeps the existing preset, four palette colours and two font stacks
 on Site. Choose block type opens the shared illustrated picker to edit defaults
 for that type across this site. It does not edit a placed block, rewrite Shared
-Slots or change page publication. All 58 published core types expose their real
+Slots or change page publication. All 60 published core types expose their real
 root; Card, Quote, Hero, CTA, Content header, Stat card, Alert, Contact form,
 Comments, Rating, Column item and the delegated Feature item also expose owned
 title/body parts where present. Seven draft legacy types remain unavailable for

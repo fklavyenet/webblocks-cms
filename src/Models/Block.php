@@ -18,6 +18,7 @@ use WebBlocks\Cms\Models\Concerns\ReusesMediaRelationAliases;
 use WebBlocks\Cms\Support\Appearance\BlockStyleCatalog;
 use WebBlocks\Cms\Support\Applications\ApplicationDefinition;
 use WebBlocks\Cms\Support\Applications\ApplicationRegistry;
+use WebBlocks\Cms\Support\Blocks\Accordion;
 use WebBlocks\Cms\Support\Blocks\BlockCopyCatalog;
 use WebBlocks\Cms\Support\Blocks\BlockTranslationRegistry;
 use WebBlocks\Cms\Support\Blocks\BlockTranslationResolver;
@@ -642,7 +643,7 @@ class Block extends CmsModel
       return true;
     }
 
-    return in_array($slug, ['section', 'container', 'stack', 'split', 'cluster', 'grid', 'card', 'card_header', 'card_body', 'card_footer', 'hero', 'slider', 'slide', 'columns', 'feature-grid', 'cta', 'sticky-navbar', 'sidebar-navigation', 'sidebar-nav-group'], true);
+    return in_array($slug, ['accordion', 'accordion-item', 'section', 'container', 'stack', 'split', 'cluster', 'grid', 'card', 'card_header', 'card_body', 'card_footer', 'hero', 'slider', 'slide', 'columns', 'feature-grid', 'cta', 'sticky-navbar', 'sidebar-navigation', 'sidebar-nav-group'], true);
   }
 
   public function canAcceptMoreChildren(?int $existingChildId = null): bool
@@ -665,6 +666,8 @@ class Block extends CmsModel
   public function allowedChildTypeSlugs(): ?array
   {
     return match ($this->typeSlug()) {
+      'accordion' => ['accordion-item'],
+      'accordion-item' => Accordion::bodyTypes(),
       'hero', 'cta' => ['button_link', 'button', 'cookie-settings'],
       'slider' => ['slide'],
       'columns' => ['column_item'],
@@ -752,6 +755,10 @@ class Block extends CmsModel
   public function canAcceptChildType(?string $childTypeSlug): bool
   {
     if (! $this->canAcceptChildren() || ! is_string($childTypeSlug) || $childTypeSlug === '') {
+      return false;
+    }
+
+    if ($childTypeSlug === 'accordion-item' && $this->typeSlug() !== 'accordion') {
       return false;
     }
 
@@ -1602,6 +1609,8 @@ class Block extends CmsModel
   public function ownsPublicRoot(): bool
   {
     return in_array($this->typeSlug(), [
+      'accordion',
+      'accordion-item',
       'cookie-settings',
       'header',
       'section',

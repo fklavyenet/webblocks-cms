@@ -49,7 +49,7 @@ final class AppearanceTest extends TestCase
     app(CoreBlockTypeCatalogSyncer::class)->sync();
     AppearanceSchema::ensure();
     $catalog = app(BlockStyleCatalog::class);
-    $this->assertCount(58, $catalog->fields()->pluck('block_type_id')->unique());
+    $this->assertCount(60, $catalog->fields()->pluck('block_type_id')->unique());
     $count = DB::table('wbcms_style_contexts')->count();
     AppearanceSchema::ensure();
     $this->assertSame($count, DB::table('wbcms_style_contexts')->count());

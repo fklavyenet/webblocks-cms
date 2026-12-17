@@ -1649,6 +1649,8 @@ $translations = [
   ],
   'page_slot_block_picker' => [
     'block_types' => [
+      'accordion' => ['description' => 'Aufklappbare Elemente mit strukturierten Inhaltsblöcken im Inhaltsbereich.'],
+      'accordion-item' => ['description' => 'Ein Akkordeonelement mit Überschrift und verschachtelten Inhalts- und Layoutblöcken.'],
       'card_media' => ['description' => 'Optionales Kartenbild mit Einstellungen für Position, Einpassung, Seitenverhältnis und Fokuspunkt.'],
       'cookie-settings' => ['name' => 'Cookie-Einstellungen', 'description' => 'Öffnet die Cookie- und Datenschutzeinstellungen der Website erneut.'],
       'text' => ['description' => 'Veralteter Übergangsblock für Text, der zur Kompatibilität als Entwurf im Katalog verbleibt.'],

@@ -5918,7 +5918,9 @@
     "update_chain.progress": ["eb92572854a83b7a945ff76a64ad50f378d1a58fec61a2e674527fdc179783cc", "Шаг вперед. :step/:total: :from → :to"],
     "extensions_ui.installed_at": ["b02cee27720b0c439f8012abb4a4665d2c1b787da9cf0a9381b654ef4651deb0", "Дата установки"],
     "extensions_ui.installation_date_unknown": ["b764cdc0eab7137467211272fa539f1260d1bf2e71bcf6ff3bdc960f5c16aa14", "Неизвестна"],
-    "sites.columns.created_at": ["c3f6d36e5b095c3de41bde076556d0289082992c1c75d48405854e314043dae9", "Дата создания"]
+    "sites.columns.created_at": ["c3f6d36e5b095c3de41bde076556d0289082992c1c75d48405854e314043dae9", "Дата создания"],
+    "page_slot_block_picker.block_types.accordion.description": ["fa3c04ddfad86925e5425917fcb8b6fe4df779697d76ecd969b2223fcc3994c9", "Раскрывающиеся элементы, тело которых содержит структурированные блоки содержимого."],
+    "page_slot_block_picker.block_types.accordion-item.description": ["bb08322a8fee4b0cf574553602a8006b2888d152548903c69d066e810211de25", "Элемент аккордеона с заголовком и телом из вложенных блоков содержимого и макета."]
   },
   "webblocks-cms::automatic-pages": {
     "title": ["2a52cb552c1876580a6668652db4022d6825008ae0489815402f68ecb4d9f5b0", "Автоматические страницы"],
@@ -8414,7 +8416,9 @@
     "contact-info": [
       "cbc7311e953e2ca22b89ad46e0d60e16908a9e07eb5c1f4132846e904b3afde6",
       "Контактные данные"
-    ]
+    ],
+    "accordion": ["68344d566701b2c970d506cdb726ac7b09e6db852166554520c69ec374876f99", "Аккордеон"],
+    "accordion-item": ["80d3cc5a8a8c00b83fcd3662aef704c96345bad7aeece8c8e692e3f3fe18be58", "Элемент аккордеона"]
   },
   "webblocks-cms::dates": {
     "created": ["c3f6d36e5b095c3de41bde076556d0289082992c1c75d48405854e314043dae9", "Дата создания"],
@@ -9197,6 +9201,52 @@
     "feedback_paused": [
       "8f3ed32dc7c2614beac7f5d7df8bccf4f9e3dbc77c9adec0aca74af81095d772",
       "Приостановлено — обмен выключен"
+    ]
+  },
+  "webblocks-cms::accordion": {
+    "title": [
+      "4b5091272d1c7a1757da29469d0053c730f984215d405a88af290dd70c6791ea",
+      "Заголовок раздела (необязательно)"
+    ],
+    "intro": [
+      "c80722e24f9befe9cb7c26c43b5fa5b56dd43adfbd9efde68f9c5b875676d08c",
+      "Вводный текст (необязательно)"
+    ],
+    "item_title": [
+      "8ae089729d3df00a2af54dba660d475561273d026b77bef6a8574c8ec6530767",
+      "Заголовок элемента"
+    ],
+    "items_help": [
+      "5168c2df5a61ad0b387f087780131ffb8d8cebdf1a153b1d773e57b5efe5189b",
+      "Добавляйте элементы аккордеона через существующий выбор дочерних блоков."
+    ],
+    "body_help": [
+      "5102eecc27190b04734bde67a4ab18996c4c6a8530ac75a04cbd15b25d7f5d08",
+      "Добавляйте блоки содержимого и макета в тело этого элемента с помощью действия «Добавить дочерний блок»."
+    ],
+    "behavior": [
+      "f07fab2ec36f1f7de8d1d3fef8b04507a6de97ab39d25a2bd790c564a80b7556",
+      "Поведение при открытии"
+    ],
+    "single": [
+      "ba163ff9c8a3e0aa75dff6d091f440c8308653f7c97b104e027993ffef7a0c7a",
+      "Только один открытый элемент"
+    ],
+    "multiple": [
+      "847520d91d8bb28e4e43a1ccdb0bae044af285922c670180fe2507f826dc00d1",
+      "Несколько элементов могут оставаться открытыми"
+    ],
+    "preview_title": [
+      "ea24389f5efd2f220229c5c62ab771f1917da653af232ebe10170c90388c0737",
+      "Заголовок элемента"
+    ],
+    "preview_body": [
+      "386f4c8a33a20ec075b7c0da70c8e3c136d90f6259ccf6185575bf6c377f7cef",
+      "Текст, изображения и другие блоки"
+    ],
+    "preview_second": [
+      "a4951f990ec2e22351b86132d27a780b3287f65533d322c096e03e6cc42d1547",
+      "Другой элемент"
     ]
   }
 }

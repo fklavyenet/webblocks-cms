@@ -1114,7 +1114,7 @@ class PageController extends Controller
 
     if (! $parentId) {
       return $blockTypes
-        ->reject(fn (BlockType $blockType) => in_array($blockType->slug, ['sidebar-nav-item', 'sidebar-nav-group', 'card_header', 'card_body', 'card_footer', 'slide'], true))
+        ->reject(fn (BlockType $blockType) => in_array($blockType->slug, ['accordion-item', 'sidebar-nav-item', 'sidebar-nav-group', 'card_header', 'card_body', 'card_footer', 'slide'], true))
         ->values();
     }
 
@@ -1125,7 +1125,9 @@ class PageController extends Controller
     }
 
     return $blockTypes
-      ->filter(fn (BlockType $blockType) => $parentBlock->canAcceptChildType($blockType->slug))
+      ->filter(fn (BlockType $blockType) => $parentBlock->typeSlug() === 'accordion-item'
+        ? app(PageBlockStructure::class)->allowsPlacement($parentBlock, $blockType->slug)
+        : $parentBlock->canAcceptChildType($blockType->slug))
       ->values();
   }
 

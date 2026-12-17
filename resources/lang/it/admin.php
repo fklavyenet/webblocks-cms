@@ -1647,6 +1647,8 @@ $translations = [
   ],
   'page_slot_block_picker' => [
     'block_types' => [
+      'accordion' => ['description' => 'Elementi espandibili il cui corpo contiene blocchi di contenuto strutturati.'],
+      'accordion-item' => ['description' => 'Elemento della fisarmonica con un titolo e un corpo composto da blocchi di contenuto e di impaginazione annidati.'],
       'card_media' => ['description' => 'Immagine facoltativa della scheda con controlli per posizione, adattamento, proporzioni e punto focale.'],
       'cookie-settings' => ['name' => 'Impostazioni cookie', 'description' => 'Riapre le preferenze del sito relative a cookie e privacy.'],
       'text' => ['description' => 'Vecchio blocco di testo transitorio mantenuto come bozza nel catalogo per compatibilità.'],

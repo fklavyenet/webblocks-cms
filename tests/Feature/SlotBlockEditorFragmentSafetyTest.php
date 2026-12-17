@@ -152,7 +152,11 @@ use WebBlocks\Cms\Tests\TestCase;
       $this->assertSame(count($ids), count(array_unique($ids)));
 
       foreach ($cards as $card) {
+        if (in_array($card->getAttribute('data-block-type-slug'), ['accordion', 'accordion-item'], true)) {
+          $this->assertSame(1, $xpath->query('.//div[@aria-hidden="true"]//div[@class="wb-accordion"]', $card)->length);
+        } else {
         $this->assertSame(1, $xpath->query('.//div[@aria-hidden="true" and @data-block-preview]/img[@alt="" and @loading="lazy" and @decoding="async"]', $card)->length);
+        }
         $nameId = $card->getAttribute('aria-labelledby');
         $descriptionId = $card->getAttribute('aria-describedby');
         $this->assertSame(1, $xpath->query('//*[@id="'.$nameId.'"]')->length);

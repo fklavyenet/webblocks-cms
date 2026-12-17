@@ -73,6 +73,8 @@ class InternalContentApiOperations
   ];
 
   public const CHILD_REQUIRED_BLOCK_TYPES = [
+    'accordion',
+    'accordion-item',
     'section',
     'container',
     'stack',
@@ -631,6 +633,19 @@ class InternalContentApiOperations
       }
       if (! BlockTranslationRegistry::validTocTitle($translations['title'] ?? null)) {
         $errors[] = $this->error($path.'.translations.title', 'Use text of at most 255 characters, null for the standard title, or false to hide it.');
+      }
+    }
+
+    if (in_array($blockType->slug, ['accordion', 'accordion-item'], true)) {
+      $allowed = $blockType->slug === 'accordion' ? ['title', 'content'] : ['title'];
+      foreach ($translations as $field => $value) {
+        if (! in_array($field, $allowed, true) || ($value !== null && ! is_string($value))
+          || ($field === 'title' && is_string($value) && mb_strlen($value) > 255)) {
+          $errors[] = $this->error($path.'.translations.'.$field, 'Use the documented accordion text fields.');
+        }
+      }
+      if ($blockType->slug === 'accordion-item' && trim((string) (is_string($translations['title'] ?? null) ? $translations['title'] : '')) === '') {
+        $errors[] = $this->error($path.'.translations.title', 'An accordion item requires a nonempty title.');
       }
     }
 

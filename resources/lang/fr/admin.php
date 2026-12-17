@@ -1648,6 +1648,8 @@ $translations = [
   ],
   'page_slot_block_picker' => [
     'block_types' => [
+      'accordion' => ['description' => 'Éléments dépliables dont le corps contient des blocs de contenu structurés.'],
+      'accordion-item' => ['description' => 'Élément d’accordéon avec un titre et un corps composé de blocs de contenu et de mise en page imbriqués.'],
       'card_media' => ['description' => 'Image de carte facultative avec réglages de position, d’ajustement, de proportions et de point focal.'],
       'cookie-settings' => ['name' => 'Paramètres des cookies', 'description' => 'Rouvre les préférences du site en matière de cookies et de confidentialité.'],
       'text' => ['description' => 'Ancien bloc de texte de transition conservé à l’état de brouillon dans le catalogue pour assurer la compatibilité.'],

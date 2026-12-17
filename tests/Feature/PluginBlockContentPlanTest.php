@@ -18,6 +18,7 @@ use WebBlocks\Cms\Models\PageSlot;
 use WebBlocks\Cms\Models\Site;
 use WebBlocks\Cms\Models\SlotType;
 use WebBlocks\Cms\Support\Blocks\BlockTranslationRegistry;
+use WebBlocks\Cms\Support\Blocks\CoreBlockTypeCatalogSyncer;
 use WebBlocks\Cms\Support\BlockTypes\BlockTypeContractRegistry;
 use WebBlocks\Cms\Support\InternalContentApi\InternalContentPlanService;
 use WebBlocks\Cms\Support\Pages\PublicPagePresenter;
@@ -112,6 +113,25 @@ class PluginBlockContentPlanTest extends TestCase
       ['intro' => 'Wählen Sie einen verfügbaren Termin.', 'submit_label' => 'Termin verbindlich buchen', 'title' => 'Online-Termin buchen'],
       Block::query()->sole()->pluginTranslations()->whereHas('locale', fn ($query) => $query->where('code', 'de'))->pluck('value', 'field')->sortKeys()->all(),
     );
+  }
+
+  #[Test]
+  public function an_enabled_content_plugin_can_be_placed_in_an_accordion_body(): void
+  {
+    app(CoreBlockTypeCatalogSyncer::class)->sync();
+    $payload = $this->minimalPlan();
+    $payload['plan']['slots']['main'] = [[
+      'type' => 'accordion',
+      'children' => [[
+        'type' => 'accordion-item', 'translations' => ['title' => 'Termin buchen'],
+        'children' => [$this->pluginBlockPayload()],
+      ]],
+    ]];
+    $result = app(InternalContentPlanService::class)->apply($payload);
+    $this->assertTrue($result->ok, json_encode($result->errors));
+    $block = Block::where('type', 'webblocks-appointments-form')->sole();
+    $this->assertSame('accordion-item', $block->parent->typeSlug());
+    $this->assertSame('accordion', $block->parent->parent->typeSlug());
   }
 
   #[Test]

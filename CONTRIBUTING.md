@@ -675,7 +675,7 @@ with `php -S 127.0.0.1:8089 tests/Browser/block-picker-fixture.php`. It checks
 local filtering, unique counts, Unicode casing, zero results, Enter, category
 restoration and editor URL state, without creating content or launching a browser.
 
-All 65 core types have individual miniature webpage scenes. English example
+The 65 existing scene previews depict miniature webpages. English example
 content fills the page; the target component is teal and its context is gray.
 The artwork has a fixed light palette and remains LTR in every panel language.
 Package-owned WebP sheets live in `public/cms/block-previews/scenes/`.
@@ -684,7 +684,12 @@ without showing the review captions. Native decorative images use lazy loading
 and content-versioned same-origin URLs; shared sheets are fetched once.
 Keep the localized card name and description outside the hidden artwork.
 
-Adding a core type requires a reviewed scene and matching frame/CSS entry;
+Accordion and Accordion item use native, decorative WebBlocks UI previews with
+localized text and the current panel theme. They need no new CSS/JS or image
+assets. Keep those previews noninteractive inside the picker card link.
+
+Adding a core type requires a reviewed preview: a scene with matching frame/CSS
+entry or an explicitly native composition;
 `BlockTypePreviewsTest` verifies complete distinct coverage, image bounds and
 asset budgets. Unknown and plugin types use bundled category fallback scenes;
 catalog metadata is not an asset URL or path extension point. Publish these

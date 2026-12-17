@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.162.0
+
+- Add native Accordion and Accordion item containers to the existing block editor and child picker, including page and Shared Slot authoring. Item bodies compose existing content, layout, form and pattern blocks, including heading, text, image, card, button, grid, slider and Contact form. Suitable enabled plugin blocks follow their declared category; site navigation, system-only controls, advanced HTML and child-only regions/items are excluded from direct body choices.
+- Keep the standard three editor tabs, localized titles and image metadata, native disclosure behavior, optional single-open groups, and structured API validation. Preserve legacy FAQ rendering and complete revision restoration. No custom CSS/JavaScript or UI dependency change is introduced.
+- Add a retry-safe migration for the two catalog types and typed opening behavior in live and revision settings. Manual upgrades must run the package update migrations and clear compiled views; the normal updater handles both.
+
 ## 1.161.4
 
 - Count complete web link occurrences in local submission protection so a single HTTP/HTTPS or www address does not trigger multiple-link points. Keep bare domains, consume URL paths and queries once, and exclude email addresses from the web-link count.

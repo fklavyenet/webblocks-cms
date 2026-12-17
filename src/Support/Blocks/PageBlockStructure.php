@@ -94,6 +94,7 @@ final class PageBlockStructure
   public function allowsPlacement(?Block $parent, string $type): bool
   {
     $requiredParents = match ($type) {
+      'accordion-item' => ['accordion'],
       'navbar-brand', 'navbar-navigation' => [], // The model checks for a Navbar anywhere above the child.
       'card_header', 'card_body', 'card_footer' => ['card'],
       'slide' => ['slider'],

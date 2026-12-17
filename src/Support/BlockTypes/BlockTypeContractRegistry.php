@@ -255,6 +255,28 @@ class BlockTypeContractRegistry
   private function documentedContracts(): array
   {
     return [
+      'accordion' => [
+        'admin_form_fields' => ['Section heading (optional)', 'Introductory text (optional)', 'Opening behavior'],
+        'translatable_fields' => ['title', 'content'],
+        'shared_settings_fields' => ['settings.single_open'],
+        'storage_fields' => ['Heading and introduction use text translations. Opening behavior uses the typed relational single_open field, including revision snapshots.'],
+        'media_relationship_fields' => ['Media belongs to nested body blocks.'],
+        'child_container_behavior' => ['Accepts only accordion-item children. Use the existing block editor and child picker. Empty containers are allowed during incremental editing; content plans require children.'],
+        'renderer_root_contract' => 'Owns a section root containing a native WebBlocks UI accordion. Single-open mode defaults to true and uses a unique native details name per rendered group; multiple-open mode omits name. All items start closed. Historical title/content child items remain readable without data conversion.',
+        'current_contract_status' => 'clear',
+        'known_gaps' => [],
+      ],
+      'accordion-item' => [
+        'admin_form_fields' => ['Item title'],
+        'translatable_fields' => ['title'],
+        'shared_settings_fields' => [],
+        'storage_fields' => ['Required title uses text translations. Ordered child blocks make up the body; no body HTML or settings blob is introduced.'],
+        'media_relationship_fields' => ['Images and other media use the existing nested block relationships.'],
+        'child_container_behavior' => ['Requires an accordion parent. Body types follow published content, layout, form and pattern categories, plus Link list and enabled plugin blocks declared in those categories. Child-only regions/items, site navigation, system-only and advanced blocks are not direct body choices. Existing placement and authorization rules still apply.'],
+        'renderer_root_contract' => 'Owns details.wb-accordion-item with summary.wb-accordion-trigger and one wb-accordion-body. Body children render through their existing public partials inside a native vertical stack. Native open state and UI-owned chevrons require no custom CSS or JavaScript.',
+        'current_contract_status' => 'clear',
+        'known_gaps' => [],
+      ],
       'header' => [
         'admin_form_fields' => ['Text', 'Level', 'Anchor ID', 'Table of contents inclusion'],
         'translatable_fields' => ['title'],

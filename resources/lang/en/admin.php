@@ -1872,6 +1872,8 @@ return [
     'system_block_description' => 'Configure the system-driven output for this block.',
     'content_block_description' => 'Open the editor for this content block.',
     'block_types' => [
+      'accordion' => ['description' => 'Collapsible items whose bodies contain structured content blocks.'],
+      'accordion-item' => ['description' => 'A titled accordion item with a body of nested content and layout blocks.'],
       'card_media' => ['description' => 'Opt-in card image with visual placement, fit, aspect and focal point controls.'],
       'cookie-settings' => ['name' => 'Cookie Settings', 'description' => 'Reopen the site’s cookie and privacy preferences.'],
       'text' => ['description' => 'Legacy transitional text block kept as a draft compatibility catalog row.'],

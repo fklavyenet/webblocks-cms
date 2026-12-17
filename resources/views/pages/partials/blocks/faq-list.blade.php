@@ -1,1 +1,1 @@
-@include('webblocks-cms::pages.partials.blocks.accordion', ['block' => $block])
+@include('webblocks-cms::pages.partials.blocks.accordion-legacy', ['block' => $block])

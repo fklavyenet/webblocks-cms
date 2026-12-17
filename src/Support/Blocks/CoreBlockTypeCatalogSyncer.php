@@ -55,6 +55,18 @@ class CoreBlockTypeCatalogSyncer
   {
     return [
       [
+        'name' => 'Accordion', 'slug' => 'accordion', 'category' => 'layout',
+        'description' => 'Collapsible items whose bodies contain structured content blocks.',
+        'source_type' => 'static', 'is_system' => false, 'is_container' => true,
+        'sort_order' => 7, 'status' => 'published',
+      ],
+      [
+        'name' => 'Accordion item', 'slug' => 'accordion-item', 'category' => 'layout',
+        'description' => 'A titled accordion item with a body of nested content and layout blocks.',
+        'source_type' => 'static', 'is_system' => false, 'is_container' => true,
+        'sort_order' => 8, 'status' => 'published',
+      ],
+      [
         'name' => 'Card media', 'slug' => 'card_media', 'category' => 'content',
         'description' => 'Opt-in card image with visual placement, fit, aspect and focal point controls.',
         'source_type' => 'static', 'is_system' => false, 'is_container' => false,

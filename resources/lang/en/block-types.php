@@ -1,6 +1,8 @@
 <?php
 
 return [
+  'accordion' => 'Accordion',
+  'accordion-item' => 'Accordion item',
   'card_media' => 'Card media',
   'cookie-settings' => 'Cookie settings',
   'text' => 'Text',

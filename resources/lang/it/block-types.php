@@ -1,6 +1,8 @@
 <?php
 
 return [
+  'accordion' => 'Fisarmonica',
+  'accordion-item' => 'Elemento della fisarmonica',
   'card_media' => 'Contenuto multimediale della scheda',
   'cookie-settings' => 'Impostazioni dei cookie',
   'text' => 'Testo',

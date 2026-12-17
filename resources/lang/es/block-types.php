@@ -1,6 +1,8 @@
 <?php
 
 return [
+  'accordion' => 'Acordeón',
+  'accordion-item' => 'Elemento de acordeón',
   'card_media' => 'Contenido multimedia de tarjeta',
   'cookie-settings' => 'Configuración de cookies',
   'text' => 'Texto',

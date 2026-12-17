@@ -708,7 +708,7 @@ class SharedSlotController extends Controller
 
     if (! $parentId) {
       return $blockTypes
-        ->reject(fn ($blockType) => in_array($blockType->slug, ['sidebar-nav-item', 'sidebar-nav-group', 'card_header', 'card_body', 'card_footer', 'slide'], true))
+        ->reject(fn ($blockType) => in_array($blockType->slug, ['accordion-item', 'sidebar-nav-item', 'sidebar-nav-group', 'card_header', 'card_body', 'card_footer', 'slide'], true))
         ->values();
     }
 
@@ -719,7 +719,9 @@ class SharedSlotController extends Controller
     }
 
     return $blockTypes
-      ->filter(fn ($blockType) => $parentBlock->canAcceptChildType($blockType->slug))
+      ->filter(fn ($blockType) => $parentBlock->typeSlug() === 'accordion-item'
+        ? app(PageBlockStructure::class)->allowsPlacement($parentBlock, $blockType->slug)
+        : $parentBlock->canAcceptChildType($blockType->slug))
       ->values();
   }
 

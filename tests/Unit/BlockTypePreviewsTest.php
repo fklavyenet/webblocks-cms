@@ -19,9 +19,15 @@ class BlockTypePreviewsTest extends TestCase
     $sheets = [];
     $css = file_get_contents(dirname(__DIR__, 2).'/public/cms/css/admin.css');
 
-    $this->assertEqualsCanonicalizing($catalog->slugs(), array_keys(BlockPreviewScenes::FRAMES));
+    $this->assertEqualsCanonicalizing(array_values(array_diff($catalog->slugs(), ['accordion', 'accordion-item'])), array_keys(BlockPreviewScenes::FRAMES));
     foreach ($catalog->definitions() as $definition) {
       $type = new BlockType($definition);
+      if (in_array($type->slug, ['accordion', 'accordion-item'], true)) {
+        $this->assertSame('webblocks-cms::admin.blocks.partials.accordion-preview', $previews->nativeView($type));
+        $this->assertSame($type->slug, $previews->key($type));
+
+        continue;
+      }
       [$board, $key, $x, $y, $width, $height] = BlockPreviewScenes::FRAMES[$type->slug];
       $url = $previews->url($type);
       $this->assertSame($key, $previews->key($type));

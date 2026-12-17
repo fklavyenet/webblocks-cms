@@ -1670,6 +1670,8 @@ $translations = [
     'system_block_description' => 'Bu blok için sistem tarafından üretilen çıktınin ayarlarını yapılandır.',
     'content_block_description' => 'Bu içerik bloğu için editoru aç.',
     'block_types' => [
+      'accordion' => ['description' => 'Gövdelerinde yapılandırılmış içerik blokları bulunan açılır kapanır ögeler.'],
+      'accordion-item' => ['description' => 'Başlığı ve iç içe içerik ve düzen bloklarından oluşan gövdesi olan akordiyon ögesi.'],
       'card_media' => ['description' => 'Görselin konumunu, sığdırılmasını, en boy oranını ve odak noktasını ayarlayabileceğiniz isteğe bağlı kart görseli.'],
       'cookie-settings' => ['name' => 'Çerez Ayarları', 'description' => 'Sitenin çerez ve gizlilik tercihlerini yeniden açar.'],
       'text' => ['description' => 'Uyumluluk için katalogda taslak olarak tutulan eski geçiş dönemi metin bloğu.'],

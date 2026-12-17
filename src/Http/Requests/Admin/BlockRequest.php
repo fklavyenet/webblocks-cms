@@ -131,6 +131,8 @@ class BlockRequest extends FormRequest
     $isSidebarNavGroup = $selectedBlockType?->slug === 'sidebar-nav-group';
     $isSidebarFooter = $selectedBlockType?->slug === 'sidebar-footer';
     $isSearchForm = $selectedBlockType?->slug === 'search-form';
+    $isAccordion = $selectedBlockType?->slug === 'accordion';
+    $isAccordionItem = $selectedBlockType?->slug === 'accordion-item';
     $isStack = $selectedBlockType?->slug === 'stack';
     $isSplit = $selectedBlockType?->slug === 'split';
     $isCluster = $selectedBlockType?->slug === 'cluster';
@@ -171,7 +173,7 @@ class BlockRequest extends FormRequest
       'slot_type_id' => ['required', 'integer', 'exists:wbcms_slot_types,id'],
       'sort_order' => ['required', 'integer', 'min:0'],
       'locale' => ['nullable', 'string', 'regex:'.Locale::CODE_VALIDATION_PATTERN, 'exists:wbcms_locales,code'],
-      'title' => [($isContentHeader || $isStatCard || $isDownload || $isSidebarNavItem || $isSidebarNavGroup || $isSearchForm) ? 'required' : (($isBuilderChild || ($isLocaleRequest && $isTranslatedBuilderChild)) ? 'required' : 'nullable'), 'string', 'max:255'],
+      'title' => [($isAccordionItem || $isContentHeader || $isStatCard || $isDownload || $isSidebarNavItem || $isSidebarNavGroup || $isSearchForm) ? 'required' : (($isBuilderChild || ($isLocaleRequest && $isTranslatedBuilderChild)) ? 'required' : 'nullable'), 'string', 'max:255'],
       'eyebrow' => ['prohibited', 'string', 'max:255'],
       'icon_slug' => [$supportsPublicIcon ? 'nullable' : 'prohibited', 'string', 'max:255'],
       'icon_tone' => [$supportsPublicIcon ? 'nullable' : 'prohibited', Rule::in(['', ...PublicIconPresenter::VISUAL_TONES])],
@@ -193,6 +195,7 @@ class BlockRequest extends FormRequest
       'width' => [$supportsContainerWidth ? 'nullable' : 'prohibited', Rule::in(['', 'sm', 'md', 'lg', 'xl', 'full'])],
       'container_flow' => [$supportsContainerWidth ? 'nullable' : 'prohibited', Rule::in(['', 'none', 'stack'])],
       'caption_path' => [$isVideo ? 'nullable' : 'prohibited', 'regex:'.VideoCaptions::PATH],
+      'accordion_single_open' => [$isAccordion ? 'nullable' : 'prohibited', 'boolean'],
       'stack_spacing' => [$isStack ? 'nullable' : 'prohibited', Rule::in(['', '1', '2', '3', '4', '6', '8'])],
       'split_gap' => [$isSplit ? 'nullable' : 'prohibited', Rule::in(['', '0', '1', '2', '3', '4', '6', '8'])],
       'split_align' => [$isSplit ? 'nullable' : 'prohibited', Rule::in(['', 'start', 'center', 'end', 'stretch'])],
@@ -721,7 +724,7 @@ class BlockRequest extends FormRequest
       }
 
       if (! $parentId) {
-        if (in_array($selectedBlockType?->slug, ['navbar-brand', 'navbar-navigation', 'sidebar-nav-item', 'sidebar-nav-group', 'card_header', 'card_body', 'card_footer', 'slide'], true)) {
+        if (in_array($selectedBlockType?->slug, ['accordion-item', 'navbar-brand', 'navbar-navigation', 'sidebar-nav-item', 'sidebar-nav-group', 'card_header', 'card_body', 'card_footer', 'slide'], true)) {
           $validator->errors()->add('parent_id', __('webblocks-cms::admin-feedback.validation.block_parent_required'));
 
           return;
@@ -1169,6 +1172,21 @@ class BlockRequest extends FormRequest
           ? null
           : json_encode($settings, JSON_UNESCAPED_SLASHES);
         $data['meta'] = null;
+      }
+
+      if (in_array($blockType?->slug, ['accordion', 'accordion-item'], true)) {
+        $settings = $existingBlock?->decodedSettings() ?? [];
+        if ($blockType->slug === 'accordion' && $this->has('accordion_single_open') && $data['locale'] === null) {
+          $settings['single_open'] = $this->boolean('accordion_single_open');
+        }
+        $data['settings'] = $settings === [] ? null : json_encode($settings, JSON_UNESCAPED_SLASHES);
+        unset($data['accordion_single_open']);
+        foreach (['subtitle', 'meta', 'url', 'variant', 'media_id'] as $field) {
+          $data[$field] = null;
+        }
+        if ($blockType->slug === 'accordion-item') {
+          $data['content'] = null;
+        }
       }
 
       if ($blockType?->slug === 'cookie-settings') {
