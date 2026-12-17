@@ -1,8 +1,9 @@
 # Changelog
 
-## Unreleased
+## 1.162.1
 
 - Keep native Accordion and Accordion item picker previews inert so clicking anywhere on the card, including a decorative heading or body, opens the block editor. Preserve the existing card link, keyboard activation and owning page or Shared Slot context.
+- No schema migration, public asset update or UI dependency change is required. Manual upgrades must clear compiled views; the normal updater handles this automatically.
 
 ## 1.162.0
 
