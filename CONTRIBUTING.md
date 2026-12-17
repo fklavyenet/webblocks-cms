@@ -686,7 +686,9 @@ Keep the localized card name and description outside the hidden artwork.
 
 Accordion and Accordion item use native, decorative WebBlocks UI previews with
 localized text and the current panel theme. They need no new CSS/JS or image
-assets. Keep those previews noninteractive inside the picker card link.
+assets. Keep those previews in an `inert`, `aria-hidden="true"` wrapper inside
+the picker card link so decorative triggers cannot intercept pointer activation.
+The card link retains its accessible name, keyboard focus and native activation.
 
 Adding a core type requires a reviewed preview: a scene with matching frame/CSS
 entry or an explicitly native composition;

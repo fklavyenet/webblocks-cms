@@ -254,7 +254,8 @@ class AccordionBlocksTest extends TestCase
         $element->removeAttribute($attribute);
       }
       if ($element->tagName === 'a') {
-        $element->setAttribute('href', '#');
+        $element->setAttribute('href', $element->hasAttribute('data-block-type-slug')
+          ? '#selected-'.$element->getAttribute('data-block-type-slug') : '#');
         if (! $element->hasAttribute('data-block-type-slug')) {
           $element->setAttribute('data-wb-dismiss', 'modal');
         }

@@ -113,6 +113,9 @@ and public rendering remain unchanged. No schema migration is required.
 ### Illustrated block type choices
 
 Page and Shared Slot slot editors use the same illustrated block-type picker.
+Native decorative previews are inert inside their card links: clicking the
+preview or the text opens the same block editor, and the card retains native
+keyboard activation and its localized accessible name.
 Each whole-card link shows the existing localized name, category badges and
 description and opens the existing creation form directly. Search results use
 the same cards. Eligibility, parent context, content locale and search state

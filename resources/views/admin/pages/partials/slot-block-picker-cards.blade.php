@@ -17,7 +17,7 @@
       @endif
     >
       @if ($nativePreview = $blockTypePreviews->nativeView($blockType))
-        <div class="wb-card-body" aria-hidden="true">@include($nativePreview)</div>
+        <div class="wb-card-body" aria-hidden="true" inert>@include($nativePreview)</div>
       @else
       <div class="wb-slot-block-picker-preview" data-block-preview="{{ $blockTypePreviews->key($blockType) }}" aria-hidden="true">
         <img src="{{ $blockTypePreviews->url($blockType) }}" width="1448" height="1086" alt="" loading="lazy" decoding="async">

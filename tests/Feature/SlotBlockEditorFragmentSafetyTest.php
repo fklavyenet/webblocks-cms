@@ -153,7 +153,7 @@ use WebBlocks\Cms\Tests\TestCase;
 
       foreach ($cards as $card) {
         if (in_array($card->getAttribute('data-block-type-slug'), ['accordion', 'accordion-item'], true)) {
-          $this->assertSame(1, $xpath->query('.//div[@aria-hidden="true"]//div[@class="wb-accordion"]', $card)->length);
+          $this->assertSame(1, $xpath->query('.//div[@aria-hidden="true" and @inert]//div[@class="wb-accordion"]', $card)->length);
         } else {
         $this->assertSame(1, $xpath->query('.//div[@aria-hidden="true" and @data-block-preview]/img[@alt="" and @loading="lazy" and @decoding="async"]', $card)->length);
         }

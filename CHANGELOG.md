@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Keep native Accordion and Accordion item picker previews inert so clicking anywhere on the card, including a decorative heading or body, opens the block editor. Preserve the existing card link, keyboard activation and owning page or Shared Slot context.
+
 ## 1.162.0
 
 - Add native Accordion and Accordion item containers to the existing block editor and child picker, including page and Shared Slot authoring. Item bodies compose existing content, layout, form and pattern blocks, including heading, text, image, card, button, grid, slider and Contact form. Suitable enabled plugin blocks follow their declared category; site navigation, system-only controls, advanced HTML and child-only regions/items are excluded from direct body choices.
