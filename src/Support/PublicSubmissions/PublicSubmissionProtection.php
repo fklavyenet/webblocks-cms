@@ -26,7 +26,7 @@ final class PublicSubmissionProtection
     $text = $this->normalize($answers);
     $score = 0;
     $reasons = [];
-    $links = preg_match_all('/https?:\/\/|www\.|[a-z0-9.-]+\.[a-z]{2,}(?:\/|\b)/i', $text);
+    $links = $this->countLinks($text);
 
     if ($links >= 3) {
       $score += 40;
@@ -208,6 +208,20 @@ final class PublicSubmissionProtection
       ->where('site_id', $siteId)
       ->where('exact_hash', $exact)
       ->increment($outcome.'_count', 1, ['last_seen_at' => $now, 'updated_at' => $now]);
+  }
+
+  private function countLinks(string $text): int
+  {
+    // Consume each address in full so its scheme, host and path cannot overlap.
+    // Email addresses have their own comment signal and are not web links.
+    return preg_match_all(<<<'REGEX'
+      ~\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b(*SKIP)(*F)
+      |(?<![\p{L}\p{N}_@.-])(?:
+        https?://[^\s<>"'\[\]]+
+        |www\.[^\s<>"'\[\]]+
+        |[a-z0-9.-]+\.[a-z]{2,}\b(?:[/?\#][^\s<>"'\[\]]*)?
+      )~ixu
+      REGEX, $text) ?: 0;
   }
 
   private function normalize(array $answers): string

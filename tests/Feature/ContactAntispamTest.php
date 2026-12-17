@@ -226,7 +226,7 @@ class ContactAntispamTest extends TestCase
   }
 
   #[DataProvider('notificationDecisions')]
-  public function test_actual_contact_submission_only_notifies_after_an_allow_result(?int $remoteScore, string $expectedStatus, bool $notify): void
+  public function test_actual_contact_submission_only_notifies_after_an_allow_result(?int $remoteScore, string $expectedStatus, bool $notify, string $body = 'A synthetic public form enquiry', bool $repeat = false, int $localScore = 0): void
   {
     $message = $this->message();
     $site = $message->page->site;
@@ -238,10 +238,15 @@ class ContactAntispamTest extends TestCase
     $block = Block::create(['page_id' => $page->id, 'type' => 'contact_form', 'slot_type_id' => $slot->id, 'status' => 'published', 'settings' => ['send_email_notification' => true, 'privacy_notice_url' => '/privacy']]);
     $check = app(ContactFormCheck::class);
     config(['contact.minimum_submit_seconds' => 0]);
-    $request = ContactMessageRequest::create('/contact-messages', 'POST', ['block_id' => $block->id, 'name' => 'Synthetic visitor', 'email' => 'visitor@example.test', 'message' => 'A synthetic public form enquiry',
+    $request = ContactMessageRequest::create('/contact-messages', 'POST', ['block_id' => $block->id, 'name' => 'Synthetic visitor', 'email' => 'visitor@example.test', 'message' => $body,
       '_form_stamp' => $check->issueStamp($block), '_form_check_name' => $check->signedFieldName($block), $check->fieldName($block) => '']);
     $request->setContainer($this->app)->setRedirector($this->app->make('redirect'));
+    $this->travel(14)->seconds();
     $request->validateResolved();
+    if ($repeat) {
+      $first = app(PublicSubmissionProtection::class)->inspect($site->id, 'contact', $block->id, ['message' => $body], null, 30);
+      $this->assertSame(0, $first['score']);
+    }
     Http::fake(['*' => Http::response($remoteScore === null ? [] : $this->assessment($remoteScore), $remoteScore === null ? 503 : 200)]);
     $notifier = \Mockery::mock(ContactMessageNotifier::class);
     if ($notify) {
@@ -256,11 +261,23 @@ class ContactAntispamTest extends TestCase
     $this->assertSame($notify ? 'sent' : 'skipped', $saved->notification_status);
     $this->assertSame($notify, $saved->notification_sent_at !== null);
     $this->assertNotNull($saved->antispam);
+    $this->assertSame($localScore, $saved->antispam->local_score);
+    if ($repeat) {
+      $this->assertSame(30, $saved->spam_score);
+      $this->assertContains('repeated_content', $saved->spamReasonLabels());
+      $this->assertNotContains('multiple_links', $saved->spamReasonLabels());
+    }
   }
 
   public static function notificationDecisions(): array
   {
-    return [[null, 'quarantined', false], [0, 'new', true], [35, 'quarantined', false], [92, 'spam', false]];
+    return [
+      [null, 'quarantined', false], [0, 'new', true], [35, 'quarantined', false], [92, 'spam', false],
+      [0, 'new', true, 'See https://example.test/offer'],
+      [0, 'quarantined', false, 'See https://example.test/offer', true, 30],
+      [0, 'quarantined', false, 'See https://example.test/one https://other.test/two', false, 25],
+      [0, 'quarantined', false, 'See https://example.test/one https://other.test/two https://third.test/three', false, 40],
+    ];
   }
 
   public function test_local_risk_is_not_reduced_and_oversized_messages_remain_pending(): void

@@ -1,5 +1,18 @@
 # Upgrading and Installation Topologies
 
+## 1.161.4: local submission link counting
+
+Upgrade through the normal CMS package update flow. No schema migration, public
+asset update or UI dependency change is required by this fix. Complete HTTP/HTTPS,
+www and bare-domain occurrences count once each; their scheme, host, path and
+query do not create extra links. Email addresses use the separate comment
+contact-detail rule and no longer contribute to the web-link count.
+
+The existing two-link (`+25`), three-or-more-link (`+40`), markup, repetition and
+comment rules remain in force. A repeated single-link message can still be
+quarantined. Central allow results do not lower local scores. The upgrade does
+not rescore stored messages, alter moderation feedback or resend skipped mail.
+
 ## 1.161.3: search rebuild memory use
 
 Upgrade the CMS package through the normal update flow. This fix requires no

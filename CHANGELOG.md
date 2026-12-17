@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.161.4
+
+- Count complete web link occurrences in local submission protection so a single HTTP/HTTPS or www address does not trigger multiple-link points. Keep bare domains, consume URL paths and queries once, and exclude email addresses from the web-link count.
+- Preserve two-link and high-density weights, repeated-content pressure, comment contact-detail/link rules, HTML/BBCode signals, central score combination and notification suppression for quarantined or spam messages.
+- No schema migration, public asset update or UI dependency change is required. Existing messages and skipped notifications are not reprocessed.
+
 ## 1.161.3
 
 - Fix memory exhaustion during Search Rebuild by reading pages in small batches and releasing each page's loaded blocks and translations after indexing it. Apply the same fix to full, site-scoped and locale-scoped command rebuilds.
