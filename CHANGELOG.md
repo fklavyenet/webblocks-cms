@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.161.3
+
+- Fix memory exhaustion during Search Rebuild by reading pages in small batches and releasing each page's loaded blocks and translations after indexing it. Apply the same fix to full, site-scoped and locale-scoped command rebuilds.
+- Preserve search eligibility, locale fallback, Shared Slot content, indexed/skipped counts and the existing immediate panel/API/CLI behavior. Verify 240 content-heavy pages under a 128 MiB PHP memory limit.
+- No schema migration, public asset update or UI dependency change is required by this fix. After upgrading, rerun Search Rebuild if an earlier attempt failed; use the rebuild command for work that exceeds the host's HTTP time limit.
+
 ## 1.161.2
 
 - Bundle WebBlocks UI v2.47.0 and activate its native selected-filter field state throughout shared administration list filters, visitor reports, Dynamic Content, Automatic Pages and the block type picker.

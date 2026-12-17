@@ -16,6 +16,7 @@ use WebBlocks\Cms\Models\SlotType;
 use WebBlocks\Cms\Support\Blocks\BlockPayloadWriter;
 use WebBlocks\Cms\Support\Search\PublicSearchIndexer;
 use WebBlocks\Cms\Support\SharedSlots\SharedSlotSourcePageManager;
+use WebBlocks\Cms\Tests\Support\MaintenanceTestUser;
 use WebBlocks\Cms\Tests\TestCase;
 
 /**
@@ -33,6 +34,39 @@ class SharedSlotSearchReindexTest extends TestCase
 {
   /** @var list<string> */
   private array $indexWrites = [];
+
+  protected function defineEnvironment($app): void
+  {
+    parent::defineEnvironment($app);
+    $app['config']->set('webblocks-cms.routes.admin', true);
+  }
+
+  #[Test]
+  public function the_admin_rebuild_redirects_with_counts_after_indexing_shared_content(): void
+  {
+    $this->seedSharedSlotUsedByPages(3);
+    $this->actingAs($this->cmsActor(new MaintenanceTestUser(['role' => 'super_admin'])));
+
+    $this->post(route('admin.system.search.rebuild'))
+      ->assertRedirectToRoute('admin.system.search.index')
+      ->assertSessionHas('status', __('webblocks-cms::admin-feedback.search.rebuilt', ['indexed' => 3, 'skipped' => 0]));
+
+    $this->assertCount(3, $this->indexedContent());
+  }
+
+  #[Test]
+  public function a_full_rebuild_indexes_pages_with_shared_content(): void
+  {
+    $this->seedSharedSlotUsedByPages(3);
+
+    $result = app(PublicSearchIndexer::class)->rebuild();
+
+    $this->assertSame(3, $result->indexed);
+    $this->assertCount(3, $this->indexedContent());
+    foreach ($this->indexedContent() as $content) {
+      $this->assertStringContainsString('Original header', $content);
+    }
+  }
 
   protected function defineDatabaseMigrations(): void
   {

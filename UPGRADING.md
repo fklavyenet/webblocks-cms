@@ -1,5 +1,17 @@
 # Upgrading and Installation Topologies
 
+## 1.161.3: search rebuild memory use
+
+Upgrade the CMS package through the normal update flow. This fix requires no
+schema migration, public asset update or UI dependency change. Full and
+site/locale rebuilds release processed page content instead of retaining the
+installation's block trees and translations until the rebuild finishes.
+
+If an earlier rebuild exhausted PHP memory, rerun Search Rebuild after upgrading
+to recreate its derived index. The panel action remains a single HTTP request;
+use `php artisan search:rebuild` for work that exceeds the host's HTTP time limit.
+A single page's content still needs to fit within the PHP memory limit.
+
 ## 1.161.2: selected filter fields and WebBlocks UI v2.47.0
 
 Republish CMS public assets and clear compiled views during manual upgrades;

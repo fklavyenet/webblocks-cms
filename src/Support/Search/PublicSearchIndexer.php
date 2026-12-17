@@ -79,26 +79,31 @@ class PublicSearchIndexer
     $this->clearScope($site, $locale);
 
     $this->searchablePages->query($site)
-      ->orderBy('id')
-      ->get()
+      ->lazyById(50)
       ->each(function (Page $candidate) use ($locale, $result): void {
-        $this->searchablePages->loadForIndexing($candidate);
-        $candidateLocales = $this->searchablePages->candidateLocales($candidate, $locale);
-        $locales = $this->searchablePages->searchableLocales($candidate, $locale);
+        try {
+          $this->searchablePages->loadForIndexing($candidate);
+          $candidateLocales = $this->searchablePages->candidateLocales($candidate, $locale);
+          $locales = $this->searchablePages->searchableLocales($candidate, $locale);
 
-        $skippedLocales = max(0, $candidateLocales->count() - $locales->count());
+          $skippedLocales = max(0, $candidateLocales->count() - $locales->count());
 
-        if ($skippedLocales > 0) {
-          $result->addSkipped($skippedLocales);
-        }
+          if ($skippedLocales > 0) {
+            $result->addSkipped($skippedLocales);
+          }
 
-        if ($locales->isEmpty()) {
-          return;
-        }
+          if ($locales->isEmpty()) {
+            return;
+          }
 
-        foreach ($locales as $resolvedLocale) {
-          $this->indexPageLocale($candidate, $resolvedLocale);
-          $result->addIndexed();
+          foreach ($locales as $resolvedLocale) {
+            $this->indexPageLocale($candidate, $resolvedLocale);
+            $result->addIndexed();
+          }
+        } finally {
+          // The lazy query retains this batch's models until its last page.
+          // Release each page's block/translation trees as soon as it is done.
+          $candidate->unsetRelations();
         }
       });
 
