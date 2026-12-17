@@ -489,7 +489,10 @@ requires a normal primary push and its checks; changed source or failed tests
 must be checked again. Ordinary direct pushes retain their normal hook.
 
 The Composer alias disables only its outer 300-second timeout; the PHP runner
-bounds the complete flow to 900 seconds. Default SSH transport uses keepalive
+bounds the complete flow to 900 seconds by default. On a slower verification
+host, set `WEBBLOCKS_RELEASE_PUSH_TIMEOUT` to an integer from 900 to 3600 seconds;
+the complete flow remains bounded and every normal pre-push gate still runs.
+Default SSH transport uses keepalive
 while the suite runs; explicit operator `GIT_SSH_COMMAND` or `GIT_SSH` settings
 are preserved. No global Composer or SSH configuration is changed.
 

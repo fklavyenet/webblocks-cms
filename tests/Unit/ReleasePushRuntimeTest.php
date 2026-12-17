@@ -8,6 +8,32 @@ use Symfony\Component\Process\Process;
 
 class ReleasePushRuntimeTest extends TestCase
 {
+  public static function invalidTimeouts(): array
+  {
+    return array_map(fn ($value) => [$value], ['0', '-1', '899', '3601', 'unlimited']);
+  }
+
+  #[DataProvider('invalidTimeouts')]
+  public function test_an_invalid_timeout_stops_before_reading_or_pushing_remote_refs(string $timeout): void
+  {
+    $this->fixture('fresh', function ($run, $calls) {
+      $process = $run();
+      $this->assertFalse($process->isSuccessful());
+      $this->assertStringContainsString('must be an integer from 900 to 3600', $process->getErrorOutput());
+      $this->assertSame([], $calls());
+    }, timeout: $timeout);
+  }
+
+  public function test_a_bounded_longer_timeout_retains_the_normal_primary_and_backup_flow(): void
+  {
+    $this->fixture('fresh', function ($run, $calls) {
+      $this->assertTrue($run()->isSuccessful());
+      $pushes = array_values(array_filter($calls(), fn ($call) => $call['args'][0] === 'push'));
+      $this->assertCount(2, $pushes);
+      $this->assertNotContains('--no-verify', $pushes[0]['args']);
+    }, timeout: '1800');
+  }
+
   public static function transports(): array
   {
     return ['default SSH' => [false], 'operator transport' => ['fixture-custom-ssh']];
@@ -73,7 +99,7 @@ class ReleasePushRuntimeTest extends TestCase
     });
   }
 
-  private function fixture(string $scenario, callable $assertions, string|false $transport = false): void
+  private function fixture(string $scenario, callable $assertions, string|false $transport = false, string $timeout = '900'): void
   {
     $directory = sys_get_temp_dir().'/cms-release-fixture-'.bin2hex(random_bytes(6));
     mkdir($directory);
@@ -131,18 +157,19 @@ GIT;
     file_put_contents($directory.'/git', $git);
     chmod($directory.'/git', 0755);
     $log = $directory.'/calls';
-    $run = function () use ($directory, $scenario, $transport, $log) {
+    $run = function () use ($directory, $scenario, $transport, $log, $timeout) {
       $process = new Process([PHP_BINARY, dirname(__DIR__, 2).'/scripts/release/push.php'], dirname(__DIR__, 2), [
         'PATH' => $directory.PATH_SEPARATOR.getenv('PATH'), 'GIT_SSH_COMMAND' => $transport, 'GIT_SSH' => false,
         'CMS_TEST_SCENARIO' => $scenario, 'CMS_TEST_GIT_STATE' => $directory.'/state', 'CMS_TEST_GIT_LOG' => $log,
         'WEBBLOCKS_RELEASE_PRIMARY_REMOTE' => 'fixture-origin', 'WEBBLOCKS_RELEASE_BACKUP_REMOTE' => 'fixture-backup',
+        'WEBBLOCKS_RELEASE_PUSH_TIMEOUT' => $timeout,
       ], timeout: 10);
       $process->run();
 
       return $process;
     };
     try {
-      $assertions($run, fn () => array_map(fn ($line) => json_decode($line, true), file($log, FILE_IGNORE_NEW_LINES)));
+      $assertions($run, fn () => is_file($log) ? array_map(fn ($line) => json_decode($line, true), file($log, FILE_IGNORE_NEW_LINES)) : []);
     } finally {
       foreach ([$directory.'/git', $directory.'/state', $log] as $path) {
         if (is_file($path)) {

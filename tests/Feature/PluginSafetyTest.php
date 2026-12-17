@@ -62,11 +62,11 @@ class PluginSafetyTest extends TestCase
   public function test_failed_update_without_migrations_preserves_the_working_package(string $source): void
   {
     $this->isolatedHost();
-    config(['webblocks-plugins.install.boot_timeout_seconds' => 1]);
     $installer = app(PluginZipInstaller::class);
     $repository = app(InstalledPluginRepository::class);
     $installer->install($this->zip('1.0.0'));
     $repository->enable('safety-example', '1.0.0');
+    config(['webblocks-plugins.install.boot_timeout_seconds' => 1]);
     try {
       $installer->update($this->zip('2.0.0', $source), 'safety-example', '1.0.0');
       $this->fail('A broken package must never activate.');
