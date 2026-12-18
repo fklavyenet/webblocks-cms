@@ -35,12 +35,12 @@
       </div>
 
       <div class="wb-modal-body wb-stack wb-gap-4">
-        <div class="wb-alert wb-alert-info">
+        <div class="wb-alert wb-alert--soft wb-alert-info">
           <div>{{ $contractModalText('readonly_notice') }}</div>
         </div>
 
         @if ($contract && ! $contract->documented)
-          <div class="wb-alert wb-alert-info">
+          <div class="wb-alert wb-alert--soft wb-alert-info">
             <div>{{ $contract->undocumentedMessage }}</div>
           </div>
         @endif
@@ -262,7 +262,7 @@
           </div>
           <div class="wb-card-body wb-stack wb-gap-2 wb-text-sm">
             @if ($contract && $contract->knownGaps !== [])
-              <div class="wb-alert wb-alert-warning">
+              <div class="wb-alert wb-alert--soft wb-alert-warning">
                 <div>
                   @include('webblocks-cms::admin.block-types.partials.contract-items', [
                       'items' => $contract->knownGaps,
@@ -271,7 +271,7 @@
                 </div>
               </div>
             @else
-              <div class="wb-alert wb-alert-info">
+              <div class="wb-alert wb-alert--soft wb-alert-info">
                 <div>{{ $contractModalText('no_documented_gaps_sentence') }}</div>
               </div>
             @endif
@@ -281,7 +281,7 @@
 
       <div class="wb-modal-footer wb-flex wb-items-center wb-justify-between wb-gap-3 wb-flex-wrap">
         <div class="wb-flex wb-items-center wb-gap-3 wb-flex-wrap">
-          <a data-wb-action-dismiss href="{{ $closeUrl }}" class="wb-btn wb-btn-secondary">{{ $contractModalText('close') }}</a>
+          <a data-wb-action-dismiss href="{{ $closeUrl }}" class="wb-btn wb-btn--outline wb-btn--neutral">{{ $contractModalText('close') }}</a>
         </div>
       </div>
     </div>

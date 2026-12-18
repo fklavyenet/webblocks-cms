@@ -142,9 +142,9 @@
             </div>
 
             <div class="wb-cluster">
-                <a href="{{ route('admin.media.index', array_merge($baseQuery, ['modal' => 'upload-asset'])) }}" class="wb-btn wb-btn-primary">{{ $adminText('upload_media') }}</a>
-                <a href="{{ route('admin.media.index', array_merge($baseQuery, ['modal' => 'fetch-media'])) }}" class="wb-btn wb-btn-secondary">{{ $adminText('fetch_url') }}</a>
-                <a href="{{ route('admin.media.index', array_merge($baseQuery, ['modal' => 'new-folder'])) }}" class="wb-btn wb-btn-secondary">{{ $adminText('new_folder') }}</a>
+                <a href="{{ route('admin.media.index', array_merge($baseQuery, ['modal' => 'upload-asset'])) }}" class="wb-btn wb-btn--solid wb-btn--primary">{{ $adminText('upload_media') }}</a>
+                <a href="{{ route('admin.media.index', array_merge($baseQuery, ['modal' => 'fetch-media'])) }}" class="wb-btn wb-btn--outline wb-btn--neutral">{{ $adminText('fetch_url') }}</a>
+                <a href="{{ route('admin.media.index', array_merge($baseQuery, ['modal' => 'new-folder'])) }}" class="wb-btn wb-btn--outline wb-btn--neutral">{{ $adminText('new_folder') }}</a>
                 @include('webblocks-cms::admin.partials.listing-views')
             </div>
         </div>
@@ -152,9 +152,9 @@
         <div class="wb-card-body wb-stack wb-gap-4">
             <div class="wb-cluster wb-cluster-between wb-cluster-2 wb-items-end">
                 <div class="wb-cluster wb-cluster-2">
-                    <a href="{{ route('admin.media.index', array_diff_key($baseQuery, ['folder_id' => true])) }}" class="wb-btn wb-rounded-full {{ $selectedFolderId ? 'wb-btn-secondary' : 'wb-btn-primary' }}">{{ $adminText('all_folders') }} <span class="wb-text-sm">{{ $filteredMediaCount }}</span></a>
+                    <a href="{{ route('admin.media.index', array_diff_key($baseQuery, ['folder_id' => true])) }}" class="wb-btn wb-rounded-full {{ $selectedFolderId ? 'wb-btn--outline wb-btn--neutral' : 'wb-btn--solid wb-btn--primary' }}">{{ $adminText('all_folders') }} <span class="wb-text-sm">{{ $filteredMediaCount }}</span></a>
                     @foreach ($folders as $folder)
-                        <a href="{{ route('admin.media.index', [...$baseQuery, 'folder_id' => $folder->id]) }}" class="wb-btn wb-rounded-full {{ (string) $selectedFolderId === (string) $folder->id ? 'wb-btn-primary' : 'wb-btn-secondary' }}">
+                        <a href="{{ route('admin.media.index', [...$baseQuery, 'folder_id' => $folder->id]) }}" class="wb-btn wb-rounded-full {{ (string) $selectedFolderId === (string) $folder->id ? 'wb-btn--solid wb-btn--primary' : 'wb-btn--outline wb-btn--neutral' }}">
                             {{ $folder->name }} <span class="wb-text-sm">{{ $folder->assets_count }}</span>
                         </a>
                     @endforeach
@@ -165,11 +165,11 @@
                         <input id="select_all_visible_media_toolbar" type="checkbox" data-wb-admin-select-all-visible aria-label="{{ $adminText('select_all_visible_media') }}">
                         <span>{{ $adminText('select_visible') }}</span>
                     </label>
-                    <a href="{{ route('admin.media.index', array_merge($baseQuery, ['view' => 'list'])) }}" class="wb-btn {{ $viewMode === 'list' ? 'wb-btn-primary' : 'wb-btn-secondary' }}" @if($viewMode === 'list') aria-current="page" @endif>
+                    <a href="{{ route('admin.media.index', array_merge($baseQuery, ['view' => 'list'])) }}" class="wb-btn {{ $viewMode === 'list' ? 'wb-btn--solid wb-btn--primary' : 'wb-btn--outline wb-btn--neutral' }}" @if($viewMode === 'list') aria-current="page" @endif>
                         <i class="wb-icon wb-icon-list" aria-hidden="true"></i>
                         <span>{{ $adminText('list') }}</span>
                     </a>
-                    <a href="{{ route('admin.media.index', array_merge($baseQuery, ['view' => 'grid'])) }}" class="wb-btn {{ $viewMode === 'grid' ? 'wb-btn-primary' : 'wb-btn-secondary' }}" @if($viewMode === 'grid') aria-current="page" @endif>
+                    <a href="{{ route('admin.media.index', array_merge($baseQuery, ['view' => 'grid'])) }}" class="wb-btn {{ $viewMode === 'grid' ? 'wb-btn--solid wb-btn--primary' : 'wb-btn--outline wb-btn--neutral' }}" @if($viewMode === 'grid') aria-current="page" @endif>
                         <i class="wb-icon wb-icon-panel-left" aria-hidden="true"></i>
                         <span>{{ $adminText('grid') }}</span>
                     </a>
@@ -191,10 +191,10 @@
                         {{ $hasActiveFilters ? $adminText('no_media_filtered_help') : $adminText('no_media_found_help') }}
                     </div>
                     <div class="wb-cluster wb-cluster-2">
-                        <a href="{{ route('admin.media.index', ['modal' => 'upload-asset']) }}" class="wb-btn wb-btn-primary">{{ $adminText('upload_media') }}</a>
-                        <a href="{{ route('admin.media.index', ['modal' => 'fetch-media']) }}" class="wb-btn wb-btn-secondary">{{ $adminText('fetch_url') }}</a>
+                        <a href="{{ route('admin.media.index', ['modal' => 'upload-asset']) }}" class="wb-btn wb-btn--solid wb-btn--primary">{{ $adminText('upload_media') }}</a>
+                        <a href="{{ route('admin.media.index', ['modal' => 'fetch-media']) }}" class="wb-btn wb-btn--outline wb-btn--neutral">{{ $adminText('fetch_url') }}</a>
                         @if ($hasActiveFilters)
-                            <a href="{{ route('admin.media.index') }}" class="wb-btn wb-btn-secondary">{{ __('webblocks-cms::admin.common.reset') }}</a>
+                            <a href="{{ route('admin.media.index') }}" class="wb-btn wb-btn--outline wb-btn--neutral">{{ __('webblocks-cms::admin.common.reset') }}</a>
                         @endif
                     </div>
                 </div>
@@ -420,7 +420,7 @@
                                             <td>{{ $usageItem['label'] }}</td>
                                             <td>
                                                 @if (! empty($usageItem['admin_url']))
-                                                    <a href="{{ $usageItem['admin_url'] }}" class="wb-btn wb-btn-secondary wb-btn-sm">{{ $adminText('open_usage') }}</a>
+                                                    <a href="{{ $usageItem['admin_url'] }}" class="wb-btn wb-btn--outline wb-btn--neutral wb-btn-sm">{{ $adminText('open_usage') }}</a>
                                                 @endif
                                             </td>
                                         </tr>
@@ -535,7 +535,7 @@
 
                         <div class="wb-modal-body wb-stack wb-gap-4">
                             @if ($errors->has('source_url'))
-                                <div class="wb-alert wb-alert-danger">
+                                <div class="wb-alert wb-alert--soft wb-alert-danger">
                                     <div>{{ $errors->first('source_url') }}</div>
                                 </div>
                             @endif

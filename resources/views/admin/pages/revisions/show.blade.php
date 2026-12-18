@@ -14,7 +14,7 @@
     @include('webblocks-cms::admin.partials.page-header', [
         'title' => $title,
         'description' => $text('review_description'),
-        'actions' => '<a href="'.route('admin.pages.revisions.index', $page).'" class="wb-btn wb-btn-secondary">'.e($text('back_to_version_history')).'</a>',
+        'actions' => '<a href="'.route('admin.pages.revisions.index', $page).'" class="wb-btn wb-btn--outline wb-btn--neutral">'.e($text('back_to_version_history')).'</a>',
     ])
     @include('webblocks-cms::admin.partials.flash')
     @include('webblocks-cms::admin.pages.revisions.partials.locale-restore-review')
@@ -43,7 +43,7 @@
         <div class="wb-card wb-card-muted">
             <div class="wb-card-header"><strong>{{ $text('restore_readiness') }}</strong></div>
             <div class="wb-card-body wb-stack wb-gap-3">
-                <div class="wb-alert {{ $inspection['health']['status'] === 'blocked' ? 'wb-alert-danger' : ($inspection['health']['status'] === 'warning' ? 'wb-alert-warning' : 'wb-alert-success') }}">
+                <div class="wb-alert wb-alert--soft {{ $inspection['health']['status'] === 'blocked' ? 'wb-alert-danger' : ($inspection['health']['status'] === 'warning' ? 'wb-alert-warning' : 'wb-alert-success') }}">
                     <div>
                         <div class="wb-alert-title">{{ $text('health_'.$inspection['health']['status']) }}</div>
                         <div>{{ $text('health_'.$inspection['health']['status'].'_help') }}</div>
@@ -65,7 +65,7 @@
     </div>
 
     @if ($inspection['translation_removals'] !== [])
-        <div class="wb-alert wb-alert-warning" role="alert">
+        <div class="wb-alert wb-alert--soft wb-alert-warning" role="alert">
             <div>
                 <div class="wb-alert-title">{{ $text('translation_removal_title') }}</div>
                 <p>{{ $text('translation_removal_help') }}</p>
@@ -79,7 +79,7 @@
     @endif
 
     @if ($candidate)
-        <div class="wb-alert wb-alert-info">
+        <div class="wb-alert wb-alert--soft wb-alert-info">
             <div>
                 <div class="wb-alert-title">{{ $text('candidate_ready') }}</div>
                 <div><bdi dir="ltr">{{ $text('candidate_ready_help', ['time' => $candidate->created_at?->format('Y-m-d H:i') ?? '—']) }}</bdi></div>
@@ -144,13 +144,13 @@
                     @csrf
                     <input type="hidden" name="restore_scope" value="{{ $restoreScope }}">
                     @if ($restoreLocaleId)<input type="hidden" name="locale_id" value="{{ $restoreLocaleId }}">@endif
-                    <button type="submit" class="wb-btn wb-btn-primary" data-wb-action-label="{{ __('webblocks-cms::modal-submit.preparing') }}" @disabled($restoreScope === 'full_page' ? $inspection['health']['status'] === 'blocked' : ! ($localePlan['ok'] ?? false))>{{ $text('prepare_candidate') }}</button>
+                    <button type="submit" class="wb-btn wb-btn--solid wb-btn--primary" data-wb-action-label="{{ __('webblocks-cms::modal-submit.preparing') }}" @disabled($restoreScope === 'full_page' ? $inspection['health']['status'] === 'blocked' : ! ($localePlan['ok'] ?? false))>{{ $text('prepare_candidate') }}</button>
                 </form>
             @elseif ($candidate)
                 <div class="wb-cluster wb-cluster-2 wb-flex-wrap">
-                    <a href="{{ $candidate->previewUrl() }}" class="wb-btn wb-btn-primary" target="_blank" rel="noopener noreferrer"><i class="wb-icon wb-icon-eye" aria-hidden="true"></i> <span>{{ $text('preview_candidate') }}</span></a>
-                    <button type="button" class="wb-btn wb-btn-secondary" data-wb-toggle="modal" data-wb-target="#discard-page-version-candidate-modal">{{ $text('discard_candidate') }}</button>
-                    <button type="button" class="wb-btn wb-btn-danger" data-wb-toggle="modal" data-wb-target="#apply-page-version-candidate-modal" @disabled($restoreScope !== 'full_page' && ! ($localePlan['ok'] ?? false))>{{ $text('apply_candidate') }}</button>
+                    <a href="{{ $candidate->previewUrl() }}" class="wb-btn wb-btn--solid wb-btn--primary" target="_blank" rel="noopener noreferrer"><i class="wb-icon wb-icon-eye" aria-hidden="true"></i> <span>{{ $text('preview_candidate') }}</span></a>
+                    <button type="button" class="wb-btn wb-btn--outline wb-btn--neutral" data-wb-toggle="modal" data-wb-target="#discard-page-version-candidate-modal">{{ $text('discard_candidate') }}</button>
+                    <button type="button" class="wb-btn wb-btn--solid wb-btn--danger" data-wb-toggle="modal" data-wb-target="#apply-page-version-candidate-modal" @disabled($restoreScope !== 'full_page' && ! ($localePlan['ok'] ?? false))>{{ $text('apply_candidate') }}</button>
                 </div>
             @else
                 <span class="wb-text-sm wb-text-muted">{{ $inspection['health']['status'] === 'blocked' ? $text('restore_blocked') : $text('view_only') }}</span>

@@ -37,15 +37,15 @@
                 <input type="text" id="wb_rich_text_link_text" class="wb-input" autocomplete="off" data-wb-rich-text-link-text>
             </div>
 
-            <div class="wb-alert wb-alert-danger" data-wb-rich-text-link-error hidden></div>
+            <div class="wb-alert wb-alert--soft wb-alert-danger" data-wb-rich-text-link-error hidden></div>
         </div>
 
         <div class="wb-modal-footer wb-flex wb-justify-between wb-gap-2">
-            <button type="button" class="wb-btn wb-btn-secondary" data-wb-rich-text-link-remove hidden>{{ $linkModalText('link_remove') }}</button>
+            <button type="button" class="wb-btn wb-btn--outline wb-btn--neutral" data-wb-rich-text-link-remove hidden>{{ $linkModalText('link_remove') }}</button>
 
             <div class="wb-cluster wb-cluster-2">
-                <button type="button" class="wb-btn wb-btn-secondary" data-wb-dismiss="modal">{{ $linkModalText('link_cancel') }}</button>
-                <button type="button" class="wb-btn wb-btn-primary" data-wb-rich-text-link-apply>{{ $linkModalText('link_apply') }}</button>
+                <button type="button" class="wb-btn wb-btn--outline wb-btn--neutral" data-wb-dismiss="modal">{{ $linkModalText('link_cancel') }}</button>
+                <button type="button" class="wb-btn wb-btn--solid wb-btn--primary" data-wb-rich-text-link-apply>{{ $linkModalText('link_apply') }}</button>
             </div>
         </div>
     </div>

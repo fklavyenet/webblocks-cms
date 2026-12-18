@@ -140,7 +140,7 @@
 
             status.textContent = text || '';
             status.hidden = !text;
-            status.className = 'wb-alert';
+            status.className = 'wb-alert wb-alert--soft';
             status.classList.add(tone === 'error' ? 'wb-alert-danger' : (tone === 'success' ? 'wb-alert-success' : 'wb-alert-info'));
         }
 

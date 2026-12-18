@@ -3,6 +3,7 @@
 namespace WebBlocks\Cms\Support\InternalContentApi;
 
 use WebBlocks\Cms\Support\Blocks\CardMedia;
+use WebBlocks\Cms\Support\Blocks\FeedbackControls;
 use WebBlocks\Cms\Support\Blocks\MobileContentOrder;
 use WebBlocks\Cms\Support\Media\GalleryLayout;
 use WebBlocks\Cms\Support\Pages\PagePath;
@@ -90,7 +91,8 @@ final class BlockSettingsPatchPolicy
       'show_loading_state' => ['bool'],
       'show_failure_state' => ['bool'],
     ],
-    'alert' => ['variant' => ['enum', ['info', 'success', 'warning', 'danger']]],
+    'alert' => ['variant' => ['enum', ['info', 'success', 'warning', 'danger']], 'visual_variant' => ['enum', ['soft']], 'icon' => ['enum', FeedbackControls::ALERT_ICONS]],
+    'button_link' => ['visual_variant' => ['enum', FeedbackControls::APPEARANCES]],
     'breadcrumb' => [
       'home_label' => ['text', 255],
       'include_current' => ['bool'],

@@ -8,13 +8,13 @@
 @section('content')
     @component('webblocks-cms::admin.partials.page-header', ['title' => $text('catalog_title')])
         @slot('actions')
-            <a class="wb-btn wb-btn-secondary" href="{{ route('admin.system.themes.index') }}"><i class="wb-icon wb-icon-arrow-left wb-cms-directional-icon" aria-hidden="true"></i> {{ $text('catalog_back') }}</a>
+            <a class="wb-btn wb-btn--outline wb-btn--neutral" href="{{ route('admin.system.themes.index') }}"><i class="wb-icon wb-icon-arrow-left wb-cms-directional-icon" aria-hidden="true"></i> {{ $text('catalog_back') }}</a>
         @endslot
     @endcomponent
     @include('webblocks-cms::admin.system.themes.feedback')
 
     @if ($catalogError)
-        <p class="wb-alert wb-alert-danger" role="alert">{{ $catalogError }}</p>
+        <p class="wb-alert wb-alert--soft wb-alert-danger" role="alert">{{ $catalogError }}</p>
     @elseif ($themes->isEmpty())
         <div class="wb-card">
             <div class="wb-card-body">
@@ -67,7 +67,7 @@
                                 @csrf
                                 <input dir="ltr" type="hidden" name="handle" value="{{ $theme['handle'] }}">
                                 <input type="hidden" name="version" value="{{ $release['version'] }}">
-                                <button class="wb-btn wb-btn-secondary wb-w-full" type="submit" data-wb-busy
+                                <button class="wb-btn wb-btn--outline wb-btn--neutral wb-w-full" type="submit" data-wb-busy
                                     data-wb-busy-label="{{ $text('catalog_installing') }}"
                                     aria-label="{{ $text('catalog_'.$state.'_named', ['name' => $theme['name']]) }}">
                                     <span data-wb-busy-text>{{ $text('catalog_'.$state) }}</span>

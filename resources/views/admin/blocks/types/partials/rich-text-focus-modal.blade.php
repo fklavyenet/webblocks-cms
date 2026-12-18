@@ -13,7 +13,7 @@
         <div class="wb-modal-body" data-wb-rich-text-focus-body></div>
         <div class="wb-modal-footer">
             <span class="wb-text-sm wb-text-muted">{{ $focusText('focus_help') }}</span>
-            <button type="button" class="wb-btn wb-btn-secondary" data-wb-dismiss="modal">{{ $focusText('close_focus') }}</button>
+            <button type="button" class="wb-btn wb-btn--outline wb-btn--neutral" data-wb-dismiss="modal">{{ $focusText('close_focus') }}</button>
         </div>
     </div>
 </div>

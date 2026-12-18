@@ -45,7 +45,7 @@
         <textarea id="page_layout_description" name="description" class="wb-textarea" rows="3">{{ old('description', $pageLayout->description) }}</textarea>
     </div>
 
-    <div class="wb-alert wb-alert-info">
+    <div class="wb-alert wb-alert--soft wb-alert-info">
         <div>
             <div class="wb-alert-title">{{ $pageLayoutsText('managed_title') }}</div>
             <div>{!! $pageLayoutsText('managed_help') !!}</div>

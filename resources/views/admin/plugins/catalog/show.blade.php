@@ -41,24 +41,24 @@
 
 @section('content')
     @if ($catalog->privateAvailable === false)
-        <div class="wb-alert wb-alert-warning wb-mb-4" role="status">{{ __('webblocks-cms::catalog-connection.unavailable') }}</div>
+        <div class="wb-alert wb-alert--soft wb-alert-warning wb-mb-4" role="status">{{ __('webblocks-cms::catalog-connection.unavailable') }}</div>
     @endif
 
     @if (! $catalog->available || $plugin === null)
         @include('webblocks-cms::admin.partials.page-header', [
             'title' => $adminText('title'),
             'description' => $adminText('description'),
-            'actions' => '<a href="'.e(route('admin.plugins.catalog.index')).'" class="wb-btn wb-btn-secondary">'.e($adminText('back_to_catalog')).'</a>',
+            'actions' => '<a href="'.e(route('admin.plugins.catalog.index')).'" class="wb-btn wb-btn--outline wb-btn--neutral">'.e($adminText('back_to_catalog')).'</a>',
         ])
 
-        <div class="wb-alert wb-alert-danger wb-mb-4">{{ $catalog->message ?? $adminText('unavailable_alert') }}</div>
+        <div class="wb-alert wb-alert--soft wb-alert-danger wb-mb-4">{{ $catalog->message ?? $adminText('unavailable_alert') }}</div>
         <div class="wb-card"><div class="wb-card-body"><div class="wb-empty">
             <div class="wb-empty-title">{{ $adminText('unavailable_title') }}</div>
             <div class="wb-empty-text">{!! $adminText('unavailable_text', ['handle' => '<code dir="ltr">'.e($handle).'</code>']) !!}</div>
         </div></div></div>
     @else
         <div class="wb-cluster wb-cluster-end wb-mb-4">
-            <a href="{{ route('admin.plugins.catalog.index') }}" class="wb-btn wb-btn-secondary">{{ $adminText('back_to_catalog') }}</a>
+            <a href="{{ route('admin.plugins.catalog.index') }}" class="wb-btn wb-btn--outline wb-btn--neutral">{{ $adminText('back_to_catalog') }}</a>
         </div>
 
         <section class="wb-card wb-promo wb-block wb-p-4" aria-labelledby="plugin-catalog-title">
@@ -102,21 +102,21 @@
 
                     <div class="wb-action-group wb-gap-2">
                         @if ($installedState['installed'])
-                            <a href="{{ route('admin.system.plugins.show', $plugin->handle) }}" class="wb-btn wb-btn-primary wb-btn-sm">{{ $adminText('manage_plugin') }}</a>
+                            <a href="{{ route('admin.system.plugins.show', $plugin->handle) }}" class="wb-btn wb-btn--solid wb-btn--primary wb-btn-sm">{{ $adminText('manage_plugin') }}</a>
                         @elseif ($canInstallFromCatalog)
                             <form method="POST" action="{{ route('admin.plugins.catalog.install', $plugin->handle) }}">
                                 @csrf
-                                <button type="submit" class="wb-btn wb-btn-primary wb-btn-sm" data-wb-action-label="{{ __('webblocks-cms::modal-submit.installing') }}" aria-describedby="plugin-catalog-install-help">
+                                <button type="submit" class="wb-btn wb-btn--solid wb-btn--primary wb-btn-sm" data-wb-action-label="{{ __('webblocks-cms::modal-submit.installing') }}" aria-describedby="plugin-catalog-install-help">
                                     <i class="wb-icon wb-icon-package" aria-hidden="true"></i>{{ $adminText('install_from_catalog') }}
                                 </button>
                             </form>
                         @else
-                            <button type="button" class="wb-btn wb-btn-primary wb-btn-sm" aria-describedby="plugin-catalog-install-help" disabled>
+                            <button type="button" class="wb-btn wb-btn--solid wb-btn--primary wb-btn-sm" aria-describedby="plugin-catalog-install-help" disabled>
                                 <i class="wb-icon wb-icon-package" aria-hidden="true"></i>{{ $adminText('install_from_catalog') }}
                             </button>
                         @endif
                         @if ($documentation)
-                            <a href="{{ $documentation }}" class="wb-btn wb-btn-secondary wb-btn-sm" target="_blank" rel="noopener noreferrer">{{ $adminText('documentation') }}</a>
+                            <a href="{{ $documentation }}" class="wb-btn wb-btn--outline wb-btn--neutral wb-btn-sm" target="_blank" rel="noopener noreferrer">{{ $adminText('documentation') }}</a>
                         @endif
                     </div>
 
@@ -126,7 +126,7 @@
                         </p>
                     @endif
                     @if ($errors->has('catalog_install'))
-                        <div class="wb-alert wb-alert-danger" role="alert">{{ $errors->first('catalog_install') }}</div>
+                        <div class="wb-alert wb-alert--soft wb-alert-danger" role="alert">{{ $errors->first('catalog_install') }}</div>
                     @endif
                     @if ($links !== [])
                         <div class="wb-cluster wb-cluster-2 wb-text-sm">

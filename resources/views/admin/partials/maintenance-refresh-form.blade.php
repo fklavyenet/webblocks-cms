@@ -12,7 +12,7 @@
     @if ($refreshCleanupTab ?? null)
         <input type="hidden" name="cleanup_tab" value="{{ $refreshCleanupTab }}">
     @endif
-    <button type="submit" class="wb-btn wb-btn-secondary" data-wb-busy data-wb-busy-label="{{ $refreshTranslator->get('maintenance_workspace.'.($scope === 'checks' ? 'checks_pending' : 'reports_pending'), $refreshLocale) }}">
+    <button type="submit" class="wb-btn wb-btn--outline wb-btn--neutral" data-wb-busy data-wb-busy-label="{{ $refreshTranslator->get('maintenance_workspace.'.($scope === 'checks' ? 'checks_pending' : 'reports_pending'), $refreshLocale) }}">
         <i class="wb-icon wb-icon-refresh-cw" aria-hidden="true"></i>
         <span data-wb-busy-text>{{ $refreshTranslator->get('maintenance_workspace.'.($scope === 'checks' ? 'checks' : 'reports'), $refreshLocale) }}</span>
     </button>

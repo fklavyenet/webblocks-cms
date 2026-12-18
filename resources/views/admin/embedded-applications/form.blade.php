@@ -25,7 +25,7 @@
         <div class="wb-card wb-mb-4">
             <div class="wb-card-body wb-flex wb-items-center wb-justify-between wb-gap-3 wb-flex-wrap">
                 <div><strong>{{ $text('application_files') }}</strong><div class="wb-text-sm wb-text-muted">{{ $text('application_files_help') }}</div></div>
-                <a class="wb-btn wb-btn-primary" href="{{ route('admin.embedded-applications.assets.index', $application) }}"><i class="wb-icon wb-icon-folder" aria-hidden="true"></i> {{ $text('manage_files') }}</a>
+                <a class="wb-btn wb-btn--solid wb-btn--primary" href="{{ route('admin.embedded-applications.assets.index', $application) }}"><i class="wb-icon wb-icon-folder" aria-hidden="true"></i> {{ $text('manage_files') }}</a>
             </div>
         </div>
     @endif
@@ -34,8 +34,8 @@
             @csrf
             @if ($editing) @method('PUT') @endif
             <div class="wb-card-body wb-stack wb-gap-4">
-                @if ($errors->any())<div class="wb-alert wb-alert-danger"><div>{{ $errors->first() }}</div></div>@endif
-                <div class="wb-alert wb-alert-warning"><div><strong>{{ $text('trust_title') }}</strong><div>{{ $text('trust_help') }}</div></div></div>
+                @if ($errors->any())<div class="wb-alert wb-alert--soft wb-alert-danger"><div>{{ $errors->first() }}</div></div>@endif
+                <div class="wb-alert wb-alert--soft wb-alert-warning"><div><strong>{{ $text('trust_title') }}</strong><div>{{ $text('trust_help') }}</div></div></div>
                 <div class="wb-grid wb-grid-2">
                     <div class="wb-stack wb-gap-1"><label for="name">{{ $text('name') }}</label><input class="wb-input" id="name" name="name" required value="{{ old('name', $application->name) }}"></div>
                     <div class="wb-stack wb-gap-1"><label for="handle">{{ $text('handle') }}</label><input dir="ltr" class="wb-input" id="handle" name="handle" required value="{{ old('handle', $application->handle) }}"></div>
@@ -68,12 +68,12 @@
                             <strong>{{ $text('settings_schema') }}</strong>
                             <div class="wb-text-sm wb-text-muted">{{ $text('settings_help') }}</div>
                         </div>
-                        <button class="wb-btn wb-btn-primary" type="button" data-wb-setting-add data-wb-toggle="modal" data-wb-target="#embedded-application-setting-modal" aria-haspopup="dialog">
+                        <button class="wb-btn wb-btn--solid wb-btn--primary" type="button" data-wb-setting-add data-wb-toggle="modal" data-wb-target="#embedded-application-setting-modal" aria-haspopup="dialog">
                             <i class="wb-icon wb-icon-plus" aria-hidden="true"></i> {{ $text('add_setting') }}
                         </button>
                     </div>
                     <div class="wb-card-body">
-                        <div class="wb-alert wb-alert-info" data-wb-settings-empty @if(count($settings) > 0) hidden @endif><div>{{ $text('settings_empty') }}</div></div>
+                        <div class="wb-alert wb-alert--soft wb-alert-info" data-wb-settings-empty @if(count($settings) > 0) hidden @endif><div>{{ $text('settings_empty') }}</div></div>
                         <div class="wb-table-wrap" data-wb-settings-table @if(count($settings) === 0) hidden @endif>
                             <table class="wb-table wb-table-striped wb-table-hover">
                                 <thead><tr><th>{{ $text('setting_key') }}</th><th>{{ $text('setting_type') }}</th><th>{{ $text('setting_default') }}</th><th>{{ $text('setting_constraints') }}</th><th>{{ $text('actions') }}</th></tr></thead>
@@ -112,7 +112,7 @@
             <div class="wb-card-footer"><x-webblocks-cms::admin.form-actions :cancel-url="route('admin.embedded-applications.index')" :submit-label="$text('save')" /></div>
         </form>
     </div>
-    @if ($editing)<div class="wb-card wb-mt-4"><div class="wb-card-body"><button class="wb-btn wb-btn-danger" type="button" data-wb-toggle="modal" data-wb-target="#delete-embedded-application-{{ $application->id }}" aria-haspopup="dialog">{{ $text('delete') }}</button></div></div>@endif
+    @if ($editing)<div class="wb-card wb-mt-4"><div class="wb-card-body"><button class="wb-btn wb-btn--solid wb-btn--danger" type="button" data-wb-toggle="modal" data-wb-target="#delete-embedded-application-{{ $application->id }}" aria-haspopup="dialog">{{ $text('delete') }}</button></div></div>@endif
 @endsection
 
 @push('overlays')
@@ -135,7 +135,7 @@
                 </div>
                 <div class="wb-stack wb-gap-1" data-wb-setting-group="string"><label for="setting-modal-max-length">{{ $text('string_max_length') }}</label><input class="wb-input" type="number" min="1" max="10000" id="setting-modal-max-length" data-wb-setting-input="max_length"></div>
             </div>
-            <div class="wb-modal-footer"><button class="wb-btn wb-btn-primary" type="button" data-wb-setting-save>{{ $text('save_setting') }}</button><button class="wb-btn wb-btn-secondary" type="button" data-wb-setting-cancel data-wb-dismiss="modal">{{ $text('cancel') }}</button></div>
+            <div class="wb-modal-footer"><button class="wb-btn wb-btn--solid wb-btn--primary" type="button" data-wb-setting-save>{{ $text('save_setting') }}</button><button class="wb-btn wb-btn--outline wb-btn--neutral" type="button" data-wb-setting-cancel data-wb-dismiss="modal">{{ $text('cancel') }}</button></div>
         </div>
     </div>
 @endpush

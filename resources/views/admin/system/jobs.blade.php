@@ -10,8 +10,8 @@
 @section('content')
     @include('webblocks-cms::admin.partials.page-header', ['title' => $j('title'), 'description' => null])
     @include('webblocks-cms::admin.partials.flash')
-    @if (! $ready)<p class="wb-alert wb-alert-warning">{{ $j('schema') }}</p>@else
-    @if ($system && $automation['server_required'] && ! $automation['sources']['cli']['verified'])<p class="wb-alert wb-alert-warning">{{ $j('server_missing') }}</p>@endif
+    @if (! $ready)<p class="wb-alert wb-alert--soft wb-alert-warning">{{ $j('schema') }}</p>@else
+    @if ($system && $automation['server_required'] && ! $automation['sources']['cli']['verified'])<p class="wb-alert wb-alert--soft wb-alert-warning">{{ $j('server_missing') }}</p>@endif
     <div class="wb-tabs" data-wb-tabs>
         <div class="wb-tabs-nav" role="tablist" aria-label="{{ $j('title') }}">
             @foreach ($system ? ['jobs', 'history', 'automation'] : ['jobs', 'history'] as $panel)
@@ -26,16 +26,16 @@
                     @foreach ($definitions as $definition)
                         @php($scheduled = app(\WebBlocks\Cms\Support\Jobs\JobRegistry::class)->automatic($definition))
                         <tr><th scope="row">{{ $label($definition) }}@if ($system && $definition->help)<details class="wb-collapse-panel"><summary class="wb-collapse-trigger">{{ $j('scope_details') }}</summary><div class="wb-collapse-body"><p>{{ trans($definition->help, [], $locale) }}</p></div></details>@endif</th>@if ($system)<td>{{ $j($scheduled ? 'enabled' : 'not_enabled') }}
-                            @if ($system && $definition->key !== 'probe')<button class="wb-btn wb-btn-ghost wb-btn-icon" type="button" data-wb-toggle="modal" data-wb-target="#job-schedule-{{ $loop->index }}" aria-label="{{ $j('toggle').' · '.$label($definition) }}" data-wb-tooltip="{{ $j('toggle') }}"><i class="wb-icon wb-icon-settings" aria-hidden="true"></i></button>@endif</td>
+                            @if ($system && $definition->key !== 'probe')<button class="wb-btn wb-btn--ghost wb-btn--neutral wb-btn-icon" type="button" data-wb-toggle="modal" data-wb-target="#job-schedule-{{ $loop->index }}" aria-label="{{ $j('toggle').' · '.$label($definition) }}" data-wb-tooltip="{{ $j('toggle') }}"><i class="wb-icon wb-icon-settings" aria-hidden="true"></i></button>@endif</td>
                             <td>{{ $j($definition->web ? 'web' : 'server') }}</td><td>@include('webblocks-cms::admin.partials.date-time', ['dateValue' => $scheduled && $definition->cron ? (new \Cron\CronExpression($definition->cron))->getNextRunDate(now(), 0, false, config('app.timezone')) : null, 'dateMissing' => 'not_applicable'])</td>@endif<td>
                             @if ($definition->key === 'seo')
-                                @foreach ($jobSites as $jobSite)<a class="wb-btn wb-btn-secondary" href="{{ route('admin.sites.seo-audits.index', $jobSite) }}">{{ $jobSite->name }}</a>@endforeach
+                                @foreach ($jobSites as $jobSite)<a class="wb-btn wb-btn--outline wb-btn--neutral" href="{{ route('admin.sites.seo-audits.index', $jobSite) }}">{{ $jobSite->name }}</a>@endforeach
                             @elseif (! $definition->web)
                                 <p>{{ $j('web_unavailable') }}</p>
                             @elseif ($definition->effects)
-                                <button type="button" class="wb-btn wb-btn-secondary" data-wb-toggle="modal" data-wb-target="#job-request-{{ $loop->index }}">{{ $j('enqueue') }}</button>
+                                <button type="button" class="wb-btn wb-btn--outline wb-btn--neutral" data-wb-toggle="modal" data-wb-target="#job-request-{{ $loop->index }}">{{ $j('enqueue') }}</button>
                             @else
-                                <form method="POST" action="{{ route('admin.jobs.store') }}">@csrf<input type="hidden" name="job_key" value="{{ $definition->key }}"><button class="wb-btn wb-btn-secondary" type="submit" data-wb-action-label="{{ __('webblocks-cms::modal-submit.preparing') }}">{{ $j('enqueue') }}</button></form>
+                                <form method="POST" action="{{ route('admin.jobs.store') }}">@csrf<input type="hidden" name="job_key" value="{{ $definition->key }}"><button class="wb-btn wb-btn--outline wb-btn--neutral" type="submit" data-wb-action-label="{{ __('webblocks-cms::modal-submit.preparing') }}">{{ $j('enqueue') }}</button></form>
                             @endif
                             @if ($definition->destination)<a class="wb-link" href="{{ route($definition->destination) }}">{{ $j('open_feature') }}</a>@endif
                         </td></tr>
@@ -72,7 +72,7 @@
                                                 @endforeach
                                             </div></details>
                                         @else
-                                            <div class="wb-alert wb-alert-warning"><div>{{ $translator->get('scheduler.php_missing', $locale) }}</div></div>
+                                            <div class="wb-alert wb-alert--soft wb-alert-warning"><div>{{ $translator->get('scheduler.php_missing', $locale) }}</div></div>
                                         @endif
                                         <p class="wb-text-sm wb-text-muted">{{ $m('schedule_help') }}</p>
                                     </div>
@@ -83,8 +83,8 @@
                                         <p>{{ $j('http_help') }}</p>
                                         <pre class="wb-cms-scheduler-command" dir="ltr"><code>POST {{ route('webblocks.jobs.tick', [], true) }}</code></pre>
                                         <div class="wb-cluster">
-                                            <button type="button" class="wb-btn wb-btn-secondary" data-wb-toggle="modal" data-wb-target="#job-automation-rotate"><i class="wb-icon wb-icon-key-round" aria-hidden="true"></i><span>{{ $j('rotate') }}</span></button>
-                                            @if ($automation['http_enabled'])<button type="button" class="wb-btn wb-btn-danger" data-wb-toggle="modal" data-wb-target="#job-automation-disable"><i class="wb-icon wb-icon-x" aria-hidden="true"></i><span>{{ $j('disable') }}</span></button>@endif
+                                            <button type="button" class="wb-btn wb-btn--outline wb-btn--neutral" data-wb-toggle="modal" data-wb-target="#job-automation-rotate"><i class="wb-icon wb-icon-key-round" aria-hidden="true"></i><span>{{ $j('rotate') }}</span></button>
+                                            @if ($automation['http_enabled'])<button type="button" class="wb-btn wb-btn--solid wb-btn--danger" data-wb-toggle="modal" data-wb-target="#job-automation-disable"><i class="wb-icon wb-icon-x" aria-hidden="true"></i><span>{{ $j('disable') }}</span></button>@endif
                                         </div>
                                     </div>
                                 </details>

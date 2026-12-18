@@ -28,7 +28,7 @@
                             <span class="wb-status-pill wb-status-info">{{ $systemText('mail_mode_active') }}</span>
                         @endif
                         @if ($mode === 'custom')
-                            <button type="button" class="wb-btn wb-btn-secondary wb-btn-sm" data-wb-toggle="modal" data-wb-target="#settings-custom-mail-modal" aria-haspopup="dialog">{{ $adminText('common.edit') }}</button>
+                            <button type="button" class="wb-btn wb-btn--outline wb-btn--neutral wb-btn-sm" data-wb-toggle="modal" data-wb-target="#settings-custom-mail-modal" aria-haspopup="dialog">{{ $adminText('common.edit') }}</button>
                         @endif
                     </div>
                     @include('webblocks-cms::admin.system.partials.mail-summary', ['summary' => $summary])
@@ -37,7 +37,7 @@
         </div>
         <p id="settings-mail-mode-pending" class="wb-text-sm wb-text-muted" role="status" @if ($selectedMailMode === $activeMailMode) hidden @endif>{{ $systemText('mail_mode_pending') }}</p>
         @error('cms_mail_mode')
-            <p class="wb-alert wb-alert-danger" role="alert">{{ $message }}</p>
+            <p class="wb-alert wb-alert--soft wb-alert-danger" role="alert">{{ $message }}</p>
         @enderror
     </div>
 

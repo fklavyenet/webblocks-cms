@@ -117,7 +117,7 @@
                 </div>
 
                 @if ($canCreateSharedSlots)
-                    <a href="{{ $newSharedSlotUrl }}" class="wb-btn wb-btn-primary">{{ $adminText('new_shared_slot') }}</a>
+                    <a href="{{ $newSharedSlotUrl }}" class="wb-btn wb-btn--solid wb-btn--primary">{{ $adminText('new_shared_slot') }}</a>
                 @endif
             </div>
 
@@ -131,12 +131,12 @@
                     </div>
                     @if ($hasActiveFilters)
                         <div class="wb-empty-action">
-                            <a href="{{ $clearUrl }}" class="wb-btn wb-btn-secondary">{{ __('webblocks-cms::admin.common.reset') }}</a>
+                            <a href="{{ $clearUrl }}" class="wb-btn wb-btn--outline wb-btn--neutral">{{ __('webblocks-cms::admin.common.reset') }}</a>
                         </div>
                     @endif
                     @if ($canCreateSharedSlots)
                         <div class="wb-empty-action">
-                            <a href="{{ $newSharedSlotUrl }}" class="wb-btn wb-btn-primary">{{ $adminText('create_shared_slot') }}</a>
+                            <a href="{{ $newSharedSlotUrl }}" class="wb-btn wb-btn--solid wb-btn--primary">{{ $adminText('create_shared_slot') }}</a>
                         </div>
                     @endif
                 </div>
@@ -155,7 +155,7 @@
                 </div>
 
                 @if ($canCreateSharedSlots)
-                    <a href="{{ $newSharedSlotUrl }}" class="wb-btn wb-btn-primary">{{ $adminText('new_shared_slot') }}</a>
+                    <a href="{{ $newSharedSlotUrl }}" class="wb-btn wb-btn--solid wb-btn--primary">{{ $adminText('new_shared_slot') }}</a>
                 @endif
             </div>
 

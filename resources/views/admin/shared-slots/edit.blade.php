@@ -20,7 +20,7 @@
     @include('webblocks-cms::admin.partials.page-header', [
         'title' => $screenTitle,
         'context' => '<span>'.e($sharedSlot->site?->name ?? $adminText('fallback_site')).'</span>',
-        'actions' => '<div class="wb-cluster wb-cluster-2">'.($revisionsUrl ? '<a href="'.$revisionsUrl.'" class="wb-btn wb-btn-secondary">'.e($adminText('revision_history')).'</a>' : '').'<a href="'.$blocksUrl.'" class="wb-btn wb-btn-secondary">'.e($adminText('edit_blocks')).'</a><a href="'.$indexUrl.'" class="wb-btn wb-btn-secondary">'.e($adminText('back_to_shared_slots')).'</a></div>',
+        'actions' => '<div class="wb-cluster wb-cluster-2">'.($revisionsUrl ? '<a href="'.$revisionsUrl.'" class="wb-btn wb-btn--outline wb-btn--neutral">'.e($adminText('revision_history')).'</a>' : '').'<a href="'.$blocksUrl.'" class="wb-btn wb-btn--outline wb-btn--neutral">'.e($adminText('edit_blocks')).'</a><a href="'.$indexUrl.'" class="wb-btn wb-btn--outline wb-btn--neutral">'.e($adminText('back_to_shared_slots')).'</a></div>',
     ])
 
     @include('webblocks-cms::admin.partials.flash')
@@ -66,12 +66,12 @@
                 <div class="wb-card-footer wb-flex wb-items-center wb-gap-3 wb-flex-wrap">
                     <button
                         type="button"
-                        class="wb-btn wb-btn-danger"
+                        class="wb-btn wb-btn--solid wb-btn--danger"
                         data-wb-toggle="modal"
                         data-wb-target="#delete-shared-slot-{{ $sharedSlot->id }}"
                         aria-haspopup="dialog"
                     >{{ $adminText('delete_shared_slot') }}</button>
-                    <a data-wb-action-dismiss href="{{ $indexUrl }}" class="wb-btn wb-btn-secondary">{{ $adminText('cancel') }}</a>
+                    <a data-wb-action-dismiss href="{{ $indexUrl }}" class="wb-btn wb-btn--outline wb-btn--neutral">{{ $adminText('cancel') }}</a>
                 </div>
             </div>
         </div>

@@ -20,6 +20,6 @@
                 </tbody></table>
             </div>
         </div>
-        <div class="wb-modal-footer"><button type="button" class="wb-btn wb-btn-secondary" data-wb-dismiss="modal">{{ __('webblocks-cms::acl.close') }}</button></div>
+        <div class="wb-modal-footer"><button type="button" class="wb-btn wb-btn--outline wb-btn--neutral" data-wb-dismiss="modal">{{ __('webblocks-cms::acl.close') }}</button></div>
     </div>
 </div>

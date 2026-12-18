@@ -26,15 +26,15 @@
       </select>
       @error('locale')<span class="wb-text-danger">{{ $message }}</span>@enderror
     </div>
-    <button type="submit" class="wb-btn wb-btn-secondary" data-wb-action-label="{{ __('webblocks-cms::modal-submit.checking') }}" @disabled($seoLocales->isEmpty())>{{ $seoText($seoReport ? 'rerun' : 'run') }}</button>
+    <button type="submit" class="wb-btn wb-btn--outline wb-btn--neutral" data-wb-action-label="{{ __('webblocks-cms::modal-submit.checking') }}" @disabled($seoLocales->isEmpty())>{{ $seoText($seoReport ? 'rerun' : 'run') }}</button>
   </form>
 
   @if (! $seoReport)
-    <div class="wb-alert wb-alert-info">{{ $seoText('idle') }}</div>
+    <div class="wb-alert wb-alert--soft wb-alert-info">{{ $seoText('idle') }}</div>
   @else
-    <div class="wb-alert wb-alert-warning" role="status" data-wb-seo-stale @if (! $seoReport['stale']) hidden @endif>{{ $seoText('stale_report') }}</div>
+    <div class="wb-alert wb-alert--soft wb-alert-warning" role="status" data-wb-seo-stale @if (! $seoReport['stale']) hidden @endif>{{ $seoText('stale_report') }}</div>
     <div data-wb-seo-freshness="{{ route('admin.pages.seo-check.freshness', ['page' => $page, 'locale' => $seoReport['locale'], 'source_version' => $seoReport['source_version']]) }}"></div>
-    <div class="wb-alert wb-alert-info" role="status" data-wb-seo-freshness-unavailable hidden>{{ $seoText('freshness_unavailable') }}</div>
+    <div class="wb-alert wb-alert--soft wb-alert-info" role="status" data-wb-seo-freshness-unavailable hidden>{{ $seoText('freshness_unavailable') }}</div>
     <section class="wb-card wb-card-muted" aria-labelledby="seo-scope-heading">
       <div class="wb-card-header"><h4 id="seo-scope-heading" class="wb-m-0 wb-text-base wb-font-semibold">{{ $seoText('scope') }}</h4></div>
       <div class="wb-card-body wb-stack wb-gap-2">
@@ -55,7 +55,7 @@
       </div>
     </section>
     @if (collect($seoReport['not_checked'])->contains(fn ($item) => in_array($item['code'], ['render_failed', 'html_unavailable', 'main_content_missing', 'dynamic_content_incomplete'], true)))
-      <div class="wb-alert wb-alert-warning" role="status">{{ $seoText('unavailable_title') }}</div>
+      <div class="wb-alert wb-alert--soft wb-alert-warning" role="status">{{ $seoText('unavailable_title') }}</div>
     @endif
     @foreach (['technical', 'editorial'] as $seoCategory)
       <section class="wb-card" aria-labelledby="seo-{{ $seoCategory }}-heading" data-wb-seo-category="{{ $seoCategory }}">

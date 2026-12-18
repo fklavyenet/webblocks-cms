@@ -183,7 +183,7 @@
             </div>
         </div>
         <p class="wb-text-sm wb-text-muted" data-cms-gallery-preview-empty>{{ $adminText('preview_empty') }}</p>
-        <p class="wb-alert wb-alert-info" data-cms-gallery-preview-missing role="status" hidden>{{ $adminText('physical_missing') }}</p>
+        <p class="wb-alert wb-alert--soft wb-alert-info" data-cms-gallery-preview-missing role="status" hidden>{{ $adminText('physical_missing') }}</p>
         <div class="wb-cms-gallery-preview" data-cms-gallery-preview-frame hidden>
             <div class="wb-gallery" data-cms-gallery-preview data-physical-row-size="{{ \WebBlocks\Cms\Support\Media\GalleryLayout::ITEMS_PER_PHYSICAL_ROW }}"
                 aria-labelledby="{{ $idPrefix }}gallery-preview">

@@ -15,17 +15,17 @@
                 @endforeach
             </select>
             <p class="wb-text-sm wb-text-muted">{{ $text('locale_restore.language_help') }}</p>
-            <button type="submit" class="wb-btn wb-btn-secondary" data-wb-action-label="{{ __('webblocks-cms::modal-submit.reviewing') }}">{{ $text('locale_restore.review') }}</button>
+            <button type="submit" class="wb-btn wb-btn--outline wb-btn--neutral" data-wb-action-label="{{ __('webblocks-cms::modal-submit.reviewing') }}">{{ $text('locale_restore.review') }}</button>
         </form>
         @if ($localePlan)
             @if (isset($localePlan['proposed_url']))<p>{{ $text('locale_restore.proposed_url') }}: {{ $localePlan['proposed_url'] }}</p>@endif
             <p>{{ $text('locale_restore.preserved') }}</p>
             <p>{{ $text('locale_restore.preview_languages') }}</p>
             @if ($restoreScope === 'page_locale')
-                <div class="wb-alert wb-alert-info">{{ $text('locale_restore.excluded') }}</div>
+                <div class="wb-alert wb-alert--soft wb-alert-info">{{ $text('locale_restore.excluded') }}</div>
             @endif
             @foreach ($localePlan['issues'] as $issue)
-                <div class="wb-alert wb-alert-danger" role="alert">
+                <div class="wb-alert wb-alert--soft wb-alert-danger" role="alert">
                     {{ $text('locale_restore.errors.'.$issue['code']) }}
                     @if (isset($issue['entity']))
                         {{ $text('locale_restore.entities.'.$issue['entity']) }} #{{ $issue['owner_id'] }}:

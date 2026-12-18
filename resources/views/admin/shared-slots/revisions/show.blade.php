@@ -12,11 +12,11 @@
   $screenTitle = ScreenTitle::make('shared_slot_revision', ScreenTitle::context($sharedSlot->name, '#'.$revision->id));
 @endphp
 <div class="wb-cluster wb-cluster-2">
-    <a href="{{ $historyUrl }}" class="wb-btn wb-btn-secondary">{{ $adminText('back_to_revision_history') }}</a>
+    <a href="{{ $historyUrl }}" class="wb-btn wb-btn--outline wb-btn--neutral">{{ $adminText('back_to_revision_history') }}</a>
     @if ($canRestoreRevisions)
         <button
             type="button"
-            class="wb-btn wb-btn-secondary"
+            class="wb-btn wb-btn--outline wb-btn--neutral"
             data-wb-toggle="modal"
             data-wb-target="#restore-shared-slot-revision-{{ $revision->id }}"
             aria-haspopup="dialog"

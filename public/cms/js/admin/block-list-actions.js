@@ -9,7 +9,7 @@
     function feedback(form, message, type) {
         var status = form.querySelector('[data-wb-block-status-message]');
         if (!status) return;
-        status.className = 'wb-alert wb-alert-' + type + ' wb-text-sm';
+        status.className = 'wb-alert wb-alert--soft wb-alert-' + type + ' wb-text-sm';
         status.textContent = message;
         status.hidden = false;
     }

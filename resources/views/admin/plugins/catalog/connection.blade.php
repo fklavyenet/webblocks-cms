@@ -10,18 +10,18 @@
     @include('webblocks-cms::admin.partials.page-header', [
         'title' => $connectionText('title'),
         'description' => $connectionText('description'),
-        'actions' => '<a href="'.e(route('admin.system.plugins.index')).'" class="wb-btn wb-btn-secondary">'.e($connectionText('back')).'</a>',
+        'actions' => '<a href="'.e(route('admin.system.plugins.index')).'" class="wb-btn wb-btn--outline wb-btn--neutral">'.e($connectionText('back')).'</a>',
     ])
 
     @include('webblocks-cms::admin.partials.flash')
     @if ($connectionResult)
-        <div class="wb-alert {{ $connectionResult === 'disconnect_unconfirmed' ? 'wb-alert-warning' : 'wb-alert-success' }} wb-mb-4" role="status">{{ $connectionText($connectionResult) }}</div>
+        <div class="wb-alert wb-alert--soft {{ $connectionResult === 'disconnect_unconfirmed' ? 'wb-alert-warning' : 'wb-alert-success' }} wb-mb-4" role="status">{{ $connectionText($connectionResult) }}</div>
     @endif
     @if ($connection['remote_disconnect_pending'] && ! $connectionResult)
-        <div class="wb-alert wb-alert-warning wb-mb-4" role="status">{{ $connectionText('disconnect_unconfirmed') }}</div>
+        <div class="wb-alert wb-alert--soft wb-alert-warning wb-mb-4" role="status">{{ $connectionText('disconnect_unconfirmed') }}</div>
     @endif
     @if (($connection['configured'] && $connection['status'] !== 'connected') || $connection['status'] === 'installation_url_invalid')
-        <div class="wb-alert wb-alert-warning wb-mb-4" role="status">{{ $connectionText($connection['status']) }}</div>
+        <div class="wb-alert wb-alert--soft wb-alert-warning wb-mb-4" role="status">{{ $connectionText($connection['status']) }}</div>
     @endif
 
     <div class="wb-settings-shell wb-cms-catalog-connection">
@@ -95,17 +95,17 @@
                 </div>
                 <div class="wb-card-footer wb-cluster wb-flex-wrap">
                     @if ($showPairing)
-                        <button type="submit" form="catalog-pairing-form" class="wb-btn wb-btn-primary" data-wb-action-label="{{ __('webblocks-cms::modal-submit.connecting') }}">{{ $connectionText($connection['configured'] ? 'reconnect' : 'connect') }}</button>
+                        <button type="submit" form="catalog-pairing-form" class="wb-btn wb-btn--solid wb-btn--primary" data-wb-action-label="{{ __('webblocks-cms::modal-submit.connecting') }}">{{ $connectionText($connection['configured'] ? 'reconnect' : 'connect') }}</button>
                     @endif
                     @if ($connection['configured'])
                         <form method="POST" action="{{ route('admin.plugins.connection.check') }}" data-wb-action-label="{{ __('webblocks-cms::modal-submit.checking') }}">
                             @csrf
-                            <button type="submit" class="wb-btn {{ $showPairing ? 'wb-btn-secondary' : 'wb-btn-primary' }}" data-wb-action-label="{{ __('webblocks-cms::modal-submit.checking') }}">{{ $connectionText('check') }}</button>
+                            <button type="submit" class="wb-btn {{ $showPairing ? 'wb-btn--outline wb-btn--neutral' : 'wb-btn--solid wb-btn--primary' }}" data-wb-action-label="{{ __('webblocks-cms::modal-submit.checking') }}">{{ $connectionText('check') }}</button>
                         </form>
                         @unless ($showPairing)
-                            <a class="wb-btn wb-btn-secondary" href="{{ route('admin.plugins.connection.show', ['reconnect' => 1]) }}">{{ $connectionText('reconnect') }}</a>
+                            <a class="wb-btn wb-btn--outline wb-btn--neutral" href="{{ route('admin.plugins.connection.show', ['reconnect' => 1]) }}">{{ $connectionText('reconnect') }}</a>
                         @endunless
-                        <button type="button" class="wb-btn wb-btn-danger wb-ms-auto" data-wb-toggle="modal" data-wb-target="#catalog-disconnect">{{ $connectionText('disconnect') }}</button>
+                        <button type="button" class="wb-btn wb-btn--solid wb-btn--danger wb-ms-auto" data-wb-toggle="modal" data-wb-target="#catalog-disconnect">{{ $connectionText('disconnect') }}</button>
                     @endif
                 </div>
             </section>

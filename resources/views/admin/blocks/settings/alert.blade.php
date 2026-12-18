@@ -15,4 +15,22 @@
         </select>
         <div class="wb-text-sm wb-text-muted">{{ $adminText('alert_variant_help') }}</div>
     </div>
+    <div class="wb-stack wb-gap-1">
+        <label for="feedback_appearance">{{ __('webblocks-cms::feedback-controls.appearance') }}</label>
+        <select id="feedback_appearance" name="feedback_appearance" class="wb-select">
+            <option value="" @selected(old('feedback_appearance', $block->setting('visual_variant', '')) === '')>{{ __('webblocks-cms::feedback-controls.existing') }}</option>
+            @foreach (['soft'] as $appearance)
+                <option value="{{ $appearance }}" @selected(old('feedback_appearance', $block->setting('visual_variant')) === $appearance)>{{ __('webblocks-cms::feedback-controls.'.$appearance) }}</option>
+            @endforeach
+        </select>
+    </div>
+    <div class="wb-stack wb-gap-1">
+        <label for="alert_icon">{{ __('webblocks-cms::feedback-controls.icon') }}</label>
+        <select id="alert_icon" name="alert_icon" class="wb-select">
+            <option value="" @selected(old('alert_icon', $block->alertIcon() ?? '') === '')>{{ __('webblocks-cms::feedback-controls.none') }}</option>
+            @foreach (\WebBlocks\Cms\Support\Blocks\FeedbackControls::ALERT_ICONS as $icon)
+                <option value="{{ $icon }}" @selected(old('alert_icon', $block->alertIcon()) === $icon)>{{ __('webblocks-cms::feedback-controls.'.$icon) }}</option>
+            @endforeach
+        </select>
+    </div>
 </div>

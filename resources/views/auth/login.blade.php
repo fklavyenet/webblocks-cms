@@ -37,13 +37,13 @@
 
                 <div class="wb-auth-body wb-stack-4">
                     @if (session('status'))
-                        <div class="wb-alert wb-alert-success" role="status">
+                        <div class="wb-alert wb-alert--soft wb-alert-success" role="status">
                             <div>{{ session('status') }}</div>
                         </div>
                     @endif
 
                     @if ($errors->any())
-                        <div class="wb-alert wb-alert-danger" role="alert">
+                        <div class="wb-alert wb-alert--soft wb-alert-danger" role="alert">
                             <div>{{ $errors->first() }}</div>
                         </div>
                     @endif
@@ -64,7 +64,7 @@
                             <div class="wb-input-group">
                                 <input id="password" type="password" name="password" required autocomplete="current-password" class="wb-input @error('password') wb-input-error @enderror" @error('password') aria-invalid="true" aria-describedby="password_error" @enderror>
                                 <button type="button"
-                                        class="wb-btn wb-btn-secondary wb-btn-icon wb-input-addon-btn"
+                                        class="wb-btn wb-btn--outline wb-btn--neutral wb-btn-icon wb-input-addon-btn"
                                         data-wb-password-toggle
                                         data-wb-target="#password"
                                         data-wb-password-label-show="{{ $authText('auth.show_password') }}"
@@ -91,7 +91,7 @@
                             @endif
                         </div>
 
-                        <button type="submit" class="wb-btn wb-btn-primary wb-w-full" data-wb-action-label="{{ __('webblocks-cms::modal-submit.signing_in') }}">{{ $authText('auth.continue') }}</button>
+                        <button type="submit" class="wb-btn wb-btn--solid wb-btn--primary wb-w-full" data-wb-action-label="{{ __('webblocks-cms::modal-submit.signing_in') }}">{{ $authText('auth.continue') }}</button>
                     </form>
                 </div>
 

@@ -8,7 +8,7 @@
             <button type="button" class="wb-modal-close" data-wb-dismiss="modal" aria-label="{{ __('webblocks-cms::acl.close') }}"><i class="wb-icon wb-icon-x" aria-hidden="true"></i></button>
         </div>
         <div class="wb-modal-body wb-stack-4 wb-api-token-modal-body">
-            <div class="wb-alert wb-alert-info">{{ __('webblocks-cms::acl.compatibility_help') }}</div>
+            <div class="wb-alert wb-alert--soft wb-alert-info">{{ __('webblocks-cms::acl.compatibility_help') }}</div>
             <div class="wb-cluster wb-cluster-between wb-flex-wrap">
                 <div class="wb-stack wb-stack-1"><span class="wb-label">{{ __('webblocks-cms::acl.details') }}</span><span class="wb-text-sm wb-text-muted">{{ $role->description ?: __('webblocks-cms::acl.protected') }}</span></div>
                 <span class="wb-status-pill wb-status-info">{{ __('webblocks-cms::acl.assignments') }}: {{ $role->assignment_count }}</span>
@@ -18,8 +18,8 @@
             ])
         </div>
         <div class="wb-modal-footer">
-            <a class="wb-btn wb-btn-primary" href="{{ route('admin.access.roles.create', ['copy' => $role->id]) }}">{{ __('webblocks-cms::acl.copy') }}</a>
-            <button type="button" class="wb-btn wb-btn-secondary" data-wb-dismiss="modal">{{ __('webblocks-cms::acl.close') }}</button>
+            <a class="wb-btn wb-btn--solid wb-btn--primary" href="{{ route('admin.access.roles.create', ['copy' => $role->id]) }}">{{ __('webblocks-cms::acl.copy') }}</a>
+            <button type="button" class="wb-btn wb-btn--outline wb-btn--neutral" data-wb-dismiss="modal">{{ __('webblocks-cms::acl.close') }}</button>
         </div>
     </div>
 </div>

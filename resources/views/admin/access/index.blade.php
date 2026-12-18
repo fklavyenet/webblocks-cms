@@ -47,8 +47,8 @@
                 @include('webblocks-cms::admin.partials.listing-count-scope', ['totalRecords' => $totalCount, 'matchingRecords' => $roles->total()])
             </div>
             <div class="wb-cluster wb-flex-wrap">
-                <a class="wb-btn wb-btn-secondary" href="{{ route('admin.access.inspect') }}">{{ __('webblocks-cms::acl.inspect') }}</a>
-                <a class="wb-btn wb-btn-primary" href="{{ route('admin.access.roles.create') }}">{{ __('webblocks-cms::acl.new') }}</a>
+                <a class="wb-btn wb-btn--outline wb-btn--neutral" href="{{ route('admin.access.inspect') }}">{{ __('webblocks-cms::acl.inspect') }}</a>
+                <a class="wb-btn wb-btn--solid wb-btn--primary" href="{{ route('admin.access.roles.create') }}">{{ __('webblocks-cms::acl.new') }}</a>
             </div>
         </div>
         <div class="wb-card-body">
@@ -56,7 +56,7 @@
                 <div class="wb-empty">
                     <div class="wb-empty-title">{{ __('webblocks-cms::acl.roles_empty') }}</div>
                     <div class="wb-empty-text">{{ __('webblocks-cms::acl.roles_empty_help') }}</div>
-                    <div class="wb-empty-action"><a class="wb-btn wb-btn-secondary" href="{{ route('admin.access.roles.index', $historyContext) }}">{{ __('webblocks-cms::admin.common.reset') }}</a></div>
+                    <div class="wb-empty-action"><a class="wb-btn wb-btn--outline wb-btn--neutral" href="{{ route('admin.access.roles.index', $historyContext) }}">{{ __('webblocks-cms::admin.common.reset') }}</a></div>
                 </div>
             @else
                 <div class="wb-table-wrap">

@@ -15,8 +15,8 @@
             <p><strong>{{ $site->name }}</strong> · {{ $label($current) }} → {{ $target }}</p>
         </div>
         <div class="wb-modal-footer">
-            <button type="button" class="wb-btn wb-btn-secondary" data-wb-dismiss="modal">{{ $text('cancel') }}</button>
-            <button type="submit" class="wb-btn wb-btn-primary" data-wb-action-label="{{ __('webblocks-cms::modal-submit.applying') }}">{{ $text($operation) }}</button>
+            <button type="button" class="wb-btn wb-btn--outline wb-btn--neutral" data-wb-dismiss="modal">{{ $text('cancel') }}</button>
+            <button type="submit" class="wb-btn wb-btn--solid wb-btn--primary" data-wb-action-label="{{ __('webblocks-cms::modal-submit.applying') }}">{{ $text($operation) }}</button>
         </div>
     </form>
 </dialog>

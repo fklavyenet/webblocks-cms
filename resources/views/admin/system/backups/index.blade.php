@@ -41,7 +41,7 @@
     @endif
 
     <div class="wb-stack wb-stack-4">
-        <div class="wb-alert wb-alert-info wb-flex wb-items-center wb-justify-between wb-gap-3 wb-flex-wrap">
+        <div class="wb-alert wb-alert--soft wb-alert-info wb-flex wb-items-center wb-justify-between wb-gap-3 wb-flex-wrap">
             <div class="wb-stack wb-gap-1">
                 <div class="wb-alert-title">{{ $adminText('backups.cleanup_status', ['status' => $backupCleanupSettings['enabled'] ? $adminText('common.enabled') : $adminText('common.disabled')]) }}</div>
                 @if ($maintenanceReport['invalidated'] ?? false)
@@ -54,14 +54,14 @@
             </div>
             <button
                 type="button"
-                class="wb-btn wb-btn-danger"
+                class="wb-btn wb-btn--solid wb-btn--danger"
                 data-wb-toggle="modal"
                 data-wb-target="#backups-cleanup-run-modal"
                 @disabled(($maintenanceReport['invalidated'] ?? false) || ($backupCleanupPreview?->candidateCount() ?? 0) === 0)
             >{{ $adminText('backups.clean_up_now') }}</button>
         </div>
         @if (! $backupTableExists)
-            <div class="wb-alert wb-alert-warning">
+            <div class="wb-alert wb-alert--soft wb-alert-warning">
                 <div>
                     <div class="wb-alert-title">{{ $adminText('backups.storage_not_ready') }}</div>
                     <div>{{ $adminText('backups.storage_not_ready_help') }}</div>
@@ -98,7 +98,7 @@
                         </div>
 
                         @if ($latestBackup->error_message)
-                            <div class="wb-alert wb-alert-danger">
+                            <div class="wb-alert wb-alert--soft wb-alert-danger">
                                 <div>
                                     <div class="wb-alert-title">{{ $adminText('backups.latest_failure') }}</div>
                                     <div>{{ $latestBackup->error_message }}</div>
@@ -119,14 +119,14 @@
 
                 <div class="wb-card-body wb-stack wb-gap-3">
                     @if ($freshness['has_recent_successful_backup'])
-                        <div class="wb-alert wb-alert-success">
+                        <div class="wb-alert wb-alert--soft wb-alert-success">
                             <div>
                                 <div class="wb-alert-title">{{ $adminText('backups.recent_available') }}</div>
                                 <div><bdi dir="ltr">{{ $adminText('backups.recent_available_help', ['date' => $freshness['latest_successful']?->finished_at?->format('Y-m-d H:i:s'), 'hours' => $freshness['hours']]) }}</bdi></div>
                             </div>
                         </div>
                     @else
-                        <div class="wb-alert wb-alert-warning">
+                        <div class="wb-alert wb-alert--soft wb-alert-warning">
                             <div>
                                 <div class="wb-alert-title">{{ $adminText('backups.create_before_risky_changes') }}</div>
                                 <div>{{ $adminText('backups.create_before_risky_changes_help', ['hours' => $freshness['hours']]) }}</div>
@@ -197,8 +197,8 @@
                     </div>
 
                     <div class="wb-cluster">
-                        <button type="button" class="wb-btn wb-btn-primary" data-wb-toggle="modal" data-wb-target="#create-backup-retention-modal" @disabled(! $backupTableExists || ! $backupRetentionReady)>{{ $adminText('backups.create_backup') }}</button>
-                        <a href="{{ route('admin.system.backups.upload') }}" class="wb-btn wb-btn-secondary">{{ $adminText('backups.upload_backup') }}</a>
+                        <button type="button" class="wb-btn wb-btn--solid wb-btn--primary" data-wb-toggle="modal" data-wb-target="#create-backup-retention-modal" @disabled(! $backupTableExists || ! $backupRetentionReady)>{{ $adminText('backups.create_backup') }}</button>
+                        <a href="{{ route('admin.system.backups.upload') }}" class="wb-btn wb-btn--outline wb-btn--neutral">{{ $adminText('backups.upload_backup') }}</a>
                     </div>
                 </div>
 
@@ -212,7 +212,7 @@
                         </div>
                         @if ($hasActiveFilters)
                             <div class="wb-empty-action">
-                                <a href="{{ route('admin.system.backups.index') }}" class="wb-btn wb-btn-secondary">{{ __('webblocks-cms::admin.common.reset') }}</a>
+                                <a href="{{ route('admin.system.backups.index') }}" class="wb-btn wb-btn--outline wb-btn--neutral">{{ __('webblocks-cms::admin.common.reset') }}</a>
                             </div>
                         @endif
                     </div>
@@ -231,8 +231,8 @@
                     </div>
 
                     <div class="wb-cluster">
-                        <button type="button" class="wb-btn wb-btn-primary" data-wb-toggle="modal" data-wb-target="#create-backup-retention-modal" @disabled(! $backupTableExists || ! $backupRetentionReady)>{{ $adminText('backups.create_backup') }}</button>
-                        <a href="{{ route('admin.system.backups.upload') }}" class="wb-btn wb-btn-secondary">{{ $adminText('backups.upload_backup') }}</a>
+                        <button type="button" class="wb-btn wb-btn--solid wb-btn--primary" data-wb-toggle="modal" data-wb-target="#create-backup-retention-modal" @disabled(! $backupTableExists || ! $backupRetentionReady)>{{ $adminText('backups.create_backup') }}</button>
+                        <a href="{{ route('admin.system.backups.upload') }}" class="wb-btn wb-btn--outline wb-btn--neutral">{{ $adminText('backups.upload_backup') }}</a>
                     </div>
                 </div>
 
@@ -418,7 +418,7 @@
             @csrf
             <div class="wb-modal-header"><h2 class="wb-modal-title" id="create-backup-retention-title">{{ $retentionText('create') }}</h2><button type="button" class="wb-modal-close" data-wb-dismiss="modal" aria-label="{{ $adminText('common.cancel') }}"><i class="wb-icon wb-icon-x" aria-hidden="true"></i></button></div>
             <div class="wb-modal-body">@include('webblocks-cms::admin.system.backups.retention-fields', ['retentionBackup' => null])</div>
-            <div class="wb-modal-footer"><button class="wb-btn wb-btn-primary" type="submit" data-wb-action-label="{{ __('webblocks-cms::modal-submit.backing_up') }}">{{ $retentionText('create') }}</button></div>
+            <div class="wb-modal-footer"><button class="wb-btn wb-btn--solid wb-btn--primary" type="submit" data-wb-action-label="{{ __('webblocks-cms::modal-submit.backing_up') }}">{{ $retentionText('create') }}</button></div>
         </form></div>
     </div>
 @endpush

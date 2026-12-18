@@ -6,8 +6,8 @@
     <div class="wb-card-header wb-cluster wb-cluster-between wb-cluster-2 wb-flex-wrap">
         <h2 class="wb-card-title">{{ $insightText('trend') }}</h2>
         <div class="wb-action-group">
-            <button type="button" class="wb-btn wb-btn-secondary wb-btn-sm" data-wb-toggle="modal" data-wb-target="#visitor-chart-values" aria-haspopup="dialog">{{ $insightText('table') }}</button>
-            <button type="button" class="wb-btn wb-btn-ghost wb-btn-sm" data-wb-toggle="modal" data-wb-target="#visitor-report-information" aria-haspopup="dialog">{{ $insightText('information') }}</button>
+            <button type="button" class="wb-btn wb-btn--outline wb-btn--neutral wb-btn-sm" data-wb-toggle="modal" data-wb-target="#visitor-chart-values" aria-haspopup="dialog">{{ $insightText('table') }}</button>
+            <button type="button" class="wb-btn wb-btn--ghost wb-btn--neutral wb-btn-sm" data-wb-toggle="modal" data-wb-target="#visitor-report-information" aria-haspopup="dialog">{{ $insightText('information') }}</button>
         </div>
     </div>
     <div class="wb-card-body wb-stack wb-gap-3">
@@ -37,7 +37,7 @@
                 @endforeach</tbody>
             </table></div>
         </div>
-        <div class="wb-modal-footer"><button type="button" class="wb-btn wb-btn-secondary" data-wb-dismiss="modal">{{ $insightText('close') }}</button></div>
+        <div class="wb-modal-footer"><button type="button" class="wb-btn wb-btn--outline wb-btn--neutral" data-wb-dismiss="modal">{{ $insightText('close') }}</button></div>
     </div>
 </div>
 <div id="visitor-report-information" class="wb-modal" role="dialog" aria-modal="true" aria-labelledby="visitor-report-information-title">
@@ -67,6 +67,6 @@
                 </section>
             </div>
         </div>
-        <div class="wb-modal-footer"><button type="button" class="wb-btn wb-btn-secondary" data-wb-dismiss="modal">{{ $insightText('close') }}</button></div>
+        <div class="wb-modal-footer"><button type="button" class="wb-btn wb-btn--outline wb-btn--neutral" data-wb-dismiss="modal">{{ $insightText('close') }}</button></div>
     </div>
 </div>

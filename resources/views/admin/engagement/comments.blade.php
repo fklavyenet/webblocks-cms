@@ -13,9 +13,9 @@
 <div class="wb-stack wb-gap-4">
     @include('webblocks-cms::admin.partials.page-header', ['title' => $adminText('comments'), 'description' => null])
     @include('webblocks-cms::admin.partials.flash')
-    @if (! $tableReady)<div class="wb-alert wb-alert-warning">{{ $adminText('setup_guidance') }}</div>@endif
+    @if (! $tableReady)<div class="wb-alert wb-alert--soft wb-alert-warning">{{ $adminText('setup_guidance') }}</div>@endif
     @include('webblocks-cms::admin.engagement.filters', ['kind' => 'comments', 'filterRoute' => route('admin.engagement.comments.index')])
-    <div class="wb-cluster wb-cluster-2 wb-flex-wrap">@foreach ($statuses as $status)<a class="wb-btn wb-btn-ghost" href="{{ route('admin.engagement.comments.index', array_replace(array_diff_key($filters, ['page' => true]), ['status' => $status])) }}">{{ $adminText('status_'.$status) }} <span class="wb-badge">{{ $commentStatuses[$status] ?? 0 }}</span></a>@endforeach</div>
+    <div class="wb-cluster wb-cluster-2 wb-flex-wrap">@foreach ($statuses as $status)<a class="wb-btn wb-btn--ghost wb-btn--neutral" href="{{ route('admin.engagement.comments.index', array_replace(array_diff_key($filters, ['page' => true]), ['status' => $status])) }}">{{ $adminText('status_'.$status) }} <span class="wb-badge">{{ $commentStatuses[$status] ?? 0 }}</span></a>@endforeach</div>
     <section class="wb-card">
         <div class="wb-card-header wb-cluster wb-cluster-between"><div>
 <strong>{{ $adminText('comments') }} <span class="wb-badge">{{ $filteredCount }}</span></strong>
@@ -26,7 +26,7 @@
                 @csrf
                 <input type="hidden" name="return_query" value="{{ $returnQuery }}">
                 <div class="wb-field"><label class="wb-label" for="bulk_comment_status">{{ $adminText('selected_action') }}</label><select id="bulk_comment_status" name="status" class="wb-select">@foreach ($statuses as $status)<option value="{{ $status }}">{{ $adminText('status_'.$status) }}</option>@endforeach</select></div>
-                <button class="wb-btn wb-btn-secondary" type="submit" data-wb-action-label="{{ __('webblocks-cms::modal-submit.applying') }}" @disabled($comments->isEmpty())>{{ $adminText('apply_selected') }}</button>
+                <button class="wb-btn wb-btn--outline wb-btn--neutral" type="submit" data-wb-action-label="{{ __('webblocks-cms::modal-submit.applying') }}" @disabled($comments->isEmpty())>{{ $adminText('apply_selected') }}</button>
             </form>
             <p class="wb-text-sm wb-text-muted">{{ $adminText('spam_help') }}</p>
             @include('webblocks-cms::admin.partials.date-timezone')
@@ -44,7 +44,7 @@
                     <tr><td colspan="7"><div class="wb-empty">
                         <div class="wb-empty-title">{{ $adminText('no_comments') }}</div>
                         <div class="wb-empty-text">{{ $hasActiveFilters ? $adminText('no_comments_filtered_help') : $adminText('no_comments_help') }}</div>
-                        @if ($hasActiveFilters)<div class="wb-empty-action"><a class="wb-btn wb-btn-secondary" href="{{ route('admin.engagement.comments.index') }}">{{ __('webblocks-cms::admin.common.reset') }}</a></div>@endif
+                        @if ($hasActiveFilters)<div class="wb-empty-action"><a class="wb-btn wb-btn--outline wb-btn--neutral" href="{{ route('admin.engagement.comments.index') }}">{{ __('webblocks-cms::admin.common.reset') }}</a></div>@endif
                     </div></td></tr>
                 @endforelse</tbody>
             </table></div>

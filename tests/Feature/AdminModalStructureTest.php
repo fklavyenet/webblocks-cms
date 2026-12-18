@@ -20,7 +20,7 @@ class AdminModalStructureTest extends TestCase
       BLADE);
 
     $html->assertSee('class="wb-modal-footer"', false);
-    $html->assertSee('type="submit" class="wb-btn wb-btn-primary"', false);
+    $html->assertSee('type="submit" class="wb-btn wb-btn--solid wb-btn--primary"', false);
     $html->assertSee('form="example-modal-form"', false);
   }
 

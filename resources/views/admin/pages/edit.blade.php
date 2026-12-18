@@ -39,11 +39,11 @@
   $siteName = $page->site?->name ?? $adminText('site_fallback');
   $domainName = $page->site?->canonicalDomain() ?: $adminText('not_set');
   $headerActions = collect([
-    $pageDuplicateUrl ? '<a href="'.$pageDuplicateUrl.'" class="wb-btn wb-btn-secondary">'.e($adminText('duplicate_page')).'</a>' : null,
-    $pageMoveUrl ? '<a href="'.$pageMoveUrl.'" class="wb-btn wb-btn-secondary">'.e($adminText('move_to_another_site')).'</a>' : null,
-    $pageRevisionsUrl ? '<a href="'.$pageRevisionsUrl.'" class="wb-btn wb-btn-secondary">'.e($adminText('revision_history')).'</a>' : null,
-    '<a href="'.$pagePreviewUrl.'" class="wb-btn wb-btn-secondary" target="_blank" rel="noopener noreferrer"><i class="wb-icon wb-icon-eye" aria-hidden="true"></i> <span>'.e($adminText('preview')).'</span></a>',
-    $pagePublicUrl ? '<a href="'.$pagePublicUrl.'" class="wb-btn wb-btn-secondary" target="_blank" rel="noopener noreferrer"><i class="wb-icon wb-icon-globe" aria-hidden="true"></i> <span>'.e($adminText('view_page')).'</span></a>' : null,
+    $pageDuplicateUrl ? '<a href="'.$pageDuplicateUrl.'" class="wb-btn wb-btn--outline wb-btn--neutral">'.e($adminText('duplicate_page')).'</a>' : null,
+    $pageMoveUrl ? '<a href="'.$pageMoveUrl.'" class="wb-btn wb-btn--outline wb-btn--neutral">'.e($adminText('move_to_another_site')).'</a>' : null,
+    $pageRevisionsUrl ? '<a href="'.$pageRevisionsUrl.'" class="wb-btn wb-btn--outline wb-btn--neutral">'.e($adminText('revision_history')).'</a>' : null,
+    '<a href="'.$pagePreviewUrl.'" class="wb-btn wb-btn--outline wb-btn--neutral" target="_blank" rel="noopener noreferrer"><i class="wb-icon wb-icon-eye" aria-hidden="true"></i> <span>'.e($adminText('preview')).'</span></a>',
+    $pagePublicUrl ? '<a href="'.$pagePublicUrl.'" class="wb-btn wb-btn--outline wb-btn--neutral" target="_blank" rel="noopener noreferrer"><i class="wb-icon wb-icon-globe" aria-hidden="true"></i> <span>'.e($adminText('view_page')).'</span></a>' : null,
   ])->filter()->implode('');
   $pageListLabel = parse_url($pagesIndexUrl, PHP_URL_PATH) === route('admin.system-pages.index', [], false) ? $adminTranslator->get('system_pages.title', $adminLocale) : $adminText('pages');
   $screenBreadcrumb = view('webblocks-cms::admin.partials.screen-breadcrumb', ['label' => $adminText('breadcrumb'), 'parents' => [['label' => $pageListLabel, 'url' => $pagesIndexUrl], ['label' => $siteName, 'url' => $pagesIndexUrl]], 'current' => $pageTitle])->render();
@@ -133,14 +133,14 @@
                     <form method="POST" action="{{ route('admin.pages.publish-page-owned-blocks', $page) }}">
                       @csrf
                       <input type="hidden" name="return_url" value="{{ $pageReturnUrl }}">
-                      <button type="submit" class="wb-btn wb-btn-secondary" data-wb-action-label="{{ __('webblocks-cms::modal-submit.publishing') }}">{{ $adminText('publish_page_owned_blocks') }}</button>
+                      <button type="submit" class="wb-btn wb-btn--outline wb-btn--neutral" data-wb-action-label="{{ __('webblocks-cms::modal-submit.publishing') }}">{{ $adminText('publish_page_owned_blocks') }}</button>
                     </form>
                   @endif
                 </div>
                 <div class="wb-card-body wb-stack wb-gap-3">
                   <p class="wb-text-sm wb-text-muted">{{ $adminText($pageOwnedBlockPublishingSummary['total'] === 1 ? 'page_owned_block_unpublished_one' : 'page_owned_block_unpublished_many', ['count' => $pageOwnedBlockPublishingSummary['total']]) }}</p>
                   @if ($hasExcludedSharedSlotBlocks)
-                    <div class="wb-alert wb-alert-info">
+                    <div class="wb-alert wb-alert--soft wb-alert-info">
                       {{ $adminText('shared_slot_content_excluded') }}
                     </div>
                   @endif
@@ -236,7 +236,7 @@
           <input type="hidden" name="action" value="{{ \WebBlocks\Cms\Support\Pages\PageWorkflowManager::ACTION_PUBLISH }}">
           <input type="hidden" name="return_url" value="{{ $pageReturnUrl }}">
           <div class="wb-modal-body wb-stack wb-gap-4">
-            <div class="wb-alert wb-alert-info">
+            <div class="wb-alert wb-alert--soft wb-alert-info">
               {{ $adminText('publish_page_without_blocks_help') }}
             </div>
 
@@ -264,7 +264,7 @@
             </div>
 
             @if ($hasExcludedSharedSlotBlocks)
-              <div class="wb-alert wb-alert-warning">
+              <div class="wb-alert wb-alert--soft wb-alert-warning">
                 {{ $adminText('shared_slot_content_excluded') }}
               </div>
               <div class="wb-table-wrap">
@@ -295,8 +295,8 @@
             </label>
           </div>
           <div class="wb-modal-footer wb-flex wb-items-center wb-justify-between wb-gap-3 wb-flex-wrap">
-            <button type="button" class="wb-btn wb-btn-secondary" data-wb-dismiss="modal">{{ $adminText('cancel') }}</button>
-            <button type="submit" class="wb-btn wb-btn-primary" data-wb-action-label="{{ __('webblocks-cms::modal-submit.publishing') }}">{{ $adminText('publish') }}</button>
+            <button type="button" class="wb-btn wb-btn--outline wb-btn--neutral" data-wb-dismiss="modal">{{ $adminText('cancel') }}</button>
+            <button type="submit" class="wb-btn wb-btn--solid wb-btn--primary" data-wb-action-label="{{ __('webblocks-cms::modal-submit.publishing') }}">{{ $adminText('publish') }}</button>
           </div>
         </form>
       </div>

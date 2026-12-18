@@ -48,7 +48,7 @@
                                 </select>
                                 <input type="hidden" name="locale_mode" value="{{ $selectedLocaleMode }}" data-wb-locale-mode>
                                 @error('locale_option')
-                                    <div class="wb-alert wb-alert-danger">{{ $message }}</div>
+                                    <div class="wb-alert wb-alert--soft wb-alert-danger">{{ $message }}</div>
                                 @enderror
                                 <div class="wb-text-sm wb-text-muted">{{ $localesFormText('locale_help') }}</div>
                             </div>

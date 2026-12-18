@@ -32,9 +32,9 @@
 
             <div class="wb-picker-asset-row__action">
                 @if ($multi ?? false)
-                    <button type="button" class="wb-btn wb-btn-secondary" data-wb-asset-toggle data-wb-asset='@json($asset->pickerPayload())' aria-pressed="false">{{ $pickerText('select') }}</button>
+                    <button type="button" class="wb-btn wb-btn--outline wb-btn--neutral" data-wb-asset-toggle data-wb-asset='@json($asset->pickerPayload())' aria-pressed="false">{{ $pickerText('select') }}</button>
                 @else
-                    <button type="button" class="wb-btn wb-btn-primary" data-wb-asset-select data-wb-asset='@json($asset->pickerPayload())'>{{ $pickerText('select') }}</button>
+                    <button type="button" class="wb-btn wb-btn--solid wb-btn--primary" data-wb-asset-select data-wb-asset='@json($asset->pickerPayload())'>{{ $pickerText('select') }}</button>
                 @endif
             </div>
         </div>
@@ -60,9 +60,9 @@
 
             <div class="wb-cluster wb-cluster-2">
                 @if ($multi ?? false)
-                    <button type="button" class="wb-btn wb-btn-secondary" data-wb-asset-toggle data-wb-asset='@json($asset->pickerPayload())' aria-pressed="false">{{ $pickerText('select') }}</button>
+                    <button type="button" class="wb-btn wb-btn--outline wb-btn--neutral" data-wb-asset-toggle data-wb-asset='@json($asset->pickerPayload())' aria-pressed="false">{{ $pickerText('select') }}</button>
                 @else
-                    <button type="button" class="wb-btn wb-btn-primary" data-wb-asset-select data-wb-asset='@json($asset->pickerPayload())'>{{ $pickerText('select') }}</button>
+                    <button type="button" class="wb-btn wb-btn--solid wb-btn--primary" data-wb-asset-select data-wb-asset='@json($asset->pickerPayload())'>{{ $pickerText('select') }}</button>
                 @endif
             </div>
         </div>

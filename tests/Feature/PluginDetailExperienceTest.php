@@ -57,6 +57,9 @@ class PluginDetailExperienceTest extends TestCase
     $this->assertSame(1, $xpath->query('//details[@id="plugin-management"]//button[@data-wb-target="#plugin-uninstall-detail-example"][@disabled]')->length);
     $this->assertSame(1, $xpath->query('//*[@id="wb-overlay-root"]//*[@id="plugin-uninstall-detail-example"]')->length);
     $this->assertStringContainsString('Their absence does not prevent this plugin from running.', $html);
+    $this->assertSame(1, $xpath->query('//button[@type="button"][@data-wb-target="#plugin-disable-detail-example"]')->length);
+    $this->assertSame(1, $xpath->query('//dialog[@id="plugin-disable-detail-example"]//form[@method="POST"]//input[@name="_token"]')->length);
+    $this->assertSame(1, $xpath->query('//dialog[@id="plugin-disable-detail-example"]//button[@type="submit"][contains(@class,"wb-btn--warning")]')->length);
     $this->assertStringNotContainsString('settings.edit</td>', $html);
     Http::assertNothingSent();
   }

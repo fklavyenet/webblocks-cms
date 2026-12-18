@@ -15,7 +15,7 @@
     @include('webblocks-cms::admin.partials.page-header', [
         'title' => $pageTitle,
         'description' => null,
-        'actions' => '<div class="wb-cluster wb-cluster-2"><a href="'.$sharedSlotEditUrl.'" class="wb-btn wb-btn-secondary">'.e($adminText('back_to_shared_slot')).'</a><a href="'.route('admin.shared-slots.blocks.edit', $sharedSlot).'" class="wb-btn wb-btn-secondary">'.e($adminText('edit_blocks')).'</a></div>',
+        'actions' => '<div class="wb-cluster wb-cluster-2"><a href="'.$sharedSlotEditUrl.'" class="wb-btn wb-btn--outline wb-btn--neutral">'.e($adminText('back_to_shared_slot')).'</a><a href="'.route('admin.shared-slots.blocks.edit', $sharedSlot).'" class="wb-btn wb-btn--outline wb-btn--neutral">'.e($adminText('edit_blocks')).'</a></div>',
     ])
 
     @include('webblocks-cms::admin.partials.flash')
@@ -86,13 +86,13 @@
                                         </div>
                                     </td>
                                     <td>
-                                        <a href="{{ route('admin.shared-slots.revisions.show', [$sharedSlot, $revision]) }}" class="wb-btn wb-btn-secondary">{{ $adminText('inspect') }}</a>
+                                        <a href="{{ route('admin.shared-slots.revisions.show', [$sharedSlot, $revision]) }}" class="wb-btn wb-btn--outline wb-btn--neutral">{{ $adminText('inspect') }}</a>
                                     </td>
                                     <td>
                                         @if ($canRestoreRevisions)
                                             <button
                                                 type="button"
-                                                class="wb-btn wb-btn-secondary"
+                                                class="wb-btn wb-btn--outline wb-btn--neutral"
                                                 data-wb-toggle="modal"
                                                 data-wb-target="#restore-shared-slot-revision-{{ $revision->id }}"
                                                 aria-haspopup="dialog"

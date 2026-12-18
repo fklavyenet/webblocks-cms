@@ -81,7 +81,7 @@
     @include('webblocks-cms::admin.partials.maintenance-report-status', ['report' => $maintenanceReport])
     @include('webblocks-cms::admin.partials.automation-status', ['automationStatus' => $automation['status'], 'compact' => true])
     @foreach ($overview['capacity_warnings'] ?? [] as $warning)
-        <div class="wb-alert wb-alert-warning wb-mb-4"><div><div class="wb-alert-title">{{ $text('capacity_warning_title') }}</div><div>{{ $text('capacity_warning_'.$warning) }}</div></div></div>
+        <div class="wb-alert wb-alert--soft wb-alert-warning wb-mb-4"><div><div class="wb-alert-title">{{ $text('capacity_warning_title') }}</div><div>{{ $text('capacity_warning_'.$warning) }}</div></div></div>
     @endforeach
 
     <div class="wb-tabs" data-wb-tabs>
@@ -250,7 +250,7 @@
                 <p class="wb-text-muted">{{ $storageText('automatic_help') }}</p>
                 <p>{{ trans('webblocks-cms::maintenance_workspace.policy_help', [], $adminLocale) }}</p>
                 @unless ($automation['ready'])
-                    <div class="wb-alert wb-alert-warning"><div>{{ $storageText('schema_missing') }}</div></div>
+                    <div class="wb-alert wb-alert--soft wb-alert-warning"><div>{{ $storageText('schema_missing') }}</div></div>
                 @endunless
                 <p><a class="wb-link" href="{{ route('admin.jobs.index', ['tab' => 'automation']) }}">{{ $translator->get('maintenance_workspace.activity', $adminLocale) }}</a></p>
                 <div class="wb-table-wrap">
@@ -317,7 +317,7 @@
                 </div>
             </section>
         </div>
-        <div class="wb-card-footer"><button class="wb-btn wb-btn-primary" type="submit" data-wb-action-label="{{ __('webblocks-cms::modal-submit.saving') }}">{{ $text('save') }}</button></div>
+        <div class="wb-card-footer"><button class="wb-btn wb-btn--solid wb-btn--primary" type="submit" data-wb-action-label="{{ __('webblocks-cms::modal-submit.saving') }}">{{ $text('save') }}</button></div>
     </form>
 
             </div>
@@ -326,7 +326,7 @@
         <div class="wb-card-header"><h2 id="cleanup-actions-title" class="wb-card-title">{{ $actionsText('title') }}</h2></div>
         <div class="wb-card-body wb-stack wb-gap-3">
             @if (! $allPreviewsAvailable)
-                <div class="wb-alert wb-alert-warning" role="status"><div>{{ $translator->get(! $overview ? 'maintenance_reports.cleanup_actions_unavailable' : (! $previewAvailable ? 'maintenance_reports.cleanup_preview_stale' : 'storage.preview_unavailable'), $adminLocale) }}</div></div>
+                <div class="wb-alert wb-alert--soft wb-alert-warning" role="status"><div>{{ $translator->get(! $overview ? 'maintenance_reports.cleanup_actions_unavailable' : (! $previewAvailable ? 'maintenance_reports.cleanup_preview_stale' : 'storage.preview_unavailable'), $adminLocale) }}</div></div>
                 @include('webblocks-cms::admin.partials.maintenance-refresh-form', ['refreshCleanupTab' => 'actions'])
             @endif
             @if ($cards)
@@ -350,7 +350,7 @@
         </div>
         <div class="wb-card-footer wb-flex wb-items-center wb-justify-between wb-gap-3 wb-flex-wrap">
             <p class="wb-text-sm wb-text-muted">{{ $allPreviewsAvailable && $totalEligibleCount === 0 ? $storageText('nothing_to_clean') : $actionsText('protection_help') }}</p>
-            <button type="button" class="wb-btn wb-btn-danger" @if ($allPreviewsAvailable && $totalEligibleCount > 0) data-wb-toggle="modal" data-wb-target="#cleanup-all-modal" @else disabled @endif>{{ $text('clean_now') }}</button>
+            <button type="button" class="wb-btn wb-btn--solid wb-btn--danger" @if ($allPreviewsAvailable && $totalEligibleCount > 0) data-wb-toggle="modal" data-wb-target="#cleanup-all-modal" @else disabled @endif>{{ $text('clean_now') }}</button>
         </div>
     </section>
 

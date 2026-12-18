@@ -8,7 +8,7 @@
                 <p class="wb-auth-header-subtitle">{{ __('webblocks-cms::admin-feedback.not_found.body') }}</p>
             </header>
             <div class="wb-auth-body">
-                <a class="wb-btn wb-btn-primary" href="{{ route('admin.dashboard') }}">{{ __('webblocks-cms::admin-feedback.not_found.back') }}</a>
+                <a class="wb-btn wb-btn--solid wb-btn--primary" href="{{ route('admin.dashboard') }}">{{ __('webblocks-cms::admin-feedback.not_found.back') }}</a>
             </div>
         </section>
     </div>

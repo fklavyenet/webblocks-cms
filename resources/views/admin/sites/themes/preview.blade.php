@@ -4,7 +4,7 @@
     $text = static fn (string $key) => __('webblocks-cms::themes.'.$key);
     $preset = $site->resolvedPublicThemePreset();
     $label = static fn ($change) => $change?->theme_version_id ? $change->name.' · '.$change->version : $text('builtin').' · '.str($preset)->headline();
-    $back = '<a class="wb-btn wb-btn-secondary" href="'.e(route('admin.sites.themes.index', $site)).'">'.e($text('back_to_themes')).'</a>';
+    $back = '<a class="wb-btn wb-btn--outline wb-btn--neutral" href="'.e(route('admin.sites.themes.index', $site)).'">'.e($text('back_to_themes')).'</a>';
 
     $select = static fn (string $name, array $choices) => [
         'id' => 'theme-'.$name, 'name' => $name, 'label' => $text($name),
@@ -57,10 +57,10 @@
         <section class="wb-card" aria-label="{{ $text('preview') }}">
             <div class="wb-card-body wb-stack wb-gap-3">
                 @if (! $report['compatible'] || ! $report['intact'])
-                    <div class="wb-alert wb-alert-danger" role="alert">{{ $text($report['compatible'] ? 'damaged' : 'incompatible') }}</div>
+                    <div class="wb-alert wb-alert--soft wb-alert-danger" role="alert">{{ $text($report['compatible'] ? 'damaged' : 'incompatible') }}</div>
                 @endif
                 @if ($report['affected_pages'])
-                    <div class="wb-alert wb-alert-warning" role="status">
+                    <div class="wb-alert wb-alert--soft wb-alert-warning" role="status">
                         <strong>{{ $text('incompatible_site') }}</strong>
                         <ul>
                             @foreach ($report['affected_pages'] as $affected)
@@ -87,7 +87,7 @@
             </div>
             @if ($confirmation)
                 <div class="wb-card-footer wb-cluster wb-cluster-end">
-                    <button type="button" class="wb-btn wb-btn-primary" data-wb-toggle="modal" data-wb-target="#theme-activate">{{ $text('activate') }}</button>
+                    <button type="button" class="wb-btn wb-btn--solid wb-btn--primary" data-wb-toggle="modal" data-wb-target="#theme-activate">{{ $text('activate') }}</button>
                 </div>
             @endif
         </section>

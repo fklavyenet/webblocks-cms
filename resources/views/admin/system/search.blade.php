@@ -14,13 +14,13 @@
     @include('webblocks-cms::admin.partials.page-header', [
         'title' => $localizedPageTitle,
         'description' => $adminText('description'),
-        'actions' => '<form method="POST" action="'.route('admin.system.search.rebuild').'">'.csrf_field().'<button type="submit" class="wb-btn wb-btn-primary" data-wb-action-label="'.e(__('webblocks-cms::modal-submit.rebuilding')).'">'.e($adminText('rebuild')).'</button></form>',
+        'actions' => '<form method="POST" action="'.route('admin.system.search.rebuild').'">'.csrf_field().'<button type="submit" class="wb-btn wb-btn--solid wb-btn--primary" data-wb-action-label="'.e(__('webblocks-cms::modal-submit.rebuilding')).'">'.e($adminText('rebuild')).'</button></form>',
     ])
 
     @include('webblocks-cms::admin.partials.flash')
 
     @if (! $searchIndexReady)
-        <div class="wb-alert wb-alert-warning">
+        <div class="wb-alert wb-alert--soft wb-alert-warning">
             <div>{{ $adminText('not_ready') }}</div>
         </div>
     @else

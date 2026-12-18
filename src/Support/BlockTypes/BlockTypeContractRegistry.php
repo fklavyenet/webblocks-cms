@@ -343,12 +343,12 @@ class BlockTypeContractRegistry
         'known_gaps' => [],
       ],
       'button_link' => [
-        'admin_form_fields' => ['Label', 'URL', 'Target'],
+        'admin_form_fields' => ['Label', 'URL', 'Target', 'Tone', 'Appearance'],
         'translatable_fields' => ['title'],
-        'shared_settings_fields' => ['settings.url', 'settings.target', 'variant'],
+        'shared_settings_fields' => ['settings.url', 'settings.target', 'variant', 'settings.visual_variant'],
         'storage_fields' => [
           'Translated button label lives in block text translation rows.',
-          'Shared URL, target, and variant stay on shared block fields or settings.',
+          'Shared URL, target, and variant stay on shared block fields or settings. Optional typed settings.visual_variant selects solid, outline, soft or ghost; variant selects primary, neutral, success, warning, danger or info. Legacy secondary maps to neutral only when an appearance is selected. Missing appearance preserves legacy primary/secondary classes; other tones default to solid.',
         ],
         'media_relationship_fields' => ['Not applicable.'],
         'child_container_behavior' => ['Not a container in the current contract.'],
@@ -763,12 +763,12 @@ class BlockTypeContractRegistry
         'known_gaps' => ['Feature Item currently shares the same public cards shell as Column Item instead of owning distinct feature-specific markup.'],
       ],
       'alert' => [
-        'admin_form_fields' => ['Title', 'Content', 'Variant'],
+        'admin_form_fields' => ['Title (optional)', 'Content', 'Variant', 'Appearance', 'Icon (optional)'],
         'translatable_fields' => ['title', 'content'],
-        'shared_settings_fields' => ['settings.variant'],
+        'shared_settings_fields' => ['settings.variant', 'settings.visual_variant', 'settings.icon'],
         'storage_fields' => [
           'Translated alert copy lives in block text translation rows.',
-          'Shared variant stays in block settings.',
+          'Shared variant stays in block settings. Optional typed visual_variant=soft selects the new palette; icon is one of info, check, triangle-alert or octagon-alert. Missing appearance/icon preserves legacy rendering. Soft or an icon enables the structured content wrapper, without reserved space for an absent icon; translated title remains optional.',
         ],
         'media_relationship_fields' => ['Not applicable.'],
         'child_container_behavior' => ['Not a container in the current contract.'],

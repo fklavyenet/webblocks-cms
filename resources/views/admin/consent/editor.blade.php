@@ -12,7 +12,7 @@
         <form method="POST" action="{{ route($section === 'general' ? 'admin.consent.settings.update' : 'admin.consent.texts.update', $site) }}" data-wb-admin-dirty-form>
             @csrf @method('PUT')
             <div class="wb-modal-body wb-stack wb-gap-3">
-                @if ($errors->any())<div class="wb-alert wb-alert-danger" role="alert">{{ $errors->first() }}</div>@endif
+                @if ($errors->any())<div class="wb-alert wb-alert--soft wb-alert-danger" role="alert">{{ $errors->first() }}</div>@endif
                 @if ($section === 'texts')
                     @php($oldTexts = is_array(old('texts')) ? old('texts') : [])
                     <input type="hidden" name="_consent_text" value="{{ $editorKey }}">

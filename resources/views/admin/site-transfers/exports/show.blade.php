@@ -22,7 +22,7 @@
     @include('webblocks-cms::admin.partials.page-header', [
         'title' => $screenTitle,
         'description' => $adminText('site_transfers.export_details_description'),
-        'actions' => '<div class="wb-cluster wb-cluster-2"><a href="'.route('admin.site-transfers.exports.index').'" class="wb-btn wb-btn-secondary">'.$adminText('site_transfers.back_to_exports').'</a>'.($siteExport->isCompleted() && $siteExport->archive_path ? '<a href="'.route('admin.site-transfers.exports.download', $siteExport).'" class="wb-btn wb-btn-primary">'.$adminText('common.download').'</a>' : '').'</div>',
+        'actions' => '<div class="wb-cluster wb-cluster-2"><a href="'.route('admin.site-transfers.exports.index').'" class="wb-btn wb-btn--outline wb-btn--neutral">'.$adminText('site_transfers.back_to_exports').'</a>'.($siteExport->isCompleted() && $siteExport->archive_path ? '<a href="'.route('admin.site-transfers.exports.download', $siteExport).'" class="wb-btn wb-btn--solid wb-btn--primary">'.$adminText('common.download').'</a>' : '').'</div>',
     ])
 
     @include('webblocks-cms::admin.partials.flash')
@@ -49,7 +49,7 @@
                     </div>
 
                     @if ($siteExport->failure_message)
-                        <div class="wb-alert wb-alert-danger">
+                        <div class="wb-alert wb-alert--soft wb-alert-danger">
                             <div>
                                 <div class="wb-alert-title">{{ $adminText('site_transfers.export_failed') }}</div>
                                 <div>{{ SiteTransferLog::display($siteExport->failure_message, $adminLocale) }}</div>

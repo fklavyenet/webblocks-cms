@@ -1,0 +1,27 @@
+<?php
+
+return [
+  'appearance' => 'Darstellung',
+  'existing' => 'Bisherige Darstellung',
+  'solid' => 'Gefüllt',
+  'outline' => 'Umrandet',
+  'soft' => 'Sanft',
+  'ghost' => 'Transparent',
+  'tone' => 'Bedeutungsfarbe',
+  'primary' => 'Primär',
+  'secondary' => 'Bisherige Sekundärdarstellung',
+  'neutral' => 'Neutral',
+  'success' => 'Erfolg',
+  'warning' => 'Warnung',
+  'danger' => 'Gefahr',
+  'info' => 'Information',
+  'icon' => 'Symbol',
+  'none' => 'Kein Symbol',
+  'check' => 'Erfolg',
+  'triangle-alert' => 'Warnung',
+  'octagon-alert' => 'Fehler',
+  'help' => 'Bestehende primäre und sekundäre Schaltflächen behalten ihre Darstellung. Wählen Sie eine Darstellung für die neue Schaltflächenfamilie; andere Bedeutungsfarben verwenden standardmäßig Gefüllt.',
+  'enable_block' => 'Block aktivieren',
+  'disable_block' => 'Block deaktivieren',
+  'block_confirmation' => 'Den Status von :name auf :status ändern.',
+];

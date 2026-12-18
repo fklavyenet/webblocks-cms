@@ -8,7 +8,7 @@
 @else
     <p>{{ $text('apply_candidate_warning', ['id' => $revision->id]) }}</p>
     @if ($inspection['translation_removals'] !== [])
-        <div class="wb-alert wb-alert-warning">
+        <div class="wb-alert wb-alert--soft wb-alert-warning">
             <div>
                 <strong>{{ $text('translation_removal_title') }}</strong>
                 <ul>

@@ -17,7 +17,7 @@
     @include('webblocks-cms::admin.partials.flash')
 
     @if ($role->is_protected)
-        <div class="wb-alert wb-alert-info">{{ __('webblocks-cms::acl.compatibility_help') }}</div>
+        <div class="wb-alert wb-alert--soft wb-alert-info">{{ __('webblocks-cms::acl.compatibility_help') }}</div>
     @endif
 
     <form method="POST" action="{{ $role->exists ? route('admin.access.roles.update', $role) : route('admin.access.roles.store') }}" class="wb-card">
@@ -47,8 +47,8 @@
         </div>
         <div class="wb-card-footer">
             <div class="wb-action-group">
-                @if (! $role->is_protected)<button class="wb-btn wb-btn-primary" type="submit" data-wb-action-label="{{ __('webblocks-cms::modal-submit.saving') }}">{{ __('webblocks-cms::acl.save') }}</button>@endif
-                <a data-wb-action-dismiss class="wb-btn wb-btn-secondary" href="{{ route('admin.access.roles.index') }}">{{ __('webblocks-cms::acl.cancel') }}</a>
+                @if (! $role->is_protected)<button class="wb-btn wb-btn--solid wb-btn--primary" type="submit" data-wb-action-label="{{ __('webblocks-cms::modal-submit.saving') }}">{{ __('webblocks-cms::acl.save') }}</button>@endif
+                <a data-wb-action-dismiss class="wb-btn wb-btn--outline wb-btn--neutral" href="{{ route('admin.access.roles.index') }}">{{ __('webblocks-cms::acl.cancel') }}</a>
             </div>
         </div>
     </form>
@@ -71,7 +71,7 @@
             </div>
             @if (! $role->is_protected && $assignments->isEmpty())
                 <div class="wb-card-footer"><div class="wb-action-group">
-                    <a class="wb-btn wb-btn-danger" href="{{ route('admin.access.roles.edit', ['cmsRole' => $role, 'delete' => 1]) }}">{{ __('webblocks-cms::acl.delete') }}</a>
+                    <a class="wb-btn wb-btn--solid wb-btn--danger" href="{{ route('admin.access.roles.edit', ['cmsRole' => $role, 'delete' => 1]) }}">{{ __('webblocks-cms::acl.delete') }}</a>
                 </div></div>
             @endif
         </section>
@@ -85,8 +85,8 @@
                         </div>
                         <div class="wb-modal-body"><p>{{ __('webblocks-cms::acl.delete_help') }}</p></div>
                         <div class="wb-modal-footer">
-                            <button type="button" class="wb-btn wb-btn-secondary" data-wb-dismiss="modal">{{ __('webblocks-cms::acl.cancel') }}</button>
-                            <form method="POST" action="{{ route('admin.access.roles.destroy', $role) }}">@csrf @method('DELETE')<input type="hidden" name="version" value="{{ $role->version }}"><button type="submit" class="wb-btn wb-btn-danger" data-wb-action-label="{{ __('webblocks-cms::modal-submit.deleting') }}">{{ __('webblocks-cms::acl.delete') }}</button></form>
+                            <button type="button" class="wb-btn wb-btn--outline wb-btn--neutral" data-wb-dismiss="modal">{{ __('webblocks-cms::acl.cancel') }}</button>
+                            <form method="POST" action="{{ route('admin.access.roles.destroy', $role) }}">@csrf @method('DELETE')<input type="hidden" name="version" value="{{ $role->version }}"><button type="submit" class="wb-btn wb-btn--solid wb-btn--danger" data-wb-action-label="{{ __('webblocks-cms::modal-submit.deleting') }}">{{ __('webblocks-cms::acl.delete') }}</button></form>
                         </div>
                     </div>
                 </div>

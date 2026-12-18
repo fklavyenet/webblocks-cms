@@ -24,7 +24,7 @@
     @include('webblocks-cms::admin.partials.flash')
 
     @if (session('contact_message_status_unchanged'))
-        <div class="wb-alert wb-alert-warning" role="alert"><div>{{ $adminText('bulk_status_unchanged') }}</div></div>
+        <div class="wb-alert wb-alert--soft wb-alert-warning" role="alert"><div>{{ $adminText('bulk_status_unchanged') }}</div></div>
     @endif
 
     <div class="wb-card wb-card-muted">
@@ -99,7 +99,7 @@
                     </div>
                     @if ($hasActiveFilters)
                         <div class="wb-empty-action">
-                            <a href="{{ route('admin.contact-messages.index') }}" class="wb-btn wb-btn-secondary">{{ __('webblocks-cms::admin.common.reset') }}</a>
+                            <a href="{{ route('admin.contact-messages.index') }}" class="wb-btn wb-btn--outline wb-btn--neutral">{{ __('webblocks-cms::admin.common.reset') }}</a>
                         </div>
                     @endif
                 </div>
@@ -129,8 +129,8 @@
                                 @csrf
                                 @method('PATCH')
                                 <input type="hidden" name="return_url" value="{{ $currentReturnUrl }}">
-                                <button type="submit" data-wb-action-label="{{ __('webblocks-cms::modal-submit.marking_read') }}" name="status" value="read" class="wb-btn wb-btn-secondary" data-wb-admin-bulk-requires-status="new" disabled>{{ $adminText('mark_read_selected') }}</button>
-                                <button type="submit" data-wb-action-label="{{ __('webblocks-cms::modal-submit.marking_unread') }}" name="status" value="new" class="wb-btn wb-btn-secondary" data-wb-admin-bulk-requires-status="read" disabled>{{ $adminText('mark_unread_selected') }}</button>
+                                <button type="submit" data-wb-action-label="{{ __('webblocks-cms::modal-submit.marking_read') }}" name="status" value="read" class="wb-btn wb-btn--outline wb-btn--neutral" data-wb-admin-bulk-requires-status="new" disabled>{{ $adminText('mark_read_selected') }}</button>
+                                <button type="submit" data-wb-action-label="{{ __('webblocks-cms::modal-submit.marking_unread') }}" name="status" value="new" class="wb-btn wb-btn--outline wb-btn--neutral" data-wb-admin-bulk-requires-status="read" disabled>{{ $adminText('mark_unread_selected') }}</button>
                             </form>
                         @endslot
                     @endif

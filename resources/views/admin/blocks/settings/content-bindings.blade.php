@@ -5,7 +5,7 @@
 @endphp
 
 @if ($contentSourceWarnings !== [])
-    <div class="wb-alert wb-alert-warning wb-mb-4" role="alert">
+    <div class="wb-alert wb-alert--soft wb-alert-warning wb-mb-4" role="alert">
         <strong>{{ $blockFormText('content_source_warning_title') }}</strong>
         <ul>@foreach ($contentSourceWarnings as $warning)<li>{{ $blockFormText($warning['key'], $warning['params']) }}</li>@endforeach</ul>
         <div class="wb-text-sm">{{ $blockFormText('content_source_warning_help') }}</div>
@@ -63,7 +63,7 @@
                     @endforeach
                 </select>
                 @if ($selectedCollection !== '')
-                    <a class="wb-btn wb-btn-secondary" href="{{ route('admin.dynamic-content.author', ['source' => $selectedCollection, 'site' => $block->page?->site_id, 'page_id' => $block->page_id, 'block_id' => $block->id]) }}">{{ app(\WebBlocks\Cms\Support\Translations\CmsTranslator::class)->get('dynamic-authoring.manage') }}</a>
+                    <a class="wb-btn wb-btn--outline wb-btn--neutral" href="{{ route('admin.dynamic-content.author', ['source' => $selectedCollection, 'site' => $block->page?->site_id, 'page_id' => $block->page_id, 'block_id' => $block->id]) }}">{{ app(\WebBlocks\Cms\Support\Translations\CmsTranslator::class)->get('dynamic-authoring.manage') }}</a>
                     <a href="{{ route('admin.dynamic-content.index', ['source' => $selectedCollection, 'site' => $block->page?->site_id]) }}">{{ app(\WebBlocks\Cms\Support\Translations\CmsTranslator::class)->get('dynamic-content.source_details', app(\WebBlocks\Cms\Support\Translations\AdminLocaleResolver::class)->locale()) }}</a>
                 @endif
                 <p class="wb-text-sm wb-text-muted">{{ app(\WebBlocks\Cms\Support\Translations\CmsTranslator::class)->get(app(\WebBlocks\Cms\Support\ContentSources\ContentSourceRegistry::class)->find($selectedCollection)?->contract() ? 'dynamic-content.source_translation_help' : 'dynamic-content.standard_required', app(\WebBlocks\Cms\Support\Translations\AdminLocaleResolver::class)->locale()) }}</p>

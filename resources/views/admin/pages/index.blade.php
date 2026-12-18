@@ -122,9 +122,9 @@
             </div>
             <div class="wb-cluster">
                 @if ($canCreatePage)
-                    <a href="{{ $newPageUrl }}" class="wb-btn wb-btn-primary">{{ $adminText('pages.new_page') }}</a>
-                    <a href="{{ $pageConverterUrl }}" class="wb-btn wb-btn-secondary">{{ $adminText('pages.page_converter') }}</a>
-                    <a href="{{ $importPageUrl }}" class="wb-btn wb-btn-secondary" aria-haspopup="dialog">{{ $adminText('pages.import_page') }}</a>
+                    <a href="{{ $newPageUrl }}" class="wb-btn wb-btn--solid wb-btn--primary">{{ $adminText('pages.new_page') }}</a>
+                    <a href="{{ $pageConverterUrl }}" class="wb-btn wb-btn--outline wb-btn--neutral">{{ $adminText('pages.page_converter') }}</a>
+                    <a href="{{ $importPageUrl }}" class="wb-btn wb-btn--outline wb-btn--neutral" aria-haspopup="dialog">{{ $adminText('pages.import_page') }}</a>
                 @endif
                 @include('webblocks-cms::admin.partials.listing-views', ['listingColumnLabels' => [
                     'view' => $adminText('pages.columns.view'),
@@ -146,10 +146,10 @@
                     </div>
                     <div class="wb-empty-action">
                         @if ($hasActiveFilters)
-                            <a href="{{ $clearUrl }}" class="wb-btn wb-btn-secondary">{{ __('webblocks-cms::admin.common.reset') }}</a>
+                            <a href="{{ $clearUrl }}" class="wb-btn wb-btn--outline wb-btn--neutral">{{ __('webblocks-cms::admin.common.reset') }}</a>
                         @endif
                         @if ($canCreatePage)
-                            <a href="{{ $newPageUrl }}" class="wb-btn wb-btn-primary">{{ $adminText('pages.create_page') }}</a>
+                            <a href="{{ $newPageUrl }}" class="wb-btn wb-btn--solid wb-btn--primary">{{ $adminText('pages.create_page') }}</a>
                         @endif
                     </div>
                 </div>

@@ -8,12 +8,12 @@
     @include('webblocks-cms::admin.partials.page-header', [
         'title' => $text('connections'),
         'description' => null,
-        'actions' => '<a href="'.e(route('admin.profile.edit')).'" class="wb-btn wb-btn-secondary">'.e($text('back_profile')).'</a>',
+        'actions' => '<a href="'.e(route('admin.profile.edit')).'" class="wb-btn wb-btn--outline wb-btn--neutral">'.e($text('back_profile')).'</a>',
     ])
     @include('webblocks-cms::admin.partials.flash')
 
     @if (!$enabled)
-        <div class="wb-alert wb-alert-info" role="status">{{ $text('disabled_notice') }}</div>
+        <div class="wb-alert wb-alert--soft wb-alert-info" role="status">{{ $text('disabled_notice') }}</div>
     @endif
 
     <div class="wb-card">
@@ -55,7 +55,7 @@
                                 </td>
                                 <td>@include('webblocks-cms::admin.partials.date-time', ['dateValue' => $connection->expires_at])</td>
                                 <td>
-                                    <button type="button" class="wb-btn wb-btn-danger wb-btn-sm" data-wb-toggle="modal"
+                                    <button type="button" class="wb-btn wb-btn--solid wb-btn--danger wb-btn-sm" data-wb-toggle="modal"
                                         data-wb-target="#revoke-mcp-{{ $connection->row_id }}">{{ $text('revoke') }}</button>
                                 </td>
                             </tr>

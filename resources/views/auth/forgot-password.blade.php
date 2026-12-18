@@ -37,13 +37,13 @@
 
                 <div class="wb-auth-body wb-stack-4">
                     @if (session('status'))
-                        <div class="wb-alert wb-alert-success" role="status">
+                        <div class="wb-alert wb-alert--soft wb-alert-success" role="status">
                             <div>{{ session('status') }}</div>
                         </div>
                     @endif
 
                     @if ($errors->any())
-                        <div class="wb-alert wb-alert-danger" role="alert">
+                        <div class="wb-alert wb-alert--soft wb-alert-danger" role="alert">
                             <div>{{ $errors->first() }}</div>
                         </div>
                     @endif
@@ -59,7 +59,7 @@
                             @enderror
                         </div>
 
-                        <button type="submit" class="wb-btn wb-btn-primary wb-w-full" data-wb-action-label="{{ __('webblocks-cms::modal-submit.sending_reset_link') }}">{{ $authText('auth.send_reset_link') }}</button>
+                        <button type="submit" class="wb-btn wb-btn--solid wb-btn--primary wb-w-full" data-wb-action-label="{{ __('webblocks-cms::modal-submit.sending_reset_link') }}">{{ $authText('auth.send_reset_link') }}</button>
                     </form>
                 </div>
 

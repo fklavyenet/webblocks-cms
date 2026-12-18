@@ -76,7 +76,7 @@
                     <p>{{ $navigationItemsText('delete_confirm_prefix') }} <strong>{{ $item->resolvedTitle() }}</strong>? {{ $navigationItemsText('cannot_be_undone') }}</p>
 
                     @if ($item->children->isNotEmpty())
-                        <div class="wb-alert wb-alert-warning">
+                        <div class="wb-alert wb-alert--soft wb-alert-warning">
                             {{ $navigationItemsText('delete_children_warning', ['count' => $item->children->count()]) }}
                         </div>
                     @endif

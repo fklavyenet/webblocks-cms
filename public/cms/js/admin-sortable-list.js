@@ -173,7 +173,7 @@
         var status = owner.parentElement.querySelector('[data-wb-reorder-status]');
         if (!status) {
             status = document.createElement('p');
-            status.className = 'wb-alert wb-alert-warning';
+            status.className = 'wb-alert wb-alert--soft wb-alert-warning';
             status.setAttribute('role', 'status');
             status.setAttribute('data-wb-reorder-status', '');
             owner.after(status);
@@ -201,7 +201,7 @@
 
             return response.json();
         }).then(function () {
-            status.className = 'wb-alert wb-alert-success';
+            status.className = 'wb-alert wb-alert--soft wb-alert-success';
             status.textContent = owner.dataset.wbReorderSaved;
             status.hidden = false;
             dispatchReordered(root, {
@@ -213,7 +213,7 @@
             console.warn('[WebBlocks CMS] Slot block reorder failed.', error);
             priorOrder.forEach(function (row) { if (row.parentElement === root) root.appendChild(row); });
             updateOrderInputs(root);
-            status.className = 'wb-alert wb-alert-warning';
+            status.className = 'wb-alert wb-alert--soft wb-alert-warning';
             status.textContent = owner.dataset.wbReorderUnknown;
             status.hidden = false;
         }).finally(finish);

@@ -45,14 +45,14 @@
                 <p class="wb-card-description">{{ $t($section === 'general' ? 'menu' : ($section === 'services' ? 'services_help' : 'translation_help')) }}</p>
             </div>
             <div class="wb-cluster wb-flex-wrap">
-                <a href="{{ route('admin.consent.preview', $consentContext) }}" class="wb-btn wb-btn-secondary" target="_blank" rel="noopener"><i class="wb-icon wb-icon-eye" aria-hidden="true"></i><span>{{ $t('preview') }}</span></a>
+                <a href="{{ route('admin.consent.preview', $consentContext) }}" class="wb-btn wb-btn--outline wb-btn--neutral" target="_blank" rel="noopener"><i class="wb-icon wb-icon-eye" aria-hidden="true"></i><span>{{ $t('preview') }}</span></a>
                 @if ($section === 'services' && $canWrite)
-                    <a href="{{ route($sectionRoute, $consentContext + ['edit' => 'new']) }}" class="wb-btn wb-btn-primary" aria-haspopup="dialog">{{ $t('add_service') }}</a>
+                    <a href="{{ route($sectionRoute, $consentContext + ['edit' => 'new']) }}" class="wb-btn wb-btn--solid wb-btn--primary" aria-haspopup="dialog">{{ $t('add_service') }}</a>
                 @endif
             </div>
         </div>
         <div class="wb-card-body wb-stack wb-gap-3">
-            @if (! $settings['enabled'])<div class="wb-alert wb-alert-info">{{ $t('disabled_help') }}</div>@endif
+            @if (! $settings['enabled'])<div class="wb-alert wb-alert--soft wb-alert-info">{{ $t('disabled_help') }}</div>@endif
 
             <div class="wb-table-wrap">
                 <table class="wb-table wb-table-striped wb-table-hover">

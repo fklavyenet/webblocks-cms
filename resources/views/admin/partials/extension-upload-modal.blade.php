@@ -18,13 +18,13 @@
                     @if ($error) aria-invalid="true" @endif required>
                 <p class="wb-text-sm wb-text-muted wb-m-0" id="{{ $fieldId }}-help">{{ $help }}</p>
                 @if ($error)
-                    <p class="wb-alert wb-alert-danger" id="{{ $fieldId }}-error" role="alert">{{ $error }}</p>
+                    <p class="wb-alert wb-alert--soft wb-alert-danger" id="{{ $fieldId }}-error" role="alert">{{ $error }}</p>
                 @endif
             </div>
         </div>
         <div class="wb-modal-footer">
-            <button type="button" class="wb-btn wb-btn-secondary" data-wb-dismiss="modal">{{ __('webblocks-cms::admin.common.cancel') }}</button>
-            <button type="submit" class="wb-btn wb-btn-primary" data-wb-busy data-wb-busy-label="{{ __('webblocks-cms::modal-submit.uploading') }}">
+            <button type="button" class="wb-btn wb-btn--outline wb-btn--neutral" data-wb-dismiss="modal">{{ __('webblocks-cms::admin.common.cancel') }}</button>
+            <button type="submit" class="wb-btn wb-btn--solid wb-btn--primary" data-wb-busy data-wb-busy-label="{{ __('webblocks-cms::modal-submit.uploading') }}">
                 <span data-wb-busy-text>{{ __('webblocks-cms::admin.extensions_ui.upload') }}</span>
             </button>
         </div>

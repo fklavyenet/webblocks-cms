@@ -5,8 +5,11 @@ namespace WebBlocks\Cms\Tests\Feature;
 use Illuminate\Http\Exceptions\HttpResponseException;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Route;
+use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\HtmlString;
+use Illuminate\Support\ViewErrorBag;
 use PHPUnit\Framework\Attributes\Test;
 use ReflectionMethod;
 use WebBlocks\Cms\Http\Controllers\InternalContentApi\InternalContentResourceController;
@@ -21,6 +24,7 @@ use WebBlocks\Cms\Models\Site;
 use WebBlocks\Cms\Models\SlotType;
 use WebBlocks\Cms\Support\Blocks\BlockTranslationResolver;
 use WebBlocks\Cms\Support\Blocks\CoreBlockTypeCatalogSyncer;
+use WebBlocks\Cms\Support\Blocks\FeedbackControls;
 use WebBlocks\Cms\Support\BlockTypes\BlockSettingsSchema;
 use WebBlocks\Cms\Support\BlockTypes\BlockSettingsValidator;
 use WebBlocks\Cms\Support\BlockTypes\BlockTypeContractRegistry;
@@ -557,6 +561,146 @@ class BlockSettingsSchemaTest extends TestCase
     $this->assertDatabaseHas('wbcms_block_content_settings', ['document_id' => $document, 'sort_order' => 'oldest', 'show_approved' => 0, 'show_author_name' => 1]);
     foreach (['sort_order', 'show_approved', 'show_author_name', 'store_submissions'] as $key) {
       $this->assertArrayHasKey($key, SettingDefinitions::tables()['block_content_settings']);
+    }
+  }
+
+  #[Test]
+  public function feedback_buttons_roundtrip_all_appearances_and_tones_through_creation_patch_and_revision(): void
+  {
+    $page = $this->fixture();
+    $controller = app(InternalContentResourceController::class);
+    foreach (FeedbackControls::APPEARANCES as $appearance) {
+      foreach (FeedbackControls::TONES as $tone) {
+        $response = $controller->storeSlotBlock($this->jsonRequest(['type' => 'button_link', 'locale' => 'en', 'translations' => ['title' => 'Synthetic action'], 'settings' => ['url' => '/schema', 'visual_variant' => $appearance, 'variant' => $tone]]), $page, 'main');
+        $this->assertSame(201, $response->getStatusCode(), $response->getContent());
+        $block = $page->blocks()->reorder('id', 'desc')->firstOrFail();
+        $this->assertSame('wb-btn wb-btn--'.$appearance.' wb-btn--'.$tone, $block->buttonLinkVariantClass(), json_encode([$block->variant, $block->decodedSettings()]));
+        $this->assertSame($appearance, $block->setting('visual_variant'));
+        $this->assertStringContainsString('wb-btn--'.$tone, view('webblocks-cms::pages.partials.blocks.button_link', ['block' => $block])->render());
+      }
+    }
+    $block = $page->blocks()->reorder('id', 'desc')->firstOrFail();
+    $response = $controller->updateBlock($this->jsonRequest(['locale' => 'en', 'settings' => ['visual_variant' => 'outline', 'variant' => 'warning']]), $block);
+    $this->assertSame(200, $response->getStatusCode(), $response->getContent());
+    $this->assertSame('wb-btn wb-btn--outline wb-btn--warning', $block->fresh()->buttonLinkVariantClass());
+    $revision = app(PageRevisionManager::class)->capture($page->fresh());
+    $candidate = Page::create(['site_id' => $page->site_id, 'title' => 'Restored controls', 'slug' => 'restored-controls', 'status' => 'draft']);
+    app(PageRevisionManager::class)->applySnapshotToCandidate($candidate, $revision->fresh()->snapshot, ['source_page_id' => $page->id, 'revision_id' => $revision->id]);
+    $this->assertSame('wb-btn wb-btn--outline wb-btn--warning', $candidate->blocks()->reorder('id', 'desc')->firstOrFail()->buttonLinkVariantClass());
+    $errors = [];
+    app(BlockSettingsValidator::class)->normalize('button_link', ['visual_variant' => 'invalid'], 'settings', $errors);
+    $this->assertNotEmpty($errors);
+  }
+
+  #[Test]
+  public function alerts_keep_legacy_defaults_and_allow_independent_soft_icon_and_title_choices(): void
+  {
+    $page = $this->fixture();
+    $controller = app(InternalContentResourceController::class);
+    foreach (['info', 'success', 'warning', 'danger'] as $tone) {
+      foreach ([false, true] as $soft) {
+        foreach ([false, true] as $withIcon) {
+          $settings = ['variant' => $tone];
+          if ($soft) {
+          $settings['visual_variant'] = 'soft';
+          }
+          if ($withIcon) {
+          $settings['icon'] = 'triangle-alert';
+          }
+          $response = $controller->storeSlotBlock($this->jsonRequest(['type' => 'alert', 'locale' => 'en', 'translations' => ['title' => $withIcon ? 'Synthetic title' : '', 'content' => 'Synthetic multiline message.'], 'settings' => $settings]), $page, 'main');
+          $this->assertSame(201, $response->getStatusCode(), $response->getContent());
+          $block = $page->blocks()->reorder('id', 'desc')->firstOrFail();
+          $html = view('webblocks-cms::pages.partials.blocks.alert', ['block' => app(BlockTranslationResolver::class)->resolve($block, 'en')])->render();
+          $this->assertSame($soft, str_contains($html, 'wb-alert--soft'));
+          $this->assertSame($withIcon, str_contains($html, 'wb-alert-icon'), $html);
+          $this->assertSame($soft || $withIcon, str_contains($html, 'wb-alert-content'));
+          $this->assertSame($withIcon, str_contains($html, 'wb-alert-title'));
+          $this->assertSame($settings, $block->fresh()->decodedSettings());
+        }
+      }
+    }
+    $block = $page->blocks()->reorder('id', 'desc')->firstOrFail();
+    $response = $controller->updateBlock($this->jsonRequest(['locale' => 'en', 'settings' => ['visual_variant' => null, 'icon' => null]]), $block);
+    $this->assertSame(200, $response->getStatusCode(), $response->getContent());
+    $this->assertFalse($block->fresh()->alertUsesSoftAppearance());
+    $this->assertNull($block->fresh()->alertIcon());
+    foreach (['icon' => 'made-up-icon', 'visual_variant' => 'solid'] as $key => $value) {
+      $errors = [];
+      app(BlockSettingsValidator::class)->normalize('alert', [$key => $value], 'settings', $errors);
+      $this->assertNotEmpty($errors);
+    }
+    foreach (['primary', 'secondary'] as $variant) {
+      $legacy = Block::create(['page_id' => $page->id, 'type' => 'button_link', 'variant' => $variant]);
+      $this->assertSame('wb-btn wb-btn-'.$variant, $legacy->fresh()->buttonLinkVariantClass());
+    }
+  }
+
+  #[Test]
+  public function admin_feedback_choices_preserve_shared_settings_when_editing_a_translation(): void
+  {
+    $this->app->instance(AdminAuthorization::class, new class extends AdminAuthorization
+    {
+      public function normalizeAllowedMediaId($user, ?int $mediaId): ?int
+      {
+      return null;
+      }
+
+      public function filterAllowedMediaIds($user, array $mediaIds): array
+      {
+      return [];
+      }
+    });
+    $page = $this->fixture();
+    $german = Locale::create(['code' => 'de', 'name' => 'German', 'is_enabled' => true]);
+    $page->site->locales()->syncWithoutDetaching([$german->id => ['is_enabled' => true]]);
+    foreach (['button_link', 'alert'] as $type) {
+      $settings = $type === 'alert' ? ['variant' => 'warning', 'visual_variant' => 'soft', 'icon' => 'triangle-alert'] : ['url' => '/schema', 'target' => '_blank', 'visual_variant' => 'outline'];
+      $block = Block::create(['page_id' => $page->id, 'type' => $type, 'block_type_id' => BlockType::where('slug', $type)->value('id'), 'slot_type_id' => SlotType::where('slug', 'main')->value('id'), 'variant' => $type === 'button_link' ? 'warning' : null, 'status' => 'draft', 'settings' => $settings]);
+      foreach ([null, 'de'] as $locale) {
+        $request = BlockRequest::create('/blocks/'.$block->id, 'PUT', array_filter(['page_id' => $page->id, 'block_type_id' => $block->block_type_id, 'slot_type_id' => $block->slot_type_id, 'sort_order' => 0, 'status' => 'draft', 'target' => $type === 'button_link' ? '_blank' : null, 'locale' => $locale, 'feedback_appearance' => $type === 'alert' ? '' : 'ghost', ...($type === 'alert' ? ['alert_icon' => 'check'] : []), 'label' => $type === 'button_link' ? 'Aktion' : null, 'title' => 'Hinweis', 'content' => 'Beschreibung', 'url' => $type === 'button_link' ? '/schema' : null, 'variant' => $type === 'button_link' ? 'warning' : null, ...($type === 'alert' ? ['alert_variant' => 'warning'] : [])], fn ($value) => $value !== null));
+        $request->setContainer($this->app);
+        $request->setRedirector(app('redirect'));
+        $route = new Route(['PUT'], '/blocks/{block}', []);
+        $route->bind($request);
+        $route->setParameter('block', $block);
+        $request->setRouteResolver(fn () => $route);
+        $request->validateResolved();
+        $data = $request->validatedData();
+        $expected = $locale !== null ? $settings : ($type === 'alert' ? ['variant' => 'warning', 'icon' => 'check'] : array_replace($settings, ['visual_variant' => 'ghost']));
+        $this->assertSame($expected, json_decode($data['settings'], true));
+        $this->assertSame($block->variant, $data['variant']);
+      }
+    }
+  }
+
+  #[Test]
+  public function feedback_controls_browser_fixture_uses_saved_public_blocks_and_shared_admin_components(): void
+  {
+    $page = $this->fixture();
+    $html = '<!doctype html><html lang="en" data-mode="light"><body class="wb-admin-dashboard-page"><main class="wb-container wb-py-6 wb-stack wb-stack-4"><h1>CMS feedback controls</h1><label for="mode">Mode</label><select class="wb-select" id="mode"><option>light</option><option>dark</option><option>auto</option></select><label for="direction">Direction</label><select class="wb-select" id="direction"><option>ltr</option><option>rtl</option></select><output id="feedback-status">Ready</output><div class="wb-cluster wb-cluster-2" id="buttons">';
+    foreach (FeedbackControls::APPEARANCES as $appearance) {
+      foreach (FeedbackControls::TONES as $tone) {
+        $block = Block::create(['page_id' => $page->id, 'type' => 'button_link', 'title' => $appearance.' '.$tone, 'variant' => $tone, 'settings' => ['url' => '#buttons', 'visual_variant' => $appearance]]);
+        $html .= view('webblocks-cms::pages.partials.blocks.button_link', ['block' => $block])->render();
+      }
+    }
+    $html .= '</div><div id="alerts" class="wb-stack wb-stack-3">';
+    foreach (['info', 'success', 'warning', 'danger'] as $index => $tone) {
+      foreach ([false, true] as $withIcon) {
+        $block = Block::create(['page_id' => $page->id, 'type' => 'alert', 'title' => $withIcon ? 'Synthetic '.$tone : '', 'content' => 'This is a longer synthetic message that wraps onto several lines on a narrow screen. Files and saved values remain available until you explicitly choose an action.', 'settings' => array_filter(['variant' => $tone, 'visual_variant' => 'soft', 'icon' => $withIcon ? FeedbackControls::ALERT_ICONS[$index] : null])]);
+        $html .= view('webblocks-cms::pages.partials.blocks.alert', ['block' => $block])->render();
+      }
+    }
+    session()->put('status', 'Synthetic operation completed.');
+    $html .= '</div>'.view('webblocks-cms::admin.partials.flash', ['errors' => new ViewErrorBag])->render();
+    $html .= Blade::render('<form id="fixture-form"><input name="intent" value="save" type="hidden"><x-webblocks-cms::admin.form-actions cancel-url="#buttons" /></form>');
+    $html .= '<button class="wb-btn wb-btn--outline wb-btn--warning" type="button" data-wb-toggle="modal" data-wb-target="#fixture-confirm">Confirm synthetic pause</button><div id="wb-overlay-root" class="wb-overlay-root">';
+    $html .= view('webblocks-cms::admin.partials.destructive-confirmation-modal', ['id' => 'fixture-confirm', 'nativeDialog' => true, 'title' => 'Pause synthetic service', 'description' => 'Files and saved settings are preserved.', 'method' => 'POST', 'action' => '/synthetic-pause', 'submitTone' => 'warning', 'submitLabel' => 'Pause', 'pendingOperation' => 'applying', 'slot' => new HtmlString('<p>Local synthetic service</p>')])->render();
+    $html .= '</div><pre id="test-details"></pre></main></body></html>';
+    $this->assertSame(24, substr_count($html, 'data-wb-style="button_link.root"'));
+    $this->assertStringNotContainsString('wb-btn-primary', $html);
+    if ($fixture = getenv('WEBBLOCKS_FEEDBACK_CONTROLS_FIXTURE')) {
+    file_put_contents($fixture, $html);
     }
   }
 }

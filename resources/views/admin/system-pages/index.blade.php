@@ -58,13 +58,13 @@
                                     <td class="wb-table-actions">
                                         <div class="wb-action-group">
                                             @if ($canEditDesign)
-                                                <a class="wb-btn wb-btn-secondary wb-btn-sm" href="{{ $editUrl }}">{{ __('webblocks-cms::system_pages.edit') }}</a>
+                                                <a class="wb-btn wb-btn--outline wb-btn--neutral wb-btn-sm" href="{{ $editUrl }}">{{ __('webblocks-cms::system_pages.edit') }}</a>
                                             @elseif (! $design && $canCreatePage)
                                                 <form method="POST" action="{{ route('admin.pages.system.store') }}">
                                                     @csrf
                                                     <input type="hidden" name="site_id" value="{{ $activeSite->id }}">
                                                     <input type="hidden" name="key" value="{{ $definition->key }}">
-                                                    <button class="wb-btn wb-btn-secondary wb-btn-sm" type="submit" data-wb-action-label="{{ __('webblocks-cms::modal-submit.preparing') }}">{{ __('webblocks-cms::system_pages.prepare') }}</button>
+                                                    <button class="wb-btn wb-btn--outline wb-btn--neutral wb-btn-sm" type="submit" data-wb-action-label="{{ __('webblocks-cms::modal-submit.preparing') }}">{{ __('webblocks-cms::system_pages.prepare') }}</button>
                                                 </form>
                                             @endif
                                         </div>
@@ -77,6 +77,6 @@
             </div>
         </section>
     @else
-        <div class="wb-alert wb-alert-info" role="status">{{ __('webblocks-cms::admin.pages.converter.no_sites_title') }}</div>
+        <div class="wb-alert wb-alert--soft wb-alert-info" role="status">{{ __('webblocks-cms::admin.pages.converter.no_sites_title') }}</div>
     @endif
 @endsection

@@ -14,7 +14,7 @@
     @include('webblocks-cms::admin.partials.page-header', [
         'title' => $screenTitle,
         'description' => $pageMoveSiteText('description'),
-        'actions' => '<a href="'.$backUrl.'" class="wb-btn wb-btn-secondary">'.e($pageMoveSiteText('back_to_page')).'</a>',
+        'actions' => '<a href="'.$backUrl.'" class="wb-btn wb-btn--outline wb-btn--neutral">'.e($pageMoveSiteText('back_to_page')).'</a>',
     ])
 
     @include('webblocks-cms::admin.partials.flash')
@@ -37,7 +37,7 @@
                     </table>
                 </div>
 
-                <div class="wb-alert wb-alert-warning">
+                <div class="wb-alert wb-alert--soft wb-alert-warning">
                     <div>
                         <div class="wb-alert-title">{{ $pageMoveSiteText('warning') }}</div>
                         <div>{{ $pageMoveSiteText('warning_text') }}</div>
@@ -60,7 +60,7 @@
                             @endforeach
                         </select>
                         @error('target_site_id')
-                            <div class="wb-alert wb-alert-danger wb-text-sm">{{ $message }}</div>
+                            <div class="wb-alert wb-alert--soft wb-alert-danger wb-text-sm">{{ $message }}</div>
                         @enderror
                     </div>
 

@@ -7,7 +7,7 @@
 @section('content')
     @component('webblocks-cms::admin.partials.page-header', ['title' => $text('catalog_title'), 'description' => $text('extensions_for_cms', ['version' => $cmsVersion])])
         @slot('actions')
-            <a class="wb-btn wb-btn-secondary" href="{{ route('admin.system.panel-languages.index') }}">
+            <a class="wb-btn wb-btn--outline wb-btn--neutral" href="{{ route('admin.system.panel-languages.index') }}">
                 <i class="wb-icon wb-icon-arrow-left wb-cms-directional-icon" aria-hidden="true"></i> {{ $text('back') }}
             </a>
         @endslot
@@ -15,7 +15,7 @@
     @include('webblocks-cms::admin.system.panel-languages.feedback')
 
     @if ($catalogError)
-        <div class="wb-alert wb-alert-danger" role="alert">{{ $catalogError }}</div>
+        <div class="wb-alert wb-alert--soft wb-alert-danger" role="alert">{{ $catalogError }}</div>
     @elseif ($releases === [])
         <div class="wb-card">
             <div class="wb-card-body">
@@ -48,7 +48,7 @@
                     @if ($state === 'translation_update_required')
                         <p>{{ $text('extensions_translation_update_required') }}</p>
                         @slot('actions')
-                            <button type="button" class="wb-btn wb-btn-secondary wb-w-full" disabled>
+                            <button type="button" class="wb-btn wb-btn--outline wb-btn--neutral wb-w-full" disabled>
                                 {{ $text($release['installed'] ? 'extensions_update' : 'extensions_install') }}
                             </button>
                         @endslot
@@ -60,7 +60,7 @@
                                 <input type="hidden" name="version" value="{{ $release['version'] }}">
                                 <input type="hidden" name="format" value="native">
                                 <input type="hidden" name="checksum" value="{{ $release['sha256'] }}">
-                                <button type="submit" class="wb-btn wb-btn-secondary wb-w-full" data-wb-busy
+                                <button type="submit" class="wb-btn wb-btn--outline wb-btn--neutral wb-w-full" data-wb-busy
                                     data-wb-busy-label="{{ __('webblocks-cms::themes.catalog_installing') }}"
                                     aria-label="{{ $text('extensions_'.$state) }} · {{ $release['name'] }}">
                                     <span data-wb-busy-text>{{ $text('extensions_'.$state) }}</span>

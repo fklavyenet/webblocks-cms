@@ -39,11 +39,11 @@
     </tbody></table></div>
 
     @if ($referenceCount > 0)
-        <div class="wb-alert wb-alert-danger">
+        <div class="wb-alert wb-alert--soft wb-alert-danger">
             {{ $adminText('delete_blocked_warning', ['count' => $referenceCount]) }}
         </div>
     @else
-        <div class="wb-alert wb-alert-warning">
+        <div class="wb-alert wb-alert--soft wb-alert-warning">
             {{ $adminText('delete_blocks_warning') }}
         </div>
     @endif

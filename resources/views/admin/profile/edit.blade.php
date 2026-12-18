@@ -14,7 +14,7 @@
     @include('webblocks-cms::admin.partials.page-header', [
         'title' => $profileTitle,
         'description' => $adminText('description'),
-        'actions' => '<a href="'.e(route('admin.profile.api-tokens.index')).'" class="wb-btn wb-btn-secondary">'.e($adminText('api_tokens.manage')).'</a> <a href="'.e(route('admin.profile.mcp-connections.index')).'" class="wb-btn wb-btn-secondary">'.e(__('webblocks-cms::mcp.connections')).'</a>',
+        'actions' => '<a href="'.e(route('admin.profile.api-tokens.index')).'" class="wb-btn wb-btn--outline wb-btn--neutral">'.e($adminText('api_tokens.manage')).'</a> <a href="'.e(route('admin.profile.mcp-connections.index')).'" class="wb-btn wb-btn--outline wb-btn--neutral">'.e(__('webblocks-cms::mcp.connections')).'</a>',
     ])
 
     @include('webblocks-cms::admin.partials.flash')
@@ -23,7 +23,7 @@
         <div class="wb-card wb-mb-4">
             <div class="wb-card-body wb-split">
                 <div><h2 class="wb-card-title">{{ __('webblocks-cms::two-factor.title') }}</h2><p class="wb-text-muted">{{ __('webblocks-cms::two-factor.description') }}</p></div>
-                <a class="wb-btn wb-btn-secondary" href="{{ route('webblocks.two-factor.show') }}">{{ __('webblocks-cms::two-factor.manage') }}</a>
+                <a class="wb-btn wb-btn--outline wb-btn--neutral" href="{{ route('webblocks.two-factor.show') }}">{{ __('webblocks-cms::two-factor.manage') }}</a>
             </div>
         </div>
     @endif
@@ -92,7 +92,7 @@
                             <div class="wb-text-sm wb-text-muted">{{ $adminText('interface_language_help') }}</div>
 
                             @if ($user->admin_locale && ! isset($adminLocaleOptions[$user->admin_locale]))
-                                <div class="wb-alert wb-alert-warning" role="status">{{ __('webblocks-cms::panel-languages.unavailable') }}</div>
+                                <div class="wb-alert wb-alert--soft wb-alert-warning" role="status">{{ __('webblocks-cms::panel-languages.unavailable') }}</div>
                             @endif
                             @error('admin_locale')
                                 <div class="wb-text-sm wb-text-danger">{{ $message }}</div>
@@ -104,7 +104,7 @@
 
             <div class="wb-card-footer">
                 <div class="wb-action-group">
-                    <button type="submit" class="wb-btn wb-btn-primary" data-wb-action-label="{{ __('webblocks-cms::modal-submit.saving') }}" form="profile-information-form">{{ $adminText('save_changes') }}</button>
+                    <button type="submit" class="wb-btn wb-btn--solid wb-btn--primary" data-wb-action-label="{{ __('webblocks-cms::modal-submit.saving') }}" form="profile-information-form">{{ $adminText('save_changes') }}</button>
                 </div>
             </div>
         </div>
@@ -134,7 +134,7 @@
                                 autocomplete="current-password"
                             >
                             <button
-                                class="wb-btn wb-btn-secondary wb-input-addon-btn wb-btn-icon"
+                                class="wb-btn wb-btn--outline wb-btn--neutral wb-input-addon-btn wb-btn-icon"
                                 type="button"
                                 data-wb-password-toggle
                                 data-wb-target="#profile_current_password"
@@ -164,7 +164,7 @@
                                 autocomplete="new-password"
                             >
                             <button
-                                class="wb-btn wb-btn-secondary wb-input-addon-btn wb-btn-icon"
+                                class="wb-btn wb-btn--outline wb-btn--neutral wb-input-addon-btn wb-btn-icon"
                                 type="button"
                                 data-wb-password-toggle
                                 data-wb-target="#profile_new_password"
@@ -194,7 +194,7 @@
                                 autocomplete="new-password"
                             >
                             <button
-                                class="wb-btn wb-btn-secondary wb-input-addon-btn wb-btn-icon"
+                                class="wb-btn wb-btn--outline wb-btn--neutral wb-input-addon-btn wb-btn-icon"
                                 type="button"
                                 data-wb-password-toggle
                                 data-wb-target="#profile_new_password_confirmation"
@@ -212,7 +212,7 @@
 
             <div class="wb-card-footer">
                 <div class="wb-action-group">
-                    <button type="submit" class="wb-btn wb-btn-primary" data-wb-action-label="{{ __('webblocks-cms::modal-submit.saving') }}" form="profile-password-form">{{ $adminText('save_changes') }}</button>
+                    <button type="submit" class="wb-btn wb-btn--solid wb-btn--primary" data-wb-action-label="{{ __('webblocks-cms::modal-submit.saving') }}" form="profile-password-form">{{ $adminText('save_changes') }}</button>
                 </div>
             </div>
         </div>

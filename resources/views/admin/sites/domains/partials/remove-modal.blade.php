@@ -37,7 +37,7 @@
 
                 <div class="wb-modal-body wb-stack wb-gap-4">
                     @if ($errors->any() && $isOpen)
-                        <div class="wb-alert wb-alert-danger">
+                        <div class="wb-alert wb-alert--soft wb-alert-danger">
                             <div>
                                 <div class="wb-alert-title">{{ $adminText('validation_error') }}</div>
                                 <div>{{ $errors->first() }}</div>
@@ -66,7 +66,7 @@
                     @endif
 
                     @if ($removalBlockedMessage)
-                        <div class="wb-alert wb-alert-danger">
+                        <div class="wb-alert wb-alert--soft wb-alert-danger">
                             <div>
                                 <div class="wb-alert-title">{{ $adminText('removal_blocked') }}</div>
                                 <div>{{ $removalBlockedMessage }}</div>

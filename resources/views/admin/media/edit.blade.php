@@ -39,7 +39,7 @@
             <div class="wb-card">
                 <div class="wb-card-header wb-cluster wb-cluster-between wb-cluster-2 wb-flex-wrap">
                     <strong>{{ $adminText('preview') }}</strong>
-                    <a href="{{ $fileDetailsOpenUrl }}" class="wb-btn wb-btn-secondary wb-btn-sm" aria-haspopup="dialog">{{ $adminText('file_details') }}</a>
+                    <a href="{{ $fileDetailsOpenUrl }}" class="wb-btn wb-btn--outline wb-btn--neutral wb-btn-sm" aria-haspopup="dialog">{{ $adminText('file_details') }}</a>
                 </div>
                 <div class="wb-card-body wb-stack wb-gap-3">
                     @if ($asset->canPreview() && $publicUrl)
@@ -86,7 +86,7 @@
                                             <td>{{ $usage['page_title'] ?: '—' }}</td>
                                             <td>
                                                 @if (! empty($usage['admin_url']))
-                                                    <a href="{{ $usage['admin_url'] }}" class="wb-btn wb-btn-secondary wb-btn-sm">{{ $adminText('open') }}</a>
+                                                    <a href="{{ $usage['admin_url'] }}" class="wb-btn wb-btn--outline wb-btn--neutral wb-btn-sm">{{ $adminText('open') }}</a>
                                                 @endif
                                             </td>
                                         </tr>
@@ -176,7 +176,7 @@
                     <form method="POST" action="{{ route('admin.media.transforms.regenerate', $asset) }}">
                         @csrf
                         <input type="hidden" name="return_url" value="{{ $mediaReturnUrl }}">
-                        <button type="submit" class="wb-btn wb-btn-secondary" data-wb-action-label="{{ __('webblocks-cms::modal-submit.generating') }}">{{ $adminText('regenerate_variants') }}</button>
+                        <button type="submit" class="wb-btn wb-btn--outline wb-btn--neutral" data-wb-action-label="{{ __('webblocks-cms::modal-submit.generating') }}">{{ $adminText('regenerate_variants') }}</button>
                     </form>
                 </div>
                 <div class="wb-card-body wb-grid-auto wb-grid-auto-sm wb-gap-3">
@@ -258,7 +258,7 @@
                                                         <span class="wb-action-feedback">
                                                             <button
                                                                 type="button"
-                                                                class="wb-btn wb-btn-ghost wb-btn-sm wb-btn-icon"
+                                                                class="wb-btn wb-btn--ghost wb-btn--neutral wb-btn-sm wb-btn-icon"
                                                                 data-wb-copy data-wb-action-feedback="adjacent" data-wb-target="#media-public-url"
                                                                 data-wb-copy-status="#media-public-url-copy-status"
                                                                 data-wb-copy-success="{{ $adminText('public_url_copied') }}"
@@ -283,7 +283,7 @@
                     </div>
 
                     <div class="wb-modal-footer wb-flex wb-items-center wb-justify-between wb-gap-3 wb-flex-wrap">
-                        <a data-wb-action-dismiss href="{{ $fileDetailsCloseUrl }}" class="wb-btn wb-btn-secondary">{{ $adminText('close') }}</a>
+                        <a data-wb-action-dismiss href="{{ $fileDetailsCloseUrl }}" class="wb-btn wb-btn--outline wb-btn--neutral">{{ $adminText('close') }}</a>
                     </div>
                 </div>
             </div>

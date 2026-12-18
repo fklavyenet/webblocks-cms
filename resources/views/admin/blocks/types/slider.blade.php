@@ -11,7 +11,7 @@
         <div class="wb-text-sm wb-text-muted">{{ $adminText('admin_name_help') }}</div>
     </div>
 
-    <div class="wb-alert wb-alert-info">
+    <div class="wb-alert wb-alert--soft wb-alert-info">
         {{ $adminText('slider_help') }}
     </div>
 </div>

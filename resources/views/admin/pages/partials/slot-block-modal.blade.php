@@ -43,7 +43,7 @@
 
             <form id="slot-block-editor-form" method="POST" action="{{ $isCreateMode ? route('admin.blocks.store') : route('admin.blocks.update', $slotModalBlock) }}" class="wb-modal-body wb-stack wb-gap-4" data-wb-admin-dirty-form data-wb-admin-dirty-close-confirm="{{ $blockFormText('discard_changes') }}">
                 @if ($errors->any())
-                    <div class="wb-alert wb-alert-danger">
+                    <div class="wb-alert wb-alert--soft wb-alert-danger">
                         <div>
                             <div class="wb-alert-title">{{ $blockTypeFormText('validation_error') }}</div>
                             <div>{{ $errors->first() }}</div>

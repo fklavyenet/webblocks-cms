@@ -29,7 +29,7 @@
                     <p class="wb-text-sm wb-text-muted wb-mb-0">{{ $updateText('update_release_notes_unavailable') }}</p>
                 @endif
                 @if (! empty($updateRelease['details_url']))
-                    <a class="wb-btn wb-btn-secondary wb-btn-sm" href="{{ $updateRelease['details_url'] }}" target="_blank" rel="noopener noreferrer">
+                    <a class="wb-btn wb-btn--outline wb-btn--neutral wb-btn-sm" href="{{ $updateRelease['details_url'] }}" target="_blank" rel="noopener noreferrer">
                         <i class="wb-icon wb-icon-external-link" aria-hidden="true"></i>{{ $updateText('update_release_notes_link') }}
                     </a>
                 @endif
@@ -40,8 +40,8 @@
         </div>
         <div class="wb-modal-footer">
             <div class="wb-cluster wb-cluster-2">
-                <button type="submit" class="wb-btn wb-btn-primary">{{ $updateText('update_confirm_submit') }}</button>
-                <button type="button" class="wb-btn wb-btn-secondary" data-wb-dismiss="modal">{{ $updateText('update_confirm_cancel') }}</button>
+                <button type="submit" class="wb-btn wb-btn--solid wb-btn--primary">{{ $updateText('update_confirm_submit') }}</button>
+                <button type="button" class="wb-btn wb-btn--outline wb-btn--neutral" data-wb-dismiss="modal">{{ $updateText('update_confirm_cancel') }}</button>
             </div>
         </div>
     </form>

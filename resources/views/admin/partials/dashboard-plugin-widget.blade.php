@@ -6,7 +6,7 @@
         <div class="wb-card-body wb-stack wb-stack-2">
             @if ($widget->valueText() !== null)<strong>{{ $widget->valueText() }}</strong>@endif
             @if ($widget->descriptionText() !== null)<div class="wb-text-sm wb-text-muted">{{ $widget->descriptionText() }}</div>@endif
-            @if ($widget->urlValue() !== null)<a href="{{ $widget->urlValue() }}" class="wb-btn wb-btn-secondary wb-btn-sm">{{ $adminText('dashboard.open') }}</a>@endif
+            @if ($widget->urlValue() !== null)<a href="{{ $widget->urlValue() }}" class="wb-btn wb-btn--outline wb-btn--neutral wb-btn-sm">{{ $adminText('dashboard.open') }}</a>@endif
         </div>
     @endif
 </section>

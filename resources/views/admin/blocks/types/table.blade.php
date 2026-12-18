@@ -17,7 +17,7 @@
 
 <div class="wb-stack wb-gap-4">
     @if (isset($activeLocale) && $block->supportsTranslations())
-        <div class="wb-alert wb-alert-info">
+        <div class="wb-alert wb-alert--soft wb-alert-info">
             <div>{{ $adminText('locale_help') }}</div>
         </div>
     @endif
@@ -48,11 +48,11 @@
         <div class="wb-toolbar wb-toolbar-sm wb-admin-table-toolbar" role="toolbar" aria-label="{{ $adminText('rows_label') }}">
             <div class="wb-toolbar-start">
                 <span class="wb-action-group" data-wb-table-grid-toolbar>
-                    <button type="button" class="wb-btn wb-btn-sm wb-btn-secondary" data-wb-table-action="row-add" aria-label="{{ $adminText('add_row') }}">
+                    <button type="button" class="wb-btn wb-btn-sm wb-btn--outline wb-btn--neutral" data-wb-table-action="row-add" aria-label="{{ $adminText('add_row') }}">
                         <i class="wb-icon wb-icon-plus" aria-hidden="true"></i>
                         <span>{{ $adminText('add_row') }}</span>
                     </button>
-                    <button type="button" class="wb-btn wb-btn-sm wb-btn-secondary" data-wb-table-action="column-add" aria-label="{{ $adminText('add_column') }}">
+                    <button type="button" class="wb-btn wb-btn-sm wb-btn--outline wb-btn--neutral" data-wb-table-action="column-add" aria-label="{{ $adminText('add_column') }}">
                         <i class="wb-icon wb-icon-plus" aria-hidden="true"></i>
                         <span>{{ $adminText('add_column') }}</span>
                     </button>
@@ -60,7 +60,7 @@
             </div>
 
             <div class="wb-toolbar-end">
-                <button type="button" class="wb-btn wb-btn-sm wb-btn-ghost" data-wb-table-toggle aria-pressed="false">{{ $adminText('text_view') }}</button>
+                <button type="button" class="wb-btn wb-btn-sm wb-btn--ghost wb-btn--neutral" data-wb-table-toggle aria-pressed="false">{{ $adminText('text_view') }}</button>
             </div>
         </div>
 

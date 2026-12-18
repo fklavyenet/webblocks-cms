@@ -88,7 +88,7 @@
                 <h1>{{ $notFoundText('title') }}</h1>
                 <p>{{ $notFoundText('body') }}</p>
                 <p>
-                    <a href="{{ $notFoundHomePath }}" class="wb-btn wb-btn-primary">{{ $notFoundText('cta') }}</a>
+                    <a href="{{ $notFoundHomePath }}" class="wb-btn wb-btn--solid wb-btn--primary">{{ $notFoundText('cta') }}</a>
                 </p>
             </main>
         </div>

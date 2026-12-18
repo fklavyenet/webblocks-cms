@@ -6,11 +6,11 @@
 
 <div class="wb-cluster wb-cluster-2">
     @if ($page->isPublished() && $page->publicUrl())
-        <a href="{{ $page->publicUrl() }}" class="wb-btn wb-btn-secondary" target="_blank" rel="noopener noreferrer">{{ $adminText('view_page') }}</a>
+        <a href="{{ $page->publicUrl() }}" class="wb-btn wb-btn--outline wb-btn--neutral" target="_blank" rel="noopener noreferrer">{{ $adminText('view_page') }}</a>
     @endif
     <a
         href="{{ request()->fullUrlWithQuery(['details' => 1]) }}"
-        class="wb-btn wb-btn-secondary"
+        class="wb-btn wb-btn--outline wb-btn--neutral"
         aria-haspopup="dialog"
         aria-controls="pageDetailsModal"
         aria-label="{{ $adminText('open_page_details') }}"

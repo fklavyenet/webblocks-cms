@@ -12,17 +12,17 @@
 
 <div class="wb-stack wb-gap-4">
     @if (isset($activeLocale) && $block->supportsTranslations())
-        <div class="wb-alert wb-alert-info">
+        <div class="wb-alert wb-alert--soft wb-alert-info">
             <div>{{ $adminText('locale_help') }}</div>
         </div>
     @endif
 
-    <div class="wb-alert wb-alert-info">
+    <div class="wb-alert wb-alert--soft wb-alert-info">
         <div>{{ $adminText('system_help') }}</div>
     </div>
 
     @if ($siteId && $navigationItemCount === 0)
-        <div class="wb-alert wb-alert-warning">
+        <div class="wb-alert wb-alert--soft wb-alert-warning">
             <div>{!! $adminText('empty_warning') !!}</div>
         </div>
     @endif

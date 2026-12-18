@@ -5,7 +5,7 @@
 @endphp
 
 <div class="wb-stack wb-gap-4">
-    <div class="wb-alert wb-alert-warning">
+    <div class="wb-alert wb-alert--soft wb-alert-warning">
         <div>
             <div class="wb-alert-title">{{ $adminText('title') }}</div>
             <div>{{ $adminText('description') }}</div>

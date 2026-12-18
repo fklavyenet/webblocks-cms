@@ -33,7 +33,7 @@
                         <x-webblocks-cms::brand-mark surface="sidebar" class="wb-sidebar-brand-logo" decorative="true" />
                         <span class="wb-sidebar-brand-copy"><span class="wb-truncate">{{ WebBlocks::name() }}</span></span>
                     </div>
-                    <button class="wb-btn wb-btn-ghost wb-btn-icon wb-btn-sm wb-visible-mobile" type="button"
+                    <button class="wb-btn wb-btn--ghost wb-btn--neutral wb-btn-icon wb-btn-sm wb-visible-mobile" type="button"
                             data-wb-toggle="sidebar" data-wb-target="#admin-sidebar" aria-controls="admin-sidebar"
                             aria-expanded="false" data-wb-tooltip="{{ $text('navigation.close') }}" aria-label="{{ $text('navigation.close') }}">
                         <i class="wb-icon wb-icon-x" aria-hidden="true"></i>

@@ -1,4 +1,5 @@
 @php
+    $submitTone = in_array($submitTone ?? 'danger', ['primary', 'warning', 'danger'], true) ? ($submitTone ?? 'danger') : 'danger';
     $description = $description ?? null;
     $modalTag = ($nativeDialog ?? false) ? 'dialog' : 'div';
     $method = $method ?? 'DELETE';
@@ -80,8 +81,8 @@
 
             <div class="wb-modal-footer wb-flex wb-items-center wb-justify-between wb-gap-3 wb-flex-wrap">
                 <div class="wb-flex wb-items-center wb-gap-3 wb-flex-wrap">
-                    <button type="submit" class="wb-btn wb-btn-danger"{!! $submitAttributeString ? ' '.$submitAttributeString : '' !!}>{{ $submitLabel }}</button>
-                    <button type="button" class="wb-btn wb-btn-secondary" data-wb-dismiss="modal">{{ $cancelLabel }}</button>
+                    <button type="submit" class="wb-btn wb-btn--solid wb-btn--{{ $submitTone }}"{!! $submitAttributeString ? ' '.$submitAttributeString : '' !!}>{{ $submitLabel }}</button>
+                    <button type="button" class="wb-btn wb-btn--outline wb-btn--neutral" data-wb-dismiss="modal">{{ $cancelLabel }}</button>
                 </div>
             </div>
         </form>

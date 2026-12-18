@@ -24,7 +24,7 @@
             <form method="POST" action="{{ route('admin.pages.layout-slots.sync', $page) }}">
                 @csrf
                 <input type="hidden" name="return_url" value="{{ $pageReturnUrl }}">
-                <button type="submit" class="wb-btn wb-btn-primary wb-btn-sm" data-wb-action-label="{{ __('webblocks-cms::modal-submit.creating') }}">{{ $layoutSlotSummaryText('add_missing_layout_slots') }}</button>
+                <button type="submit" class="wb-btn wb-btn--solid wb-btn--primary wb-btn-sm" data-wb-action-label="{{ __('webblocks-cms::modal-submit.creating') }}">{{ $layoutSlotSummaryText('add_missing_layout_slots') }}</button>
             </form>
         @endif
     </div>
@@ -49,15 +49,15 @@
         </div>
 
         @if (! $hasLayoutSlots)
-            <div class="wb-alert wb-alert-info wb-text-sm">
+            <div class="wb-alert wb-alert--soft wb-alert-info wb-text-sm">
                 {{ $layoutSlotSummaryText('no_layout_slots') }}
             </div>
         @elseif ($missingCount === 0)
-            <div class="wb-alert wb-alert-success wb-text-sm">
+            <div class="wb-alert wb-alert--soft wb-alert-success wb-text-sm">
                 {{ $layoutSlotSummaryText('all_slots_present') }}
             </div>
         @else
-            <div class="wb-alert wb-alert-info wb-text-sm">
+            <div class="wb-alert wb-alert--soft wb-alert-info wb-text-sm">
                 {{ $layoutSlotSummaryText('safe_to_add_missing') }}
             </div>
         @endif

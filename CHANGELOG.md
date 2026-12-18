@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.167.0
+
+- Bundle WebBlocks UI v2.49.0 and adopt its appearance/tone buttons and soft alerts across CMS administration, authentication and recovery. Preserve persistent results, field-error contrast, native confirmations and shared pending protection.
+- Confirm plugin enable/disable and block visibility changes in native modals; show saved block status as a badge. Preserve native status redirects, locale and return context.
+- Add opt-in Button Link appearances/semantic tones and Alert soft appearance/optional icon through the panel and Internal Content API, using existing typed SQL fields. Existing editorial primary/secondary buttons and alerts keep their appearance; translation-only edits and revisions preserve shared choices.
+- Republish CMS public assets and clear compiled views during manual upgrades; the standard updater handles both. No database migration or automatic conversion of saved content is required.
+
 ## 1.166.2
 
 - Keep Appearance Settings independently scrollable beside a Preview card that fills the available desktop height. Preserve Save/Cancel in the Settings header and footer, and use normal page flow with a Preview shortcut on narrow or short windows.

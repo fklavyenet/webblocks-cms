@@ -14,7 +14,7 @@
 
 <div class="wb-stack wb-gap-4">
     @if (isset($activeLocale) && $block->supportsTranslations())
-        <div class="wb-alert wb-alert-info">
+        <div class="wb-alert wb-alert--soft wb-alert-info">
             <div>{{ $adminText('locale_help') }}</div>
         </div>
     @endif
@@ -38,7 +38,7 @@
     <div class="wb-card wb-card-muted" data-wb-builder-items-editor="content-header-meta-items">
         <div class="wb-card-header wb-flex wb-items-center wb-justify-between wb-gap-3 wb-flex-wrap">
             <strong>{{ $adminText('meta_items') }}</strong>
-            <button type="button" class="wb-btn wb-btn-secondary" data-wb-builder-item-add="content-header-meta-items">{{ $adminText('add_item') }}</button>
+            <button type="button" class="wb-btn wb-btn--outline wb-btn--neutral" data-wb-builder-item-add="content-header-meta-items">{{ $adminText('add_item') }}</button>
         </div>
         <div class="wb-card-body wb-stack wb-gap-3">
             <div class="wb-text-sm wb-text-muted">{{ $adminText('meta_items_help') }}</div>

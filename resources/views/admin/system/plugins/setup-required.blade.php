@@ -18,11 +18,11 @@
             <strong>{{ $pluginSetupText('pending') }}</strong>
         </div>
         <div class="wb-card-body wb-stack wb-gap-3">
-            <div class="wb-alert wb-alert-warning">{{ $message }}</div>
+            <div class="wb-alert wb-alert--soft wb-alert-warning">{{ $message }}</div>
             <p>{{ $pluginSetupText('help') }}</p>
         </div>
         <div class="wb-card-footer">
-            <a href="{{ $pluginDetailUrl }}" class="wb-btn wb-btn-primary">
+            <a href="{{ $pluginDetailUrl }}" class="wb-btn wb-btn--solid wb-btn--primary">
                 <i class="wb-icon wb-icon-settings" aria-hidden="true"></i>
                 {{ $pluginSetupText('open_setup') }}
             </a>

@@ -141,7 +141,7 @@
                             <span class="wb-sidebar-brand-note wb-truncate">{{ $adminSlogan }}</span>
                         </span>
                     </a>
-                    <button class="wb-btn wb-btn-ghost wb-btn-icon wb-btn-sm wb-visible-mobile wb-flex-shrink-0" type="button"
+                    <button class="wb-btn wb-btn--ghost wb-btn--neutral wb-btn-icon wb-btn-sm wb-visible-mobile wb-flex-shrink-0" type="button"
                             data-wb-toggle="sidebar" data-wb-target="#admin-sidebar" aria-controls="admin-sidebar"
                             aria-expanded="false" data-wb-tooltip="{{ $adminText('navigation.close') }}" aria-label="{{ $adminText('navigation.close') }}">
                         <i class="wb-icon wb-icon-x" aria-hidden="true"></i>
@@ -241,7 +241,7 @@
                             @if ($user?->can('access-system') && Route::has('admin.system.updates.indicator'))
                                 <a
                                     href="{{ route('admin.system.updates.index') }}"
-                                    class="wb-btn wb-btn-ghost wb-btn-icon"
+                                    class="wb-btn wb-btn--ghost wb-btn--neutral wb-btn-icon"
                                     data-wb-update-indicator
                                     data-wb-navbar-secondary
                                     data-wb-update-indicator-url="{{ route('admin.system.updates.indicator') }}"
@@ -259,7 +259,7 @@
                             @include('webblocks-cms::admin.partials.panel-notifications-indicator')
                             @include('webblocks-cms::admin.partials.public-site-menu')
 
-                            <button type="button" class="wb-btn wb-btn-ghost wb-btn-icon" data-wb-navbar-secondary data-wb-mode-cycle
+                            <button type="button" class="wb-btn wb-btn--ghost wb-btn--neutral wb-btn-icon" data-wb-navbar-secondary data-wb-mode-cycle
                                 data-wb-mode-label-light="{{ $adminText('topbar.mode_light') }}"
                                 data-wb-mode-label-dark="{{ $adminText('topbar.mode_dark') }}"
                                 data-wb-mode-label-auto="{{ $adminText('topbar.mode_auto') }}"
@@ -273,7 +273,7 @@
                                 @php($adminLanguageLabel = $adminText('settings.admin_locale').': '.\Illuminate\Support\Str::after(app(AdminLocaleResolver::class)->options()[$adminLocale], ' - '))
                                 <div class="wb-language-switcher wb-language-switcher--code wb-dropdown wb-dropdown-end" data-wb-navbar-secondary>
                                     <button
-                                        class="wb-btn wb-btn-ghost wb-language-switcher-trigger"
+                                        class="wb-btn wb-btn--ghost wb-btn--neutral wb-language-switcher-trigger"
                                         type="button"
                                         data-wb-toggle="dropdown"
                                         data-wb-target="#admin-language-menu"
@@ -308,7 +308,7 @@
                             @endif
 
                             <div class="wb-dropdown wb-dropdown-end" data-wb-navbar-more hidden>
-                                <button type="button" class="wb-btn wb-btn-ghost wb-user-menu-trigger wb-gap-1"
+                                <button type="button" class="wb-btn wb-btn--ghost wb-btn--neutral wb-user-menu-trigger wb-gap-1"
                                     data-wb-toggle="dropdown" data-wb-target="#admin-navbar-more"
                                     aria-controls="admin-navbar-more" aria-expanded="false"
                                     aria-label="{{ $adminText('topbar.more_actions') }}"
@@ -322,7 +322,7 @@
                         </div>
 
                         <div class="wb-user-menu wb-user-menu--compact wb-dropdown wb-dropdown-end">
-                            <button class="wb-btn wb-btn-ghost wb-user-menu-trigger wb-gap-1" type="button" data-wb-toggle="dropdown" data-wb-target="#admin-user-menu" aria-controls="admin-user-menu" aria-expanded="false" data-wb-tooltip="{{ $adminText('topbar.user_menu') }}" aria-label="{{ $adminText('topbar.user_menu') }}">
+                            <button class="wb-btn wb-btn--ghost wb-btn--neutral wb-user-menu-trigger wb-gap-1" type="button" data-wb-toggle="dropdown" data-wb-target="#admin-user-menu" aria-controls="admin-user-menu" aria-expanded="false" data-wb-tooltip="{{ $adminText('topbar.user_menu') }}" aria-label="{{ $adminText('topbar.user_menu') }}">
                                 <span class="wb-avatar wb-avatar-sm" aria-hidden="true">{{ $userInitials }}</span>
                                 <i class="wb-icon wb-icon-chevron-down wb-user-menu-chevron" aria-hidden="true"></i>
                             </button>

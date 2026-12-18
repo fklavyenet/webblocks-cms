@@ -997,9 +997,9 @@ Use `plain` for qualities, principles, benefits, process summaries, and other co
 | Contract area | Source-backed behavior |
 | --- | --- |
 | Editable content | `translations.title` as the button label; shared `settings.url`. At public render time an internal path follows the render locale (rewritten to the target page's translated path when it resolves); the stored value stays shared and raw. |
-| Settings and variants | `settings.target`: `_self` or `_blank`; shared `variant`: primary/default or secondary. URL accepts a safe full HTTP(S) URL, site path, anchor, `mailto:`, or `tel:` target. |
+| Settings and variants | `settings.target`: `_self` or `_blank`; shared `variant`: primary/default or secondary for legacy buttons; primary, neutral, success, warning, danger or info for the new family. Optional `settings.visual_variant`: solid, outline, soft or ghost. Missing appearance keeps primary/secondary legacy rendering; other tones default to solid. With an explicit appearance, legacy secondary selects neutral tone. Null appearance clears the opt-in. URL accepts a safe full HTTP(S) URL, site path, anchor, `mailto:`, or `tel:` target. |
 | Children/media | None. This is a standalone editorial action and is distinct from the non-catalog managed `button` child used by Hero and CTA. |
-| HTML | Generic wrapper plus `<a class="wb-btn wb-btn-primary">` or its secondary-class equivalent; `_blank` adds `rel="noopener noreferrer"`. Empty or unsafe URL emits no anchor. |
+| HTML | Generic wrapper plus legacy `<a class="wb-btn wb-btn-primary">` or secondary equivalent, or opt-in `wb-btn wb-btn--{appearance} wb-btn--{tone}` without flat variant classes; `_blank` adds `rel="noopener noreferrer"`. Empty or unsafe URL emits no anchor. |
 | Example appearance | One managed primary or secondary action, or several actions arranged by a Cluster. |
 | Avoid | Hardcoded anchors in HTML or substituting it for Hero/CTA's internal managed-action child when the action must render inside that promo root. |
 
@@ -1245,7 +1245,7 @@ Logo measurements and placement controls are available from CMS 1.164.0.
 | Contract area | Source-backed behavior |
 | --- | --- |
 | Editable content | `translations.title`, `translations.content`, `translations.subtitle` footer note. |
-| Settings and variants | `settings.variant`: info, success, warning, danger. |
+| Settings and variants | `settings.variant`: info, success, warning, danger. Optional `settings.visual_variant`: soft (null clears). Optional `settings.icon`: info, check, triangle-alert or octagon-alert (null clears). Appearance and icon are independent shared settings in existing typed SQL fields; translation-only edits preserve them. |
 | Children/media | None. |
 | HTML | Generic wrapper plus `.wb-sidebar-footer`, toned `.wb-callout`, and optional muted note. |
 | Example appearance | Small documentation notice or version note. |
@@ -1257,9 +1257,9 @@ Logo measurements and placement controls are available from CMS 1.164.0.
 | Contract area | Source-backed behavior |
 | --- | --- |
 | Editable content | `translations.title`, required `translations.content`. |
-| Settings and variants | `settings.variant`: info, success, warning, danger. |
+| Settings and variants | `settings.variant`: info, success, warning, danger. Optional `settings.visual_variant`: soft (null clears). Optional `settings.icon`: info, check, triangle-alert or octagon-alert (null clears). Appearance and icon are independent shared settings in existing typed SQL fields; translation-only edits preserve them. |
 | Children/media | None. |
-| HTML | Generic wrapper plus `<div class="wb-alert wb-alert-{tone}">` and optional title. |
+| HTML | Legacy `<div class="wb-alert wb-alert-{tone}">` and optional translated title remain unchanged without opt-ins. Soft appearance adds `wb-alert--soft`. Soft or an icon adds `wb-alert--structured`, optional direct decorative icon and one `wb-alert-content` wrapper, without an empty icon column. Static editorial alerts do not announce themselves as dynamic errors. |
 | Example appearance | Inline warning, success note, or informational message. |
 | Avoid | Marketing promos. |
 
@@ -1613,7 +1613,7 @@ shared repeat-activation protection while suppressing generated progress bars,
 including inside modals. The invoked action declares its localized pending
 meaning (saving, publishing, deleting, uploading and other operations); form
 payload values, validation and external submitter associations are preserved.
-Block status switches show a compact spinner and saving label beside the
+Legacy block-status clients can show a compact spinner and saving label beside the
 control, while reorder operations place compact feedback in the list header.
 Detailed system update, manual job, SEO and site-import progress remains owned
 by its existing planned modal body, with real counts, elapsed time and recovery.
@@ -4515,3 +4515,26 @@ accessible labelled groups, disabled choices, submitted values, recovery and
 the owning form's save operation are unchanged. The check identifies selection,
 not persistence, workflow publication or active runtime configuration. No
 project-owned outline/check styles or choice-state JavaScript are introduced.
+
+### Alert and button controls
+
+CMS 1.167.0 bundles UI v2.49.0 for the opt-in button appearance/tone family and
+soft/structured alerts. CMS-owned administration, authentication and recovery
+controls use the new classes, keeping forms, payloads, permissions and native
+modal contracts intact. The legacy feedback adapter excludes soft alerts while
+retaining field-error and semantic-text contrast support. Embedded Publisher
+Client views retain their compatible legacy classes and detailed progress.
+
+Block visibility is displayed as a badge with an explicit Enable/Disable button.
+A named native modal submits the existing status endpoint with CSRF, locale and
+return context; the redirect retains expanded rows and persistent results.
+Plugin enable/disable buttons also require the native confirmation. Reversible
+interruption uses warning; deletion keeps danger and existing typed confirmation.
+No content record, Shared Slot binding or publication state is automatically migrated.
+
+Feedback settings discovery advertises enum constraints. Invalid new choices
+are rejected before writes; omitted PATCH fields preserve saved choices, and
+null clears only explicitly supplied appearance/icon settings. Translation-only
+panel edits preserve shared appearance, icon, tone, URL and target. Staged-page,
+revision and export payloads retain these existing typed settings and shared
+ownership rather than converting rendered classes into stored content.

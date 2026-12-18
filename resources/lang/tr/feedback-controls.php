@@ -1,0 +1,27 @@
+<?php
+
+return [
+  'appearance' => 'Görünüm',
+  'existing' => 'Mevcut görünüm',
+  'solid' => 'Dolu',
+  'outline' => 'Çerçeveli',
+  'soft' => 'Yumuşak',
+  'ghost' => 'Saydam',
+  'tone' => 'Anlam rengi',
+  'primary' => 'Birincil',
+  'secondary' => 'Eski ikincil',
+  'neutral' => 'Nötr',
+  'success' => 'Başarı',
+  'warning' => 'Uyarı',
+  'danger' => 'Tehlike',
+  'info' => 'Bilgi',
+  'icon' => 'Simge',
+  'none' => 'Simge yok',
+  'check' => 'Başarı',
+  'triangle-alert' => 'Uyarı',
+  'octagon-alert' => 'Hata',
+  'help' => 'Mevcut birincil ve ikincil düğmeler görünümlerini korur. Yeni düğme ailesini kullanmak için bir görünüm seçin; diğer anlam renkleri varsayılan olarak Dolu görünümü kullanır.',
+  'enable_block' => 'Bloğu etkinleştir',
+  'disable_block' => 'Bloğu devre dışı bırak',
+  'block_confirmation' => ':name bloğunun durumunu :status olarak değiştirin.',
+];

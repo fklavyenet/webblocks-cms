@@ -75,7 +75,7 @@
                 @include('webblocks-cms::admin.partials.listing-count-scope', ['totalRecords' => $totalCount, 'matchingRecords' => $filteredCount])
                 </div>
 
-                <a href="{{ route('admin.users.create') }}" class="wb-btn wb-btn-primary">{{ $adminText('add_user') }}</a>
+                <a href="{{ route('admin.users.create') }}" class="wb-btn wb-btn--solid wb-btn--primary">{{ $adminText('add_user') }}</a>
             </div>
 
             <div class="wb-card-body">
@@ -86,9 +86,9 @@
                     </div>
                     <div class="wb-empty-action">
                         @if ($hasActiveFilters)
-                            <a href="{{ route('admin.users.index') }}" class="wb-btn wb-btn-secondary">{{ __('webblocks-cms::admin.common.reset') }}</a>
+                            <a href="{{ route('admin.users.index') }}" class="wb-btn wb-btn--outline wb-btn--neutral">{{ __('webblocks-cms::admin.common.reset') }}</a>
                         @endif
-                        <a href="{{ route('admin.users.create') }}" class="wb-btn wb-btn-primary">{{ $adminText('add_user') }}</a>
+                        <a href="{{ route('admin.users.create') }}" class="wb-btn wb-btn--solid wb-btn--primary">{{ $adminText('add_user') }}</a>
                     </div>
                 </div>
             </div>
@@ -105,7 +105,7 @@
                 @include('webblocks-cms::admin.partials.listing-count-scope', ['totalRecords' => $totalCount, 'matchingRecords' => $filteredCount])
                 </div>
 
-                <a href="{{ route('admin.users.create') }}" class="wb-btn wb-btn-primary">{{ $adminText('add_user') }}</a>
+                <a href="{{ route('admin.users.create') }}" class="wb-btn wb-btn--solid wb-btn--primary">{{ $adminText('add_user') }}</a>
             </div>
 
             <div class="wb-card-body">

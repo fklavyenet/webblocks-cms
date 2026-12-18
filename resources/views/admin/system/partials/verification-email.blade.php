@@ -16,9 +16,9 @@
                         @endforeach
                     </select>
                 </div>
-                <noscript><button type="submit" class="wb-btn wb-btn-secondary" data-wb-action-label="{{ __('webblocks-cms::modal-submit.loading') }}">{{ $verificationText('load') }}</button></noscript>
+                <noscript><button type="submit" class="wb-btn wb-btn--outline wb-btn--neutral" data-wb-action-label="{{ __('webblocks-cms::modal-submit.loading') }}">{{ $verificationText('load') }}</button></noscript>
             </form>
-            <button type="button" class="wb-btn wb-btn-secondary" data-wb-verification-preview aria-haspopup="dialog" aria-controls="verification-email-preview" hidden>{{ $verificationText('preview') }}</button>
+            <button type="button" class="wb-btn wb-btn--outline wb-btn--neutral" data-wb-verification-preview aria-haspopup="dialog" aria-controls="verification-email-preview" hidden>{{ $verificationText('preview') }}</button>
         </div>
     </div>
     <form method="POST" action="{{ route('admin.system.settings.mail.verification') }}" data-wb-verification-editor @if ($verificationOldInput) data-wb-mail-unsaved @endif>
@@ -45,8 +45,8 @@
             @endforeach
         </div>
         <div class="wb-card-footer">
-            <button type="submit" class="wb-btn wb-btn-primary" data-wb-action-label="{{ __('webblocks-cms::modal-submit.saving') }}" name="intent" value="save">{{ $verificationText('save') }}</button>
-            <button type="button" class="wb-btn wb-btn-secondary" data-wb-toggle="modal" data-wb-target="#verification-email-reset" aria-haspopup="dialog">{{ $verificationText('reset') }}</button>
+            <button type="submit" class="wb-btn wb-btn--solid wb-btn--primary" data-wb-action-label="{{ __('webblocks-cms::modal-submit.saving') }}" name="intent" value="save">{{ $verificationText('save') }}</button>
+            <button type="button" class="wb-btn wb-btn--outline wb-btn--neutral" data-wb-toggle="modal" data-wb-target="#verification-email-reset" aria-haspopup="dialog">{{ $verificationText('reset') }}</button>
         </div>
     </form>
 </section>
@@ -60,12 +60,12 @@
             <div class="wb-modal-body wb-stack-3">
                 <p class="wb-text-sm wb-text-muted">{{ $verificationText('preview_help') }}</p>
                 <p role="status" data-wb-verification-preview-status>{{ $verificationText('preview_loading') }}</p>
-                <p class="wb-alert wb-alert-danger" role="alert" data-wb-verification-preview-error data-error-message="{{ $verificationText('preview_error') }}" hidden></p>
+                <p class="wb-alert wb-alert--soft wb-alert-danger" role="alert" data-wb-verification-preview-error data-error-message="{{ $verificationText('preview_error') }}" hidden></p>
                 <p data-wb-verification-preview-subject hidden><strong>{{ $verificationText('subject') }}</strong> <span></span></p>
                 <iframe class="wb-verification-email-preview-frame" title="{{ $verificationText('preview') }}" sandbox hidden></iframe>
             </div>
             <div class="wb-modal-footer wb-flex wb-justify-end">
-                <button type="button" class="wb-btn wb-btn-secondary" data-wb-dismiss="modal">{{ $adminText('common.close') }}</button>
+                <button type="button" class="wb-btn wb-btn--outline wb-btn--neutral" data-wb-dismiss="modal">{{ $adminText('common.close') }}</button>
             </div>
         </div>
     </dialog>
@@ -76,8 +76,8 @@
             </div>
             <div class="wb-modal-body"><p>{{ $verificationText('switch_language_help') }}</p></div>
             <div class="wb-modal-footer wb-action-group">
-                <button type="button" class="wb-btn wb-btn-secondary" data-wb-dismiss="modal">{{ $adminText('common.cancel') }}</button>
-                <button type="button" class="wb-btn wb-btn-danger" data-wb-verification-language-confirm>{{ $verificationText('switch_language') }}</button>
+                <button type="button" class="wb-btn wb-btn--outline wb-btn--neutral" data-wb-dismiss="modal">{{ $adminText('common.cancel') }}</button>
+                <button type="button" class="wb-btn wb-btn--solid wb-btn--danger" data-wb-verification-language-confirm>{{ $verificationText('switch_language') }}</button>
             </div>
         </div>
     </dialog>
@@ -93,8 +93,8 @@
                 <input type="hidden" name="intent" value="reset">
                 <div class="wb-modal-body"><p>{{ trans('webblocks-cms::two-factor.template_reset_help', ['language' => $verificationLocaleOptions[$verificationLocale]], $adminLocale) }}</p></div>
                 <div class="wb-modal-footer wb-action-group">
-                    <button type="submit" class="wb-btn wb-btn-danger" data-wb-action-label="{{ __('webblocks-cms::modal-submit.resetting') }}">{{ $verificationText('reset') }}</button>
-                    <button type="button" class="wb-btn wb-btn-secondary" data-wb-dismiss="modal">{{ $adminText('common.cancel') }}</button>
+                    <button type="submit" class="wb-btn wb-btn--solid wb-btn--danger" data-wb-action-label="{{ __('webblocks-cms::modal-submit.resetting') }}">{{ $verificationText('reset') }}</button>
+                    <button type="button" class="wb-btn wb-btn--outline wb-btn--neutral" data-wb-dismiss="modal">{{ $adminText('common.cancel') }}</button>
                 </div>
             </form>
         </div>

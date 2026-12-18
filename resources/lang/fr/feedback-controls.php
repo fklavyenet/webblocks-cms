@@ -1,0 +1,27 @@
+<?php
+
+return [
+  'appearance' => 'Apparence',
+  'existing' => 'Apparence existante',
+  'solid' => 'Pleine',
+  'outline' => 'Contour',
+  'soft' => 'Douce',
+  'ghost' => 'Transparente',
+  'tone' => 'Couleur sémantique',
+  'primary' => 'Principale',
+  'secondary' => 'Secondaire historique',
+  'neutral' => 'Neutre',
+  'success' => 'Succès',
+  'warning' => 'Avertissement',
+  'danger' => 'Danger',
+  'info' => 'Information',
+  'icon' => 'Icône',
+  'none' => 'Sans icône',
+  'check' => 'Succès',
+  'triangle-alert' => 'Avertissement',
+  'octagon-alert' => 'Erreur',
+  'help' => 'Les boutons principaux et secondaires existants conservent leur apparence. Choisissez une apparence pour utiliser la nouvelle famille de boutons ; les autres couleurs sémantiques utilisent Pleine par défaut.',
+  'enable_block' => 'Activer le bloc',
+  'disable_block' => 'Désactiver le bloc',
+  'block_confirmation' => 'Passer le statut de :name à :status.',
+];

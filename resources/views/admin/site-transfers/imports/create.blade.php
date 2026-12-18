@@ -13,13 +13,13 @@
     @include('webblocks-cms::admin.partials.page-header', [
         'title' => $adminText('site_transfers.run_import'),
         'description' => $adminText('site_transfers.run_import_description'),
-        'actions' => '<a href="'.route('admin.site-transfers.exports.index').'" class="wb-btn wb-btn-secondary">'.$adminText('site_transfers.back_to_export_import').'</a>',
+        'actions' => '<a href="'.route('admin.site-transfers.exports.index').'" class="wb-btn wb-btn--outline wb-btn--neutral">'.$adminText('site_transfers.back_to_export_import').'</a>',
     ])
 
     @include('webblocks-cms::admin.partials.flash')
 
     @if ($errors->has('site_import'))
-        <div class="wb-alert wb-alert-danger">{{ $errors->first('site_import') }}</div>
+        <div class="wb-alert wb-alert--soft wb-alert-danger">{{ $errors->first('site_import') }}</div>
     @endif
 
     <div class="wb-card">
@@ -35,8 +35,8 @@
 
                 <div class="wb-flex wb-items-center wb-justify-between wb-gap-3 wb-flex-wrap">
                     <div class="wb-flex wb-items-center wb-gap-2 wb-flex-wrap">
-                        <a data-wb-action-dismiss href="{{ route('admin.site-transfers.exports.index') }}" class="wb-btn wb-btn-secondary">{{ $adminText('common.cancel') }}</a>
-                        <button type="submit" class="wb-btn wb-btn-primary" data-wb-action-label="{{ __('webblocks-cms::modal-submit.verifying') }}">{{ $adminText('site_transfers.validate_package') }}</button>
+                        <a data-wb-action-dismiss href="{{ route('admin.site-transfers.exports.index') }}" class="wb-btn wb-btn--outline wb-btn--neutral">{{ $adminText('common.cancel') }}</a>
+                        <button type="submit" class="wb-btn wb-btn--solid wb-btn--primary" data-wb-action-label="{{ __('webblocks-cms::modal-submit.verifying') }}">{{ $adminText('site_transfers.validate_package') }}</button>
                     </div>
                 </div>
             </form>

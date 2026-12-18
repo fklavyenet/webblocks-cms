@@ -21,13 +21,13 @@
                 <p class="wb-text-sm wb-text-muted">{{ $text('errors_help') }}</p>
                 <label class="wb-check"><input type="checkbox" name="prepare_consent" value="1" required><span>{{ $text('consent') }}</span></label>
                 <div class="wb-cluster">
-                    <button class="wb-btn wb-btn-primary" type="submit" data-wb-action-label="{{ __('webblocks-cms::modal-submit.preparing') }}" disabled>{{ $text('prepare') }}</button>
+                    <button class="wb-btn wb-btn--solid wb-btn--primary" type="submit" data-wb-action-label="{{ __('webblocks-cms::modal-submit.preparing') }}" disabled>{{ $text('prepare') }}</button>
                 </div>
             </form>
             @isset($envelope)
-                <div class="wb-alert wb-alert-info" role="status">{{ $text('review') }}</div>
+                <div class="wb-alert wb-alert--soft wb-alert-info" role="status">{{ $text('review') }}</div>
                 <pre dir="ltr"><code dir="ltr">{{ $reportText }}</code></pre>
-                <form method="post" action="{{ route('admin.system.diagnostics.download') }}" data-wb-action-feedback="off">@csrf<input type="hidden" name="report" value="{{ $envelope }}"><button class="wb-btn wb-btn-secondary" type="submit">{{ $text('download') }}</button></form>
+                <form method="post" action="{{ route('admin.system.diagnostics.download') }}" data-wb-action-feedback="off">@csrf<input type="hidden" name="report" value="{{ $envelope }}"><button class="wb-btn wb-btn--outline wb-btn--neutral" type="submit">{{ $text('download') }}</button></form>
             @endisset
         </div>
     </section>

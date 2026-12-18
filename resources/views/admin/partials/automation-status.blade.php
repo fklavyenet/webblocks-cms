@@ -9,7 +9,7 @@
     <div class="wb-card-header wb-flex-wrap">
         <div><h2 class="wb-card-title">{{ $automationText('activity') }}</h2><p class="wb-card-description">{{ $automationText('description') }}</p></div>
         <div class="wb-cluster wb-cluster-end">
-            <a class="wb-btn wb-btn-secondary" href="{{ ($compact ?? false) ? url()->full() : route('admin.jobs.index', ['tab' => 'automation']) }}" data-wb-action-link data-wb-action-label="{{ $automationText('refreshing') }}"><i class="wb-icon wb-icon-refresh-cw" aria-hidden="true"></i><span>{{ $automationText('refresh') }}</span></a>
+            <a class="wb-btn wb-btn--outline wb-btn--neutral" href="{{ ($compact ?? false) ? url()->full() : route('admin.jobs.index', ['tab' => 'automation']) }}" data-wb-action-link data-wb-action-label="{{ $automationText('refreshing') }}"><i class="wb-icon wb-icon-refresh-cw" aria-hidden="true"></i><span>{{ $automationText('refresh') }}</span></a>
         </div>
     </div>
     <div class="wb-card-body wb-stack wb-stack-3">

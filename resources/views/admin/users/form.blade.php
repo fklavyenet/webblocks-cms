@@ -54,7 +54,7 @@
                                             @required(! $managedUser->exists)
                                         >
                                         <button
-                                            class="wb-btn wb-btn-secondary wb-input-addon-btn wb-btn-icon"
+                                            class="wb-btn wb-btn--outline wb-btn--neutral wb-input-addon-btn wb-btn-icon"
                                             type="button"
                                             data-wb-password-generate data-wb-action-feedback="adjacent"
                                             data-wb-target="#password"
@@ -68,7 +68,7 @@
                                             <i class="wb-icon wb-icon-key-round" aria-hidden="true"></i>
                                         </button>
                                         <button
-                                            class="wb-btn wb-btn-secondary wb-input-addon-btn wb-btn-icon"
+                                            class="wb-btn wb-btn--outline wb-btn--neutral wb-input-addon-btn wb-btn-icon"
                                             type="button"
                                             data-wb-copy data-wb-action-feedback="adjacent"
                                             data-wb-target="#password"
@@ -81,7 +81,7 @@
                                             <i class="wb-icon wb-icon-copy" aria-hidden="true"></i>
                                         </button>
                                         <button
-                                            class="wb-btn wb-btn-secondary wb-input-addon-btn wb-btn-icon"
+                                            class="wb-btn wb-btn--outline wb-btn--neutral wb-input-addon-btn wb-btn-icon"
                                             type="button"
                                             data-wb-password-toggle
                                             data-wb-target="#password"
@@ -118,7 +118,7 @@
                                         @required(! $managedUser->exists)
                                     >
                                     <button
-                                        class="wb-btn wb-btn-secondary wb-input-addon-btn wb-btn-icon"
+                                        class="wb-btn wb-btn--outline wb-btn--neutral wb-input-addon-btn wb-btn-icon"
                                         type="button"
                                         data-wb-password-toggle
                                         data-wb-target="#password_confirmation"
@@ -191,7 +191,7 @@
                                 @endif
 
                                 @if (! empty($updateBlockedMessage))
-                                    <div class="wb-alert wb-alert-warning">
+                                    <div class="wb-alert wb-alert--soft wb-alert-warning">
                                         <div>
                                             <div class="wb-alert-title">{{ $adminText('protected_super_admin') }}</div>
                                             <div>{{ $updateBlockedMessage }} {{ $adminText('protected_super_admin_help') }}</div>

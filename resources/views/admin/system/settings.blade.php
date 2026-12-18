@@ -47,7 +47,7 @@
     @include('webblocks-cms::admin.partials.flash')
 
     @if (session('two_factor_requirement_removed'))
-        <div class="wb-alert wb-alert-info wb-stack-2" role="status">
+        <div class="wb-alert wb-alert--soft wb-alert-info wb-stack-2" role="status">
             <p>{{ __('webblocks-cms::two-factor.policy_removed_notice') }}</p>
             <a class="wb-link" href="{{ route('webblocks.two-factor.show') }}">{{ __('webblocks-cms::two-factor.manage') }}</a>
         </div>
@@ -178,7 +178,7 @@
                                     <input id="settings-history-limit" class="wb-input" name="site_asset_history_limit" type="number" min="1" max="1000" required value="{{ $settings['site_asset_history_limit'] }}" aria-describedby="settings-history-limit-help">
                                     <p class="wb-form-help" id="settings-history-limit-help">{{ __('webblocks-cms::site-assets.history_limit_help') }}</p>
                                 </div>
-                                <div class="wb-card-footer"><button type="submit" class="wb-btn wb-btn-primary">{{ __('webblocks-cms::admin.common.save') }}</button></div>
+                                <div class="wb-card-footer"><button type="submit" class="wb-btn wb-btn--solid wb-btn--primary">{{ __('webblocks-cms::admin.common.save') }}</button></div>
                             </form>
                         </section>
                     </div>
@@ -191,8 +191,8 @@
             <div class="wb-card-header wb-cluster wb-cluster-between wb-cluster-2 wb-flex-wrap">
                 <h2 class="wb-card-title">{{ $systemText('mail') }}</h2>
                 <div class="wb-cluster wb-cluster-2">
-                    <button type="button" class="wb-btn wb-btn-secondary" data-wb-toggle="modal" data-wb-target="#settings-mail-diagnostics-modal" aria-haspopup="dialog">{{ $systemText('diagnostics') }}</button>
-                    <button type="button" class="wb-btn wb-btn-secondary" data-wb-toggle="modal" data-wb-target="#settings-mail-test-modal" aria-haspopup="dialog">{{ $systemText('send_test_email') }}</button>
+                    <button type="button" class="wb-btn wb-btn--outline wb-btn--neutral" data-wb-toggle="modal" data-wb-target="#settings-mail-diagnostics-modal" aria-haspopup="dialog">{{ $systemText('diagnostics') }}</button>
+                    <button type="button" class="wb-btn wb-btn--outline wb-btn--neutral" data-wb-toggle="modal" data-wb-target="#settings-mail-test-modal" aria-haspopup="dialog">{{ $systemText('send_test_email') }}</button>
                 </div>
             </div>
 
@@ -231,7 +231,7 @@
             <div class="wb-card-header"><strong>{{ $systemText('privacy') }}</strong></div>
             <div class="wb-card-body wb-stack-3">
                 <p>{{ $adminTranslator->get('consent.site_settings_help', $adminLocale) }}</p>
-                <a class="wb-btn wb-btn-primary" href="{{ route('admin.consent.settings') }}">{{ $adminTranslator->get('consent.menu', $adminLocale) }}</a>
+                <a class="wb-btn wb-btn--solid wb-btn--primary" href="{{ route('admin.consent.settings') }}">{{ $adminTranslator->get('consent.menu', $adminLocale) }}</a>
             </div>
         </div>
 
@@ -274,8 +274,8 @@
                                         <p class="wb-text-sm wb-text-muted">{{ $systemText('security_positive_help') }}</p>
                                     </div>
                                     <div class="wb-card-footer wb-cluster wb-cluster-between wb-cluster-2 wb-flex-wrap">
-                                        <button type="submit" data-wb-action-label="{{ __('webblocks-cms::modal-submit.saving') }}" name="mode" value="custom" class="wb-btn wb-btn-primary">{{ $systemText('save_changes') }}</button>
-                                        <button type="submit" data-wb-action-label="{{ __('webblocks-cms::modal-submit.resetting') }}" name="mode" value="defaults" formnovalidate class="wb-btn wb-btn-secondary">{{ $systemText('security_restore_defaults') }}</button>
+                                        <button type="submit" data-wb-action-label="{{ __('webblocks-cms::modal-submit.saving') }}" name="mode" value="custom" class="wb-btn wb-btn--solid wb-btn--primary">{{ $systemText('save_changes') }}</button>
+                                        <button type="submit" data-wb-action-label="{{ __('webblocks-cms::modal-submit.resetting') }}" name="mode" value="defaults" formnovalidate class="wb-btn wb-btn--outline wb-btn--neutral">{{ $systemText('security_restore_defaults') }}</button>
                                     </div>
                                 </form>
                             </div>
@@ -306,7 +306,7 @@
                                 </div>
                                 <p class="wb-field-hint" id="settings-log-help">{{ $systemText('logging_help') }}</p>
                             </div>
-                            <div class="wb-card-footer"><button class="wb-btn wb-btn-primary" type="submit" data-wb-action-label="{{ __('webblocks-cms::modal-submit.saving') }}">{{ $systemText('logging_save') }}</button></div>
+                            <div class="wb-card-footer"><button class="wb-btn wb-btn--solid wb-btn--primary" type="submit" data-wb-action-label="{{ __('webblocks-cms::modal-submit.saving') }}">{{ $systemText('logging_save') }}</button></div>
                         </form>
                     </div>
                     @endif
@@ -395,7 +395,7 @@
                 <div class="wb-text-sm wb-text-muted">{{ $systemText('secret_values_hidden') }}</div>
             </div>
             <div class="wb-modal-footer">
-                <button type="button" class="wb-btn wb-btn-secondary" data-wb-dismiss="modal">{{ $adminText('common.close') }}</button>
+                <button type="button" class="wb-btn wb-btn--outline wb-btn--neutral" data-wb-dismiss="modal">{{ $adminText('common.close') }}</button>
             </div>
         </div>
     </div>
@@ -418,8 +418,8 @@
                     </div>
                 </div>
                 <div class="wb-modal-footer wb-flex wb-items-center wb-gap-3 wb-flex-wrap">
-                    <button type="submit" class="wb-btn wb-btn-primary" data-wb-action-label="{{ __('webblocks-cms::modal-submit.sending') }}">{{ $systemText('send_test_email_button') }}</button>
-                    <button type="button" class="wb-btn wb-btn-secondary" data-wb-dismiss="modal">{{ $adminText('common.cancel') }}</button>
+                    <button type="submit" class="wb-btn wb-btn--solid wb-btn--primary" data-wb-action-label="{{ __('webblocks-cms::modal-submit.sending') }}">{{ $systemText('send_test_email_button') }}</button>
+                    <button type="button" class="wb-btn wb-btn--outline wb-btn--neutral" data-wb-dismiss="modal">{{ $adminText('common.cancel') }}</button>
                 </div>
             </form>
         </div>

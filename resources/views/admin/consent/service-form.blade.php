@@ -14,7 +14,7 @@
             @csrf @method('PUT')
             <input type="hidden" name="_consent_service" value="{{ $editHandle }}">
             <div class="wb-modal-body wb-stack-3">
-                @if ($errors->any())<div class="wb-alert wb-alert-danger">{{ $errors->first() }}</div>@endif
+                @if ($errors->any())<div class="wb-alert wb-alert--soft wb-alert-danger">{{ $errors->first() }}</div>@endif
                 <div class="wb-tabs" data-wb-tabs data-wb-tabs-field="[data-consent-service-tab]">
             <input type="hidden" name="_consent_tab" value="{{ $serviceTab }}" data-consent-service-tab>
 
@@ -41,7 +41,7 @@
                                 @include('webblocks-cms::admin.consent.cookie-row')
                             @endforeach
                             </div>
-                            @if ($canWrite)<button type="button" class="wb-btn wb-btn-secondary" data-consent-cookie-add>{{ $t('add_cookie') }}</button><template data-consent-cookie-template>@include('webblocks-cms::admin.consent.cookie-row', ['i' => '__index__', 'cookie' => ['name' => '', 'path' => '/', 'duration' => '']])</template>@endif
+                            @if ($canWrite)<button type="button" class="wb-btn wb-btn--outline wb-btn--neutral" data-consent-cookie-add>{{ $t('add_cookie') }}</button><template data-consent-cookie-template>@include('webblocks-cms::admin.consent.cookie-row', ['i' => '__index__', 'cookie' => ['name' => '', 'path' => '/', 'duration' => '']])</template>@endif
                         </div>
                     </div>
                 </div>
@@ -53,6 +53,6 @@
     </div>
 </div>
 @if ($service['handle'] && $canWrite)
-<div class="wb-modal" id="consentDeleteModal" role="dialog" aria-modal="true" aria-labelledby="consent-delete-title" hidden><div class="wb-modal-dialog"><div class="wb-modal-header"><h2 id="consent-delete-title" class="wb-modal-title">{{ $t('delete') }}</h2></div><div class="wb-modal-body">{{ $t('delete_confirm') }}</div><form method="POST" action="{{ route('admin.consent.services.destroy', ['site' => $site->id, 'service' => $service['handle']]) }}" class="wb-modal-footer">@csrf @method('DELETE')<button type="button" class="wb-btn wb-btn-secondary" data-wb-dismiss="modal">{{ $t('close_editor') }}</button><button class="wb-btn wb-btn-danger" type="submit" data-wb-action-label="{{ __('webblocks-cms::modal-submit.deleting') }}">{{ $t('delete') }}</button></form></div></div>
+<div class="wb-modal" id="consentDeleteModal" role="dialog" aria-modal="true" aria-labelledby="consent-delete-title" hidden><div class="wb-modal-dialog"><div class="wb-modal-header"><h2 id="consent-delete-title" class="wb-modal-title">{{ $t('delete') }}</h2></div><div class="wb-modal-body">{{ $t('delete_confirm') }}</div><form method="POST" action="{{ route('admin.consent.services.destroy', ['site' => $site->id, 'service' => $service['handle']]) }}" class="wb-modal-footer">@csrf @method('DELETE')<button type="button" class="wb-btn wb-btn--outline wb-btn--neutral" data-wb-dismiss="modal">{{ $t('close_editor') }}</button><button class="wb-btn wb-btn--solid wb-btn--danger" type="submit" data-wb-action-label="{{ __('webblocks-cms::modal-submit.deleting') }}">{{ $t('delete') }}</button></form></div></div>
 @endif
 @endif

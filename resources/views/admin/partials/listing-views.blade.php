@@ -8,7 +8,7 @@
     $viewModalOpen = old('_listing_view_modal') === $listing || session('listing_view_modal') === $listing || $listingView['blocked'];
     $viewCloseLabel = __('webblocks-cms::admin.common.close_named', ['name' => $viewText('title')]);
 @endphp
-<button type="button" class="wb-btn wb-btn-secondary" data-wb-toggle="modal" data-wb-target="#{{ $viewModalId }}" aria-controls="{{ $viewModalId }}" aria-haspopup="dialog">
+<button type="button" class="wb-btn wb-btn--outline wb-btn--neutral" data-wb-toggle="modal" data-wb-target="#{{ $viewModalId }}" aria-controls="{{ $viewModalId }}" aria-haspopup="dialog">
     {{ $viewText('title') }}
 </button>
 @push('overlays')
@@ -20,25 +20,25 @@
         </div>
         <div class="wb-modal-body wb-stack wb-stack-3">
             @if ($errors->any() && old('_listing_view_modal') === $listing)
-                <div class="wb-alert wb-alert-danger" role="alert">{{ $errors->first() }}</div>
+                <div class="wb-alert wb-alert--soft wb-alert-danger" role="alert">{{ $errors->first() }}</div>
             @endif
             @if (session('listing_view_modal') === $listing && session('status'))
-                <div class="wb-alert wb-alert-success" role="status">{{ session('status') }}</div>
+                <div class="wb-alert wb-alert--soft wb-alert-success" role="status">{{ session('status') }}</div>
             @endif
             <div class="wb-cluster wb-cluster-between wb-flex-wrap wb-gap-2">
-                <a href="{{ $standardUrl }}" class="wb-btn wb-btn-secondary">{{ $viewText('standard') }}</a>
+                <a href="{{ $standardUrl }}" class="wb-btn wb-btn--outline wb-btn--neutral">{{ $viewText('standard') }}</a>
             </div>
             <div class="wb-cluster wb-flex-wrap wb-gap-2">
                 @forelse ($listingView['views'] as $personalView)
-                    <a href="{{ route('admin.listing-views.apply', [...$viewRoute, 'listingView' => $personalView->id]) }}" class="wb-btn {{ $selectedView?->id === $personalView->id ? 'wb-btn-primary' : 'wb-btn-secondary' }}" @if ($selectedView?->id === $personalView->id) aria-current="page" @endif>{{ $personalView->name }}</a>
+                    <a href="{{ route('admin.listing-views.apply', [...$viewRoute, 'listingView' => $personalView->id]) }}" class="wb-btn {{ $selectedView?->id === $personalView->id ? 'wb-btn--solid wb-btn--primary' : 'wb-btn--outline wb-btn--neutral' }}" @if ($selectedView?->id === $personalView->id) aria-current="page" @endif>{{ $personalView->name }}</a>
                 @empty
                     <span class="wb-text-sm wb-text-muted">{{ $viewText('empty') }}</span>
                 @endforelse
             </div>
             @if ($selectedView)
-                <p class="{{ $listingView['blocked'] ? 'wb-alert wb-alert-warning' : 'wb-text-sm' }}" role="status" data-wb-listing-view-status>{{ $viewText($listingView['blocked'] ? 'stale' : ($listingView['changed'] ? 'changed' : 'matching')) }}</p>
+                <p class="{{ $listingView['blocked'] ? 'wb-alert wb-alert--soft wb-alert-warning' : 'wb-text-sm' }}" role="status" data-wb-listing-view-status>{{ $viewText($listingView['blocked'] ? 'stale' : ($listingView['changed'] ? 'changed' : 'matching')) }}</p>
             @endif
-            <p class="wb-alert wb-alert-warning wb-text-sm" role="status" data-wb-listing-view-pending hidden>{{ $viewText('pending') }}</p>
+            <p class="wb-alert wb-alert--soft wb-alert-warning wb-text-sm" role="status" data-wb-listing-view-pending hidden>{{ $viewText('pending') }}</p>
             <div class="wb-form-grid">
                 <p class="wb-text-sm wb-text-muted">{{ $viewText('help') }}</p>
                 <form method="POST" action="{{ route('admin.listing-views.store', $viewRoute) }}" class="wb-admin-listing-view-form">
@@ -55,7 +55,7 @@
                         <input id="listing_view_new_name" class="wb-input" name="name" value="{{ old('_listing_view_modal') === $listing && old('_listing_view_form') === 'create' ? old('name') : '' }}" maxlength="80" required>
                     </div>
                     <div class="wb-cluster wb-cluster-2">
-                        <button class="wb-btn wb-btn-primary" type="submit" data-wb-action-label="{{ __('webblocks-cms::modal-submit.creating') }}" data-wb-listing-view-save>{{ $viewText('create') }}</button>
+                        <button class="wb-btn wb-btn--solid wb-btn--primary" type="submit" data-wb-action-label="{{ __('webblocks-cms::modal-submit.creating') }}" data-wb-listing-view-save>{{ $viewText('create') }}</button>
                     </div>
                 </form>
                 @if ($selectedView)
@@ -73,9 +73,9 @@
                             <input id="listing_view_name" class="wb-input" name="name" value="{{ old('_listing_view_modal') === $listing && old('_listing_view_form') === 'update' ? old('name') : $selectedView->name }}" maxlength="80" required>
                         </div>
                         <div class="wb-cluster wb-flex-wrap wb-gap-2">
-                            <button class="wb-btn wb-btn-secondary" type="submit" data-wb-action-label="{{ __('webblocks-cms::modal-submit.renaming') }}" name="operation" value="rename">{{ $viewText('rename') }}</button>
-                            <button class="wb-btn wb-btn-primary" type="submit" data-wb-action-label="{{ __('webblocks-cms::modal-submit.saving') }}" name="operation" value="save" data-wb-listing-view-save @disabled($listingView['blocked'] && ! request()->boolean('correct_view'))>{{ $viewText('update') }}</button>
-                            <button class="wb-btn wb-btn-danger" type="button" data-wb-toggle="modal" data-wb-target="#delete-listing-view-modal" aria-haspopup="dialog">{{ $viewText('delete') }}</button>
+                            <button class="wb-btn wb-btn--outline wb-btn--neutral" type="submit" data-wb-action-label="{{ __('webblocks-cms::modal-submit.renaming') }}" name="operation" value="rename">{{ $viewText('rename') }}</button>
+                            <button class="wb-btn wb-btn--solid wb-btn--primary" type="submit" data-wb-action-label="{{ __('webblocks-cms::modal-submit.saving') }}" name="operation" value="save" data-wb-listing-view-save @disabled($listingView['blocked'] && ! request()->boolean('correct_view'))>{{ $viewText('update') }}</button>
+                            <button class="wb-btn wb-btn--solid wb-btn--danger" type="button" data-wb-toggle="modal" data-wb-target="#delete-listing-view-modal" aria-haspopup="dialog">{{ $viewText('delete') }}</button>
                         </div>
                     </form>
                 @endif
@@ -107,13 +107,13 @@
                         </div>
                     </section>
                     <div class="wb-cluster wb-cluster-2">
-                        <button class="wb-btn wb-btn-secondary" type="submit" data-wb-action-label="{{ __('webblocks-cms::modal-submit.applying') }}">{{ $viewText('apply_columns') }}</button>
+                        <button class="wb-btn wb-btn--outline wb-btn--neutral" type="submit" data-wb-action-label="{{ __('webblocks-cms::modal-submit.applying') }}">{{ $viewText('apply_columns') }}</button>
                     </div>
                 </form>
             </div>
         </div>
         <div class="wb-modal-footer">
-            <button type="button" class="wb-btn wb-btn-secondary" data-wb-dismiss="modal">{{ __('webblocks-cms::admin.common.close') }}</button>
+            <button type="button" class="wb-btn wb-btn--outline wb-btn--neutral" data-wb-dismiss="modal">{{ __('webblocks-cms::admin.common.close') }}</button>
         </div>
     </div>
 </dialog>

@@ -28,7 +28,7 @@
 
                 <div class="wb-modal-body wb-stack wb-gap-4">
                     @if ($errors->any() && $isOpen)
-                        <div class="wb-alert wb-alert-danger">
+                        <div class="wb-alert wb-alert--soft wb-alert-danger">
                             <div>
                                 <div class="wb-alert-title">{{ $pageImportText('import_error') }}</div>
                                 <div>{{ $errors->first() }}</div>
@@ -44,7 +44,7 @@
                             @endforeach
                         </select>
                         @error('site_id')
-                            <div class="wb-alert wb-alert-danger wb-text-sm">{{ $message }}</div>
+                            <div class="wb-alert wb-alert--soft wb-alert-danger wb-text-sm">{{ $message }}</div>
                         @enderror
                     </div>
 
@@ -53,7 +53,7 @@
                         <input id="page_import_json_file" name="json_file" class="wb-file" type="file" accept="application/json,.json,text/plain" required>
                         <div class="wb-text-sm wb-text-muted">{{ $pageImportText('json_help') }}</div>
                         @error('json_file')
-                            <div class="wb-alert wb-alert-danger wb-text-sm">{{ $message }}</div>
+                            <div class="wb-alert wb-alert--soft wb-alert-danger wb-text-sm">{{ $message }}</div>
                         @enderror
                     </div>
 
@@ -68,8 +68,8 @@
                 </div>
 
                 <div class="wb-modal-footer wb-flex wb-items-center wb-justify-between wb-gap-3 wb-flex-wrap">
-                    <a data-wb-action-dismiss href="{{ $closeUrl }}" class="wb-btn wb-btn-secondary" data-wb-dismiss="modal">{{ $pageImportText('cancel') }}</a>
-                    <button type="submit" class="wb-btn wb-btn-primary" data-wb-action-label="{{ __('webblocks-cms::modal-submit.importing') }}">{{ $pageImportText('import_page') }}</button>
+                    <a data-wb-action-dismiss href="{{ $closeUrl }}" class="wb-btn wb-btn--outline wb-btn--neutral" data-wb-dismiss="modal">{{ $pageImportText('cancel') }}</a>
+                    <button type="submit" class="wb-btn wb-btn--solid wb-btn--primary" data-wb-action-label="{{ __('webblocks-cms::modal-submit.importing') }}">{{ $pageImportText('import_page') }}</button>
                 </div>
             </form>
         </div>

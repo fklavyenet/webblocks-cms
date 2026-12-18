@@ -35,13 +35,13 @@
             ])
             <p class="wb-text-sm wb-text-muted">{{ $appearanceText('reset_help') }}</p>
             @if ($errors->getBag('pluginAppearance')->any())
-                <div class="wb-alert wb-alert-danger" role="alert">{{ $errors->getBag('pluginAppearance')->first() }}</div>
+                <div class="wb-alert wb-alert--soft wb-alert-danger" role="alert">{{ $errors->getBag('pluginAppearance')->first() }}</div>
             @endif
             @if (session('plugin_appearance_status'))
-                <div class="wb-alert wb-alert-success" role="status">{{ session('plugin_appearance_status') }}</div>
+                <div class="wb-alert wb-alert--soft wb-alert-success" role="status">{{ session('plugin_appearance_status') }}</div>
             @endif
         </div>
-        <div class="{{ $accordion ? 'wb-cluster wb-mt-3' : 'wb-card-footer' }}"><button type="submit" class="wb-btn wb-btn-primary" data-wb-action-label="{{ __('webblocks-cms::modal-submit.saving') }}">{{ $appearanceText('save') }}</button></div>
+        <div class="{{ $accordion ? 'wb-cluster wb-mt-3' : 'wb-card-footer' }}"><button type="submit" class="wb-btn wb-btn--solid wb-btn--primary" data-wb-action-label="{{ __('webblocks-cms::modal-submit.saving') }}">{{ $appearanceText('save') }}</button></div>
     </form>
 @if ($accordion)
     </div>

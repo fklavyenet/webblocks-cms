@@ -6,12 +6,12 @@
 
 <div class="wb-stack wb-gap-1">
     @if (isset($activeLocale) && $block->supportsTranslations())
-        <div class="wb-alert wb-alert-info">
+        <div class="wb-alert wb-alert--soft wb-alert-info">
             <div>{{ $adminText('locale_help') }}</div>
         </div>
     @endif
 
-    <div class="wb-alert wb-alert-warning">
+    <div class="wb-alert wb-alert--soft wb-alert-warning">
         <div><strong>{{ $adminText('warning_title') }}</strong> {{ $adminText('warning_body') }}</div>
     </div>
 

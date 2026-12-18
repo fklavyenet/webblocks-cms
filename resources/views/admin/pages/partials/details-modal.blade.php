@@ -155,11 +155,11 @@
 
             <div class="wb-modal-footer wb-flex wb-items-center wb-justify-between wb-gap-3 wb-flex-wrap">
                 <div class="wb-flex wb-items-center wb-gap-3 wb-flex-wrap">
-                    <a href="{{ route('admin.pages.edit', ['page' => $page, 'return_url' => $pageReturnUrl]) }}" class="wb-btn wb-btn-primary">{{ $pageDetailsText('edit_page') }}</a>
+                    <a href="{{ route('admin.pages.edit', ['page' => $page, 'return_url' => $pageReturnUrl]) }}" class="wb-btn wb-btn--solid wb-btn--primary">{{ $pageDetailsText('edit_page') }}</a>
                     @if ($page->isPublished() && $defaultPublicUrl)
-                        <a href="{{ $defaultPublicUrl }}" target="_blank" rel="noopener noreferrer" class="wb-btn wb-btn-secondary">{{ $pageDetailsText('open_public_page') }}</a>
+                        <a href="{{ $defaultPublicUrl }}" target="_blank" rel="noopener noreferrer" class="wb-btn wb-btn--outline wb-btn--neutral">{{ $pageDetailsText('open_public_page') }}</a>
                     @endif
-                    <a data-wb-action-dismiss href="{{ $closeUrl }}" class="wb-btn wb-btn-secondary">{{ $pageDetailsText('close') }}</a>
+                    <a data-wb-action-dismiss href="{{ $closeUrl }}" class="wb-btn wb-btn--outline wb-btn--neutral">{{ $pageDetailsText('close') }}</a>
                 </div>
             </div>
         </div>

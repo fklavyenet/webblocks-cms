@@ -122,13 +122,13 @@
             <div class="wb-filter-bar-actions" data-admin-listing-filters-actions>
                 <div class="wb-action-group">
                     @if ($showReset && $resetUrl && $resetFirst)
-                        <a href="{{ $resetUrl }}" class="wb-btn wb-btn-secondary">{{ $resetLabel }}</a>
+                        <a href="{{ $resetUrl }}" class="wb-btn wb-btn--outline wb-btn--neutral">{{ $resetLabel }}</a>
                     @endif
 
-                    <button type="submit" class="wb-btn wb-btn-primary">{{ $applyLabel }}</button>
+                    <button type="submit" class="wb-btn wb-btn--solid wb-btn--primary">{{ $applyLabel }}</button>
 
                     @if ($showReset && $resetUrl && ! $resetFirst)
-                        <a href="{{ $resetUrl }}" class="wb-btn wb-btn-secondary">{{ $resetLabel }}</a>
+                        <a href="{{ $resetUrl }}" class="wb-btn wb-btn--outline wb-btn--neutral">{{ $resetLabel }}</a>
                     @endif
                 </div>
             </div>

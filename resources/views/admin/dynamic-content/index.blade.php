@@ -6,12 +6,12 @@
 @extends('webblocks-cms::layouts.admin', ['title' => $dc('title'), 'heading' => $dc('title')])
 @section('content')
 @include('webblocks-cms::admin.partials.page-header', ['title' => $dc('title'), 'description' => null])
-<div class="wb-alert wb-alert-info">{{ $dc('source_translation_help') }}</div>
+<div class="wb-alert wb-alert--soft wb-alert-info">{{ $dc('source_translation_help') }}</div>
 <nav class="wb-cluster wb-cluster-2 wb-flex-wrap wb-mb-4" aria-label="{{ $dc('views') }}">
     @foreach (['sources', 'loops', 'bindings', 'issues'] as $view)
-        <a class="wb-btn {{ $tab === $view ? 'wb-btn-primary' : 'wb-btn-secondary' }}" href="{{ $link(['tab' => $view]) }}" @if ($tab === $view) aria-current="page" @endif>{{ $dc($view) }}</a>
+        <a class="wb-btn {{ $tab === $view ? 'wb-btn--solid wb-btn--primary' : 'wb-btn--outline wb-btn--neutral' }}" href="{{ $link(['tab' => $view]) }}" @if ($tab === $view) aria-current="page" @endif>{{ $dc($view) }}</a>
     @endforeach
-    <a class="wb-btn wb-btn-secondary" href="{{ route('admin.automatic-pages.index', ['site' => $siteId]) }}">{{ app(\WebBlocks\Cms\Support\Translations\CmsTranslator::class)->get('automatic-pages.title', $dcLocale) }}</a>
+    <a class="wb-btn wb-btn--outline wb-btn--neutral" href="{{ route('admin.automatic-pages.index', ['site' => $siteId]) }}">{{ app(\WebBlocks\Cms\Support\Translations\CmsTranslator::class)->get('automatic-pages.title', $dcLocale) }}</a>
 </nav>
 <form method="GET" class="wb-filter-bar wb-filter-bar--fields" action="{{ route('admin.dynamic-content.index') }}">
     <input type="hidden" name="tab" value="{{ $tab }}">
@@ -20,7 +20,7 @@
         <div @class(['wb-field', 'is-filtered' => (string) ($siteId ?? '') !== ''])><label for="dc-site">{{ $dc('site') }}</label><select id="dc-site" data-wb-filter-default="" name="site" class="wb-select"><option value="">{{ $dc('all_sites') }}</option>@foreach ($sites as $site)<option value="{{ $site->id }}" @selected($siteId === $site->id)>{{ $site->name }}</option>@endforeach</select></div>
         <div @class(['wb-field wb-filter-bar-search', 'is-filtered' => $search !== ''])><label for="dc-search">{{ $dc('search') }}</label><input id="dc-search" data-wb-filter-default="" name="search" class="wb-input" value="{{ $search }}"></div>
         <div @class(['wb-field', 'is-filtered' => $state !== ''])><label for="dc-state">{{ app(\WebBlocks\Cms\Support\Translations\CmsTranslator::class)->get('dynamic-authoring.state_filter', $dcLocale) }}</label><select class="wb-select" id="dc-state" data-wb-filter-default="" name="state"><option value="">{{ app(\WebBlocks\Cms\Support\Translations\CmsTranslator::class)->get('dynamic-authoring.all_states', $dcLocale) }}</option>@foreach (['draft', 'published', 'in_review', 'scheduled', 'archived'] as $workflow)<option value="{{ $workflow }}" @selected($state === $workflow)>{{ $dc('workflow_'.$workflow) }}</option>@endforeach</select></div>
-        <div class="wb-filter-bar-actions"><button class="wb-btn wb-btn-primary" type="submit">{{ __('webblocks-cms::admin.common.filter') }}</button>@if ($siteId || $search !== '' || $handle !== '' || $state !== '')<a class="wb-btn wb-btn-secondary" href="{{ route('admin.dynamic-content.index', ['tab' => $tab]) }}">{{ __('webblocks-cms::admin.common.reset') }}</a>@endif</div>
+        <div class="wb-filter-bar-actions"><button class="wb-btn wb-btn--solid wb-btn--primary" type="submit">{{ __('webblocks-cms::admin.common.filter') }}</button>@if ($siteId || $search !== '' || $handle !== '' || $state !== '')<a class="wb-btn wb-btn--outline wb-btn--neutral" href="{{ route('admin.dynamic-content.index', ['tab' => $tab]) }}">{{ __('webblocks-cms::admin.common.reset') }}</a>@endif</div>
     </div>
 </form>
 @if ($selected && $tab !== 'sources')
@@ -52,9 +52,9 @@
         </div>
         <div class="wb-table-wrap"><table class="wb-table"><thead><tr><th>{{ $dc('field') }}</th><th>{{ $dc('key') }}</th><th>{{ $dc('type') }}</th></tr></thead><tbody>@forelse ($selected['fields'] as $key => $field)<tr><td>{{ $field['label'] }}</td><td><code dir="ltr">{{ $key }}</code></td><td>{{ $dc('type_'.$field['type']) }}</td></tr>@empty<tr><td colspan="3">{{ $dc('no_fields') }}</td></tr>@endforelse</tbody></table></div>
         <p class="wb-text-sm wb-text-muted">{{ $dc('passive_inventory') }}</p>
-        @if ($selected['publication'] ?? null)<a class="wb-btn wb-btn-secondary" href="{{ route('admin.automatic-pages.create', ['site' => $siteId, 'source' => $selected['handle']]) }}">{{ app(\WebBlocks\Cms\Support\Translations\CmsTranslator::class)->get('automatic-pages.create', $dcLocale) }}</a>@endif
-        @if ($selected['state'] === 'declared')<a class="wb-btn wb-btn-primary" href="{{ route('admin.dynamic-content.author', ['source' => $selected['handle'], 'site' => $siteId]) }}">{{ app(\WebBlocks\Cms\Support\Translations\CmsTranslator::class)->get('dynamic-authoring.use') }}</a>@endif
-        <a class="wb-btn wb-btn-secondary" href="{{ $link(['tab' => 'bindings']) }}">{{ $dc('used_here') }}</a>
+        @if ($selected['publication'] ?? null)<a class="wb-btn wb-btn--outline wb-btn--neutral" href="{{ route('admin.automatic-pages.create', ['site' => $siteId, 'source' => $selected['handle']]) }}">{{ app(\WebBlocks\Cms\Support\Translations\CmsTranslator::class)->get('automatic-pages.create', $dcLocale) }}</a>@endif
+        @if ($selected['state'] === 'declared')<a class="wb-btn wb-btn--solid wb-btn--primary" href="{{ route('admin.dynamic-content.author', ['source' => $selected['handle'], 'site' => $siteId]) }}">{{ app(\WebBlocks\Cms\Support\Translations\CmsTranslator::class)->get('dynamic-authoring.use') }}</a>@endif
+        <a class="wb-btn wb-btn--outline wb-btn--neutral" href="{{ $link(['tab' => 'bindings']) }}">{{ $dc('used_here') }}</a>
     </div>
 </section>
 @endif
@@ -68,7 +68,7 @@
     <div class="wb-card-body"><div class="wb-table-wrap"><table class="wb-table">
     @if ($tab === 'sources')
         <thead><tr><th>{{ $dc('source') }}</th><th>{{ $dc('state') }}</th><th>{{ $dc('provider') }}</th><th>{{ $dc('type') }}</th><th>{{ $dc('blocks') }}</th><th>{{ $dc('actions') }}</th></tr></thead>
-        <tbody>@forelse ($filteredSources as $source)<tr><td><strong><a class="wb-link" href="{{ $link(['source' => $source['handle']]) }}">{{ $source['label'] }}</a></strong><div class="wb-text-sm"><code dir="ltr">{{ $source['handle'] }}</code></div></td><td><span class="wb-status-pill wb-status-info">{{ $dc('state_'.$source['state']) }}</span></td><td>{{ $source['provider_label'] ?: $dc('unknown') }}</td><td>{{ $dc($source['kind']) }}</td><td>{{ $source['blocks_count'] }}</td><td class="wb-table-actions"><div class="wb-action-group"><a class="wb-btn wb-btn-secondary wb-btn-sm" href="{{ $link(['source' => $source['handle']]) }}">{{ $dc('details') }}</a></div></td></tr>@empty<tr><td colspan="6">{{ $dc('no_sources') }}</td></tr>@endforelse</tbody>
+        <tbody>@forelse ($filteredSources as $source)<tr><td><strong><a class="wb-link" href="{{ $link(['source' => $source['handle']]) }}">{{ $source['label'] }}</a></strong><div class="wb-text-sm"><code dir="ltr">{{ $source['handle'] }}</code></div></td><td><span class="wb-status-pill wb-status-info">{{ $dc('state_'.$source['state']) }}</span></td><td>{{ $source['provider_label'] ?: $dc('unknown') }}</td><td>{{ $dc($source['kind']) }}</td><td>{{ $source['blocks_count'] }}</td><td class="wb-table-actions"><div class="wb-action-group"><a class="wb-btn wb-btn--outline wb-btn--neutral wb-btn-sm" href="{{ $link(['source' => $source['handle']]) }}">{{ $dc('details') }}</a></div></td></tr>@empty<tr><td colspan="6">{{ $dc('no_sources') }}</td></tr>@endforelse</tbody>
     @else
         <thead><tr><th>{{ $dc('location') }}</th><th>{{ $dc('publication') }}</th><th>{{ $dc('source') }}</th><th>{{ $dc('connection') }}</th><th>{{ $dc('actions') }}</th></tr></thead>
         <tbody>@forelse ($rows as $row)<tr>
@@ -90,7 +90,7 @@
                 @if ($row['record'] === '@item')<div class="wb-text-sm">{{ $row['loop_id'] ? $dc('loop_owner', ['id' => $row['loop_id']]) : $dc('missing_loop') }}</div>@endif
                 @if (! isset($sources->get($row['source'])['fields'][$row['field']]))<div class="wb-text-danger">{{ $dc('missing_field') }}</div>@endif
             @endif</td>
-            <td class="wb-table-actions"><div class="wb-action-group"><a class="wb-btn wb-btn-secondary wb-btn-sm" href="{{ $row['edit_url'] }}">{{ $dc('open_block') }}</a></div></td>
+            <td class="wb-table-actions"><div class="wb-action-group"><a class="wb-btn wb-btn--outline wb-btn--neutral wb-btn-sm" href="{{ $row['edit_url'] }}">{{ $dc('open_block') }}</a></div></td>
         </tr>@empty<tr><td colspan="5">{{ $dc('no_usages') }}</td></tr>@endforelse</tbody>
     @endif
     </table></div></div>

@@ -75,7 +75,7 @@
                     <p>{{ $inlineBlocksText('delete_confirm_prefix') }} <strong>{{ $item['block']->title ?: $item['block']->adminTypeName() }}</strong> (#{{ $item['block']->id }})? {{ $inlineBlocksText('cannot_be_undone') }}</p>
 
                     @if ($item['children']->isNotEmpty())
-                        <div class="wb-alert wb-alert-warning">
+                        <div class="wb-alert wb-alert--soft wb-alert-warning">
                             {{ $inlineBlocksText('delete_children_warning', ['count' => $item['children']->count()]) }}
                         </div>
                     @endif

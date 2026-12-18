@@ -229,7 +229,7 @@
                         </div>
 
                         <div class="wb-modal-footer wb-flex wb-justify-end wb-gap-2">
-                          <button type="button" class="wb-btn wb-btn-secondary" data-wb-dismiss="modal">{{ $adminText('done') }}</button>
+                          <button type="button" class="wb-btn wb-btn--outline wb-btn--neutral" data-wb-dismiss="modal">{{ $adminText('done') }}</button>
                         </div>
                       </div>
                     </div>
@@ -393,7 +393,7 @@
                     </div>
 
                     <div class="wb-modal-footer wb-flex wb-justify-end wb-gap-2">
-                      <button type="button" class="wb-btn wb-btn-secondary" data-wb-dismiss="modal">{{ $adminText('done') }}</button>
+                      <button type="button" class="wb-btn wb-btn--outline wb-btn--neutral" data-wb-dismiss="modal">{{ $adminText('done') }}</button>
                     </div>
                   </div>
                 </div>
@@ -497,7 +497,7 @@
         </div>
 
         <div class="wb-modal-footer wb-flex wb-justify-end wb-gap-2">
-          <button type="button" class="wb-btn wb-btn-secondary" data-wb-dismiss="modal">{{ $adminText('done') }}</button>
+          <button type="button" class="wb-btn wb-btn--outline wb-btn--neutral" data-wb-dismiss="modal">{{ $adminText('done') }}</button>
         </div>
       </div>
     </div>

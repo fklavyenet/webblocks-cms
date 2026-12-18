@@ -7,7 +7,7 @@
 
 <div class="wb-stack wb-gap-4">
     @if ($page->isSystemPage())
-        <div class="wb-alert wb-alert-info" role="status">{{ __('webblocks-cms::system_pages.editor_help') }}</div>
+        <div class="wb-alert wb-alert--soft wb-alert-info" role="status">{{ __('webblocks-cms::system_pages.editor_help') }}</div>
         @if ($systemPageKey ?? null)
             <table class="wb-table wb-table-break"><tbody><tr><th scope="row">{{ __('webblocks-cms::system_pages.screen') }}</th><td>{{ $systemPageLabel ?? $page->title }}</td></tr></tbody></table>
             <div class="wb-accordion" data-wb-accordion>
@@ -65,7 +65,7 @@
     </div>
 
     @if (! $canEditContent)
-        <div class="wb-alert wb-alert-info">
+        <div class="wb-alert wb-alert--soft wb-alert-info">
             {{ __('webblocks-cms::acl.edit_locked') }}
         </div>
     @endif

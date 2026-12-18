@@ -19,7 +19,7 @@
         </div>
         @if(isset($errors))
             @error('card_media_layout')
-                <div class="wb-alert wb-alert-danger" role="alert">{{ $message }}</div>
+                <div class="wb-alert wb-alert--soft wb-alert-danger" role="alert">{{ $message }}</div>
             @enderror
         @endif
         <p class="wb-text-sm wb-text-muted">{{ $mediaText('layout_help') }}</p>

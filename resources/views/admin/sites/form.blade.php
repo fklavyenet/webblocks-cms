@@ -33,19 +33,19 @@
   $actions = [];
 
   if ($site->exists && $canManageDomains) {
-    $actions[] = '<a href="'.route('admin.sites.domains.index', $site).'" class="wb-btn wb-btn-secondary">'.e($adminText('manage_domains')).'</a>';
+    $actions[] = '<a href="'.route('admin.sites.domains.index', $site).'" class="wb-btn wb-btn--outline wb-btn--neutral">'.e($adminText('manage_domains')).'</a>';
   }
 
   if ($site->exists) {
-    $actions[] = '<a href="'.route('admin.pages.index', ['site' => $site->id]).'" class="wb-btn wb-btn-secondary">'.e($adminText('open_pages')).'</a>';
+    $actions[] = '<a href="'.route('admin.pages.index', ['site' => $site->id]).'" class="wb-btn wb-btn--outline wb-btn--neutral">'.e($adminText('open_pages')).'</a>';
   }
 
   if ($site->exists && ($canInspectSeo ?? false)) {
-    $actions[] = '<a href="'.route('admin.sites.seo-audits.index', $site).'" class="wb-btn wb-btn-secondary">'.e($adminTranslator->get('seo.audit_title', $adminLocale)).'</a>';
+    $actions[] = '<a href="'.route('admin.sites.seo-audits.index', $site).'" class="wb-btn wb-btn--outline wb-btn--neutral">'.e($adminTranslator->get('seo.audit_title', $adminLocale)).'</a>';
   }
 
   if ($site->exists && $canManageSiteSettings && app(\WebBlocks\Cms\Support\Theme\PublicThemes::class)->ready()) {
-    $actions[] = '<a href="'.route('admin.sites.themes.index', $site).'" class="wb-btn wb-btn-secondary">'.e($adminText('manage_site_theme')).'</a>';
+    $actions[] = '<a href="'.route('admin.sites.themes.index', $site).'" class="wb-btn wb-btn--outline wb-btn--neutral">'.e($adminText('manage_site_theme')).'</a>';
   }
 
   $pageHeaderActions = $actions !== []
@@ -86,7 +86,7 @@
 
       <div class="wb-card-body wb-stack wb-gap-4">
         @if ($isReadOnly)
-          <div class="wb-alert wb-alert-info">
+          <div class="wb-alert wb-alert--soft wb-alert-info">
             <div>
               <div class="wb-alert-title">{{ $adminText('view_only') }}</div>
               <div>{{ $adminText('view_only_help') }}</div>
@@ -298,7 +298,7 @@
 
                 <div class="wb-card-body wb-stack wb-gap-3">
                   <div class="wb-text-sm wb-text-muted">{{ $adminText('head_code_help') }}</div>
-                  <div class="wb-alert wb-alert-warning" role="note">
+                  <div class="wb-alert wb-alert--soft wb-alert-warning" role="note">
                     <div>{{ $adminText('head_code_warning') }}</div>
                   </div>
 

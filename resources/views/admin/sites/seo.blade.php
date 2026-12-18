@@ -14,10 +14,10 @@
   @include('webblocks-cms::admin.partials.page-header', [
     'title' => $screenTitle,
     'description' => $seoText('nonblocking'),
-    'actions' => '<a class="wb-btn wb-btn-secondary" href="'.e(route('admin.sites.edit', $site)).'">'.e($workspaceText('back_to_site')).'</a>',
+    'actions' => '<a class="wb-btn wb-btn--outline wb-btn--neutral" href="'.e(route('admin.sites.edit', $site)).'">'.e($workspaceText('back_to_site')).'</a>',
   ])
   @include('webblocks-cms::admin.partials.flash')
-  <p class="wb-alert wb-alert-info">{{ $j('seo_help') }}</p>
+  <p class="wb-alert wb-alert--soft wb-alert-info">{{ $j('seo_help') }}</p>
   <div class="wb-stack wb-gap-4" data-wb-seo-workspace>
     <section class="wb-card" aria-labelledby="seo-audit-scope">
       <div class="wb-card-header"><h2 id="seo-audit-scope" class="wb-m-0 wb-text-base">{{ $seoText('scope') }}</h2></div>
@@ -25,25 +25,25 @@
         <p class="wb-m-0">{{ $seoText('saved_scope') }}</p>
         <details class="wb-collapse-panel"><summary class="wb-collapse-trigger">{{ $j('scope_details') }}</summary><div class="wb-collapse-body"><p>{{ $seoText('audit_scope') }}</p></div></details>
         <div class="wb-cluster wb-cluster-2 wb-flex-wrap" data-wb-job-controls>
-          <form method="POST" action="{{ route('admin.sites.seo-audits.store', $site) }}">@csrf<input type="hidden" name="tab" value="{{ $seoTab }}" data-wb-seo-tab><button class="wb-btn wb-btn-primary" type="submit" data-wb-action-label="{{ __('webblocks-cms::modal-submit.starting') }}">{{ $workspaceText('start') }}</button></form>
+          <form method="POST" action="{{ route('admin.sites.seo-audits.store', $site) }}">@csrf<input type="hidden" name="tab" value="{{ $seoTab }}" data-wb-seo-tab><button class="wb-btn wb-btn--solid wb-btn--primary" type="submit" data-wb-action-label="{{ __('webblocks-cms::modal-submit.starting') }}">{{ $workspaceText('start') }}</button></form>
           <a class="wb-link" href="{{ route('admin.jobs.index', ['tab' => 'automation']) }}">{{ $j('title') }}</a>
-          <a class="wb-btn wb-btn-secondary" data-wb-seo-refresh href="{{ route('admin.sites.seo-audits.index', ['site' => $site, ...$filters]) }}">{{ $workspaceText('refresh') }}</a>
+          <a class="wb-btn wb-btn--outline wb-btn--neutral" data-wb-seo-refresh href="{{ route('admin.sites.seo-audits.index', ['site' => $site, ...$filters]) }}">{{ $workspaceText('refresh') }}</a>
           @if ($audit)
             @if (in_array($audit['state'], ['queued', 'running'], true) && \WebBlocks\Cms\Support\Jobs\JobSchema::ready())
-              <div data-wb-job-runner data-subject-id="{{ $audit['id'] }}" data-label="{{ $j('seo') }} · {{ $site->name }}" data-autostart="{{ (int) session('seo_manual_run') === $audit['id'] ? 'true' : 'false' }}" data-error="{{ $j('error') }}"><button class="wb-btn wb-btn-primary" type="button" data-wb-job-start data-url="{{ route('admin.sites.seo-audits.work', ['site' => $site, 'seoAudit' => $audit['id']]) }}">{{ $j('run') }}</button><p role="status" aria-live="polite" data-wb-job-status></p></div>
+              <div data-wb-job-runner data-subject-id="{{ $audit['id'] }}" data-label="{{ $j('seo') }} · {{ $site->name }}" data-autostart="{{ (int) session('seo_manual_run') === $audit['id'] ? 'true' : 'false' }}" data-error="{{ $j('error') }}"><button class="wb-btn wb-btn--solid wb-btn--primary" type="button" data-wb-job-start data-url="{{ route('admin.sites.seo-audits.work', ['site' => $site, 'seoAudit' => $audit['id']]) }}">{{ $j('run') }}</button><p role="status" aria-live="polite" data-wb-job-status></p></div>
             @endif
             @foreach (match ($audit['state']) { 'queued', 'running' => ['pause'], 'paused' => ['resume'], 'partial', 'failed' => ['retry'], default => [] } as $seoAction)
-              <form data-wb-job-transition method="POST" action="{{ route('admin.sites.seo-audits.transition', ['site' => $site, 'seoAudit' => $audit['id'], 'action' => $seoAction]) }}">@csrf<input type="hidden" name="tab" value="{{ $seoTab }}" data-wb-seo-tab><button class="wb-btn wb-btn-secondary" type="submit" data-wb-action-label="{{ __('webblocks-cms::modal-submit.' . ['pause' => 'pausing', 'resume' => 'resuming', 'cancel' => 'cancelling'][$seoAction]) }}">{{ $workspaceText($seoAction) }}</button></form>
+              <form data-wb-job-transition method="POST" action="{{ route('admin.sites.seo-audits.transition', ['site' => $site, 'seoAudit' => $audit['id'], 'action' => $seoAction]) }}">@csrf<input type="hidden" name="tab" value="{{ $seoTab }}" data-wb-seo-tab><button class="wb-btn wb-btn--outline wb-btn--neutral" type="submit" data-wb-action-label="{{ __('webblocks-cms::modal-submit.' . ['pause' => 'pausing', 'resume' => 'resuming', 'cancel' => 'cancelling'][$seoAction]) }}">{{ $workspaceText($seoAction) }}</button></form>
             @endforeach
           @endif
         </div>
       </div>
     </section>
     @if (! $audit)
-      <p class="wb-alert wb-alert-info">{{ $workspaceText('idle') }}</p>
+      <p class="wb-alert wb-alert--soft wb-alert-info">{{ $workspaceText('idle') }}</p>
     @else
-      @if ($audit['stale'] || $audit['state'] === 'stale')<div class="wb-alert wb-alert-warning" role="status">{{ $seoText('stale_report') }}</div>@endif
-      @if (! $audit['complete'])<div class="wb-alert wb-alert-info" role="status">{{ $workspaceText('incomplete') }}</div>@endif
+      @if ($audit['stale'] || $audit['state'] === 'stale')<div class="wb-alert wb-alert--soft wb-alert-warning" role="status">{{ $seoText('stale_report') }}</div>@endif
+      @if (! $audit['complete'])<div class="wb-alert wb-alert--soft wb-alert-info" role="status">{{ $workspaceText('incomplete') }}</div>@endif
       <section class="wb-card" aria-labelledby="seo-audit-progress" data-wb-job-summary>
         <div class="wb-card-header"><h2 id="seo-audit-progress" class="wb-m-0 wb-text-base">{{ $workspaceText('progress') }} #{{ $audit['id'] }}</h2></div>
         <div class="wb-card-body wb-stack wb-gap-2">
@@ -71,8 +71,8 @@
             <div><label for="seo-filter-link">{{ $workspaceText('link_state') }}</label><select class="wb-select" id="seo-filter-link" name="link_state"><option value="">{{ $workspaceText('all') }}</option>@foreach (['ok','external','outside_scope','automatic_not_checked','missing_page','unpublished_target','protected_target','wrong_locale','old_url','missing_target_translation'] as $linkState)<option value="{{ $linkState }}" @selected(($filters['link_state'] ?? '') === $linkState)>{{ $seoText('link_states.'.$linkState) }}</option>@endforeach</select></div>
           </div>
           <input type="hidden" name="tab" value="{{ $seoTab }}" data-wb-seo-tab>
-          <div><button class="wb-btn wb-btn-secondary" type="submit">{{ $adminTranslator->admin('common.filter', $adminLocale) }}</button></div>
-          @if ($errors->any())<div class="wb-alert wb-alert-danger">{{ $errors->first() }}</div>@endif
+          <div><button class="wb-btn wb-btn--outline wb-btn--neutral" type="submit">{{ $adminTranslator->admin('common.filter', $adminLocale) }}</button></div>
+          @if ($errors->any())<div class="wb-alert wb-alert--soft wb-alert-danger">{{ $errors->first() }}</div>@endif
         </div>
       </form>
       <div class="wb-tabs" data-wb-tabs>
@@ -131,7 +131,7 @@
             @include('webblocks-cms::admin.partials.pagination', ['paginator' => $pages->appends(['tab' => 'pages'])])
           </section>
           <section class="wb-tabs-panel {{ $seoTab === 'links' ? 'is-active' : '' }}" id="seo-links" role="tabpanel" @if ($seoTab !== 'links') hidden @endif>
-            <p class="wb-alert wb-alert-info">{{ $workspaceText('links_scope') }}</p>
+            <p class="wb-alert wb-alert--soft wb-alert-info">{{ $workspaceText('links_scope') }}</p>
             <div class="wb-stack wb-gap-3">
               @forelse ($links as $link)<article class="wb-card"><div class="wb-card-body wb-stack wb-gap-2">
                 <p>{{ $link->message }}</p>

@@ -24,7 +24,7 @@ html[data-mode="dark"] :is(.wb-admin-dashboard-page, .wb-cms-guest-page) {
 }
 
 html body:is(.wb-admin-dashboard-page, .wb-cms-guest-page)
-    .wb-alert:is(.wb-alert-success, .wb-alert-danger, .wb-alert-warning, .wb-alert-info) {
+    .wb-alert:not(.wb-alert--soft):is(.wb-alert-success, .wb-alert-danger, .wb-alert-warning, .wb-alert-info) {
     color: var(--wb-text);
     border-color: var(--wb-border);
     border-inline-start: 0.25rem solid var(--wb-cms-feedback-accent);

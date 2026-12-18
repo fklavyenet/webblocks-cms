@@ -16,7 +16,7 @@
                 @if ($deleteTarget)
                     <button
                         type="button"
-                        class="wb-btn wb-btn-danger"
+                        class="wb-btn wb-btn--solid wb-btn--danger"
                         data-wb-toggle="modal"
                         data-wb-target="{{ $deleteTarget }}"
                         data-wb-admin-bulk-delete-trigger

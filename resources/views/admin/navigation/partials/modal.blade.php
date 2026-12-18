@@ -43,7 +43,7 @@
         <input type="hidden" name="_navigation_modal" value="{{ $modalId }}">
 
         @if ($errors->any() && $isOpen)
-          <div class="wb-alert wb-alert-danger">
+          <div class="wb-alert wb-alert--soft wb-alert-danger">
             <div>
               <div class="wb-alert-title">{{ $navigationItemsText('validation_error') }}</div>
               <div>{{ $errors->first() }}</div>

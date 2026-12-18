@@ -13,13 +13,13 @@
     @include('webblocks-cms::admin.partials.page-header', [
         'title' => $adminText('backups.upload_title'),
         'description' => $adminText('backups.upload_description'),
-        'actions' => '<a href="'.route('admin.system.backups.index').'" class="wb-btn wb-btn-secondary">'.$adminText('backups.back_to_backups').'</a>',
+        'actions' => '<a href="'.route('admin.system.backups.index').'" class="wb-btn wb-btn--outline wb-btn--neutral">'.$adminText('backups.back_to_backups').'</a>',
     ])
 
     @include('webblocks-cms::admin.partials.flash')
 
     <div class="wb-stack wb-stack-4">
-        <div class="wb-alert wb-alert-warning">
+        <div class="wb-alert wb-alert--soft wb-alert-warning">
             <div>
                 <div class="wb-alert-title">{{ $adminText('backups.full_system_restore_only') }}</div>
                 <div>{{ $adminText('backups.full_system_restore_only_help') }}</div>
@@ -39,8 +39,8 @@
 
                     <div class="wb-flex wb-items-center wb-justify-between wb-gap-3 wb-flex-wrap">
                         <div class="wb-flex wb-items-center wb-gap-2 wb-flex-wrap">
-                            <a data-wb-action-dismiss href="{{ route('admin.system.backups.index') }}" class="wb-btn wb-btn-secondary">{{ $adminText('common.cancel') }}</a>
-                            <button type="submit" class="wb-btn wb-btn-primary" data-wb-action-label="{{ __('webblocks-cms::modal-submit.uploading') }}">{{ $adminText('backups.upload_backup') }}</button>
+                            <a data-wb-action-dismiss href="{{ route('admin.system.backups.index') }}" class="wb-btn wb-btn--outline wb-btn--neutral">{{ $adminText('common.cancel') }}</a>
+                            <button type="submit" class="wb-btn wb-btn--solid wb-btn--primary" data-wb-action-label="{{ __('webblocks-cms::modal-submit.uploading') }}">{{ $adminText('backups.upload_backup') }}</button>
                         </div>
                     </div>
                 </form>

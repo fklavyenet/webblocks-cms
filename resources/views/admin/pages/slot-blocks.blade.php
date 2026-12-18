@@ -57,7 +57,7 @@
 
     @include('webblocks-cms::admin.partials.page-header', [
         'title' => $slotTitle,
-        'actions' => '<div class="wb-cluster wb-cluster-2"><a href="'.route('admin.pages.edit', ['page' => $page, 'return_url' => $pageReturnUrl]).'" class="wb-btn wb-btn-secondary">'.e($adminText('back_to_page_slots')).'</a>'.($draftPreviewUrl ? '<a href="'.$draftPreviewUrl.'" class="wb-btn wb-btn-secondary" target="_blank" rel="noopener noreferrer"><i class="wb-icon wb-icon-eye" aria-hidden="true"></i> <span>'.e($adminTranslator->admin('page_edit.preview', $adminLocale)).'</span></a>' : '').($activePreviewUrl ? '<a href="'.$activePreviewUrl.'" class="wb-btn wb-btn-secondary" target="_blank" rel="noopener noreferrer"><i class="wb-icon wb-icon-globe" aria-hidden="true"></i> <span>'.e($adminText('view_page')).'</span></a>' : '').'</div>',
+        'actions' => '<div class="wb-cluster wb-cluster-2"><a href="'.route('admin.pages.edit', ['page' => $page, 'return_url' => $pageReturnUrl]).'" class="wb-btn wb-btn--outline wb-btn--neutral">'.e($adminText('back_to_page_slots')).'</a>'.($draftPreviewUrl ? '<a href="'.$draftPreviewUrl.'" class="wb-btn wb-btn--outline wb-btn--neutral" target="_blank" rel="noopener noreferrer"><i class="wb-icon wb-icon-eye" aria-hidden="true"></i> <span>'.e($adminTranslator->admin('page_edit.preview', $adminLocale)).'</span></a>' : '').($activePreviewUrl ? '<a href="'.$activePreviewUrl.'" class="wb-btn wb-btn--outline wb-btn--neutral" target="_blank" rel="noopener noreferrer"><i class="wb-icon wb-icon-globe" aria-hidden="true"></i> <span>'.e($adminText('view_page')).'</span></a>' : '').'</div>',
     ])
 
     @include('webblocks-cms::admin.partials.flash')
@@ -90,7 +90,7 @@
                         $locale = $translationStatus['locale'];
                         $isActiveLocale = $locale->id === $activeLocale->id;
                     @endphp
-                    <a href="{{ $slotBlockRoute(['locale' => $locale->code, 'edit' => request('edit'), 'picker' => request()->boolean('picker') ? 1 : null, 'block_type_id' => request('block_type_id'), 'block_type_tab' => request('block_type_tab'), 'block_type_search' => request('block_type_search'), 'block_type_category' => request('block_type_category'), 'block_type_sort' => request('block_type_sort')]) }}" class="wb-btn wb-btn-sm {{ $isActiveLocale ? 'wb-btn-primary' : 'wb-btn-secondary' }}">{{ strtoupper($locale->code) }}</a>
+                    <a href="{{ $slotBlockRoute(['locale' => $locale->code, 'edit' => request('edit'), 'picker' => request()->boolean('picker') ? 1 : null, 'block_type_id' => request('block_type_id'), 'block_type_tab' => request('block_type_tab'), 'block_type_search' => request('block_type_search'), 'block_type_category' => request('block_type_category'), 'block_type_sort' => request('block_type_sort')]) }}" class="wb-btn wb-btn-sm {{ $isActiveLocale ? 'wb-btn--solid wb-btn--primary' : 'wb-btn--outline wb-btn--neutral' }}">{{ strtoupper($locale->code) }}</a>
                 @endforeach
                 @include('webblocks-cms::admin.pages.partials.slot-block-locale-help', [
                     'helpLabel' => $adminTranslator->admin('common.block_language_help', $adminLocale),
@@ -102,15 +102,15 @@
             </div>
             <div class="wb-cluster">
                 @if ($hasExpandableBlocks)
-                    <button type="button" class="wb-btn wb-btn-secondary" data-wb-slot-block-expand-all data-expand-label="{{ $adminText('expand_all_blocks') }}" data-collapse-label="{{ $adminText('collapse_all_blocks') }}" aria-pressed="false">
+                    <button type="button" class="wb-btn wb-btn--outline wb-btn--neutral" data-wb-slot-block-expand-all data-expand-label="{{ $adminText('expand_all_blocks') }}" data-collapse-label="{{ $adminText('collapse_all_blocks') }}" aria-pressed="false">
                         <i class="wb-icon wb-icon-maximize2" aria-hidden="true"></i>
                         <span data-wb-slot-block-expand-all-label>{{ $adminText('expand_all_blocks') }}</span>
                     </button>
                 @endif
                 @if (! $blocks->isEmpty())
-                    <a href="{{ $slotBlockRoute(['delete_all' => 1]) }}" class="wb-btn wb-btn-ghost wb-text-danger" aria-haspopup="dialog">{{ $adminText('delete_all_blocks') }}</a>
+                    <a href="{{ $slotBlockRoute(['delete_all' => 1]) }}" class="wb-btn wb-btn--ghost wb-btn--neutral wb-text-danger" aria-haspopup="dialog">{{ $adminText('delete_all_blocks') }}</a>
                 @endif
-                <a href="{{ $slotBlockRoute(['picker' => 1]) }}" class="wb-btn wb-btn-secondary" data-wb-slot-block-link data-base-url="{{ $slotBlockBaseRoute(['picker' => 1]) }}">{{ $adminText('add_block') }}</a>
+                <a href="{{ $slotBlockRoute(['picker' => 1]) }}" class="wb-btn wb-btn--outline wb-btn--neutral" data-wb-slot-block-link data-base-url="{{ $slotBlockBaseRoute(['picker' => 1]) }}">{{ $adminText('add_block') }}</a>
             </div>
             </div>
 
@@ -154,7 +154,7 @@
         @endif
 
             <div class="wb-card-footer">
-                <a href="{{ $slotBlockRoute(['picker' => 1]) }}" class="wb-btn wb-btn-primary" data-wb-slot-block-link data-base-url="{{ $slotBlockBaseRoute(['picker' => 1]) }}">{{ $adminText('add_block') }}</a>
+                <a href="{{ $slotBlockRoute(['picker' => 1]) }}" class="wb-btn wb-btn--solid wb-btn--primary" data-wb-slot-block-link data-base-url="{{ $slotBlockBaseRoute(['picker' => 1]) }}">{{ $adminText('add_block') }}</a>
             </div>
         </div>
     </div>

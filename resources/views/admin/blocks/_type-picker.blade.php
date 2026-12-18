@@ -84,7 +84,7 @@
                     @endif
                 </div>
 
-                <button type="submit" class="wb-btn wb-btn-primary" data-wb-action-label="{{ __('webblocks-cms::modal-submit.loading') }}">{{ $adminText('picker.open_form') }}</button>
+                <button type="submit" class="wb-btn wb-btn--solid wb-btn--primary" data-wb-action-label="{{ __('webblocks-cms::modal-submit.loading') }}">{{ $adminText('picker.open_form') }}</button>
             </div>
         </form>
     </div>

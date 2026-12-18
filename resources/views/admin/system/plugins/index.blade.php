@@ -17,11 +17,11 @@
     @include('webblocks-cms::admin.partials.page-header', [
         'title' => $systemPluginsIndexText('plugins'),
         'description' => null,
-        'actions' => ($canInstallPlugins ? '<a href="'.e(route('admin.plugins.connection.show')).'" class="wb-btn wb-btn-secondary">'.e(__('webblocks-cms::catalog-connection.title')).'</a>' : '').'<a href="'.e(route('admin.plugins.catalog.index')).'" class="wb-btn wb-btn-secondary"><i class="wb-icon wb-icon-search" aria-hidden="true"></i> '.e($systemPluginsIndexText('browse_plugin_catalog')).'</a>',
+        'actions' => ($canInstallPlugins ? '<a href="'.e(route('admin.plugins.connection.show')).'" class="wb-btn wb-btn--outline wb-btn--neutral">'.e(__('webblocks-cms::catalog-connection.title')).'</a>' : '').'<a href="'.e(route('admin.plugins.catalog.index')).'" class="wb-btn wb-btn--outline wb-btn--neutral"><i class="wb-icon wb-icon-search" aria-hidden="true"></i> '.e($systemPluginsIndexText('browse_plugin_catalog')).'</a>',
     ])
 
     @if (($pluginCatalogUpdateStatus['private_available'] ?? null) === false)
-        <div class="wb-alert wb-alert-warning wb-mb-4" role="status">{{ __('webblocks-cms::catalog-connection.unavailable') }}</div>
+        <div class="wb-alert wb-alert--soft wb-alert-warning wb-mb-4" role="status">{{ __('webblocks-cms::catalog-connection.unavailable') }}</div>
     @endif
     @include('webblocks-cms::admin.partials.flash', ['flashInlineErrors' => $uploadError ? ['plugin_zip'] : []])
     @include('webblocks-cms::admin.partials.extension-list-filter', [
@@ -46,7 +46,7 @@
                     @endif
                     <form method="POST" action="{{ route('admin.system.plugins.check-catalog-updates', $searchQuery) }}" data-wb-action-label="{{ __('webblocks-cms::modal-submit.checking') }}">
                         @csrf
-                        <button type="submit" class="wb-btn wb-btn-secondary wb-btn-sm" data-wb-action-label="{{ __('webblocks-cms::modal-submit.checking') }}">
+                        <button type="submit" class="wb-btn wb-btn--outline wb-btn--neutral wb-btn-sm" data-wb-action-label="{{ __('webblocks-cms::modal-submit.checking') }}">
                             <i class="wb-icon wb-icon-refresh-cw" aria-hidden="true"></i>
                             {{ $systemPluginsIndexText('check_catalog_updates') }}
                         </button>
@@ -58,13 +58,13 @@
 
         <div class="wb-card-body">
             @if ($catalogCheckResult === 'unavailable' || ($pluginCatalogUpdateStatus['retry_pending'] ?? false))
-                <div class="wb-alert wb-alert-warning wb-mb-4" role="status">{{ $systemPluginsIndexText('catalog_check_unavailable') }}</div>
+                <div class="wb-alert wb-alert--soft wb-alert-warning wb-mb-4" role="status">{{ $systemPluginsIndexText('catalog_check_unavailable') }}</div>
             @elseif ($catalogCheckResult === 'checked')
-                <div class="wb-alert wb-alert-success wb-mb-4" role="status">{{ $systemPluginsIndexText('catalog_check_succeeded') }}</div>
+                <div class="wb-alert wb-alert--soft wb-alert-success wb-mb-4" role="status">{{ $systemPluginsIndexText('catalog_check_succeeded') }}</div>
             @elseif ($catalogCheckResult === 'in_progress')
-                <div class="wb-alert wb-alert-info wb-mb-4" role="status">{{ $systemPluginsIndexText('catalog_check_in_progress') }}</div>
+                <div class="wb-alert wb-alert--soft wb-alert-info wb-mb-4" role="status">{{ $systemPluginsIndexText('catalog_check_in_progress') }}</div>
             @elseif ($catalogCheckResult === 'no_plugins')
-                <div class="wb-alert wb-alert-info wb-mb-4" role="status">{{ $systemPluginsIndexText('catalog_check_no_plugins') }}</div>
+                <div class="wb-alert wb-alert--soft wb-alert-info wb-mb-4" role="status">{{ $systemPluginsIndexText('catalog_check_no_plugins') }}</div>
             @endif
 
             @if (count($plugins) === 0)
@@ -167,21 +167,21 @@
                                             </a>
 
                                             @if ($plugin['can_enable'])
-                                                <form method="POST" action="{{ route('admin.system.plugins.enable', $plugin['handle']) }}">
-                                                    @csrf
-                                                    <button type="submit" class="wb-action-btn" data-wb-action-label="{{ __('webblocks-cms::modal-submit.enabling') }}" data-wb-tooltip="{{ $systemPluginsIndexText('enable_plugin') }}" aria-label="{{ $systemPluginsIndexText('enable_plugin') }}">
-                                                        <i class="wb-icon wb-icon-play" aria-hidden="true"></i>
-                                                    </button>
-                                                </form>
+                                                <button type="button" class="wb-btn wb-btn--outline wb-btn--primary wb-btn-sm" data-wb-toggle="modal" data-wb-target="#plugin-enable-{{ $plugin['handle'] }}" aria-haspopup="dialog">
+                                                    <i class="wb-icon wb-icon-play" aria-hidden="true"></i> {{ __('webblocks-cms::admin.system_plugins_show.enable_plugin') }}
+                                                </button>
+                                                @push('overlays')
+                                                    @include('webblocks-cms::admin.system.plugins.partials.state-confirmation', ['stateOperation' => 'enable'])
+                                                @endpush
                                             @endif
 
                                             @if ($plugin['can_disable'])
-                                                <form method="POST" action="{{ route('admin.system.plugins.disable', $plugin['handle']) }}">
-                                                    @csrf
-                                                    <button type="submit" class="wb-action-btn" data-wb-action-label="{{ __('webblocks-cms::modal-submit.disabling') }}" data-wb-tooltip="{{ $systemPluginsIndexText('disable_plugin') }}" aria-label="{{ $systemPluginsIndexText('disable_plugin') }}">
-                                                        <i class="wb-icon wb-icon-pause" aria-hidden="true"></i>
-                                                    </button>
-                                                </form>
+                                                <button type="button" class="wb-btn wb-btn--outline wb-btn--warning wb-btn-sm" data-wb-toggle="modal" data-wb-target="#plugin-disable-{{ $plugin['handle'] }}" aria-haspopup="dialog">
+                                                    <i class="wb-icon wb-icon-pause" aria-hidden="true"></i> {{ __('webblocks-cms::admin.system_plugins_show.disable_plugin') }}
+                                                </button>
+                                                @push('overlays')
+                                                    @include('webblocks-cms::admin.system.plugins.partials.state-confirmation', ['stateOperation' => 'disable'])
+                                                @endpush
                                             @endif
 
                                             @if ($plugin['can_uninstall'])
@@ -207,7 +207,7 @@
                                                 'submitAttributes' => $plugin['enabled'] ? ['disabled' => true] : [],
                                             ])
                                                 @if ($plugin['enabled'])
-                                                    <div class="wb-alert wb-alert-danger">{{ $systemPluginsIndexText('disable_before_uninstall') }}</div>
+                                                    <div class="wb-alert wb-alert--soft wb-alert-danger">{{ $systemPluginsIndexText('disable_before_uninstall') }}</div>
                                                 @else
                                                     <p>{{ $systemPluginsIndexText('uninstall_version_help', ['version' => $plugin['version'] ?? $systemPluginsIndexText('unknown')]) }}</p>
                                                     <p class="wb-text-sm wb-text-muted">{{ $systemPluginsIndexText('database_cleanup_help') }}</p>

@@ -36,7 +36,7 @@
                     <div class="wb-empty-title">{{ $pageBuilderText('empty_title') }}</div>
                     <div class="wb-empty-text">{{ $pageBuilderText('empty_text') }}</div>
                     <div class="wb-empty-action">
-                        <a href="{{ route('admin.pages.edit', $page) }}" class="wb-btn wb-btn-primary">{{ $pageBuilderText('manage_slots') }}</a>
+                        <a href="{{ route('admin.pages.edit', $page) }}" class="wb-btn wb-btn--solid wb-btn--primary">{{ $pageBuilderText('manage_slots') }}</a>
                     </div>
                 </div>
             @else
@@ -46,7 +46,7 @@
                     @endforeach
 
                     <div class="wb-row wb-row-center">
-                        <a href="{{ route('admin.pages.edit', $page) }}" class="wb-btn wb-btn-primary">{{ $pageBuilderText('manage_slots') }}</a>
+                        <a href="{{ route('admin.pages.edit', $page) }}" class="wb-btn wb-btn--solid wb-btn--primary">{{ $pageBuilderText('manage_slots') }}</a>
                     </div>
                 </div>
             @endif

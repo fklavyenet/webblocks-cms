@@ -18,8 +18,8 @@
 
         @if ($canManagePageAssets)
             <div class="wb-cluster">
-                <a href="{{ route('admin.pages.edit', array_filter(['page' => $page, 'tab' => 'page-assets', 'modal' => 'create-page-asset', 'asset_type' => 'css', 'return_url' => $pageReturnUrl])) }}" class="wb-btn wb-btn-secondary" aria-haspopup="dialog">{{ $pageAssetsText('add_css') }}</a>
-                <a href="{{ route('admin.pages.edit', array_filter(['page' => $page, 'tab' => 'page-assets', 'modal' => 'create-page-asset', 'asset_type' => 'js', 'return_url' => $pageReturnUrl])) }}" class="wb-btn wb-btn-secondary" aria-haspopup="dialog">{{ $pageAssetsText('add_js') }}</a>
+                <a href="{{ route('admin.pages.edit', array_filter(['page' => $page, 'tab' => 'page-assets', 'modal' => 'create-page-asset', 'asset_type' => 'css', 'return_url' => $pageReturnUrl])) }}" class="wb-btn wb-btn--outline wb-btn--neutral" aria-haspopup="dialog">{{ $pageAssetsText('add_css') }}</a>
+                <a href="{{ route('admin.pages.edit', array_filter(['page' => $page, 'tab' => 'page-assets', 'modal' => 'create-page-asset', 'asset_type' => 'js', 'return_url' => $pageReturnUrl])) }}" class="wb-btn wb-btn--outline wb-btn--neutral" aria-haspopup="dialog">{{ $pageAssetsText('add_js') }}</a>
             </div>
         @endif
     </div>
@@ -28,7 +28,7 @@
         <div class="wb-text-sm wb-text-muted">{{ $pageAssetsText('suggested_base') }} <code title="{{ $suggestedBase }}" dir="ltr">{{ $suggestedBase }}</code></div>
 
         @if (! $canManagePageAssets && $pageAssets->isNotEmpty())
-            <div class="wb-alert wb-alert-info">{{ $pageAssetsText('super_admin_only') }}</div>
+            <div class="wb-alert wb-alert--soft wb-alert-info">{{ $pageAssetsText('super_admin_only') }}</div>
         @endif
 
         @if ($pageAssets->isEmpty())

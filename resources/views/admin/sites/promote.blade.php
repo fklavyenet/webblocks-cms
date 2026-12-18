@@ -15,7 +15,7 @@
     @include('webblocks-cms::admin.partials.flash')
 
     @if ($errors->has('site_promotion'))
-        <div class="wb-alert wb-alert-danger">{{ $errors->first('site_promotion') }}</div>
+        <div class="wb-alert wb-alert--soft wb-alert-danger">{{ $errors->first('site_promotion') }}</div>
     @endif
 
     <div class="wb-stack wb-gap-4">
@@ -62,7 +62,7 @@
                                     <span>{{ $adminText('strategy') }}</span>
                                     <label class="wb-nowrap"><input type="radio" name="strategy" value="additive_update" @checked(old('strategy', $plan?->strategy() ?? 'additive_update') === 'additive_update')> <span>{{ $adminText('additive_update') }}</span></label>
                                     <label class="wb-nowrap"><input type="radio" name="strategy" value="mirror" @checked(old('strategy', $plan?->strategy()) === 'mirror')> <span>{{ $adminText('mirror') }}</span></label>
-                                    <div class="wb-alert wb-alert-warning wb-text-sm">{{ $adminText('mirror_help') }}</div>
+                                    <div class="wb-alert wb-alert--soft wb-alert-warning wb-text-sm">{{ $adminText('mirror_help') }}</div>
                                 </div>
                             </div>
 
@@ -74,8 +74,8 @@
                     </div>
 
                     <div class="wb-flex wb-items-center wb-gap-2 wb-flex-wrap">
-                        <button type="submit" class="wb-btn wb-btn-primary" data-wb-action-label="{{ __('webblocks-cms::modal-submit.checking') }}">{{ $adminText('run_dry_run') }}</button>
-                        <a data-wb-action-dismiss href="{{ route('admin.sites.index') }}" class="wb-btn wb-btn-secondary">{{ $adminText('cancel') }}</a>
+                        <button type="submit" class="wb-btn wb-btn--solid wb-btn--primary" data-wb-action-label="{{ __('webblocks-cms::modal-submit.checking') }}">{{ $adminText('run_dry_run') }}</button>
+                        <a data-wb-action-dismiss href="{{ route('admin.sites.index') }}" class="wb-btn wb-btn--outline wb-btn--neutral">{{ $adminText('cancel') }}</a>
                     </div>
                 </form>
             </div>
@@ -123,7 +123,7 @@
                         </div>
 
                         @if ($plan->errors !== [])
-                            <div class="wb-alert wb-alert-danger">
+                            <div class="wb-alert wb-alert--soft wb-alert-danger">
                                 <div class="wb-alert-title">{{ $adminText('blocking_validation_errors') }}</div>
                                 <ul class="wb-list-unstyled wb-stack wb-gap-1 wb-mt-2">
                                     @foreach ($plan->errors as $error)
@@ -134,7 +134,7 @@
                         @endif
 
                         @if ($plan->warnings !== [])
-                            <div class="wb-alert wb-alert-warning">
+                            <div class="wb-alert wb-alert--soft wb-alert-warning">
                                 <div class="wb-alert-title">{{ $adminText('warnings') }}</div>
                                 <ul class="wb-list-unstyled wb-stack wb-gap-1 wb-mt-2">
                                     @foreach ($plan->warnings as $warning)
@@ -228,8 +228,8 @@
                     @csrf
                     <input type="hidden" name="plan_token" value="{{ $plan?->token }}">
                     <div class="wb-flex wb-items-center wb-gap-2 wb-flex-wrap">
-                        <button type="submit" class="wb-btn wb-btn-primary" data-wb-action-label="{{ __('webblocks-cms::modal-submit.applying') }}" @disabled(! $plan?->canApply())>{{ $adminText('apply_promotion') }}</button>
-                        <a data-wb-action-dismiss href="{{ route('admin.sites.index') }}" class="wb-btn wb-btn-secondary">{{ $adminText('cancel') }}</a>
+                        <button type="submit" class="wb-btn wb-btn--solid wb-btn--primary" data-wb-action-label="{{ __('webblocks-cms::modal-submit.applying') }}" @disabled(! $plan?->canApply())>{{ $adminText('apply_promotion') }}</button>
+                        <a data-wb-action-dismiss href="{{ route('admin.sites.index') }}" class="wb-btn wb-btn--outline wb-btn--neutral">{{ $adminText('cancel') }}</a>
                     </div>
                 </form>
             </div>

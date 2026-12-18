@@ -9,7 +9,7 @@
             </header>
             @if (\Illuminate\Support\Facades\Route::has('admin.dashboard'))
                 <div class="wb-auth-body">
-                    <a class="wb-btn wb-btn-primary" href="{{ route('admin.dashboard') }}">{{ __('webblocks-cms::admin-feedback.not_found.back') }}</a>
+                    <a class="wb-btn wb-btn--solid wb-btn--primary" href="{{ route('admin.dashboard') }}">{{ __('webblocks-cms::admin-feedback.not_found.back') }}</a>
                 </div>
             @endif
         </section>

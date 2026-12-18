@@ -11,7 +11,7 @@
         </div>
 
         @if ($site->exists && $canManageSiteSettings)
-            <a href="{{ route('admin.sites.edit', ['site' => $site, 'tab' => 'variables', 'modal' => 'create-variable']) }}" class="wb-btn wb-btn-secondary" aria-haspopup="dialog">{{ $adminText('add_variable') }}</a>
+            <a href="{{ route('admin.sites.edit', ['site' => $site, 'tab' => 'variables', 'modal' => 'create-variable']) }}" class="wb-btn wb-btn--outline wb-btn--neutral" aria-haspopup="dialog">{{ $adminText('add_variable') }}</a>
         @endif
     </div>
 
@@ -24,7 +24,7 @@
                 <div class="wb-empty-text">{{ $adminText('variables_existing_help') }}</div>
             </div>
         @elseif (! $canManageSiteSettings && $variables->isNotEmpty())
-            <div class="wb-alert wb-alert-info">
+            <div class="wb-alert wb-alert--soft wb-alert-info">
                 <div>
                     <div class="wb-alert-title">{{ $adminText('read_only') }}</div>
                     <div>{{ $adminText('variables_read_only_help') }}</div>

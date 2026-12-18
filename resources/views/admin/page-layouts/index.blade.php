@@ -28,7 +28,7 @@
                 @include('webblocks-cms::admin.partials.listing-count-scope', ['totalRecords' => $totalCount, 'matchingRecords' => $filteredCount])
             </div>
 
-            <a href="{{ route('admin.page-layouts.create') }}" class="wb-btn wb-btn-primary">{{ $pageLayoutsText('new_page_layout') }}</a>
+            <a href="{{ route('admin.page-layouts.create') }}" class="wb-btn wb-btn--solid wb-btn--primary">{{ $pageLayoutsText('new_page_layout') }}</a>
         </div>
 
         <div class="wb-card-body">

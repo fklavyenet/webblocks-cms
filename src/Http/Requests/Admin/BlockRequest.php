@@ -25,6 +25,7 @@ use WebBlocks\Cms\Support\Blocks\BlockMediaCompatibility;
 use WebBlocks\Cms\Support\Blocks\BlockTranslationRegistry;
 use WebBlocks\Cms\Support\Blocks\BlockTranslationWriter;
 use WebBlocks\Cms\Support\Blocks\CardMedia;
+use WebBlocks\Cms\Support\Blocks\FeedbackControls;
 use WebBlocks\Cms\Support\Blocks\MobileBlockMedia;
 use WebBlocks\Cms\Support\Blocks\MobileContentOrder;
 use WebBlocks\Cms\Support\Blocks\PageBlockStructure;
@@ -257,6 +258,8 @@ class BlockRequest extends FormRequest
       'image_usage' => [$selectedBlockType?->slug === 'image' ? 'nullable' : 'prohibited', Rule::in(['content', 'logo'])],
       'image_viewer_enabled' => [$isImage ? 'nullable' : 'prohibited', 'boolean'],
       'image_viewer_group' => [$isImage ? 'nullable' : 'prohibited', 'string', 'max:64', 'regex:/^[a-z0-9][a-z0-9_-]*$/'],
+      'feedback_appearance' => [($isAlert || $isButtonLink) ? 'nullable' : 'prohibited', Rule::in($isAlert ? ['soft'] : FeedbackControls::APPEARANCES)],
+      'alert_icon' => [$isAlert ? 'nullable' : 'prohibited', Rule::in(FeedbackControls::ALERT_ICONS)],
       'alert_variant' => [$isAlert ? 'nullable' : 'prohibited', Rule::in(['info', 'success', 'warning', 'danger'])],
       'layout' => [$isHero ? 'nullable' : 'nullable', Rule::in(['left', 'centered', 'split', 'full-bleed'])],
       'title_tag' => [$isHero ? 'nullable' : 'nullable', Rule::in(['h1', 'h2', 'h3'])],
@@ -412,7 +415,7 @@ class BlockRequest extends FormRequest
       'link_list_items.*.is_system' => ['nullable', 'boolean'],
       'link_list_items.*.sort_order' => ['nullable', 'integer', 'min:0'],
       'link_list_items.*._delete' => ['nullable', 'boolean'],
-      'variant' => [($isLayoutPrimitive || $isContentHeader || $isBreadcrumb) ? 'prohibited' : 'nullable', $selectedBlockType?->slug === 'cookie-settings' ? Rule::in(['text', 'primary', 'secondary']) : (($isButtonLink || $isDownload) ? Rule::in(['primary', 'secondary', 'ghost']) : 'string'), 'max:255'],
+      'variant' => [($isLayoutPrimitive || $isContentHeader || $isBreadcrumb) ? 'prohibited' : 'nullable', $selectedBlockType?->slug === 'cookie-settings' ? Rule::in(['text', 'primary', 'secondary']) : ($isButtonLink ? Rule::in(FeedbackControls::BUTTON_VARIANTS) : ($isDownload ? Rule::in(['primary', 'secondary', 'ghost']) : 'string')), 'max:255'],
       'meta' => [$isLayoutPrimitive ? 'prohibited' : 'nullable', 'string'],
       'settings' => [($isLayoutPrimitive || $isPluginBlock) ? 'prohibited' : 'nullable', 'string'],
       'plugin_settings' => [$isPluginBlock ? 'nullable' : 'prohibited', 'array'],
@@ -1624,6 +1627,9 @@ class BlockRequest extends FormRequest
         if (! $isTranslatedButtonLinkEdit) {
           $settings['url'] = trim((string) ($data['url'] ?? '')) ?: null;
           $settings['target'] = ($data['target'] ?? '_self') === '_blank' ? '_blank' : '_self';
+          if (array_key_exists('feedback_appearance', $data)) {
+            $settings['visual_variant'] = $data['feedback_appearance'] ?: null;
+          }
         }
 
         $data['title'] = trim((string) ($data['label'] ?? '')) ?: null;
@@ -1641,7 +1647,7 @@ class BlockRequest extends FormRequest
 
         $data['variant'] = $isTranslatedButtonLinkEdit
           ? ($this->route('block')?->getRawOriginal('variant'))
-          : (in_array(trim((string) ($data['variant'] ?? 'primary')), ['primary', 'secondary'], true) ? trim((string) ($data['variant'] ?? 'primary')) : 'primary');
+          : (in_array(trim((string) ($data['variant'] ?? 'primary')), FeedbackControls::BUTTON_VARIANTS, true) ? trim((string) ($data['variant'] ?? 'primary')) : 'primary');
       }
 
       if (in_array($blockType?->slug, ['card', 'card_header', 'card_body', 'card_footer'], true)) {
@@ -1694,6 +1700,11 @@ class BlockRequest extends FormRequest
         $settings = $existingSettings;
 
         if (! $isTranslatedAlertEdit) {
+          foreach (['feedback_appearance' => 'visual_variant', 'alert_icon' => 'icon'] as $input => $setting) {
+            if (array_key_exists($input, $data)) {
+              $settings[$setting] = $data[$input] ?: null;
+            }
+          }
           $settings['variant'] = in_array(trim((string) ($data['alert_variant'] ?? 'info')), ['info', 'success', 'warning', 'danger'], true)
             ? trim((string) ($data['alert_variant'] ?? 'info'))
             : 'info';
@@ -2670,7 +2681,7 @@ class BlockRequest extends FormRequest
     unset($data['toc_position'], $data['toc_hide_title'], $data['include_in_toc']);
     unset($data['rating_data_scope'], $data['rating_scale'], $data['rating_allow_change'], $data['rating_show_summary'], $data['rating_title']);
     unset($data['comments_data_scope'], $data['comments_form_enabled'], $data['comments_show_approved'], $data['comments_show_author_name'], $data['comments_sort_order']);
-    unset($data['image_usage'], $data['label'], $data['target'], $data['action_label'], $data['card_url'], $data['card_target'], $data['card_variant'], $data['image_position'], $data['image_align'], $data['image_aspect'], $data['image_viewer_enabled'], $data['image_viewer_group'], $data['alert_variant']);
+    unset($data['feedback_appearance'], $data['alert_icon'], $data['image_usage'], $data['label'], $data['target'], $data['action_label'], $data['card_url'], $data['card_target'], $data['card_variant'], $data['image_position'], $data['image_align'], $data['image_aspect'], $data['image_viewer_enabled'], $data['image_viewer_group'], $data['alert_variant']);
     unset($data['header_actions_show_mode_toggle'], $data['header_actions_show_accent_toggle']);
     unset($data['logo_width'], $data['logo_mobile_width'], $data['logo_position']);
     unset($data['sticky_navbar_mode'], $data['navbar_brand_aria_label'], $data['navbar_navigation_menu_key']);

@@ -23,32 +23,31 @@
 @section('content')
     @php(ob_start())
     <div class="wb-cluster wb-cluster-2">
-        <a href="{{ route('admin.system.plugins.index') }}" class="wb-btn wb-btn-secondary">
+        <a href="{{ route('admin.system.plugins.index') }}" class="wb-btn wb-btn--outline wb-btn--neutral">
             <i class="wb-icon wb-icon-arrow-left wb-cms-directional-icon" aria-hidden="true"></i>
             {{ $adminText('back_to_plugins') }}
         </a>
 
         @if ($plugin['settings_url'])
-            <a class="wb-btn wb-btn-primary" href="{{ $plugin['settings_url'] }}">
+            <a class="wb-btn wb-btn--solid wb-btn--primary" href="{{ $plugin['settings_url'] }}">
                 <i class="wb-icon wb-icon-settings" aria-hidden="true"></i>
                 {{ $adminText('open_settings') }}
             </a>
         @endif
 
         @if ($plugin['can_enable'])
-            <form method="POST" action="{{ route('admin.system.plugins.enable', $plugin['handle']) }}">
-                @csrf
-                <button type="submit" class="wb-btn wb-btn-primary" data-wb-action-label="{{ __('webblocks-cms::modal-submit.'.($plugin['database_setup_failed'] ? 'updating' : 'enabling')) }}">
-                    <i class="wb-icon wb-icon-play" aria-hidden="true"></i>
-                    {{ $plugin['database_setup_failed'] ? $adminText('retry_database_update') : $adminText('enable_plugin') }}
-                </button>
-            </form>
+            <button type="button" class="wb-btn wb-btn--solid wb-btn--primary" data-wb-toggle="modal" data-wb-target="#plugin-enable-{{ $plugin['handle'] }}" aria-haspopup="dialog">
+                <i class="wb-icon wb-icon-play" aria-hidden="true"></i> {{ $plugin['database_setup_failed'] ? $adminText('retry_database_update') : $adminText('enable_plugin') }}
+            </button>
+            @push('overlays')
+                @include('webblocks-cms::admin.system.plugins.partials.state-confirmation', ['stateOperation' => 'enable'])
+            @endpush
         @endif
 
         @if ($plugin['can_setup'] && $plugin['migrations_pending'])
             <form method="POST" action="{{ route('admin.system.plugins.setup', $plugin['handle']) }}">
                 @csrf
-                <button id="plugin-database-update" type="submit" class="wb-btn wb-btn-primary" data-wb-action-label="{{ __('webblocks-cms::modal-submit.updating') }}">
+                <button id="plugin-database-update" type="submit" class="wb-btn wb-btn--solid wb-btn--primary" data-wb-action-label="{{ __('webblocks-cms::modal-submit.updating') }}">
                     <i class="wb-icon wb-icon-settings" aria-hidden="true"></i>
                     {{ $adminText('run_plugin_migrations') }}
                 </button>
@@ -74,29 +73,29 @@
     </div>
 
     @if ($plugin['database_setup_failed'])
-        <div class="wb-alert wb-alert-danger" role="status">{{ $adminText('database_update_failed') }}</div>
+        <div class="wb-alert wb-alert--soft wb-alert-danger" role="status">{{ $adminText('database_update_failed') }}</div>
     @elseif ($plugin['migrations_pending'])
-        <div class="wb-alert wb-alert-warning" role="status">
+        <div class="wb-alert wb-alert--soft wb-alert-warning" role="status">
             <strong>{{ $adminText('database_update_required') }}</strong>
             <p class="wb-mb-0">{{ $adminText('database_update_help') }}</p>
         </div>
     @endif
     @if (! $plugin['compatible'])
-        <div class="wb-alert wb-alert-danger" role="status">{{ $plugin['incompatibility_message'] }}</div>
+        <div class="wb-alert wb-alert--soft wb-alert-danger" role="status">{{ $plugin['incompatibility_message'] }}</div>
     @elseif ($plugin['setup_required'] && ! $plugin['database_setup_failed'] && ! $plugin['migrations_pending'])
-        <div class="wb-alert wb-alert-warning" role="status">{{ $adminText('setup_required_help') }}</div>
+        <div class="wb-alert wb-alert--soft wb-alert-warning" role="status">{{ $adminText('setup_required_help') }}</div>
     @elseif (! $plugin['enabled'] && ! $plugin['database_setup_failed'])
         <p class="wb-text-muted wb-m-0">{{ $adminText('disabled_help') }}</p>
     @endif
     @foreach ($plugin['dependency_problems'] ?? [] as $problem)
-        <div class="wb-alert wb-alert-warning" role="status">{{ $problem }}</div>
+        <div class="wb-alert wb-alert--soft wb-alert-warning" role="status">{{ $problem }}</div>
     @endforeach
 
     @if ($plugin['can_update_from_catalog'])
-        <div class="wb-alert wb-alert-info" role="status">
+        <div class="wb-alert wb-alert--soft wb-alert-info" role="status">
             <div class="wb-cluster wb-cluster-between">
                 <strong>{{ $systemPluginsIndexText('update_available', ['version' => $plugin['catalog_update']['version']]) }}</strong>
-                <button type="button" class="wb-btn wb-btn-primary" data-wb-toggle="modal" data-wb-target="#{{ $updateModalId }}" aria-haspopup="dialog">
+                <button type="button" class="wb-btn wb-btn--solid wb-btn--primary" data-wb-toggle="modal" data-wb-target="#{{ $updateModalId }}" aria-haspopup="dialog">
                     <i class="wb-icon wb-icon-download" aria-hidden="true"></i>
                     {{ $systemPluginsIndexText('update_from_catalog') }}
                 </button>
@@ -211,14 +210,13 @@
                                     <section class="wb-stack wb-stack-2" aria-labelledby="plugin-disable-heading">
                                         <h2 class="wb-text-base wb-m-0" id="plugin-disable-heading">{{ $adminText('disable_plugin') }}</h2>
                                         <p class="wb-m-0">{{ $adminText('disable_help') }}</p>
-                                        <form method="POST" action="{{ route('admin.system.plugins.disable', $plugin['handle']) }}">
-                                            @csrf
-                                            <button type="submit" class="wb-btn wb-btn-secondary" data-wb-action-label="{{ __('webblocks-cms::modal-submit.disabling') }}">
-                                                <i class="wb-icon wb-icon-pause" aria-hidden="true"></i>
-                                                {{ $adminText('disable_plugin') }}
-                                            </button>
-                                        </form>
-                                    </section>
+                                        <button type="button" class="wb-btn wb-btn--solid wb-btn--warning" data-wb-toggle="modal" data-wb-target="#plugin-disable-{{ $plugin['handle'] }}" aria-haspopup="dialog">
+                                            <i class="wb-icon wb-icon-pause" aria-hidden="true"></i> {{ __('webblocks-cms::admin.system_plugins_show.disable_plugin') }}
+                                        </button>
+                                        @push('overlays')
+                                            @include('webblocks-cms::admin.system.plugins.partials.state-confirmation', ['stateOperation' => 'disable'])
+                                        @endpush
+                                        </section>
                                 @endif
                                 @if ($plugin['can_uninstall'])
                                     <section class="wb-stack wb-stack-2" aria-labelledby="plugin-uninstall-heading">
@@ -228,7 +226,7 @@
                                             <p class="wb-text-sm wb-m-0" id="plugin-uninstall-help">{{ $adminText('disable_before_uninstall') }}</p>
                                         @endif
                                         <div class="wb-cluster">
-                                            <button type="button" class="wb-btn wb-btn-danger" data-wb-toggle="modal" data-wb-target="#{{ $uninstallModalId }}" @disabled($plugin['enabled']) @if ($plugin['enabled']) aria-describedby="plugin-uninstall-help" @endif>
+                                            <button type="button" class="wb-btn wb-btn--solid wb-btn--danger" data-wb-toggle="modal" data-wb-target="#{{ $uninstallModalId }}" @disabled($plugin['enabled']) @if ($plugin['enabled']) aria-describedby="plugin-uninstall-help" @endif>
                                                 <i class="wb-icon wb-icon-trash" aria-hidden="true"></i>
                                                 {{ $adminText('uninstall_plugin') }}
                                             </button>
@@ -256,7 +254,7 @@
                 'submitAttributes' => $plugin['enabled'] ? ['disabled' => true] : [],
             ])
                 @if ($plugin['enabled'])
-                    <div class="wb-alert wb-alert-danger">{{ $adminText('disable_before_uninstall') }}</div>
+                    <div class="wb-alert wb-alert--soft wb-alert-danger">{{ $adminText('disable_before_uninstall') }}</div>
                 @else
                     <p>{{ $adminText('remove_version_help', ['version' => $plugin['version'] ?? $adminText('unknown')]) }}</p>
                     <p class="wb-text-sm wb-text-muted">{{ $adminText('uninstall_help') }}</p>

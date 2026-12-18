@@ -19,7 +19,7 @@
                 <input dir="{{ isset($activeLocale) ? \WebBlocks\Cms\Support\Translations\LocaleDirection::for($activeLocale->code) : 'auto' }}" type="checkbox" name="toc_hide_title" value="1" data-wb-toc-title-hidden @checked(old('toc_hide_title', $title === null))>
                 <span>{{ $adminText('hide_title') }}</span>
             </label>
-            <button type="button" class="wb-btn wb-btn-outline wb-btn-sm" data-wb-toc-title-reset aria-controls="title">{{ $adminText('reset_title') }}</button>
+            <button type="button" class="wb-btn wb-btn--outline wb-btn--primary wb-btn-sm" data-wb-toc-title-reset aria-controls="title">{{ $adminText('reset_title') }}</button>
         </div>
     </div>
     <div class="wb-stack wb-gap-1">

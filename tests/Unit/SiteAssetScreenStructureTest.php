@@ -22,7 +22,7 @@ class SiteAssetScreenStructureTest extends TestCase
 
     $this->assertStringContainsString('<form method="POST" action="{{ route(\'admin.sites.assets.update\'', $view);
     $this->assertStringContainsString('name="contents"', $view);
-    $this->assertStringContainsString('<button type="submit" class="wb-btn wb-btn-primary"', $view);
+    $this->assertStringContainsString('<button type="submit" class="wb-btn wb-btn--solid wb-btn--primary"', $view);
     $this->assertStringNotContainsString('form="{{ $formId }}"', $view);
   }
 

@@ -18,7 +18,7 @@
     @include('webblocks-cms::admin.partials.page-header', ['title' => $text('title'), 'description' => $text('description')])
     @include('webblocks-cms::admin.partials.flash')
     @include('webblocks-cms::admin.partials.maintenance-refresh-feedback')
-    <p><a class="wb-btn wb-btn-secondary" href="{{ route('admin.system.diagnostics.index') }}">{{ $translator->get('diagnostics.prepare', $locale) }}</a></p>
+    <p><a class="wb-btn wb-btn--outline wb-btn--neutral" href="{{ route('admin.system.diagnostics.index') }}">{{ $translator->get('diagnostics.prepare', $locale) }}</a></p>
 
     <div class="wb-stack wb-stack-4">
         <div class="wb-card">
@@ -53,7 +53,7 @@
         <section class="wb-card" aria-labelledby="health-attention-title">
             <div class="wb-card-header"><h2 class="wb-card-title" id="health-attention-title">{{ $text('attention') }}</h2></div>
             @if ($priority === [])
-                <div class="wb-card-body"><div class="wb-alert wb-alert-success"><div>{{ $text('no_attention') }}</div></div></div>
+                <div class="wb-card-body"><div class="wb-alert wb-alert--soft wb-alert-success"><div>{{ $text('no_attention') }}</div></div></div>
             @else
                 <div class="wb-card-body"><div class="wb-table-wrap">
                     <table class="wb-table wb-table-striped">

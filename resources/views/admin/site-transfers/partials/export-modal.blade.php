@@ -43,7 +43,7 @@
 
                 <div class="wb-modal-body wb-stack wb-gap-4">
                     @if ($show && $hasExportErrors)
-                        <div class="wb-alert wb-alert-danger">
+                        <div class="wb-alert wb-alert--soft wb-alert-danger">
                             <div>
                                 <div class="wb-alert-title">{{ $adminText('site_transfers.export_error') }}</div>
                                 <div>{{ $errors->first('site_export') ?: $errors->first($siteFieldName) ?: $errors->first('includes_media') }}</div>
@@ -93,9 +93,9 @@
                                 </div>
 
                                 <div class="wb-cluster wb-cluster-2">
-                                    <button type="button" class="wb-btn wb-btn-secondary wb-btn-sm" data-wb-export-pages-all>{{ $adminText('site_transfers.select_all_pages') }}</button>
-                                    <button type="button" class="wb-btn wb-btn-secondary wb-btn-sm" data-wb-export-pages-published>{{ $adminText('site_transfers.select_published_pages') }}</button>
-                                    <button type="button" class="wb-btn wb-btn-secondary wb-btn-sm" data-wb-export-pages-none>{{ $adminText('site_transfers.select_no_pages') }}</button>
+                                    <button type="button" class="wb-btn wb-btn--outline wb-btn--neutral wb-btn-sm" data-wb-export-pages-all>{{ $adminText('site_transfers.select_all_pages') }}</button>
+                                    <button type="button" class="wb-btn wb-btn--outline wb-btn--neutral wb-btn-sm" data-wb-export-pages-published>{{ $adminText('site_transfers.select_published_pages') }}</button>
+                                    <button type="button" class="wb-btn wb-btn--outline wb-btn--neutral wb-btn-sm" data-wb-export-pages-none>{{ $adminText('site_transfers.select_no_pages') }}</button>
                                 </div>
                             </div>
 

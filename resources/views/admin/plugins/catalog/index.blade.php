@@ -9,18 +9,18 @@
     @include('webblocks-cms::admin.partials.page-header', [
         'title' => $pluginCatalogText('title'),
         'description' => $pluginCatalogText('description'),
-        'actions' => '<a href="'.e(route('admin.system.plugins.index')).'" class="wb-btn wb-btn-secondary"><i class="wb-icon wb-icon-arrow-left wb-cms-directional-icon" aria-hidden="true"></i> '.e($pluginCatalogText('back_to_plugins')).'</a>',
+        'actions' => '<a href="'.e(route('admin.system.plugins.index')).'" class="wb-btn wb-btn--outline wb-btn--neutral"><i class="wb-icon wb-icon-arrow-left wb-cms-directional-icon" aria-hidden="true"></i> '.e($pluginCatalogText('back_to_plugins')).'</a>',
         'context' => '<span class="wb-text-sm wb-text-muted">'.e($pluginCatalogText('context')).'</span>',
     ])
 
     <div class="wb-cluster wb-mb-4">
-        <a class="wb-btn wb-btn-secondary" href="{{ route('admin.plugins.connection.show') }}">{{ __('webblocks-cms::catalog-connection.title') }}</a>
+        <a class="wb-btn wb-btn--outline wb-btn--neutral" href="{{ route('admin.plugins.connection.show') }}">{{ __('webblocks-cms::catalog-connection.title') }}</a>
     </div>
     @if ($catalog->privateAvailable === false)
-        <div class="wb-alert wb-alert-warning wb-mb-4" role="status">{{ __('webblocks-cms::catalog-connection.unavailable') }}</div>
+        <div class="wb-alert wb-alert--soft wb-alert-warning wb-mb-4" role="status">{{ __('webblocks-cms::catalog-connection.unavailable') }}</div>
     @endif
     @if (! ($catalog->publicAvailable ?? $catalog->available))
-        <div class="wb-alert wb-alert-danger wb-mb-4">
+        <div class="wb-alert wb-alert--soft wb-alert-danger wb-mb-4">
             {{ $catalog->message ?? $pluginCatalogText('unavailable') }}
         </div>
     @endif
@@ -70,7 +70,7 @@
                         <span>{{ $pluginCatalogText('downloads_count', ['count' => number_format($plugin->downloadsTotal)]) }}</span>
                     @endslot
                     @slot('actions')
-                        <a href="{{ $detailUrl }}" class="wb-btn wb-btn-secondary wb-w-full">{{ $pluginCatalogText('view_plugin') }}</a>
+                        <a href="{{ $detailUrl }}" class="wb-btn wb-btn--outline wb-btn--neutral wb-w-full">{{ $pluginCatalogText('view_plugin') }}</a>
                     @endslot
                 @endcomponent
             @endforeach

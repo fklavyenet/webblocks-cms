@@ -71,12 +71,12 @@
     @include('webblocks-cms::admin.partials.flash')
   </div>
   @if ($completedVersion ?? null)
-    <div class="wb-alert wb-alert-success wb-mb-4" role="status">
+    <div class="wb-alert wb-alert--soft wb-alert-success wb-mb-4" role="status">
       {{ $adminText('update_chain.complete', ['version' => $completedVersion]) }}
     </div>
   @endif
   @if ($canTrackUpdate)
-    <div class="wb-alert wb-alert-info wb-mb-4" data-pc-update-result hidden>
+    <div class="wb-alert wb-alert--soft wb-alert-info wb-mb-4" data-pc-update-result hidden>
       <p role="status" aria-atomic="true" data-pc-update-result-text></p>
     </div>
   @endif
@@ -84,12 +84,12 @@
   <section class="wb-card">
     <div class="wb-card-header wb-cluster wb-cluster-between">
       <h2 class="wb-card-title">{{ $adminText('updates.title') }}</h2>
-      <a href="{{ route('admin.system.updates.check') }}" data-wb-action-link data-wb-action-label="{{ $adminTranslator->get('modal-submit.checking', $adminLocale) }}" class="wb-btn wb-btn-secondary">{{ $adminText('updates.check_button') }}</a>
+      <a href="{{ route('admin.system.updates.check') }}" data-wb-action-link data-wb-action-label="{{ $adminTranslator->get('modal-submit.checking', $adminLocale) }}" class="wb-btn wb-btn--outline wb-btn--neutral">{{ $adminText('updates.check_button') }}</a>
     </div>
 
     <div class="wb-card-body wb-stack wb-stack-4">
       @if (is_array($checkResult ?? null))
-        <div class="wb-alert wb-alert-{{ in_array($checkResult['tone'] ?? '', ['info', 'success', 'warning', 'danger'], true) ? $checkResult['tone'] : 'info' }}" role="status" data-wb-update-check-result>{{ $checkResult['message'] }}</div>
+        <div class="wb-alert wb-alert--soft wb-alert-{{ in_array($checkResult['tone'] ?? '', ['info', 'success', 'warning', 'danger'], true) ? $checkResult['tone'] : 'info' }}" role="status" data-wb-update-check-result>{{ $checkResult['message'] }}</div>
       @endif
       @include('webblocks-cms::admin.system.partials.update-attention')
       @include('webblocks-cms::admin.system.partials.update-schema')
@@ -140,7 +140,7 @@
             @if ($canUpdate && ! $trackedOperation)
               <form method="POST" action="{{ route('admin.system.updates.store') }}" data-pc-update-form data-wb-action-feedback="off">
                 @csrf
-                <button type="submit" class="wb-btn wb-btn-primary" data-wb-update-submit>
+                <button type="submit" class="wb-btn wb-btn--solid wb-btn--primary" data-wb-update-submit>
                   {{ $adminText('updates.update_button', ['version' => $latestVersion ?? ($version['current_version'] ?? '')]) }}
                 </button>
               </form>
@@ -360,7 +360,7 @@
         <div class="wb-modal-dialog" id="pc-update-progress-dialog">
             <div class="wb-modal-header">
                 <h3 class="wb-modal-title" id="pc-update-progress-title" data-pc-update-title="{{ $adminText('updates.progress_title', ['version' => '__version__']) }}">{{ $adminText('updates.progress_title', ['version' => $modalVersion]) }}</h3>
-                <button type="button" class="wb-btn wb-btn-secondary" data-pc-update-hide>{{ $adminText('updates.hide_progress') }}</button>
+                <button type="button" class="wb-btn wb-btn--outline wb-btn--neutral" data-pc-update-hide>{{ $adminText('updates.hide_progress') }}</button>
             </div>
             <div class="wb-modal-body wb-stack wb-stack-3">
                 <p data-update-chain hidden class="wb-text-sm wb-text-muted" role="status"></p>
@@ -375,8 +375,8 @@
                 <p data-update-message hidden role="status" aria-live="polite">{{ __('publisher-client::updates.progress.running') }}</p>
             </div>
             <div class="wb-modal-footer" data-update-footer hidden>
-                <a href="{{ $healthRoute ?? '' }}" data-update-recheck class="wb-btn wb-btn-secondary" hidden>{{ __('publisher-client::updates.progress.recheck') }}</a>
-                <a href="{{ route('admin.system.updates.index') }}" data-update-return class="wb-btn wb-btn-secondary" hidden>{{ __('publisher-client::updates.progress.return') }}</a>
+                <a href="{{ $healthRoute ?? '' }}" data-update-recheck class="wb-btn wb-btn--outline wb-btn--neutral" hidden>{{ __('publisher-client::updates.progress.recheck') }}</a>
+                <a href="{{ route('admin.system.updates.index') }}" data-update-return class="wb-btn wb-btn--outline wb-btn--neutral" hidden>{{ __('publisher-client::updates.progress.return') }}</a>
             </div>
         </div>
     </div>

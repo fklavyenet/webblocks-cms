@@ -37,7 +37,7 @@
 
                 <div class="wb-auth-body wb-stack-4">
                     @if ($errors->any())
-                        <div class="wb-alert wb-alert-danger" role="alert">
+                        <div class="wb-alert wb-alert--soft wb-alert-danger" role="alert">
                             <div>{{ $errors->first() }}</div>
                         </div>
                     @endif
@@ -60,7 +60,7 @@
                             <div class="wb-input-group">
                                 <input id="password" type="password" name="password" required autocomplete="new-password" class="wb-input @error('password') wb-input-error @enderror" @error('password') aria-invalid="true" aria-describedby="password_error" @enderror>
                                 <button type="button"
-                                        class="wb-btn wb-btn-secondary wb-btn-icon wb-input-addon-btn"
+                                        class="wb-btn wb-btn--outline wb-btn--neutral wb-btn-icon wb-input-addon-btn"
                                         data-wb-password-toggle
                                         data-wb-target="#password"
                                         data-wb-password-label-show="{{ $authText('auth.show_password') }}"
@@ -81,7 +81,7 @@
                             <div class="wb-input-group">
                                 <input id="password_confirmation" type="password" name="password_confirmation" required autocomplete="new-password" class="wb-input @error('password_confirmation') wb-input-error @enderror" @error('password_confirmation') aria-invalid="true" aria-describedby="password_confirmation_error" @enderror>
                                 <button type="button"
-                                        class="wb-btn wb-btn-secondary wb-btn-icon wb-input-addon-btn"
+                                        class="wb-btn wb-btn--outline wb-btn--neutral wb-btn-icon wb-input-addon-btn"
                                         data-wb-password-toggle
                                         data-wb-target="#password_confirmation"
                                         data-wb-password-label-show="{{ $authText('auth.show_password') }}"
@@ -97,7 +97,7 @@
                             @enderror
                         </div>
 
-                        <button type="submit" class="wb-btn wb-btn-primary wb-w-full" data-wb-action-label="{{ __('webblocks-cms::modal-submit.resetting') }}">{{ $authText('auth.update_password') }}</button>
+                        <button type="submit" class="wb-btn wb-btn--solid wb-btn--primary wb-w-full" data-wb-action-label="{{ __('webblocks-cms::modal-submit.resetting') }}">{{ $authText('auth.update_password') }}</button>
                     </form>
                 </div>
 

@@ -17,17 +17,17 @@
 @section('content')
     @include('webblocks-cms::admin.partials.page-header', [
         'title' => $pageTitle,
-        'actions' => '<a href="'.route('admin.contact-messages.index').'" class="wb-btn wb-btn-secondary">'.e($adminText('back_to_inbox')).'</a>',
+        'actions' => '<a href="'.route('admin.contact-messages.index').'" class="wb-btn wb-btn--outline wb-btn--neutral">'.e($adminText('back_to_inbox')).'</a>',
     ])
 
     @include('webblocks-cms::admin.partials.flash')
 
     @if (in_array($message->status, ['spam', 'quarantined'], true))
-        <div class="wb-alert wb-alert-warning">{{ $adminText('review_warning') }}</div>
+        <div class="wb-alert wb-alert--soft wb-alert-warning">{{ $adminText('review_warning') }}</div>
     @endif
 
     @if (in_array($notificationStatus, ['failed', 'not_configured'], true))
-        <div class="wb-alert wb-alert-warning">{{ $adminText('notification_warning') }}</div>
+        <div class="wb-alert wb-alert--soft wb-alert-warning">{{ $adminText('notification_warning') }}</div>
     @endif
 
     <div class="wb-card wb-contact-message-detail">
@@ -49,14 +49,14 @@
         </div>
         <div class="wb-card-footer wb-cluster wb-cluster-between wb-cluster-2">
             <div class="wb-cluster wb-cluster-2">
-                <a href="mailto:{{ $message->email }}?subject={{ rawurlencode($adminText('reply_subject', ['subject' => $message->subject ?? ''])) }}" class="wb-btn wb-btn-primary">{{ $adminText('reply_by_email') }}</a>
+                <a href="mailto:{{ $message->email }}?subject={{ rawurlencode($adminText('reply_subject', ['subject' => $message->subject ?? ''])) }}" class="wb-btn wb-btn--solid wb-btn--primary">{{ $adminText('reply_by_email') }}</a>
                 @foreach ($primaryStatuses as $status)
                     @if ($message->status !== $status)
                         <form method="POST" action="{{ route('admin.contact-messages.status', $message) }}">
                             @csrf
                             @method('PATCH')
                             <input type="hidden" name="status" value="{{ $status }}">
-                            <button type="submit" class="wb-btn wb-btn-secondary" data-wb-action-label="{{ __('webblocks-cms::modal-submit.' . ($status === 'read' ? 'marking_read' : 'marking_unread')) }}">{{ $adminText('mark_'.$status) }}</button>
+                            <button type="submit" class="wb-btn wb-btn--outline wb-btn--neutral" data-wb-action-label="{{ __('webblocks-cms::modal-submit.' . ($status === 'read' ? 'marking_read' : 'marking_unread')) }}">{{ $adminText('mark_'.$status) }}</button>
                         </form>
                     @endif
                 @endforeach

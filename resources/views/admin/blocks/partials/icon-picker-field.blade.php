@@ -34,7 +34,7 @@
     <input type="hidden" name="{{ $iconFieldBadgeToneName }}" value="{{ $iconFieldBadgeTone }}" data-wb-icon-field-badge-tone>
   @endif
 
-  <button type="button" class="wb-btn wb-btn-secondary wb-picker-icon-trigger" data-wb-icon-picker-open
+  <button type="button" class="wb-btn wb-btn--outline wb-btn--neutral wb-picker-icon-trigger" data-wb-icon-picker-open
           data-choose-label="{{ $iconFieldText('choose_icon') }}"
           data-change-label="{{ $iconFieldText('change_icon') }}">
     <i data-wb-icon-field-preview aria-hidden="true" hidden></i>

@@ -12,7 +12,7 @@
 @endphp
 <div class="wb-stack wb-gap-4">
     @include('webblocks-cms::admin.partials.page-header', ['title' => $adminText('ratings'), 'description' => null])
-    @if (! $tableReady)<div class="wb-alert wb-alert-warning">{{ $adminText('setup_guidance') }}</div>@endif
+    @if (! $tableReady)<div class="wb-alert wb-alert--soft wb-alert-warning">{{ $adminText('setup_guidance') }}</div>@endif
     @include('webblocks-cms::admin.engagement.filters', ['kind' => 'ratings', 'filterRoute' => route('admin.engagement.ratings.index')])
     @include('webblocks-cms::admin.engagement.rating-summary')
     <section class="wb-card">
@@ -36,7 +36,7 @@
                     <tr><td colspan="6"><div class="wb-empty">
                         <div class="wb-empty-title">{{ $adminText('no_ratings') }}</div>
                         <div class="wb-empty-text">{{ $hasActiveFilters ? $adminText('no_ratings_filtered_help') : $adminText('no_ratings_help') }}</div>
-                        @if ($hasActiveFilters)<div class="wb-empty-action"><a class="wb-btn wb-btn-secondary" href="{{ route('admin.engagement.ratings.index') }}">{{ __('webblocks-cms::admin.common.reset') }}</a></div>@endif
+                        @if ($hasActiveFilters)<div class="wb-empty-action"><a class="wb-btn wb-btn--outline wb-btn--neutral" href="{{ route('admin.engagement.ratings.index') }}">{{ __('webblocks-cms::admin.common.reset') }}</a></div>@endif
                     </div></td></tr>
                 @endforelse</tbody>
             </table></div>

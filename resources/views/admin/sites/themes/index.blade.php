@@ -4,7 +4,7 @@
     $text = static fn (string $key) => __('webblocks-cms::themes.'.$key);
     $preset = $site->resolvedPublicThemePreset();
     $label = static fn ($change) => $change?->theme_version_id ? $change->name.' · '.$change->version : $text('builtin').' · '.str($preset)->headline();
-    $back = '<a class="wb-btn wb-btn-secondary" href="'.e(route('admin.sites.edit', ['site' => $site, 'tab' => 'theme'])).'">'.e($text('back')).'</a>';
+    $back = '<a class="wb-btn wb-btn--outline wb-btn--neutral" href="'.e(route('admin.sites.edit', ['site' => $site, 'tab' => 'theme'])).'">'.e($text('back')).'</a>';
     $screenTitle = ScreenTitle::workspace('site_theme', $site);
 @endphp
 
@@ -19,7 +19,7 @@
             <div class="wb-card-body wb-cluster wb-cluster-between wb-flex-wrap">
                 <div><strong>{{ $text('current') }}</strong> {{ $label($current) }}</div>
                 @if ($current?->theme_version_id)
-                    <button type="button" class="wb-btn wb-btn-secondary" data-wb-toggle="modal" data-wb-target="#theme-restore-builtin">{{ $text('restore_builtin') }}</button>
+                    <button type="button" class="wb-btn wb-btn--outline wb-btn--neutral" data-wb-toggle="modal" data-wb-target="#theme-restore-builtin">{{ $text('restore_builtin') }}</button>
                 @endif
             </div>
         </div>
@@ -107,7 +107,7 @@
                                         @if ((int) $change->id === (int) $current?->id)
                                             {{ $text('current') }}
                                         @else
-                                            <button type="button" class="wb-btn wb-btn-ghost wb-btn-sm" data-wb-toggle="modal" data-wb-target="#theme-restore-{{ $change->id }}">{{ $text('restore') }}</button>
+                                            <button type="button" class="wb-btn wb-btn--ghost wb-btn--neutral wb-btn-sm" data-wb-toggle="modal" data-wb-target="#theme-restore-{{ $change->id }}">{{ $text('restore') }}</button>
                                         @endif
                                     </td>
                                 </tr>

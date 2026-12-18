@@ -15,7 +15,7 @@
     @include('webblocks-cms::admin.partials.page-header', [
         'title' => $screenTitle,
         'context' => '<span><code dir="ltr">'.e($pageLayout->handle).'</code></span>',
-        'actions' => '<a href="'.$indexUrl.'" class="wb-btn wb-btn-secondary">'.e($pageLayoutsText('back_to_page_layouts')).'</a>',
+        'actions' => '<a href="'.$indexUrl.'" class="wb-btn wb-btn--outline wb-btn--neutral">'.e($pageLayoutsText('back_to_page_layouts')).'</a>',
     ])
 
     @include('webblocks-cms::admin.partials.flash')

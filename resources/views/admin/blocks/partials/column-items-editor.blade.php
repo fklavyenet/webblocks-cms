@@ -64,7 +64,7 @@
                 <span class="wb-text-sm wb-text-muted">{{ $editorDescription }}</span>
             </div>
 
-            <button type="button" class="wb-btn wb-btn-secondary" data-wb-builder-item-add="{{ $editorKey }}">{{ $addButtonLabel }}</button>
+            <button type="button" class="wb-btn wb-btn--outline wb-btn--neutral" data-wb-builder-item-add="{{ $editorKey }}">{{ $addButtonLabel }}</button>
         </div>
 
             <div class="wb-card-body">

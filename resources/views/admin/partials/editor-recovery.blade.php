@@ -22,12 +22,12 @@
             <a class="wb-link" href="{{ $editorRecovery['editor_url'] }}" target="_blank" rel="noopener noreferrer" data-recovery-saved-link hidden>{{ __('webblocks-cms::recovery.check_saved') }}</a>
             <span class="wb-text-sm wb-text-muted">{{ __('webblocks-cms::recovery.help') }}</span>
             <div class="wb-stack wb-gap-2" data-recovery-choice hidden>
-                <p class="wb-alert wb-alert-warning" data-recovery-conflict hidden>{{ __('webblocks-cms::recovery.conflict') }}</p>
+                <p class="wb-alert wb-alert--soft wb-alert-warning" data-recovery-conflict hidden>{{ __('webblocks-cms::recovery.conflict') }}</p>
                 <label class="wb-label" data-recovery-review hidden><input type="checkbox" data-recovery-reviewed> {{ __('webblocks-cms::recovery.reviewed') }}</label>
                 <div class="wb-cluster wb-cluster-2 wb-flex-wrap">
-                    <button type="button" class="wb-btn wb-btn-primary" data-recovery-restore data-wb-action-label="{{ __('webblocks-cms::modal-submit.restoring') }}">{{ __('webblocks-cms::recovery.restore') }}</button>
-                    <button type="button" class="wb-btn wb-btn-danger" data-recovery-discard data-wb-action-label="{{ __('webblocks-cms::modal-submit.processing') }}">{{ __('webblocks-cms::recovery.discard') }}</button>
-                    <button type="button" class="wb-btn wb-btn-secondary" data-recovery-continue>{{ __('webblocks-cms::recovery.continue') }}</button>
+                    <button type="button" class="wb-btn wb-btn--solid wb-btn--primary" data-recovery-restore data-wb-action-label="{{ __('webblocks-cms::modal-submit.restoring') }}">{{ __('webblocks-cms::recovery.restore') }}</button>
+                    <button type="button" class="wb-btn wb-btn--solid wb-btn--danger" data-recovery-discard data-wb-action-label="{{ __('webblocks-cms::modal-submit.processing') }}">{{ __('webblocks-cms::recovery.discard') }}</button>
+                    <button type="button" class="wb-btn wb-btn--outline wb-btn--neutral" data-recovery-continue>{{ __('webblocks-cms::recovery.continue') }}</button>
                 </div>
             </div>
         </div>

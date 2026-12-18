@@ -17,7 +17,7 @@
     @include('webblocks-cms::admin.partials.page-header', [
         'title' => $blocksIndexTitle,
         'description' => null,
-        'actions' => $currentPage && ! $currentPage->isSharedSlotSourcePage() ? '<a href="'.route('admin.pages.edit', $currentPage).'" class="wb-btn wb-btn-primary">'.$blocksIndexText('manage_slots').'</a>' : null,
+        'actions' => $currentPage && ! $currentPage->isSharedSlotSourcePage() ? '<a href="'.route('admin.pages.edit', $currentPage).'" class="wb-btn wb-btn--solid wb-btn--primary">'.$blocksIndexText('manage_slots').'</a>' : null,
     ])
 
     @include('webblocks-cms::admin.partials.flash')
@@ -100,7 +100,7 @@
 <div class="wb-cluster wb-cluster-2 wb-flex-wrap"><strong>{{ $blocksIndexTitle }}</strong><span class="wb-status-pill wb-status-info" data-admin-list-count>{{ $filteredCount }}</span></div>
 <p class="wb-card-description">{{ $currentPage ? $blocksIndexText('page_description') : $blocksIndexText('description') }}</p>
                 @include('webblocks-cms::admin.partials.listing-count-scope', ['totalRecords' => $totalCount, 'matchingRecords' => $filteredCount])
-</div></div><div class="wb-card-body"><div class="wb-empty"><div class="wb-empty-title">{{ $blocksIndexText('empty_title') }}</div><div class="wb-empty-text">{{ $hasActiveFilters ? $blocksIndexText('empty_filtered_text') : $blocksIndexText('empty_text') }}</div>@if ($hasActiveFilters)<div class="wb-empty-action"><a href="{{ route('admin.blocks.index') }}" class="wb-btn wb-btn-secondary">{{ __('webblocks-cms::admin.common.reset') }}</a></div>@endif</div></div></div>
+</div></div><div class="wb-card-body"><div class="wb-empty"><div class="wb-empty-title">{{ $blocksIndexText('empty_title') }}</div><div class="wb-empty-text">{{ $hasActiveFilters ? $blocksIndexText('empty_filtered_text') : $blocksIndexText('empty_text') }}</div>@if ($hasActiveFilters)<div class="wb-empty-action"><a href="{{ route('admin.blocks.index') }}" class="wb-btn wb-btn--outline wb-btn--neutral">{{ __('webblocks-cms::admin.common.reset') }}</a></div>@endif</div></div></div>
     @else
         <div class="wb-card">
             <div class="wb-card-header wb-cluster wb-cluster-between wb-cluster-2 wb-flex-wrap">
@@ -181,7 +181,7 @@
             <p>{{ $blocksIndexText('delete_confirm_prefix') }} <strong>{{ str($block->type)->replace('-', ' ')->headline() }}</strong> (#{{ $block->id }})? {{ $blocksIndexText('cannot_be_undone') }}</p>
 
             @if ($block->children->isNotEmpty())
-                <div class="wb-alert wb-alert-warning">
+                <div class="wb-alert wb-alert--soft wb-alert-warning">
                     {{ $blocksIndexText('delete_children_warning', ['count' => $block->children->count()]) }}
                 </div>
             @endif

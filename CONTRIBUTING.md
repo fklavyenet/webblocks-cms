@@ -392,15 +392,35 @@ browser tooltip. Use a WebBlocks UI popover with a button when users need to
 open the help by pressing a key or tapping the icon.
 
 CMS admin, recovery and guest layouts load `feedback.css` after the pinned UI.
-Persistent alerts use the main text color, existing semantic backgrounds and a
-logical colored start border. Light, dark and automatic mode retain readable
-text; success results use `role="status"` and blocking errors use `role="alert"`.
-Keep this adapter scoped to CMS chrome and preserve native alert geometry. Field errors,
-semantic status text and editor preview warnings use the same theme-aware
-colors. Copy, password generation, verification delivery and navigation save
-results use persistent native alerts. Empty action-result live regions keep
-`wb-cms-action-result` so they reserve no empty box. Media URL copying uses
-the shared clipboard hook and shows its result inside the file-details modal.
+The UI v2.49.0 soft palette owns new alert backgrounds, thin borders, neutral
+text and icon colors. Structured alerts use one `wb-alert-content` with an
+optional direct decorative icon and optional title. UI owns 18 px first-line
+icon alignment, the 12 px logical gap, wrapping and RTL. Use shipped `info`,
+`check`, `triangle-alert` and `octagon-alert` icons; omit absent elements.
+The legacy start-border adapter excludes `wb-alert--soft`; keep its field-error,
+error-summary and semantic-text contrast corrections. Public sites are outside
+this adapter. Results remain persistent; success uses `role="status"` and
+blocking errors use `role="alert"`. Static guidance needs no live announcement.
+
+New buttons choose one appearance (`solid`, `outline`, `soft`, `ghost`) and one
+tone (`primary`, `neutral`, `success`, `warning`, `danger`, `info`) using `wb-btn--*`.
+Never combine these with flat legacy variants. Primary actions use primary solid;
+secondary and cancel actions use neutral outline. Reversible interruption uses
+warning, deletion uses danger. Keep native controls, localized names, CSRF,
+submitter payloads, typed confirmations and shared pending ownership. Plugin
+state changes and block visibility use explicit buttons with native modal
+confirmation; saved states use badges. Block status uses the existing native
+POST/redirect feedback, preserving locale, return context and expanded rows.
+Detailed update/recovery progress remains owned by its existing controller.
+Embedded Publisher Client templates retain their own compatible legacy classes.
+
+Editorial Button Link and Alert changes are opt-in. Existing primary/secondary
+buttons and alert settings keep their legacy rendering. New shared choices use
+existing typed SQL fields: Button Link `settings.visual_variant` plus `variant`,
+and Alert `settings.visual_variant` plus `settings.icon`; alert title remains
+optional translated copy. Keep schema, admin/API validation, rendering, preview,
+translation-only edits, revisions and import/export aligned. Do not rewrite
+saved pages or duplicate common Shared Slot content for this presentation change.
 
 The shared `component-tooltips.js` adapter mirrors UI-owned accessible labels
 for password visibility, color mode and update indicators in admin and guest

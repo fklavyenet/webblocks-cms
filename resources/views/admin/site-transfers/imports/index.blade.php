@@ -13,7 +13,7 @@
     @include('webblocks-cms::admin.partials.page-header', [
         'title' => $adminText('site_transfers.title'),
         'description' => $adminText('site_transfers.combined_description'),
-        'actions' => '<a href="'.route('admin.site-transfers.exports.index').'" class="wb-btn wb-btn-primary">'.$adminText('site_transfers.open_export_import').'</a>',
+        'actions' => '<a href="'.route('admin.site-transfers.exports.index').'" class="wb-btn wb-btn--solid wb-btn--primary">'.$adminText('site_transfers.open_export_import').'</a>',
     ])
 
     @include('webblocks-cms::admin.partials.flash')

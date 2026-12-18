@@ -42,7 +42,7 @@
             <div class="wb-dropdown wb-dropdown-end">
                 <button
                     type="button"
-                    class="wb-btn wb-btn-primary wb-btn-sm"
+                    class="wb-btn wb-btn--solid wb-btn--primary wb-btn-sm"
                     data-wb-toggle="dropdown"
                     data-wb-target="#{{ $addSlotMenuId }}"
                     aria-expanded="false"
@@ -71,24 +71,24 @@
 
     <div class="wb-card-body wb-stack wb-gap-3">
         @if ($canEditContent && $missingMain)
-            <div class="wb-alert wb-alert-warning wb-cluster wb-cluster-between wb-flex-wrap">
+            <div class="wb-alert wb-alert--soft wb-alert-warning wb-cluster wb-cluster-between wb-flex-wrap">
                 <span>{{ $layoutText('main_required') }}</span>
                 <form method="POST" action="{{ route('admin.pages.slots.store', $page) }}">
                     @csrf
                     <input type="hidden" name="slot_type_id" value="{{ $missingMain->id }}">
-                    <button type="submit" class="wb-btn wb-btn-primary wb-btn-sm" data-wb-action-label="{{ __('webblocks-cms::modal-submit.creating') }}">{{ $layoutText('add_main') }}</button>
+                    <button type="submit" class="wb-btn wb-btn--solid wb-btn--primary wb-btn-sm" data-wb-action-label="{{ __('webblocks-cms::modal-submit.creating') }}">{{ $layoutText('add_main') }}</button>
                 </form>
             </div>
         @endif
         @error('main_slot')
-            <div class="wb-alert wb-alert-danger">{{ $message }}</div>
+            <div class="wb-alert wb-alert--soft wb-alert-danger">{{ $message }}</div>
         @enderror
         @error('slot_type_id')
-            <div class="wb-alert wb-alert-danger">{{ $message }}</div>
+            <div class="wb-alert wb-alert--soft wb-alert-danger">{{ $message }}</div>
         @enderror
 
         @error('slot')
-            <div class="wb-alert wb-alert-danger">{{ $message }}</div>
+            <div class="wb-alert wb-alert--soft wb-alert-danger">{{ $message }}</div>
         @enderror
 
         @if ($pageSlots->isEmpty())
@@ -169,9 +169,9 @@
                                         @endif
 
                                         @if ($warning)
-                                            <div class="wb-alert wb-alert-warning wb-text-sm">{{ $warning }}</div>
+                                            <div class="wb-alert wb-alert--soft wb-alert-warning wb-text-sm">{{ $warning }}</div>
                                         @elseif ($canEditContent && $sharedSlotSourcesAvailable && $showSourceModal)
-                                            <div class="wb-alert wb-alert-danger wb-text-sm">{{ $adminText('source_update_attention') }}</div>
+                                            <div class="wb-alert wb-alert--soft wb-alert-danger wb-text-sm">{{ $adminText('source_update_attention') }}</div>
                                         @elseif (! $sharedSlotSourcesAvailable)
                                             <span class="wb-text-sm wb-text-muted">{{ $adminText('shared_slot_migration_pending') }}</span>
                                         @endif
@@ -191,7 +191,7 @@
                                             @if ($sharedSlotSourcesAvailable)
                                                 <button
                                                     type="button"
-                                                    class="wb-btn wb-btn-secondary wb-btn-sm"
+                                                    class="wb-btn wb-btn--outline wb-btn--neutral wb-btn-sm"
                                                     data-wb-page-slot-source-open
                                                     data-wb-page-slot-source-target="#{{ $sourceModalId }}"
                                                     aria-controls="{{ $sourceModalId }}"
@@ -201,11 +201,11 @@
                                             @endif
 
                                             @if ($sourceType === PageSlot::SOURCE_TYPE_PAGE)
-                                                <a href="{{ $editBlocksUrl }}" class="wb-btn wb-btn-primary wb-btn-sm">{{ $adminText('edit_blocks') }}</a>
+                                                <a href="{{ $editBlocksUrl }}" class="wb-btn wb-btn--solid wb-btn--primary wb-btn-sm">{{ $adminText('edit_blocks') }}</a>
                                             @else
                                                 <a
                                                     href="{{ $editBlocksUrl }}"
-                                                    class="wb-btn wb-btn-secondary wb-btn-sm"
+                                                    class="wb-btn wb-btn--outline wb-btn--neutral wb-btn-sm"
                                                     title="{{ $adminText('preserved_blocks_title') }}"
                                                     aria-label="{{ $adminText('edit_preserved_blocks') }}"
                                                 >
@@ -298,7 +298,7 @@
                                     <span class="wb-text-sm wb-text-muted">{{ $adminText('current_source_summary', ['source' => $currentSourceSummary]) }}</span>
 
                                     @if ($warning)
-                                        <div class="wb-alert wb-alert-warning wb-text-sm">{{ $warning }}</div>
+                                        <div class="wb-alert wb-alert--soft wb-alert-warning wb-text-sm">{{ $warning }}</div>
                                     @endif
                                 </div>
 
@@ -349,7 +349,7 @@
 
                                     @if ($isOldSlot)
                                         @error('source_type')
-                                            <div class="wb-alert wb-alert-danger wb-text-sm">{{ $message }}</div>
+                                            <div class="wb-alert wb-alert--soft wb-alert-danger wb-text-sm">{{ $message }}</div>
                                         @enderror
                                     @endif
                                 </div>
@@ -376,7 +376,7 @@
 
                                     @if ($isOldSlot)
                                         @error('shared_slot_id')
-                                            <div class="wb-alert wb-alert-danger wb-text-sm">{{ $message }}</div>
+                                            <div class="wb-alert wb-alert--soft wb-alert-danger wb-text-sm">{{ $message }}</div>
                                         @enderror
                                     @endif
                                 </div>
@@ -386,8 +386,8 @@
 
                             <div class="wb-modal-footer wb-flex wb-items-center wb-justify-between wb-gap-3 wb-flex-wrap">
                                 <div class="wb-flex wb-items-center wb-gap-3 wb-flex-wrap">
-                                    <button type="submit" class="wb-btn wb-btn-primary" data-wb-action-label="{{ __('webblocks-cms::modal-submit.saving') }}">{{ $adminText('save_source') }}</button>
-                                    <button type="button" class="wb-btn wb-btn-secondary" data-wb-dismiss="modal" data-wb-page-slot-source-modal-close>{{ $adminText('cancel') }}</button>
+                                    <button type="submit" class="wb-btn wb-btn--solid wb-btn--primary" data-wb-action-label="{{ __('webblocks-cms::modal-submit.saving') }}">{{ $adminText('save_source') }}</button>
+                                    <button type="button" class="wb-btn wb-btn--outline wb-btn--neutral" data-wb-dismiss="modal" data-wb-page-slot-source-modal-close>{{ $adminText('cancel') }}</button>
                                 </div>
                                 <span class="wb-text-sm wb-text-muted">{{ $adminText('slot_key') }} <code dir="ltr">{{ $pageSlot->slotSlug() }}</code></span>
                             </div>
@@ -439,7 +439,7 @@
                         <input type="hidden" name="confirm_delete_slot" value="1">
 
                         <div class="wb-modal-body wb-stack wb-gap-4">
-                            <div class="wb-alert wb-alert-warning">
+                            <div class="wb-alert wb-alert--soft wb-alert-warning">
                                 {{ $adminText('delete_warning') }}
                             </div>
 
@@ -454,7 +454,7 @@
                             </div>
 
                             @if ($deleteSlotBlockCount > 0)
-                                <div class="wb-alert wb-alert-danger">
+                                <div class="wb-alert wb-alert--soft wb-alert-danger">
                                     {{ $adminText('delete_blocked') }}
                                 </div>
                             @endif
@@ -462,8 +462,8 @@
 
                         <div class="wb-modal-footer wb-flex wb-items-center wb-justify-between wb-gap-3 wb-flex-wrap">
                             <div class="wb-flex wb-items-center wb-gap-3 wb-flex-wrap">
-                                <button type="submit" class="wb-btn wb-btn-danger" data-wb-action-label="{{ __('webblocks-cms::modal-submit.deleting') }}" @disabled($deleteSlotBlockCount > 0)>{{ $adminText('delete_slot') }}</button>
-                                <a data-wb-action-dismiss href="{{ $deleteSlotCloseUrl }}" class="wb-btn wb-btn-secondary">{{ $adminText('cancel') }}</a>
+                                <button type="submit" class="wb-btn wb-btn--solid wb-btn--danger" data-wb-action-label="{{ __('webblocks-cms::modal-submit.deleting') }}" @disabled($deleteSlotBlockCount > 0)>{{ $adminText('delete_slot') }}</button>
+                                <a data-wb-action-dismiss href="{{ $deleteSlotCloseUrl }}" class="wb-btn wb-btn--outline wb-btn--neutral">{{ $adminText('cancel') }}</a>
                             </div>
                         </div>
                     </form>

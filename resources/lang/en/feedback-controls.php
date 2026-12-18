@@ -1,0 +1,27 @@
+<?php
+
+return [
+  'appearance' => 'Appearance',
+  'existing' => 'Existing appearance',
+  'solid' => 'Solid',
+  'outline' => 'Outline',
+  'soft' => 'Soft',
+  'ghost' => 'Ghost',
+  'tone' => 'Tone',
+  'primary' => 'Primary',
+  'secondary' => 'Legacy secondary',
+  'neutral' => 'Neutral',
+  'success' => 'Success',
+  'warning' => 'Warning',
+  'danger' => 'Danger',
+  'info' => 'Information',
+  'icon' => 'Icon',
+  'none' => 'No icon',
+  'check' => 'Success',
+  'triangle-alert' => 'Warning',
+  'octagon-alert' => 'Error',
+  'help' => 'Existing primary and secondary buttons keep their appearance. Choose an appearance to use the new button family; other tones use Solid by default.',
+  'enable_block' => 'Enable block',
+  'disable_block' => 'Disable block',
+  'block_confirmation' => 'Change the status of :name to :status.',
+];

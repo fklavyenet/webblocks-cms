@@ -19,7 +19,7 @@
 
     @if (! empty($plugin['catalog_update']['details_url']))
         <div class="wb-cluster">
-            <a class="wb-btn wb-btn-secondary wb-btn-sm" href="{{ $plugin['catalog_update']['details_url'] }}" target="_blank" rel="noopener noreferrer">
+            <a class="wb-btn wb-btn--outline wb-btn--neutral wb-btn-sm" href="{{ $plugin['catalog_update']['details_url'] }}" target="_blank" rel="noopener noreferrer">
                 <i class="wb-icon wb-icon-external-link" aria-hidden="true"></i>{{ $systemPluginsIndexText('update_release_notes_link') }}
             </a>
         </div>

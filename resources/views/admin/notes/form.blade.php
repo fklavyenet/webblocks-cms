@@ -45,7 +45,7 @@
                     </div>
                 @endif
                 @if ($restore)
-                    <div class="wb-alert wb-alert-danger" role="alert">{{ $noteErrors->first() }}</div>
+                    <div class="wb-alert wb-alert--soft wb-alert-danger" role="alert">{{ $noteErrors->first() }}</div>
                 @endif
                 <div class="wb-field">
                     <label class="wb-label" for="{{ $id }}-title">{{ $text('subject') }}</label>

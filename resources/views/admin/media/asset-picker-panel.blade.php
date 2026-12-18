@@ -161,16 +161,16 @@
           @endif
 
           <div class="wb-action-group" data-wb-picker-selector-card-actions>
-            <button type="button" id="{{ $pickerInputId }}_open" class="wb-btn wb-btn-secondary" data-wb-picker-open aria-expanded="false" aria-controls="{{ $pickerPanelId }}">{{ $pickerHasSelection ? $pickerReplaceLabel : $pickerButtonLabel }}</button>
-            <button type="button" class="wb-btn wb-btn-secondary" data-wb-picker-clear @disabled(! $pickerHasSelection)>{{ $pickerClearLabel }}</button>
+            <button type="button" id="{{ $pickerInputId }}_open" class="wb-btn wb-btn--outline wb-btn--neutral" data-wb-picker-open aria-expanded="false" aria-controls="{{ $pickerPanelId }}">{{ $pickerHasSelection ? $pickerReplaceLabel : $pickerButtonLabel }}</button>
+            <button type="button" class="wb-btn wb-btn--outline wb-btn--neutral" data-wb-picker-clear @disabled(! $pickerHasSelection)>{{ $pickerClearLabel }}</button>
           </div>
         </div>
 
         <div class="wb-card-body wb-stack wb-gap-3">
     @else
       <div class="{{ $pickerControlsClass }}">
-        <button type="button" id="{{ $pickerInputId }}_open" class="wb-btn wb-btn-secondary" data-wb-picker-open aria-expanded="false" aria-controls="{{ $pickerPanelId }}">{{ $pickerHasSelection ? $pickerReplaceLabel : $pickerButtonLabel }}</button>
-        <button type="button" class="wb-btn wb-btn-secondary" data-wb-picker-clear @disabled(! $pickerHasSelection)>{{ $pickerClearLabel }}</button>
+        <button type="button" id="{{ $pickerInputId }}_open" class="wb-btn wb-btn--outline wb-btn--neutral" data-wb-picker-open aria-expanded="false" aria-controls="{{ $pickerPanelId }}">{{ $pickerHasSelection ? $pickerReplaceLabel : $pickerButtonLabel }}</button>
+        <button type="button" class="wb-btn wb-btn--outline wb-btn--neutral" data-wb-picker-clear @disabled(! $pickerHasSelection)>{{ $pickerClearLabel }}</button>
       </div>
     @endif
 
@@ -207,7 +207,7 @@
                   <img src="{{ $asset->url() }}" alt="{{ $asset->alt_text ?: $asset->title ?: $asset->filename }}" width="120" height="84">
                 @endif
                 <strong>{{ $asset->title ?: $asset->filename }}</strong>
-                <button type="button" class="wb-btn wb-btn-secondary" data-wb-picker-remove-preview data-asset-id="{{ $asset->id }}">{{ $assetPickerText('remove') }}</button>
+                <button type="button" class="wb-btn wb-btn--outline wb-btn--neutral" data-wb-picker-remove-preview data-asset-id="{{ $asset->id }}">{{ $assetPickerText('remove') }}</button>
               </div>
             </div>
           @endforeach
@@ -259,8 +259,8 @@
           </div>
 
           <div class="wb-cluster wb-cluster-2">
-            <button type="button" id="{{ $pickerInputId }}_open" class="wb-btn wb-btn-secondary" data-wb-picker-open aria-expanded="false" aria-controls="{{ $pickerPanelId }}">{{ $pickerHasSelection ? $pickerReplaceLabel : $pickerButtonLabel }}</button>
-            <button type="button" class="wb-btn wb-btn-secondary" data-wb-picker-clear @disabled(! $pickerHasSelection)>{{ $pickerClearLabel }}</button>
+            <button type="button" id="{{ $pickerInputId }}_open" class="wb-btn wb-btn--outline wb-btn--neutral" data-wb-picker-open aria-expanded="false" aria-controls="{{ $pickerPanelId }}">{{ $pickerHasSelection ? $pickerReplaceLabel : $pickerButtonLabel }}</button>
+            <button type="button" class="wb-btn wb-btn--outline wb-btn--neutral" data-wb-picker-clear @disabled(! $pickerHasSelection)>{{ $pickerClearLabel }}</button>
           </div>
         </div>
 
@@ -273,7 +273,7 @@
                     <img src="{{ $asset->url() }}" alt="{{ $asset->alt_text ?: $asset->title ?: $asset->filename }}" width="120" height="84">
                   @endif
                   <strong>{{ $asset->title ?: $asset->filename }}</strong>
-                  <button type="button" class="wb-btn wb-btn-secondary" data-wb-picker-remove-preview data-asset-id="{{ $asset->id }}">{{ $assetPickerText('remove') }}</button>
+                  <button type="button" class="wb-btn wb-btn--outline wb-btn--neutral" data-wb-picker-remove-preview data-asset-id="{{ $asset->id }}">{{ $assetPickerText('remove') }}</button>
                 </div>
               </div>
             @endforeach
@@ -385,8 +385,8 @@
               <div class="wb-empty-text">{{ $pickerEmptyText }}</div>
             </div>
 
-            <div class="wb-alert wb-alert-info" role="status" data-wb-brand-panel-feedback hidden></div>
-            <div class="wb-alert wb-alert-info" role="status" data-wb-brand-panel-feedback hidden></div>
+            <div class="wb-alert wb-alert--soft wb-alert-info" role="status" data-wb-brand-panel-feedback hidden></div>
+            <div class="wb-alert wb-alert--soft wb-alert-info" role="status" data-wb-brand-panel-feedback hidden></div>
 
         <div class="wb-empty" data-wb-picker-error hidden>
               <div class="wb-empty-title">{{ $assetPickerText('unable_to_load_media') }}</div>
@@ -409,18 +409,18 @@
                   </div>
                   <div class="wb-cluster wb-cluster-between wb-cluster-2">
                     <span class="wb-text-sm wb-text-muted" role="status" data-wb-picker-upload-status>{{ $assetPickerText('select_file_to_upload') }}</span>
-                    <button type="button" class="wb-btn wb-btn-secondary" data-wb-picker-upload-submit="{{ route('admin.media.store') }}">{{ $assetPickerText('upload') }}</button>
+                    <button type="button" class="wb-btn wb-btn--outline wb-btn--neutral" data-wb-picker-upload-submit="{{ route('admin.media.store') }}">{{ $assetPickerText('upload') }}</button>
                   </div>
-                  <p class="wb-alert wb-alert-danger wb-m-0" role="alert" data-wb-picker-upload-error data-rejected="{{ $assetPickerTranslator->get('modal-submit.upload_rejected', $assetPickerAdminLocale) }}" data-unknown="{{ $assetPickerTranslator->get('modal-submit.unknown', $assetPickerAdminLocale) }}" hidden></p>
+                  <p class="wb-alert wb-alert--soft wb-alert-danger wb-m-0" role="alert" data-wb-picker-upload-error data-rejected="{{ $assetPickerTranslator->get('modal-submit.upload_rejected', $assetPickerAdminLocale) }}" data-unknown="{{ $assetPickerTranslator->get('modal-submit.unknown', $assetPickerAdminLocale) }}" hidden></p>
                 </div>
               </div>
             @endif
           </div>
 
           <div class="wb-modal-footer wb-flex wb-justify-between wb-gap-2">
-            <button type="button" class="wb-btn wb-btn-secondary" data-wb-dismiss="modal" data-wb-picker-close data-wb-action-dismiss>{{ $assetPickerText('close') }}</button>
+            <button type="button" class="wb-btn wb-btn--outline wb-btn--neutral" data-wb-dismiss="modal" data-wb-picker-close data-wb-action-dismiss>{{ $assetPickerText('close') }}</button>
             @if ($pickerMode === 'multiple')
-              <button type="button" class="wb-btn wb-btn-primary" data-wb-picker-apply data-wb-action-dismiss>{{ $assetPickerText('add_selected') }}</button>
+              <button type="button" class="wb-btn wb-btn--solid wb-btn--primary" data-wb-picker-apply data-wb-action-dismiss>{{ $assetPickerText('add_selected') }}</button>
             @endif
           </div>
         </div>
@@ -472,7 +472,7 @@
           <div class="wb-empty-text">{{ $pickerEmptyText }}</div>
         </div>
 
-        <div class="wb-alert wb-alert-info" role="status" data-wb-brand-panel-feedback hidden></div>
+        <div class="wb-alert wb-alert--soft wb-alert-info" role="status" data-wb-brand-panel-feedback hidden></div>
 
         <div class="wb-empty" data-wb-picker-error hidden>
           <div class="wb-empty-title">{{ $assetPickerText('unable_to_load_media') }}</div>
@@ -495,24 +495,24 @@
               </div>
               <div class="wb-cluster wb-cluster-between wb-cluster-2">
                 <span class="wb-text-sm wb-text-muted" role="status" data-wb-picker-upload-status>{{ $assetPickerText('select_file_to_upload') }}</span>
-                <button type="button" class="wb-btn wb-btn-secondary" data-wb-picker-upload-submit="{{ route('admin.media.store') }}">{{ $assetPickerText('upload') }}</button>
+                <button type="button" class="wb-btn wb-btn--outline wb-btn--neutral" data-wb-picker-upload-submit="{{ route('admin.media.store') }}">{{ $assetPickerText('upload') }}</button>
               </div>
-              <p class="wb-alert wb-alert-danger wb-m-0" role="alert" data-wb-picker-upload-error data-rejected="{{ $assetPickerTranslator->get('modal-submit.upload_rejected', $assetPickerAdminLocale) }}" data-unknown="{{ $assetPickerTranslator->get('modal-submit.unknown', $assetPickerAdminLocale) }}" hidden></p>
+              <p class="wb-alert wb-alert--soft wb-alert-danger wb-m-0" role="alert" data-wb-picker-upload-error data-rejected="{{ $assetPickerTranslator->get('modal-submit.upload_rejected', $assetPickerAdminLocale) }}" data-unknown="{{ $assetPickerTranslator->get('modal-submit.unknown', $assetPickerAdminLocale) }}" hidden></p>
             </div>
           </div>
         @endif
 
         <div class="wb-cluster wb-cluster-between wb-cluster-2">
-          <button type="button" class="wb-btn wb-btn-secondary" data-wb-picker-close data-wb-action-dismiss>{{ $assetPickerText('close_panel') }}</button>
+          <button type="button" class="wb-btn wb-btn--outline wb-btn--neutral" data-wb-picker-close data-wb-action-dismiss>{{ $assetPickerText('close_panel') }}</button>
           @if ($pickerMode === 'multiple')
-            <button type="button" class="wb-btn wb-btn-primary" data-wb-picker-apply data-wb-action-dismiss>{{ $assetPickerText('add_selected') }}</button>
+            <button type="button" class="wb-btn wb-btn--solid wb-btn--primary" data-wb-picker-apply data-wb-action-dismiss>{{ $assetPickerText('add_selected') }}</button>
           @endif
         </div>
       </div>
     </div>
   @endif
   <p class="wb-text-sm wb-text-muted" data-wb-brand-help hidden></p>
-  <button type="button" class="wb-btn wb-btn-secondary" data-wb-brand-preview hidden>{{ $brandText('preview') }}</button>
-  <div class="wb-alert wb-alert-info" role="status" data-wb-brand-feedback hidden></div>
+  <button type="button" class="wb-btn wb-btn--outline wb-btn--neutral" data-wb-brand-preview hidden>{{ $brandText('preview') }}</button>
+  <div class="wb-alert wb-alert--soft wb-alert-info" role="status" data-wb-brand-feedback hidden></div>
   <div class="wb-stack wb-gap-3" data-wb-brand-result hidden></div>
 </div>

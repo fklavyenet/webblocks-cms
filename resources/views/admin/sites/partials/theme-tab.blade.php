@@ -32,7 +32,7 @@
         </select>
         <div class="wb-text-sm wb-text-muted">{{ $adminText('public_theme_help') }}</div>
         @error('public_theme_preset')
-          <div class="wb-alert wb-alert-danger">{{ $message }}</div>
+          <div class="wb-alert wb-alert--soft wb-alert-danger">{{ $message }}</div>
         @enderror
       </div>
     </div>

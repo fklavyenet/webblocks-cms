@@ -21,7 +21,7 @@
     @include('webblocks-cms::admin.partials.flash')
 
     @if ($errors->has('clone'))
-        <div class="wb-alert wb-alert-danger">{{ $errors->first('clone') }}</div>
+        <div class="wb-alert wb-alert--soft wb-alert-danger">{{ $errors->first('clone') }}</div>
     @endif
 
     <div class="wb-card">
@@ -78,8 +78,8 @@
 
                 <div class="wb-flex wb-items-center wb-justify-between wb-gap-3 wb-flex-wrap">
                     <div class="wb-flex wb-items-center wb-gap-2 wb-flex-wrap">
-                        <a data-wb-action-dismiss href="{{ route('admin.sites.index') }}" class="wb-btn wb-btn-secondary">{{ $adminText('cancel') }}</a>
-                        <button type="submit" class="wb-btn wb-btn-primary" data-wb-action-label="{{ __('webblocks-cms::modal-submit.duplicating') }}">{{ $adminText('run_clone') }}</button>
+                        <a data-wb-action-dismiss href="{{ route('admin.sites.index') }}" class="wb-btn wb-btn--outline wb-btn--neutral">{{ $adminText('cancel') }}</a>
+                        <button type="submit" class="wb-btn wb-btn--solid wb-btn--primary" data-wb-action-label="{{ __('webblocks-cms::modal-submit.duplicating') }}">{{ $adminText('run_clone') }}</button>
                     </div>
                 </div>
             </form>

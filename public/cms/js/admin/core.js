@@ -593,8 +593,8 @@
             '<p data-wb-admin-dirty-close-message></p>',
             '</div>',
             '<div class="wb-modal-footer wb-flex wb-justify-end wb-gap-2">',
-            '<button type="button" class="wb-btn wb-btn-secondary" data-wb-dismiss="modal" data-wb-admin-dirty-keep-editing></button>',
-            '<button type="button" class="wb-btn wb-btn-danger" data-wb-admin-dirty-close-confirm-action></button>',
+            '<button type="button" class="wb-btn wb-btn--outline wb-btn--neutral" data-wb-dismiss="modal" data-wb-admin-dirty-keep-editing></button>',
+            '<button type="button" class="wb-btn wb-btn--solid wb-btn--danger" data-wb-admin-dirty-close-confirm-action></button>',
             '</div>',
             '</div>',
             '</div>'

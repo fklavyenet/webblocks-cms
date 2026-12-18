@@ -12,12 +12,12 @@
             <p class="wb-card-description">{{ $pageLayoutsText('slots_description') }}</p>
         </div>
 
-        <a href="{{ route('admin.page-layouts.slots.create', $pageLayout) }}" class="wb-btn wb-btn-primary wb-btn-sm">{{ $pageLayoutsText('add_slot') }}</a>
+        <a href="{{ route('admin.page-layouts.slots.create', $pageLayout) }}" class="wb-btn wb-btn--solid wb-btn--primary wb-btn-sm">{{ $pageLayoutsText('add_slot') }}</a>
     </div>
 
     <div class="wb-card-body">
         @error('page_layout_slot')
-            <div class="wb-alert wb-alert-danger">{{ $message }}</div>
+            <div class="wb-alert wb-alert--soft wb-alert-danger">{{ $message }}</div>
         @enderror
 
         <div class="wb-card wb-card-muted wb-mb-3">

@@ -90,7 +90,7 @@
                 @include('webblocks-cms::admin.partials.listing-count-scope', ['totalRecords' => $totalCount, 'matchingRecords' => $filteredCount])
             </div>
 
-            <a href="{{ route('admin.block-types.create') }}" class="wb-btn wb-btn-primary">{{ $blockTypesIndexText('new_custom_block_type') }}</a>
+            <a href="{{ route('admin.block-types.create') }}" class="wb-btn wb-btn--solid wb-btn--primary">{{ $blockTypesIndexText('new_custom_block_type') }}</a>
         </div>
 
         @if ($blockTypes->isEmpty())
@@ -100,7 +100,7 @@
                     <div class="wb-empty-text">{{ $blockTypesIndexText('empty_text') }}</div>
                     @if ($hasActiveFilters)
                         <div class="wb-empty-action">
-                            <a href="{{ route('admin.block-types.index') }}" class="wb-btn wb-btn-secondary">{{ __('webblocks-cms::admin.common.reset') }}</a>
+                            <a href="{{ route('admin.block-types.index') }}" class="wb-btn wb-btn--outline wb-btn--neutral">{{ __('webblocks-cms::admin.common.reset') }}</a>
                         </div>
                     @endif
                 </div>

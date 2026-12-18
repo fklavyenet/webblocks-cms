@@ -17,12 +17,12 @@
                 <tr><th scope="row">{{ $j('progress') }}</th><td data-wb-job-count>{{ $j('preparing') }}</td></tr>
                 <tr><th scope="row">{{ $j('elapsed_session') }}</th><td><span role="timer" aria-live="off" data-wb-job-elapsed>0:00</span></td></tr>
             </tbody></table></div>
-            <p class="wb-alert" role="status" aria-live="polite" data-wb-job-outcome hidden></p>
+            <p class="wb-alert wb-alert--soft" role="status" aria-live="polite" data-wb-job-outcome hidden></p>
         </div>
         <div class="wb-modal-footer">
-            <button type="button" class="wb-btn wb-btn-secondary" data-wb-job-pause>{{ $j('pause_exit') }}</button>
-            <a class="wb-btn wb-btn-primary" data-wb-job-results hidden>{{ $j('view_results') }}</a>
-            <button type="button" class="wb-btn wb-btn-secondary" data-wb-dismiss="modal" data-wb-job-close hidden>{{ $j('close') }}</button>
+            <button type="button" class="wb-btn wb-btn--outline wb-btn--warning" data-wb-job-pause>{{ $j('pause_exit') }}</button>
+            <a class="wb-btn wb-btn--solid wb-btn--primary" data-wb-job-results hidden>{{ $j('view_results') }}</a>
+            <button type="button" class="wb-btn wb-btn--outline wb-btn--neutral" data-wb-dismiss="modal" data-wb-job-close hidden>{{ $j('close') }}</button>
         </div>
     </div>
 </div>

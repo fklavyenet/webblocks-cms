@@ -16,7 +16,7 @@
     @include('webblocks-cms::admin.partials.page-header', [
         'title' => $pageTitle,
         'description' => null,
-        'actions' => '<div class="wb-cluster wb-cluster-2"><a href="'.$pageEditUrl.'" class="wb-btn wb-btn-secondary">'.e($adminText('back_to_page')).'</a>'.($pagePublicUrl ? '<a href="'.$pagePublicUrl.'" class="wb-btn wb-btn-secondary" target="_blank" rel="noopener noreferrer"><i class="wb-icon wb-icon-globe" aria-hidden="true"></i> <span>'.e($adminText('view_page')).'</span></a>' : '').'</div>',
+        'actions' => '<div class="wb-cluster wb-cluster-2"><a href="'.$pageEditUrl.'" class="wb-btn wb-btn--outline wb-btn--neutral">'.e($adminText('back_to_page')).'</a>'.($pagePublicUrl ? '<a href="'.$pagePublicUrl.'" class="wb-btn wb-btn--outline wb-btn--neutral" target="_blank" rel="noopener noreferrer"><i class="wb-icon wb-icon-globe" aria-hidden="true"></i> <span>'.e($adminText('view_page')).'</span></a>' : '').'</div>',
     ])
 
     @include('webblocks-cms::admin.partials.flash')
@@ -93,7 +93,7 @@
                                         </div>
                                     </td>
                                     <td class="wb-table-actions">
-                                        <a href="{{ route('admin.pages.revisions.show', [$page, $revision]) }}" class="wb-btn wb-btn-secondary">{{ $adminText('review') }}</a>
+                                        <a href="{{ route('admin.pages.revisions.show', [$page, $revision]) }}" class="wb-btn wb-btn--outline wb-btn--neutral">{{ $adminText('review') }}</a>
                                     </td>
                                 </tr>
                             @endforeach

@@ -16,7 +16,7 @@
     @include('webblocks-cms::admin.partials.page-header', [
         'title' => $screenTitle,
         'description' => $adminText('delete_site_description'),
-        'actions' => '<a href="'.route('admin.sites.edit', $site).'" class="wb-btn wb-btn-secondary">'.e($adminText('back_to_site')).'</a>',
+        'actions' => '<a href="'.route('admin.sites.edit', $site).'" class="wb-btn wb-btn--outline wb-btn--neutral">'.e($adminText('back_to_site')).'</a>',
     ])
 
     @include('webblocks-cms::admin.partials.flash')
@@ -41,7 +41,7 @@
                     </table>
                 </div>
 
-                <div class="wb-alert wb-alert-warning">
+                <div class="wb-alert wb-alert--soft wb-alert-warning">
                     <div>
                         <div class="wb-alert-title">{{ $adminText('warning') }}</div>
                         <div>{{ $adminText('delete_site_warning') }}</div>
@@ -49,7 +49,7 @@
                 </div>
 
                 @if ($report->hasBlockers())
-                    <div class="wb-alert wb-alert-danger">
+                    <div class="wb-alert wb-alert--soft wb-alert-danger">
                         <div>
                             <div class="wb-alert-title">{{ $adminText('delete_blocked') }}</div>
                             <div>{{ $report->firstBlocker() }}</div>

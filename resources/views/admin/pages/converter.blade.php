@@ -10,7 +10,7 @@
     @include('webblocks-cms::admin.partials.page-header', [
         'title' => $adminText('title'),
         'description' => $adminText('description'),
-        'actions' => '<a href="'.route('admin.pages.index').'" class="wb-btn wb-btn-secondary">'.e($adminText('back_to_pages')).'</a>',
+        'actions' => '<a href="'.route('admin.pages.index').'" class="wb-btn wb-btn--outline wb-btn--neutral">'.e($adminText('back_to_pages')).'</a>',
     ])
 
     @include('webblocks-cms::admin.partials.flash')
@@ -26,11 +26,11 @@
                 </div>
             </div>
             <div class="wb-card-body wb-stack wb-gap-4">
-                <div class="wb-alert wb-alert-info">
+                <div class="wb-alert wb-alert--soft wb-alert-info">
                     {{ $conversionPlan->message }}
                 </div>
 
-                <div class="wb-alert wb-alert-info">
+                <div class="wb-alert wb-alert--soft wb-alert-info">
                     {{ $adminText('signed_plan_notice') }}
                 </div>
 
@@ -142,7 +142,7 @@
                                     </tbody>
                                 </table>
                             </div>
-                            <div class="wb-alert wb-alert-info">
+                            <div class="wb-alert wb-alert--soft wb-alert-info">
                                 {{ $adminText('draft_notice') }}
                             </div>
                             @error('plan_payload')
@@ -152,7 +152,7 @@
 
                         <div class="wb-cluster wb-cluster-between wb-cluster-2 wb-flex-wrap">
                             <span class="wb-text-sm wb-text-muted">{{ $adminText('create_draft_help') }}</span>
-                            <button type="submit" class="wb-btn wb-btn-primary" data-wb-action-label="{{ __('webblocks-cms::modal-submit.creating') }}">{{ $adminText('create_draft_page') }}</button>
+                            <button type="submit" class="wb-btn wb-btn--solid wb-btn--primary" data-wb-action-label="{{ __('webblocks-cms::modal-submit.creating') }}">{{ $adminText('create_draft_page') }}</button>
                         </div>
                     </form>
                 </div>
@@ -169,7 +169,7 @@
             @csrf
 
             <div class="wb-card-body wb-stack wb-gap-4">
-                <div class="wb-alert wb-alert-info">
+                <div class="wb-alert wb-alert--soft wb-alert-info">
                     {{ $adminText('analysis_only_notice') }}
                 </div>
 

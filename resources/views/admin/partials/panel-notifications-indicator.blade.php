@@ -17,7 +17,7 @@
             data-single-label="{{ $notificationLabel('panel_pending_items', 1) }}"
             data-total-label="{{ trans_choice('webblocks-cms::notifications.panel_pending_items', 2, ['count' => '__count__'], $adminLocale ?? null) }}"
         @endif>
-        <button type="button" class="wb-btn wb-btn-ghost wb-user-menu-trigger wb-gap-1" data-wb-panel-notifications
+        <button type="button" class="wb-btn wb-btn--ghost wb-btn--neutral wb-user-menu-trigger wb-gap-1" data-wb-panel-notifications
             data-wb-toggle="dropdown" data-wb-target="#admin-panel-notifications" aria-controls="admin-panel-notifications" aria-expanded="false"
             aria-label="{{ $notificationLabel('panel_pending_items', $total) }}" data-wb-tooltip="{{ $notificationLabel('panel_pending_items', $total) }}">
             <span class="wb-relative wb-inline-flex" aria-hidden="true">

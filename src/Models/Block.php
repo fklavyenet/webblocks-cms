@@ -23,6 +23,7 @@ use WebBlocks\Cms\Support\Blocks\BlockCopyCatalog;
 use WebBlocks\Cms\Support\Blocks\BlockTranslationRegistry;
 use WebBlocks\Cms\Support\Blocks\BlockTranslationResolver;
 use WebBlocks\Cms\Support\Blocks\CardMedia;
+use WebBlocks\Cms\Support\Blocks\FeedbackControls;
 use WebBlocks\Cms\Support\Blocks\HeaderAnchors;
 use WebBlocks\Cms\Support\Blocks\MobileBlockMedia;
 use WebBlocks\Cms\Support\Blocks\NavbarLogo;
@@ -867,10 +868,17 @@ class Block extends CmsModel
 
   public function buttonLinkVariantClass(): string
   {
-    return match ($this->variant) {
-      'secondary' => 'wb-btn wb-btn-secondary',
-      default => 'wb-btn wb-btn-primary',
-    };
+    $appearance = $this->setting('visual_variant');
+    if (! in_array($appearance, FeedbackControls::APPEARANCES, true)
+      && ! in_array($this->variant, ['neutral', 'success', 'warning', 'danger', 'info'], true)) {
+      return $this->variant === 'secondary' ? 'wb-btn wb-btn-secondary' : 'wb-btn wb-btn-primary';
+    }
+
+    $appearance = in_array($appearance, FeedbackControls::APPEARANCES, true) ? $appearance : 'solid';
+    $tone = $this->variant === 'secondary' ? 'neutral' : $this->variant;
+    $tone = in_array($tone, FeedbackControls::TONES, true) ? $tone : 'primary';
+
+    return 'wb-btn wb-btn--'.$appearance.' wb-btn--'.$tone;
   }
 
   public function buttonLinkUrl(): ?string
@@ -1362,6 +1370,18 @@ class Block extends CmsModel
     };
   }
 
+  public function alertIcon(): ?string
+  {
+    $icon = $this->setting('icon');
+
+    return in_array($icon, FeedbackControls::ALERT_ICONS, true) ? $icon : null;
+  }
+
+  public function alertUsesSoftAppearance(): bool
+  {
+    return $this->setting('visual_variant') === 'soft';
+  }
+
   public function alertVariantClass(): string
   {
     return 'wb-alert-'.$this->alertVariant();
@@ -1530,7 +1550,7 @@ class Block extends CmsModel
     }
     $variant = match ($slug) {
       'header' => $this->headerLevel(),
-      'button_link' => $this->variant === 'secondary' ? 'secondary' : 'primary',
+      'button_link' => in_array($this->setting('visual_variant'), FeedbackControls::APPEARANCES, true) || in_array($this->variant, ['neutral', 'success', 'warning', 'danger', 'info'], true) ? ($this->variant ?: 'primary') : ($this->variant === 'secondary' ? 'secondary' : 'primary'),
       'card' => $this->cardVariant(),
       default => trim((string) $this->variant) ?: 'default',
     };

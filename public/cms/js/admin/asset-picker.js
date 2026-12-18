@@ -80,7 +80,7 @@
         });
         region.append(previews);
         if (result.small || result.vector) {
-            var note = document.createElement('p'); note.className = 'wb-alert wb-alert-info';
+            var note = document.createElement('p'); note.className = 'wb-alert wb-alert--soft wb-alert-info';
             note.textContent = brandText(root, result.vector ? 'vector' : 'small'); region.append(note);
         }
         region.hidden = false;
@@ -141,7 +141,7 @@
         var title = document.createElement('strong'); title.textContent = asset.title || asset.filename; content.append(title);
         var meta = document.createElement('span'); meta.className = 'wb-text-sm wb-text-muted';
         meta.textContent = [asset.original_name, asset.meta_label].filter(Boolean).join(' · '); content.append(meta);
-        var button = document.createElement('button'); button.type = 'button'; button.className = 'wb-btn wb-btn-primary';
+        var button = document.createElement('button'); button.type = 'button'; button.className = 'wb-btn wb-btn--solid wb-btn--primary';
         button.setAttribute(root.dataset.wbPickerMode === 'multiple' ? 'data-wb-asset-toggle' : 'data-wb-asset-select', '');
         button.setAttribute('data-wb-asset', JSON.stringify(asset)); button.textContent = i18n('select'); content.append(button);
         card.append(content); grid.prepend(card); filterPickerAssets(root); syncPickerSelection(root);
@@ -162,8 +162,10 @@
 
         button.textContent = isSelected ? i18n('selected') : i18n('select');
         button.setAttribute('aria-pressed', isSelected ? 'true' : 'false');
-        button.classList.toggle('wb-btn-primary', isSelected);
-        button.classList.toggle('wb-btn-secondary', !isSelected);
+        button.classList.toggle('wb-btn--solid', isSelected);
+        button.classList.toggle('wb-btn--primary', isSelected);
+        button.classList.toggle('wb-btn--outline', !isSelected);
+        button.classList.toggle('wb-btn--neutral', !isSelected);
     }
 
     function setAssetCardSelectionState(card, isSelected) {
@@ -349,7 +351,7 @@
         }
 
         html += '<strong>' + escapeHtml(asset.title || asset.filename || i18n('selected-asset')) + '</strong>';
-        html += '<button type="button" class="wb-btn wb-btn-secondary" data-wb-picker-remove-preview data-asset-id="' + escapeHtml(asset.id) + '">Remove</button>';
+        html += '<button type="button" class="wb-btn wb-btn--outline wb-btn--neutral" data-wb-picker-remove-preview data-asset-id="' + escapeHtml(asset.id) + '">Remove</button>';
         html += '</div>';
         preview.innerHTML = html;
 

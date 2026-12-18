@@ -6,6 +6,6 @@
 <div class="wb-stack-3">
     <p>{{ $cookieAdminText('help') }}</p>
     @if ($cookieSite && ! app(\WebBlocks\Cms\Support\Consent\ConsentConfiguration::class)->settings($cookieSite)['enabled'])
-        <div class="wb-alert wb-alert-warning">{{ $cookieAdminText('disabled') }}</div>
+        <div class="wb-alert wb-alert--soft wb-alert-warning">{{ $cookieAdminText('disabled') }}</div>
     @endif
 </div>

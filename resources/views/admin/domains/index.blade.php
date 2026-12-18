@@ -50,7 +50,7 @@
                                     <td>{{ $site->canonicalDomain() ?? $domainsIndexText('not_assigned') }}</td>
                                     <td>{{ $site->siteDomains()->count() }}</td>
                                     <td>
-                                        <a href="{{ route('admin.sites.domains.index', $site) }}" class="wb-btn wb-btn-secondary">{{ $domainsIndexText('manage_domains') }}</a>
+                                        <a href="{{ route('admin.sites.domains.index', $site) }}" class="wb-btn wb-btn--outline wb-btn--neutral">{{ $domainsIndexText('manage_domains') }}</a>
                                     </td>
                                 </tr>
                             @endforeach

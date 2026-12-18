@@ -65,7 +65,7 @@
         </div>
 
         <div class="wb-modal-footer wb-flex wb-items-center wb-gap-3 wb-flex-wrap">
-            <button type="button" class="wb-btn wb-btn-secondary" data-wb-dismiss="modal">{{ $adminText('close') }}</button>
+            <button type="button" class="wb-btn wb-btn--outline wb-btn--neutral" data-wb-dismiss="modal">{{ $adminText('close') }}</button>
         </div>
     </div>
 </div>

@@ -18,7 +18,7 @@
       </div>
     @else
       @if (! $canManageSiteSettings)
-        <div class="wb-alert wb-alert-info">
+        <div class="wb-alert wb-alert--soft wb-alert-info">
           <div>
             <div class="wb-alert-title">{{ $adminText('read_only') }}</div>
             <div>{{ $adminText('site_assets_read_only_help') }}</div>
@@ -52,15 +52,15 @@
               </span>
               <span class="wb-status-pill {{ $isWritable ? ($asset['exists'] ? 'wb-status-active' : 'wb-status-pending') : 'wb-status-danger' }}">{{ $isWritable ? ($asset['exists'] ? $adminText('file_exists') : $adminText('ready_to_create')) : $adminText('not_writable') }}</span>
               <div class="wb-action-group">
-                <a class="wb-btn wb-btn-secondary" href="{{ route('admin.sites.assets.history', [$site, $asset['type']]) }}"><i class="wb-icon wb-icon-history" aria-hidden="true"></i> {{ __('webblocks-cms::site-assets.history') }}</a>
-                <a class="wb-btn wb-btn-secondary" href="{{ route('admin.sites.assets.download', [$site, $asset['type']]) }}"><i class="wb-icon wb-icon-download" aria-hidden="true"></i> {{ __('webblocks-cms::site-assets.download') }}</a>
+                <a class="wb-btn wb-btn--outline wb-btn--neutral" href="{{ route('admin.sites.assets.history', [$site, $asset['type']]) }}"><i class="wb-icon wb-icon-history" aria-hidden="true"></i> {{ __('webblocks-cms::site-assets.history') }}</a>
+                <a class="wb-btn wb-btn--outline wb-btn--neutral" href="{{ route('admin.sites.assets.download', [$site, $asset['type']]) }}"><i class="wb-icon wb-icon-download" aria-hidden="true"></i> {{ __('webblocks-cms::site-assets.download') }}</a>
               </div>
             </div>
           </div>
 
           <div class="wb-card-body wb-stack wb-gap-3">
             @if (! $isWritable)
-              <div class="wb-alert wb-alert-warning">
+              <div class="wb-alert wb-alert--soft wb-alert-warning">
                 <div>
                   <div class="wb-alert-title">{{ $adminText('asset_not_writable') }}</div>
                   <div>{{ $readiness['problem'] ?? $adminText('asset_not_writable_help') }}</div>
@@ -82,7 +82,7 @@
               <div class="wb-text-sm wb-text-muted">{{ __('webblocks-cms::site-assets.character_limit', ['count' => mb_strlen($asset['contents']), 'limit' => 300000]) }}</div>
               @if ($isFailedAsset)
                 @error('contents')
-                  <div class="wb-alert wb-alert-danger">{{ $message }}</div>
+                  <div class="wb-alert wb-alert--soft wb-alert-danger">{{ $message }}</div>
                 @enderror
               @endif
             </div>
@@ -91,7 +91,7 @@
           @if ($canManageSiteSettings)
             <div class="wb-card-footer wb-cluster wb-cluster-between wb-cluster-2">
               <span class="wb-text-sm wb-text-muted">{{ $adminText('checksum_guard', ['checksum' => $asset['checksum'] ? str($asset['checksum'])->limit(16, '') : $adminText('new_file')]) }}</span>
-              <button type="submit" class="wb-btn wb-btn-primary" data-wb-action-label="{{ __('webblocks-cms::modal-submit.saving') }}" @disabled(! $isWritable)>{{ $adminText('save_asset', ['label' => $asset['label']]) }}</button>
+              <button type="submit" class="wb-btn wb-btn--solid wb-btn--primary" data-wb-action-label="{{ __('webblocks-cms::modal-submit.saving') }}" @disabled(! $isWritable)>{{ $adminText('save_asset', ['label' => $asset['label']]) }}</button>
             </div>
           @endif
         </form>

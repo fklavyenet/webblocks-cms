@@ -293,7 +293,7 @@
 
         <div class="wb-modal-footer wb-flex wb-items-center wb-justify-between wb-gap-3 wb-flex-wrap">
           <div class="wb-flex wb-items-center wb-gap-3 wb-flex-wrap">
-            <a data-wb-action-dismiss href="{{ $closeUrl }}" class="wb-btn wb-btn-secondary" data-wb-dismiss="modal">{{ $slotBlockPickerText('close') }}</a>
+            <a data-wb-action-dismiss href="{{ $closeUrl }}" class="wb-btn wb-btn--outline wb-btn--neutral" data-wb-dismiss="modal">{{ $slotBlockPickerText('close') }}</a>
           </div>
           <span class="wb-text-sm wb-text-muted">{{ $slotBlockPickerText('footer_hint') }}</span>
         </div>

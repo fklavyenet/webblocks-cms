@@ -53,7 +53,7 @@
                 <div class="wb-empty wb-empty-sm">
                     <div class="wb-empty-title">{{ __('webblocks-cms::acl.inspect_empty') }}</div>
                     <div class="wb-empty-text">{{ __('webblocks-cms::acl.inspect_empty_help') }}</div>
-                    <div class="wb-empty-action"><a class="wb-btn wb-btn-secondary" href="{{ $resetUrl }}">{{ __('webblocks-cms::admin.common.reset') }}</a></div>
+                    <div class="wb-empty-action"><a class="wb-btn wb-btn--outline wb-btn--neutral" href="{{ $resetUrl }}">{{ __('webblocks-cms::admin.common.reset') }}</a></div>
                 </div>
             @else
                 <div class="wb-api-token-capability-groups wb-items-start">
@@ -78,6 +78,6 @@
                 </div>
             @endif
         </div>
-        <div class="wb-card-footer"><a class="wb-btn wb-btn-secondary" href="{{ route('admin.access.roles.index') }}">{{ __('webblocks-cms::acl.back_to_roles') }}</a></div>
+        <div class="wb-card-footer"><a class="wb-btn wb-btn--outline wb-btn--neutral" href="{{ route('admin.access.roles.index') }}">{{ __('webblocks-cms::acl.back_to_roles') }}</a></div>
     </section>
 @endsection

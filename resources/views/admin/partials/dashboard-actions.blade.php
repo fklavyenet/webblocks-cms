@@ -1,13 +1,13 @@
 <div class="wb-cluster wb-cluster-2 wb-flex-wrap">
     @if ($dashboardAccess['create'])
-        <a href="{{ route('admin.pages.create') }}" class="wb-btn wb-btn-primary wb-btn-sm">
+        <a href="{{ route('admin.pages.create') }}" class="wb-btn wb-btn--solid wb-btn--primary wb-btn-sm">
             <i class="wb-icon wb-icon-plus" aria-hidden="true"></i>
             {{ $adminText('dashboard.new_page') }}
         </a>
     @endif
     @if ($dashboardAccess['pages'] || $dashboardAccess['shared'] || $canAccessSystem)
         <div class="wb-dropdown wb-dropdown-end">
-            <button type="button" class="wb-btn wb-btn-secondary wb-btn-sm" data-wb-toggle="dropdown" data-wb-target="#dashboard-quick-actions" aria-controls="dashboard-quick-actions" aria-expanded="false">
+            <button type="button" class="wb-btn wb-btn--outline wb-btn--neutral wb-btn-sm" data-wb-toggle="dropdown" data-wb-target="#dashboard-quick-actions" aria-controls="dashboard-quick-actions" aria-expanded="false">
                 {{ $adminText('dashboard.quick_actions') }}
                 <i class="wb-icon wb-icon-chevron-down" aria-hidden="true"></i>
             </button>

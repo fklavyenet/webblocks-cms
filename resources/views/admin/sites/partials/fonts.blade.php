@@ -2,7 +2,7 @@
   <div class="wb-card-header wb-cluster wb-cluster-between wb-flex-wrap">
     <h2 class="wb-card-title">{{ __('webblocks-cms::site-assets.fonts') }}</h2>
     @if ($canManageSiteSettings)
-      <button type="button" class="wb-btn wb-btn-primary" data-wb-toggle="modal" data-wb-target="#site-font-upload" aria-haspopup="dialog"><i class="wb-icon wb-icon-plus" aria-hidden="true"></i> {{ __('webblocks-cms::site-assets.upload_font') }}</button>
+      <button type="button" class="wb-btn wb-btn--solid wb-btn--primary" data-wb-toggle="modal" data-wb-target="#site-font-upload" aria-haspopup="dialog"><i class="wb-icon wb-icon-plus" aria-hidden="true"></i> {{ __('webblocks-cms::site-assets.upload_font') }}</button>
     @endif
   </div>
   <div class="wb-card-body wb-stack wb-stack-4">
@@ -47,10 +47,10 @@
               <label for="site-font-file">{{ __('webblocks-cms::site-assets.font_file') }}</label>
               <input id="site-font-file" class="wb-file" type="file" name="file" accept=".woff2,font/woff2" required aria-describedby="site-font-help" @if ($errors->has('file')) aria-invalid="true" @endif>
               <p id="site-font-help" class="wb-text-sm wb-text-muted">{{ __('webblocks-cms::site-assets.font_limit') }}</p>
-              @error('file')<div class="wb-alert wb-alert-danger" role="alert">{{ $message }}</div>@enderror
+              @error('file')<div class="wb-alert wb-alert--soft wb-alert-danger" role="alert">{{ $message }}</div>@enderror
             </div>
           </div>
-          <div class="wb-modal-footer"><button class="wb-btn wb-btn-primary" type="submit">{{ __('webblocks-cms::site-assets.upload_font') }}</button><button type="button" class="wb-btn wb-btn-secondary" data-wb-dismiss="modal">{{ __('webblocks-cms::site-assets.cancel') }}</button></div>
+          <div class="wb-modal-footer"><button class="wb-btn wb-btn--solid wb-btn--primary" type="submit">{{ __('webblocks-cms::site-assets.upload_font') }}</button><button type="button" class="wb-btn wb-btn--outline wb-btn--neutral" data-wb-dismiss="modal">{{ __('webblocks-cms::site-assets.cancel') }}</button></div>
         </form>
       </div>
     </dialog>

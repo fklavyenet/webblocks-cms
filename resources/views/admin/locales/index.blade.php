@@ -28,7 +28,7 @@
                 @include('webblocks-cms::admin.partials.listing-count-scope', ['totalRecords' => $totalCount, 'matchingRecords' => $filteredCount])
             </div>
 
-            <a href="{{ route('admin.locales.create') }}" class="wb-btn wb-btn-primary">{{ $localesIndexText('add_locale') }}</a>
+            <a href="{{ route('admin.locales.create') }}" class="wb-btn wb-btn--solid wb-btn--primary">{{ $localesIndexText('add_locale') }}</a>
         </div>
 
         <div class="wb-card-body">
@@ -155,7 +155,7 @@
             ])
                 <p>{{ $localesIndexText('delete_confirm_prefix') }} <strong>{{ $locale->name }}</strong> (<code dir="ltr">{{ $locale->code }}</code>)? {{ $localesIndexText('cannot_be_undone') }}</p>
 
-                <div class="wb-alert wb-alert-warning">
+                <div class="wb-alert wb-alert--soft wb-alert-warning">
                     {{ $localesIndexText('delete_unused_warning') }}
                 </div>
             @endcomponent

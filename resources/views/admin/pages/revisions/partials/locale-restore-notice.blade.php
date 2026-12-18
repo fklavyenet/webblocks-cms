@@ -6,7 +6,7 @@
         $localeRestoreReview = app(\WebBlocks\Cms\Support\Pages\PageLocaleRestorePlanner::class)->reviewCandidate($localeRestoreCandidate);
         $localeRestoreCode = \WebBlocks\Cms\Models\Locale::find($localeRestoreCandidate->restore_locale_id)?->code ?? '—';
     @endphp
-    <div class="wb-alert wb-alert-info wb-m-0" role="status">
+    <div class="wb-alert wb-alert--soft wb-alert-info wb-m-0" role="status">
         <div>
             <strong>{{ $localeRestoreText('title') }}: {{ $localeRestoreCode }} — {{ $localeRestoreText('scopes.'.$localeRestoreCandidate->restore_scope) }}</strong>
             @foreach ($localeRestoreReview['issues'] as $localeRestoreIssue)

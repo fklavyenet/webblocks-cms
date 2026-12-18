@@ -18,7 +18,7 @@
 @endphp
 
 <div class="wb-stack wb-gap-4">
-    <div class="wb-alert wb-alert-info">
+    <div class="wb-alert wb-alert--soft wb-alert-info">
         <div>
             <div class="wb-alert-title">{{ $adminText('system_title') }}</div>
             <div>{{ $adminText('system_help') }}</div>
@@ -102,7 +102,7 @@
         <div class="wb-stack wb-gap-1">
             <div class="wb-cluster wb-cluster-between wb-cluster-2">
                 <label for="consent_label">{{ $adminText('consent_label') }}</label>
-                <button type="button" class="wb-btn wb-btn-outline wb-btn-sm" data-wb-contact-consent-reset aria-controls="consent_label">{{ $adminText('consent_reset') }}</button>
+                <button type="button" class="wb-btn wb-btn--outline wb-btn--primary wb-btn-sm" data-wb-contact-consent-reset aria-controls="consent_label">{{ $adminText('consent_reset') }}</button>
             </div>
             <textarea dir="{{ isset($activeLocale) ? \WebBlocks\Cms\Support\Translations\LocaleDirection::for($activeLocale->code) : 'auto' }}" id="consent_label" name="consent_label" class="wb-textarea" rows="3" maxlength="1000" aria-describedby="contact-consent-help" data-wb-contact-consent-default="{{ $defaultNotice }}">{{ $consentLabel }}</textarea>
             <span id="contact-consent-help" class="wb-text-sm wb-text-muted">{{ $adminText('consent_help') }}</span>

@@ -12,7 +12,7 @@
 <div class="wb-stack wb-gap-4">
     @include('webblocks-cms::admin.partials.page-header', ['title' => $adminText('overview'), 'description' => $adminText('overview_description')])
     @include('webblocks-cms::admin.partials.flash')
-    @if (! $tableReady)<div class="wb-alert wb-alert-warning">{{ $adminText('setup_guidance') }}</div>@endif
+    @if (! $tableReady)<div class="wb-alert wb-alert--soft wb-alert-warning">{{ $adminText('setup_guidance') }}</div>@endif
     @include('webblocks-cms::admin.engagement.filters', ['kind' => 'overview', 'filterRoute' => route('admin.engagement.index')])
     <div class="wb-grid wb-grid-2">
         <section class="wb-card">
@@ -38,8 +38,8 @@
                 <p class="wb-text-sm wb-text-muted">{{ $adminText('queue_help') }}</p>
             </div>
             <div class="wb-card-footer wb-cluster wb-cluster-2">
-                <a class="wb-btn wb-btn-primary" href="{{ route('admin.engagement.comments.index', ['site' => $filters['site'], 'status' => 'pending']) }}">{{ $adminText('review_pending') }}</a>
-                <a class="wb-btn wb-btn-secondary" href="{{ route('admin.engagement.comments.index', ['site' => $filters['site']]) }}">{{ $adminText('view_comments') }}</a>
+                <a class="wb-btn wb-btn--solid wb-btn--primary" href="{{ route('admin.engagement.comments.index', ['site' => $filters['site'], 'status' => 'pending']) }}">{{ $adminText('review_pending') }}</a>
+                <a class="wb-btn wb-btn--outline wb-btn--neutral" href="{{ route('admin.engagement.comments.index', ['site' => $filters['site']]) }}">{{ $adminText('view_comments') }}</a>
             </div>
         </section>
         <section class="wb-card">
@@ -58,7 +58,7 @@
                 </div>
                 <p class="wb-text-sm wb-text-muted">{{ $adminText('rating_summary_help') }}</p>
             </div>
-            <div class="wb-card-footer"><a class="wb-btn wb-btn-primary" href="{{ route('admin.engagement.ratings.index', ['site' => $filters['site']]) }}">{{ $adminText('view_ratings') }}</a></div>
+            <div class="wb-card-footer"><a class="wb-btn wb-btn--solid wb-btn--primary" href="{{ route('admin.engagement.ratings.index', ['site' => $filters['site']]) }}">{{ $adminText('view_ratings') }}</a></div>
         </section>
     </div>
     <section class="wb-card">

@@ -97,8 +97,8 @@
       </div>
 
       <div class="wb-cluster">
-        <a href="{{ route('admin.navigation.index', array_merge($baseQuery, ['modal' => 'create-item'])) }}" class="wb-btn wb-btn-primary" aria-haspopup="dialog" aria-controls="navigationCreateItemModal">{{ $navigationItemsText('add_item') }}</a>
-        <a href="{{ route('admin.navigation.index', array_merge($baseQuery, ['modal' => 'create-group'])) }}" class="wb-btn wb-btn-secondary" aria-haspopup="dialog" aria-controls="navigationCreateGroupModal">{{ $navigationItemsText('add_group') }}</a>
+        <a href="{{ route('admin.navigation.index', array_merge($baseQuery, ['modal' => 'create-item'])) }}" class="wb-btn wb-btn--solid wb-btn--primary" aria-haspopup="dialog" aria-controls="navigationCreateItemModal">{{ $navigationItemsText('add_item') }}</a>
+        <a href="{{ route('admin.navigation.index', array_merge($baseQuery, ['modal' => 'create-group'])) }}" class="wb-btn wb-btn--outline wb-btn--neutral" aria-haspopup="dialog" aria-controls="navigationCreateGroupModal">{{ $navigationItemsText('add_group') }}</a>
       </div>
     </div>
 
@@ -106,7 +106,7 @@
       <div class="wb-row wb-row-middle wb-justify-between wb-gap-2">
 
         <div class="wb-cluster wb-cluster-2">
-          <div class="wb-alert" data-navigation-save-status role="status" aria-live="polite" aria-atomic="true" hidden></div>
+          <div class="wb-alert wb-alert--soft" data-navigation-save-status role="status" aria-live="polite" aria-atomic="true" hidden></div>
         </div>
       </div>
 

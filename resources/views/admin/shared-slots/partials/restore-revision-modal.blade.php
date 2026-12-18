@@ -27,7 +27,7 @@
 
     </tbody></table></div>
 
-    <div class="wb-alert wb-alert-warning">
+    <div class="wb-alert wb-alert--soft wb-alert-warning">
         {{ $adminText('restore_warning') }}
     </div>
 @endcomponent

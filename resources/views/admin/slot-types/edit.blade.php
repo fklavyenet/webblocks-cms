@@ -17,7 +17,7 @@
 
     <div class="wb-card">
         <div class="wb-card-body wb-stack wb-gap-3">
-            <div class="wb-alert wb-alert-info">
+            <div class="wb-alert wb-alert--soft wb-alert-info">
                 <div>
                     <div class="wb-alert-title">{{ $adminText('read_only') }}</div>
                     <div>{{ $adminText('catalog_help') }}</div>

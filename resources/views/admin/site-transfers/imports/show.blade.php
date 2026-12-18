@@ -45,7 +45,7 @@
     @include('webblocks-cms::admin.partials.page-header', [
         'title' => $screenTitle,
         'description' => $adminText('site_transfers.import_details_description'),
-        'actions' => '<div class="wb-cluster wb-cluster-2"><a href="'.route('admin.site-transfers.exports.index').'" class="wb-btn wb-btn-secondary">'.$adminText('site_transfers.back_to_export_import').'</a>'.($siteImport->targetSite ? '<a href="'.route('admin.sites.edit', $siteImport->targetSite).'" class="wb-btn wb-btn-secondary">'.$adminText('site_transfers.open_imported_site').'</a>' : '').'</div>',
+        'actions' => '<div class="wb-cluster wb-cluster-2"><a href="'.route('admin.site-transfers.exports.index').'" class="wb-btn wb-btn--outline wb-btn--neutral">'.$adminText('site_transfers.back_to_export_import').'</a>'.($siteImport->targetSite ? '<a href="'.route('admin.sites.edit', $siteImport->targetSite).'" class="wb-btn wb-btn--outline wb-btn--neutral">'.$adminText('site_transfers.open_imported_site').'</a>' : '').'</div>',
     ])
 
     @include('webblocks-cms::admin.partials.flash')
@@ -70,7 +70,7 @@
                     </div>
 
                     @if ($siteImport->failure_message)
-                        <div class="wb-alert wb-alert-danger">
+                        <div class="wb-alert wb-alert--soft wb-alert-danger">
                             <div>
                                 <div class="wb-alert-title">{{ $adminText('site_transfers.import_failed') }}</div>
                                 <div>{{ SiteTransferLog::display($siteImport->failure_message, $adminLocale) }}</div>
@@ -113,7 +113,7 @@
                         @csrf
 
                         @if ($siteImport->isResumable())
-                            <div class="wb-alert wb-alert-info">
+                            <div class="wb-alert wb-alert--soft wb-alert-info">
                                 <div class="wb-alert-title">{{ $adminText('site_transfers.resume_notice_title') }}</div>
                                 <div>{{ $adminText('site_transfers.resume_notice_body', ['percent' => $siteImport->progressPercent()]) }}</div>
                             </div>
@@ -140,10 +140,10 @@
 
                         <div class="wb-flex wb-items-center wb-justify-between wb-gap-3 wb-flex-wrap">
                             <div class="wb-flex wb-items-center wb-gap-2 wb-flex-wrap">
-                                <button type="submit" class="wb-btn wb-btn-primary" data-wb-import-submit>
+                                <button type="submit" class="wb-btn wb-btn--solid wb-btn--primary" data-wb-import-submit>
                                     {{ $siteImport->isResumable() ? $adminText('site_transfers.resume_import') : $adminText('site_transfers.run_import') }}
                                 </button>
-                                <a data-wb-action-dismiss href="{{ route('admin.site-transfers.exports.index') }}" class="wb-btn wb-btn-secondary">{{ $adminText('common.cancel') }}</a>
+                                <a data-wb-action-dismiss href="{{ route('admin.site-transfers.exports.index') }}" class="wb-btn wb-btn--outline wb-btn--neutral">{{ $adminText('common.cancel') }}</a>
                             </div>
                         </div>
                     </form>
@@ -152,7 +152,7 @@
                         <form method="POST" action="{{ route('admin.site-transfers.imports.discard', $siteImport) }}" class="wb-mt-3">
                             @csrf
                             @method('DELETE')
-                            <button type="submit" class="wb-btn wb-btn-danger wb-btn-sm" data-wb-action-label="{{ __('webblocks-cms::modal-submit.deleting') }}">{{ $adminText('site_transfers.discard_partial_import') }}</button>
+                            <button type="submit" class="wb-btn wb-btn--solid wb-btn--danger wb-btn-sm" data-wb-action-label="{{ __('webblocks-cms::modal-submit.deleting') }}">{{ $adminText('site_transfers.discard_partial_import') }}</button>
                             <div class="wb-text-sm wb-text-muted wb-mt-2">{{ $adminText('site_transfers.discard_partial_import_help') }}</div>
                         </form>
                     @endif
@@ -238,13 +238,13 @@
                             <tr><th scope="row">{{ $jobText('progress') }}</th><td data-wb-import-counter>{{ $jobText('preparing') }}</td></tr>
                             <tr><th scope="row">{{ $jobText('elapsed_session') }}</th><td><span role="timer" aria-live="off" data-wb-import-elapsed>0:00</span></td></tr>
                         </tbody></table></div>
-                        <p class="wb-alert" role="status" data-wb-import-outcome hidden></p>
+                        <p class="wb-alert wb-alert--soft" role="status" data-wb-import-outcome hidden></p>
                     </div>
                 </div>
                 <div class="wb-modal-footer">
-                    <button type="button" class="wb-btn wb-btn-secondary" data-wb-import-pause>{{ $jobText('pause_exit') }}</button>
-                    <a href="{{ route('admin.site-transfers.imports.show', $siteImport) }}" class="wb-btn wb-btn-primary" data-wb-import-results hidden>{{ $jobText('view_results') }}</a>
-                    <button type="button" class="wb-btn wb-btn-secondary" data-wb-dismiss="modal" data-wb-import-close hidden>{{ $adminText('common.close') }}</button>
+                    <button type="button" class="wb-btn wb-btn--outline wb-btn--warning" data-wb-import-pause>{{ $jobText('pause_exit') }}</button>
+                    <a href="{{ route('admin.site-transfers.imports.show', $siteImport) }}" class="wb-btn wb-btn--solid wb-btn--primary" data-wb-import-results hidden>{{ $jobText('view_results') }}</a>
+                    <button type="button" class="wb-btn wb-btn--outline wb-btn--neutral" data-wb-dismiss="modal" data-wb-import-close hidden>{{ $adminText('common.close') }}</button>
                 </div>
             </div>
         </div>

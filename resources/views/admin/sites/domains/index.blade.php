@@ -28,7 +28,7 @@
     @include('webblocks-cms::admin.partials.page-header', [
         'title' => $screenTitle,
         'description' => null,
-        'actions' => '<div class="wb-cluster wb-cluster-2"><a href="'.route('admin.sites.edit', $site).'" class="wb-btn wb-btn-secondary">'.e($adminText('back_to_site')).'</a></div>',
+        'actions' => '<div class="wb-cluster wb-cluster-2"><a href="'.route('admin.sites.edit', $site).'" class="wb-btn wb-btn--outline wb-btn--neutral">'.e($adminText('back_to_site')).'</a></div>',
     ])
 
     @include('webblocks-cms::admin.partials.flash')
@@ -56,7 +56,7 @@
 
                 <a
                     href="{{ route('admin.sites.domains.index', ['site' => $site, 'modal' => 'create-domain']) }}"
-                    class="wb-btn wb-btn-primary"
+                    class="wb-btn wb-btn--solid wb-btn--primary"
                     aria-haspopup="dialog"
                     aria-controls="{{ $createModalId }}"
                 >
@@ -154,7 +154,7 @@
 
                     <div class="wb-modal-body wb-stack wb-gap-4">
                         @if ($errors->any() && $showCreateModal)
-                            <div class="wb-alert wb-alert-danger">
+                            <div class="wb-alert wb-alert--soft wb-alert-danger">
                                 <div>
                                     <div class="wb-alert-title">{{ $adminText('validation_error') }}</div>
                                     <div>{{ $errors->first() }}</div>

@@ -11,12 +11,16 @@
 @endphp
 
 @if (session('warning'))
-    <div class="wb-alert wb-alert-warning" role="alert"><div>{{ session('warning') }}</div></div>
+    <div class="wb-alert wb-alert--soft wb-alert-warning wb-alert--structured" role="alert">
+        <i class="wb-icon wb-icon-triangle-alert wb-alert-icon" aria-hidden="true"></i>
+        <div class="wb-alert-content">{{ session('warning') }}</div>
+    </div>
 @endif
 
 @if ($statusMessage)
-    <div class="wb-alert wb-alert-success" role="status">
-        <div>
+    <div class="wb-alert wb-alert--soft wb-alert-success wb-alert--structured" role="status">
+        <i class="wb-icon wb-icon-check wb-alert-icon" aria-hidden="true"></i>
+        <div class="wb-alert-content">
             <div class="wb-alert-title">{{ $adminText('success') }}</div>
             <div>
                 {{ $statusMessage }}
@@ -31,8 +35,9 @@
 @endif
 
 @if ($flashErrors->has('system_update'))
-    <div class="wb-alert wb-alert-danger" role="alert">
-        <div>
+    <div class="wb-alert wb-alert--soft wb-alert-danger wb-alert--structured" role="alert">
+        <i class="wb-icon wb-icon-octagon-alert wb-alert-icon" aria-hidden="true"></i>
+        <div class="wb-alert-content">
             <div class="wb-alert-title">{{ $adminText('update_failed') }}</div>
             <div>{{ $flashErrors->first('system_update') }}</div>
         </div>
@@ -40,8 +45,9 @@
 @endif
 
 @if ($flashErrors->has('system_backup'))
-    <div class="wb-alert wb-alert-danger" role="alert">
-        <div>
+    <div class="wb-alert wb-alert--soft wb-alert-danger wb-alert--structured" role="alert">
+        <i class="wb-icon wb-icon-octagon-alert wb-alert-icon" aria-hidden="true"></i>
+        <div class="wb-alert-content">
             <div class="wb-alert-title">{{ $adminText('backup_failed') }}</div>
             <div>{{ $flashErrors->first('system_backup') }}</div>
         </div>
@@ -49,8 +55,9 @@
 @endif
 
 @if ($flashErrors->has('site_delete'))
-    <div class="wb-alert wb-alert-danger" role="alert">
-        <div>
+    <div class="wb-alert wb-alert--soft wb-alert-danger wb-alert--structured" role="alert">
+        <i class="wb-icon wb-icon-octagon-alert wb-alert-icon" aria-hidden="true"></i>
+        <div class="wb-alert-content">
             <div class="wb-alert-title">{{ $adminText('delete_failed') }}</div>
             <div>{{ $flashErrors->first('site_delete') }}</div>
         </div>
@@ -58,8 +65,9 @@
 @endif
 
 @if ($flashErrors->has('locale_lifecycle'))
-    <div class="wb-alert wb-alert-danger" role="alert">
-        <div>
+    <div class="wb-alert wb-alert--soft wb-alert-danger wb-alert--structured" role="alert">
+        <i class="wb-icon wb-icon-octagon-alert wb-alert-icon" aria-hidden="true"></i>
+        <div class="wb-alert-content">
             <div class="wb-alert-title">{{ $adminText('locale_action_blocked') }}</div>
             <div>{{ $flashErrors->first('locale_lifecycle') }}</div>
         </div>
@@ -67,8 +75,9 @@
 @endif
 
 @if ($flashErrors->has('user_lifecycle'))
-    <div class="wb-alert wb-alert-danger" role="alert">
-        <div>
+    <div class="wb-alert wb-alert--soft wb-alert-danger wb-alert--structured" role="alert">
+        <i class="wb-icon wb-icon-octagon-alert wb-alert-icon" aria-hidden="true"></i>
+        <div class="wb-alert-content">
             <div class="wb-alert-title">{{ $adminText('user_action_blocked') }}</div>
             <div>{{ $flashErrors->first('user_lifecycle') }}</div>
         </div>
@@ -76,8 +85,9 @@
 @endif
 
 @if ($flashErrors->has('system_restore'))
-    <div class="wb-alert wb-alert-danger" role="alert">
-        <div>
+    <div class="wb-alert wb-alert--soft wb-alert-danger wb-alert--structured" role="alert">
+        <i class="wb-icon wb-icon-octagon-alert wb-alert-icon" aria-hidden="true"></i>
+        <div class="wb-alert-content">
             <div class="wb-alert-title">{{ $adminText('restore_failed') }}</div>
             <div>{{ $flashErrors->first('system_restore') }}</div>
         </div>
@@ -85,8 +95,9 @@
 @endif
 
 @if ($genericError && ! $flashErrors->has('system_update') && ! $flashErrors->has('system_backup') && ! $flashErrors->has('site_delete') && ! $flashErrors->has('locale_lifecycle') && ! $flashErrors->has('user_lifecycle') && ! $flashErrors->has('system_restore'))
-    <div class="wb-alert wb-alert-danger" role="alert">
-        <div>
+    <div class="wb-alert wb-alert--soft wb-alert-danger wb-alert--structured" role="alert">
+        <i class="wb-icon wb-icon-octagon-alert wb-alert-icon" aria-hidden="true"></i>
+        <div class="wb-alert-content">
             <div class="wb-alert-title">{{ $adminText('validation_error') }}</div>
             <div>{{ $genericError }}</div>
         </div>
@@ -94,8 +105,11 @@
 @endif
 
 @foreach($pluginRuntimeFailures ?? [] as $failureMessage)
-    <div class="wb-alert wb-alert-danger" role="alert">
-        <div>{{ $failureMessage }}</div>
-        <a class="wb-link" href="{{ route('admin.plugins.recovery.index') }}">{{ $adminTranslator->admin('plugin_recovery.title', $adminLocale) }}</a>
+    <div class="wb-alert wb-alert--soft wb-alert-danger wb-alert--structured" role="alert">
+        <i class="wb-icon wb-icon-octagon-alert wb-alert-icon" aria-hidden="true"></i>
+        <div class="wb-alert-content">
+            <div>{{ $failureMessage }}</div>
+            <a class="wb-link" href="{{ route('admin.plugins.recovery.index') }}">{{ $adminTranslator->admin('plugin_recovery.title', $adminLocale) }}</a>
+        </div>
     </div>
 @endforeach

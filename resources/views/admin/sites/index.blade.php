@@ -38,7 +38,7 @@
 
             @if ($canManageSites)
             <div class="wb-cluster">
-                <a href="{{ route('admin.sites.create') }}" class="wb-btn wb-btn-primary">{{ $adminText('sites.add_site') }}</a>
+                <a href="{{ route('admin.sites.create') }}" class="wb-btn wb-btn--solid wb-btn--primary">{{ $adminText('sites.add_site') }}</a>
             </div>
             @endif
         </div>

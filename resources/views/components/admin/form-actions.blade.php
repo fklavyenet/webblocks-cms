@@ -62,7 +62,7 @@
 <div class="{{ $containerClass }}" data-admin-form-actions>
   <div class="{{ $mainGroupClass }}" data-admin-form-actions-main>
     @if ($showSubmit)
-      <button type="{{ $submitType }}" class="wb-btn wb-btn-primary" @if ($form) form="{{ $form }}" @endif @disabled($submitDisabled){!! $submitAttributesString ? ' '.$submitAttributesString : '' !!}>{{ $submitLabel }}</button>
+      <button type="{{ $submitType }}" class="wb-btn wb-btn--solid wb-btn--primary" @if ($form) form="{{ $form }}" @endif @disabled($submitDisabled){!! $submitAttributesString ? ' '.$submitAttributesString : '' !!}>{{ $submitLabel }}</button>
     @elseif ($hasDeleteAction)
       @if ($deleteFormAction)
         <form method="POST" action="{{ $deleteFormAction }}">
@@ -70,25 +70,25 @@
           @if (strtoupper($deleteMethod) !== 'POST')
             @method($deleteMethod)
           @endif
-          <button type="submit" class="wb-btn wb-btn-danger" @disabled($deleteDisabled){!! $deleteAttributesString ? ' '.$deleteAttributesString : '' !!}>{{ $deleteLabel }}</button>
+          <button type="submit" class="wb-btn wb-btn--solid wb-btn--danger" @disabled($deleteDisabled){!! $deleteAttributesString ? ' '.$deleteAttributesString : '' !!}>{{ $deleteLabel }}</button>
         </form>
       @elseif ($deleteSubmit)
-        <button type="submit" class="wb-btn wb-btn-danger" @if ($form) form="{{ $form }}" @endif @disabled($deleteDisabled){!! $deleteAttributesString ? ' '.$deleteAttributesString : '' !!}>{{ $deleteLabel }}</button>
+        <button type="submit" class="wb-btn wb-btn--solid wb-btn--danger" @if ($form) form="{{ $form }}" @endif @disabled($deleteDisabled){!! $deleteAttributesString ? ' '.$deleteAttributesString : '' !!}>{{ $deleteLabel }}</button>
       @elseif ($deleteHref && $deleteDisabled)
-        <button type="button" class="wb-btn wb-btn-danger" disabled{!! $deleteAttributesString ? ' '.$deleteAttributesString : '' !!}>{{ $deleteLabel }}</button>
+        <button type="button" class="wb-btn wb-btn--solid wb-btn--danger" disabled{!! $deleteAttributesString ? ' '.$deleteAttributesString : '' !!}>{{ $deleteLabel }}</button>
       @elseif ($deleteHref)
         <a
           href="{{ $deleteHref }}"
-          class="wb-btn wb-btn-danger"
+          class="wb-btn wb-btn--solid wb-btn--danger"
           {!! $deleteAttributesString ? ' '.$deleteAttributesString : '' !!}
         >{{ $deleteLabel }}</a>
       @endif
     @endif
 
     @if ($cancelType === 'button')
-      <button type="button" data-wb-action-dismiss class="wb-btn wb-btn-secondary"{!! $cancelAttributesString ? ' '.$cancelAttributesString : '' !!}>{{ $cancelLabel }}</button>
+      <button type="button" data-wb-action-dismiss class="wb-btn wb-btn--outline wb-btn--neutral"{!! $cancelAttributesString ? ' '.$cancelAttributesString : '' !!}>{{ $cancelLabel }}</button>
     @elseif ($cancelUrl)
-      <a data-wb-action-dismiss href="{{ $cancelUrl }}" class="wb-btn wb-btn-secondary"{!! $cancelAttributesString ? ' '.$cancelAttributesString : '' !!}>{{ $cancelLabel }}</a>
+      <a data-wb-action-dismiss href="{{ $cancelUrl }}" class="wb-btn wb-btn--outline wb-btn--neutral"{!! $cancelAttributesString ? ' '.$cancelAttributesString : '' !!}>{{ $cancelLabel }}</a>
     @endif
   </div>
 
@@ -100,16 +100,16 @@
           @if (strtoupper($deleteMethod) !== 'POST')
             @method($deleteMethod)
           @endif
-          <button type="submit" class="wb-btn wb-btn-danger" @disabled($deleteDisabled){!! $deleteAttributesString ? ' '.$deleteAttributesString : '' !!}>{{ $deleteLabel }}</button>
+          <button type="submit" class="wb-btn wb-btn--solid wb-btn--danger" @disabled($deleteDisabled){!! $deleteAttributesString ? ' '.$deleteAttributesString : '' !!}>{{ $deleteLabel }}</button>
         </form>
       @elseif ($deleteSubmit)
-        <button type="submit" class="wb-btn wb-btn-danger" @if ($form) form="{{ $form }}" @endif @disabled($deleteDisabled){!! $deleteAttributesString ? ' '.$deleteAttributesString : '' !!}>{{ $deleteLabel }}</button>
+        <button type="submit" class="wb-btn wb-btn--solid wb-btn--danger" @if ($form) form="{{ $form }}" @endif @disabled($deleteDisabled){!! $deleteAttributesString ? ' '.$deleteAttributesString : '' !!}>{{ $deleteLabel }}</button>
       @elseif ($deleteHref && $deleteDisabled)
-        <button type="button" class="wb-btn wb-btn-danger" disabled{!! $deleteAttributesString ? ' '.$deleteAttributesString : '' !!}>{{ $deleteLabel }}</button>
+        <button type="button" class="wb-btn wb-btn--solid wb-btn--danger" disabled{!! $deleteAttributesString ? ' '.$deleteAttributesString : '' !!}>{{ $deleteLabel }}</button>
       @elseif ($deleteHref)
         <a
           href="{{ $deleteHref }}"
-          class="wb-btn wb-btn-danger"
+          class="wb-btn wb-btn--solid wb-btn--danger"
           {!! $deleteAttributesString ? ' '.$deleteAttributesString : '' !!}
         >{{ $deleteLabel }}</a>
       @endif

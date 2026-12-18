@@ -32,7 +32,7 @@
                 <p>
                     {{-- An empty reference retries the visitor's current URL,
                          including its query, rather than the CLI render URL. --}}
-                    <a href="" class="wb-btn wb-btn-primary">{{ $maintenanceText('cta') }}</a>
+                    <a href="" class="wb-btn wb-btn--solid wb-btn--primary">{{ $maintenanceText('cta') }}</a>
                 </p>
             </main>
         </div>

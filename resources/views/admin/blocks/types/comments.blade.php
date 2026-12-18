@@ -17,7 +17,7 @@
         </select>
     </div>
 
-    <div class="wb-alert wb-alert-info">
+    <div class="wb-alert wb-alert--soft wb-alert-info">
         <div>
             <div class="wb-alert-title">{{ $adminText('system_title') }}</div>
             <div>{{ $adminText('system_help') }}</div>

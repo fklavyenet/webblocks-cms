@@ -35,7 +35,7 @@
 
                 <div class="wb-modal-body wb-stack wb-gap-4">
                     @if ($errors->any())
-                        <div class="wb-alert wb-alert-danger">
+                        <div class="wb-alert wb-alert--soft wb-alert-danger">
                             <div>
                                 <div class="wb-alert-title">{{ $pageAssetsText('validation_error') }}</div>
                                 <div>{{ $errors->first() }}</div>

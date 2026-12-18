@@ -12,7 +12,7 @@
 <div class="wb-stack wb-gap-4">
     @include('webblocks-cms::admin.partials.page-header', ['title' => $screenTitle, 'description' => $adminText('comments_description')])
     @include('webblocks-cms::admin.partials.flash')
-    <a class="wb-btn wb-btn-secondary" href="{{ route('admin.engagement.comments.index').($returnQuery !== '' ? '?'.$returnQuery : '') }}">{{ $adminText('view_comments') }}</a>
+    <a class="wb-btn wb-btn--outline wb-btn--neutral" href="{{ route('admin.engagement.comments.index').($returnQuery !== '' ? '?'.$returnQuery : '') }}">{{ $adminText('view_comments') }}</a>
     <section class="wb-card">
         <div class="wb-card-header wb-cluster wb-cluster-between"><strong>{{ $comment->author_name ?: $adminText('anonymous') }}</strong><span class="wb-status-pill {{ $comment->statusClass() }}">{{ $adminText('status_'.$comment->status) }}</span></div>
         <div class="wb-card-body wb-stack wb-gap-3">

@@ -137,9 +137,9 @@
                 </div>
                 <div class="wb-filter-bar-actions" data-admin-listing-filters-actions>
                     <div class="wb-action-group">
-                        <button type="submit" class="wb-btn wb-btn-primary">{{ $adminTranslator->admin('common.filter', $adminLocale) }}</button>
+                        <button type="submit" class="wb-btn wb-btn--solid wb-btn--primary">{{ $adminTranslator->admin('common.filter', $adminLocale) }}</button>
                         @if ($hasFilters)
-                            <a href="{{ route('admin.reports.visitors.index') }}" class="wb-btn wb-btn-secondary">{{ $adminTranslator->admin('common.reset', $adminLocale) }}</a>
+                            <a href="{{ route('admin.reports.visitors.index') }}" class="wb-btn wb-btn--outline wb-btn--neutral">{{ $adminTranslator->admin('common.reset', $adminLocale) }}</a>
                         @endif
                     </div>
                 </div>
@@ -147,12 +147,12 @@
         </form>
 
         @if ($report['insights']['archived']['total_page_views'] > 0)
-            <div class="wb-alert wb-alert-info" role="status">{{ $insightText('archived', ['views' => number_format($report['insights']['archived']['total_page_views'])]) }}</div>
+            <div class="wb-alert wb-alert--soft wb-alert-info" role="status">{{ $insightText('archived', ['views' => number_format($report['insights']['archived']['total_page_views'])]) }}</div>
         @endif
         @if (! $report['insights']['retention']['ready'])
-            <div class="wb-alert wb-alert-warning" role="status">{{ $insightText('cleanup_not_ready') }}</div>
+            <div class="wb-alert wb-alert--soft wb-alert-warning" role="status">{{ $insightText('cleanup_not_ready') }}</div>
         @elseif (! $report['insights']['retention']['enabled'])
-            <div class="wb-alert wb-alert-info" role="status">{{ $insightText('cleanup_disabled') }}</div>
+            <div class="wb-alert wb-alert--soft wb-alert-info" role="status">{{ $insightText('cleanup_disabled') }}</div>
         @endif
 
         <div class="wb-card">

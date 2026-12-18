@@ -19,7 +19,7 @@
 
     @include('webblocks-cms::admin.blocks.types.partials.background-media-fields', ['overlayInherits' => true])
 
-    <div class="wb-alert wb-alert-info">
+    <div class="wb-alert wb-alert--soft wb-alert-info">
         {{ $adminText('container_help') }}
     </div>
 </div>

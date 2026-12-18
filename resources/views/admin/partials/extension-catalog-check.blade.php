@@ -5,7 +5,7 @@
         @endif
         <form method="POST" action="{{ route($catalogRoute.'.check-catalog-updates', $searchQuery) }}" data-wb-action-label="{{ __('webblocks-cms::modal-submit.checking') }}">
             @csrf
-            <button type="submit" class="wb-btn wb-btn-secondary wb-btn-sm">
+            <button type="submit" class="wb-btn wb-btn--outline wb-btn--neutral wb-btn-sm">
                 <i class="wb-icon wb-icon-refresh-cw" aria-hidden="true"></i>
                 {{ __('webblocks-cms::admin.system_plugins_index.check_catalog_updates') }}
             </button>

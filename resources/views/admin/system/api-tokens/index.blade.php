@@ -19,7 +19,7 @@
     @include('webblocks-cms::admin.partials.flash')
 
     @if (! $schemaReady)
-        <div class="wb-alert wb-alert-warning">
+        <div class="wb-alert wb-alert--soft wb-alert-warning">
             <div class="wb-stack wb-gap-2">
                 <strong>{{ $adminText('storage_not_ready') }}</strong>
                 <div>{{ $adminText('storage_not_ready_help') }}</div>
@@ -28,7 +28,7 @@
     @endif
 
     @if ($createdToken)
-        <div class="wb-alert wb-alert-success">
+        <div class="wb-alert wb-alert--soft wb-alert-success">
             <div class="wb-stack wb-gap-3">
                 <div>
                     <strong>{{ $adminText('token_created', ['name' => $createdTokenName]) }}</strong>
@@ -38,7 +38,7 @@
                 <div class="wb-stack wb-gap-2">
                     <div class="wb-action-feedback">
                         <label class="wb-label" for="created_cms_api_token">{{ $adminText('full_token') }}</label>
-                        <button type="button" class="wb-btn wb-btn-ghost wb-btn-sm wb-btn-icon" data-wb-copy data-wb-action-feedback="adjacent" data-wb-target="#created_cms_api_token" data-wb-copy-status="#created_cms_api_token_copy_status" data-wb-copy-success="{{ $adminText('copied') }}" data-wb-copy-error="{{ $adminText('copy_failed') }}" aria-label="{{ $adminText('copy_full_token') }}" data-wb-tooltip="{{ $adminText('copy_full_token') }}">
+                        <button type="button" class="wb-btn wb-btn--ghost wb-btn--neutral wb-btn-sm wb-btn-icon" data-wb-copy data-wb-action-feedback="adjacent" data-wb-target="#created_cms_api_token" data-wb-copy-status="#created_cms_api_token_copy_status" data-wb-copy-success="{{ $adminText('copied') }}" data-wb-copy-error="{{ $adminText('copy_failed') }}" aria-label="{{ $adminText('copy_full_token') }}" data-wb-tooltip="{{ $adminText('copy_full_token') }}">
                             <i class="wb-icon wb-icon-copy" aria-hidden="true"></i>
                         </button>
                         <span id="created_cms_api_token_copy_status" class="wb-action-result" role="status" aria-live="polite" aria-atomic="true"></span>
@@ -49,7 +49,7 @@
                 <div class="wb-stack wb-gap-2">
                     <div class="wb-action-feedback">
                         <label class="wb-label" for="created_cms_api_token_env">{{ $adminText('env_example') }}</label>
-                        <button type="button" class="wb-btn wb-btn-ghost wb-btn-sm wb-btn-icon" data-wb-copy data-wb-action-feedback="adjacent" data-wb-target="#created_cms_api_token_env" data-wb-copy-status="#created_cms_api_token_env_copy_status" data-wb-copy-success="{{ $adminText('copied') }}" data-wb-copy-error="{{ $adminText('copy_failed') }}" aria-label="{{ $adminText('copy_env_example') }}" data-wb-tooltip="{{ $adminText('copy_env_example') }}">
+                        <button type="button" class="wb-btn wb-btn--ghost wb-btn--neutral wb-btn-sm wb-btn-icon" data-wb-copy data-wb-action-feedback="adjacent" data-wb-target="#created_cms_api_token_env" data-wb-copy-status="#created_cms_api_token_env_copy_status" data-wb-copy-success="{{ $adminText('copied') }}" data-wb-copy-error="{{ $adminText('copy_failed') }}" aria-label="{{ $adminText('copy_env_example') }}" data-wb-tooltip="{{ $adminText('copy_env_example') }}">
                             <i class="wb-icon wb-icon-copy" aria-hidden="true"></i>
                         </button>
                         <span id="created_cms_api_token_env_copy_status" class="wb-action-result" role="status" aria-live="polite" aria-atomic="true"></span>
@@ -78,10 +78,10 @@ WEBBLOCKS_CMS_API_TOKEN={{ $createdToken }}</textarea>
                     <textarea id="cms_api_token_headers" class="wb-textarea" rows="4" readonly>{{ $adminText('headers_example') }}</textarea>
                 </div>
                 <div class="wb-cluster wb-cluster-2 wb-flex-wrap">
-                    <a class="wb-btn wb-btn-secondary" href="/webadmin/api" target="_blank" rel="noopener">{{ $adminText('discovery') }}</a>
-                    <a class="wb-btn wb-btn-secondary" href="/webadmin/api/openapi.json" target="_blank" rel="noopener">OpenAPI</a>
-                    <a class="wb-btn wb-btn-secondary" href="/webadmin/api/ai-guide" target="_blank" rel="noopener">{{ $adminText('ai_guide') }}</a>
-                    <a class="wb-btn wb-btn-secondary" href="/webadmin/api/examples/contact-page" target="_blank" rel="noopener">{{ $adminText('contact_example') }}</a>
+                    <a class="wb-btn wb-btn--outline wb-btn--neutral" href="/webadmin/api" target="_blank" rel="noopener">{{ $adminText('discovery') }}</a>
+                    <a class="wb-btn wb-btn--outline wb-btn--neutral" href="/webadmin/api/openapi.json" target="_blank" rel="noopener">OpenAPI</a>
+                    <a class="wb-btn wb-btn--outline wb-btn--neutral" href="/webadmin/api/ai-guide" target="_blank" rel="noopener">{{ $adminText('ai_guide') }}</a>
+                    <a class="wb-btn wb-btn--outline wb-btn--neutral" href="/webadmin/api/examples/contact-page" target="_blank" rel="noopener">{{ $adminText('contact_example') }}</a>
                 </div>
                 <div class="wb-stack wb-gap-2">
                     <label class="wb-label" for="cms_api_setup_prompt">{{ $adminText('ai_setup_prompt') }}</label>
@@ -136,7 +136,7 @@ WEBBLOCKS_CMS_API_TOKEN={{ $createdToken }}</textarea>
             </div>
 
             <div class="wb-card-footer">
-                <button type="submit" class="wb-btn wb-btn-primary" data-wb-action-label="{{ __('webblocks-cms::modal-submit.creating') }}" @disabled(! $schemaReady)>{{ $adminText('create_token') }}</button>
+                <button type="submit" class="wb-btn wb-btn--solid wb-btn--primary" data-wb-action-label="{{ __('webblocks-cms::modal-submit.creating') }}" @disabled(! $schemaReady)>{{ $adminText('create_token') }}</button>
             </div>
         </form>
     </div>
@@ -293,7 +293,7 @@ WEBBLOCKS_CMS_API_TOKEN={{ $createdToken }}</textarea>
 
                         <div class="wb-text-sm wb-text-muted">{{ $adminText('system_token_help') }}</div>
                         @if (! ($systemUpdateEligibility[$token->id] ?? false))
-                            <div class="wb-alert wb-alert-warning">{{ $adminText('system_updates_unavailable') }}</div>
+                            <div class="wb-alert wb-alert--soft wb-alert-warning">{{ $adminText('system_updates_unavailable') }}</div>
                         @endif
 
                         @include('webblocks-cms::admin.system.api-tokens.partials.capability-checkboxes', [
@@ -305,8 +305,8 @@ WEBBLOCKS_CMS_API_TOKEN={{ $createdToken }}</textarea>
 
                     <div class="wb-modal-footer wb-flex wb-items-center wb-justify-between wb-gap-3 wb-flex-wrap">
                         <div class="wb-flex wb-items-center wb-gap-3 wb-flex-wrap">
-                            <button type="submit" class="wb-btn wb-btn-primary" data-wb-action-label="{{ __('webblocks-cms::modal-submit.saving') }}">{{ $adminText('save_changes') }}</button>
-                            <button type="button" class="wb-btn wb-btn-secondary" data-wb-dismiss="modal">{{ $adminText('cancel') }}</button>
+                            <button type="submit" class="wb-btn wb-btn--solid wb-btn--primary" data-wb-action-label="{{ __('webblocks-cms::modal-submit.saving') }}">{{ $adminText('save_changes') }}</button>
+                            <button type="button" class="wb-btn wb-btn--outline wb-btn--neutral" data-wb-dismiss="modal">{{ $adminText('cancel') }}</button>
                         </div>
                     </div>
                 </form>
@@ -328,7 +328,7 @@ WEBBLOCKS_CMS_API_TOKEN={{ $createdToken }}</textarea>
 
                 <div class="wb-modal-body wb-api-token-activity-modal-body">
                     @if (! $activitySchemaReady)
-                        <div class="wb-alert wb-alert-warning">
+                        <div class="wb-alert wb-alert--soft wb-alert-warning">
                             {{ $adminText('activity_storage_not_ready') }}
                         </div>
                     @elseif ($token->activityLogs->isEmpty())
@@ -346,7 +346,7 @@ WEBBLOCKS_CMS_API_TOKEN={{ $createdToken }}</textarea>
                 </div>
 
                 <div class="wb-modal-footer">
-                    <button type="button" class="wb-btn wb-btn-secondary" data-wb-dismiss="modal">{{ $adminText('close') }}</button>
+                    <button type="button" class="wb-btn wb-btn--outline wb-btn--neutral" data-wb-dismiss="modal">{{ $adminText('close') }}</button>
                 </div>
             </div>
         </div>
@@ -375,7 +375,7 @@ WEBBLOCKS_CMS_API_TOKEN={{ $createdToken }}</textarea>
             <p>{{ $adminText('delete_confirm_prefix') }} <strong>{{ $token->name }}</strong>? {{ $adminText('cannot_be_undone') }}</p>
 
             @if (! $token->isRevoked())
-                <div class="wb-alert wb-alert-warning">
+                <div class="wb-alert wb-alert--soft wb-alert-warning">
                     {{ $adminText('active_delete_warning') }}
                 </div>
             @endif

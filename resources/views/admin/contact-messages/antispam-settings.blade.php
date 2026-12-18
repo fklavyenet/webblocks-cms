@@ -38,8 +38,8 @@
                 </div>
             </div>
             <footer class="wb-card-footer wb-cluster wb-gap-2">
-                <button class="wb-btn wb-btn-primary" type="submit">{{ $text('save') }}</button>
-                <a class="wb-btn wb-btn-secondary" href="{{ route('admin.system.settings.edit', ['tab' => 'antispam']) }}">{{ $text('cancel') }}</a>
+                <button class="wb-btn wb-btn--solid wb-btn--primary" type="submit">{{ $text('save') }}</button>
+                <a class="wb-btn wb-btn--outline wb-btn--neutral" href="{{ route('admin.system.settings.edit', ['tab' => 'antispam']) }}">{{ $text('cancel') }}</a>
             </footer>
         </section>
     </form>

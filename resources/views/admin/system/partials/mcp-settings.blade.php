@@ -5,7 +5,7 @@
     <div class="wb-card-body wb-stack wb-gap-4">
         <p>{{ __('webblocks-cms::mcp.settings_help') }}</p>
         @if (!$mcpReady)
-            <div class="wb-alert wb-alert-warning" role="status">{{ __('webblocks-cms::mcp.setup_required') }}</div>
+            <div class="wb-alert wb-alert--soft wb-alert-warning" role="status">{{ __('webblocks-cms::mcp.setup_required') }}</div>
         @endif
         <div class="wb-field">
             <label class="wb-label" for="settings-mcp-enabled">{{ __('webblocks-cms::mcp.enabled') }}</label>
@@ -20,7 +20,7 @@
                 <div class="wb-cluster wb-gap-2">
                     <input class="wb-input" id="settings-mcp-url" value="{{ $mcpResource }}" readonly>
                     <span class="wb-action-feedback">
-                        <button type="button" class="wb-btn wb-btn-secondary" data-wb-copy data-wb-action-feedback="adjacent" data-wb-target="#settings-mcp-url"
+                        <button type="button" class="wb-btn wb-btn--outline wb-btn--neutral" data-wb-copy data-wb-action-feedback="adjacent" data-wb-target="#settings-mcp-url"
                             data-wb-copy-status="#settings-mcp-copy-status" data-wb-copy-success="{{ __('webblocks-cms::mcp.copied') }}"
                             data-wb-copy-error="{{ __('webblocks-cms::mcp.copy_failed') }}">{{ __('webblocks-cms::mcp.copy') }}</button>
                         <span id="settings-mcp-copy-status" class="wb-action-result" role="status" aria-live="polite" aria-atomic="true"></span>
@@ -42,5 +42,5 @@
         </div>
         <p class="wb-text-muted">{{ __('webblocks-cms::mcp.disable_help') }}</p>
     </div>
-    <div class="wb-card-footer"><button class="wb-btn wb-btn-primary" type="submit" data-wb-action-label="{{ __('webblocks-cms::modal-submit.saving') }}">{{ __('webblocks-cms::mcp.save') }}</button></div>
+    <div class="wb-card-footer"><button class="wb-btn wb-btn--solid wb-btn--primary" type="submit" data-wb-action-label="{{ __('webblocks-cms::modal-submit.saving') }}">{{ __('webblocks-cms::mcp.save') }}</button></div>
 </form>

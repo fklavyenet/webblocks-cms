@@ -33,7 +33,7 @@
                 </div>
 
                 <div class="wb-cluster wb-flex-wrap">
-                    <a href="{{ route('admin.site-transfers.exports.index', ['modal' => 'create-export']) }}" class="wb-btn wb-btn-primary" aria-haspopup="dialog" aria-controls="siteTransferExportModal">{{ $adminText('site_transfers.run_export') }}</a>
+                    <a href="{{ route('admin.site-transfers.exports.index', ['modal' => 'create-export']) }}" class="wb-btn wb-btn--solid wb-btn--primary" aria-haspopup="dialog" aria-controls="siteTransferExportModal">{{ $adminText('site_transfers.run_export') }}</a>
                 </div>
             </div>
 
@@ -183,7 +183,7 @@
                 </div>
 
                 <div class="wb-cluster wb-flex-wrap">
-                    <a href="{{ route('admin.site-transfers.imports.create') }}" class="wb-btn wb-btn-primary">{{ $adminText('site_transfers.run_import') }}</a>
+                    <a href="{{ route('admin.site-transfers.imports.create') }}" class="wb-btn wb-btn--solid wb-btn--primary">{{ $adminText('site_transfers.run_import') }}</a>
                 </div>
             </div>
 

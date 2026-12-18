@@ -63,7 +63,7 @@
                                 <td class="wb-table-wrap-text">{{ $antispamSite->antispam_origin ?: '—' }}</td>
                                 <td>{{ $antispamText(! $antispamInstallation['central_enabled'] ? 'local_protection' : ($antispamSite->antispam_connected ? 'connection_ready' : 'connection_missing')) }}</td>
                                 <td class="wb-table-actions"><div class="wb-action-group">
-                                    <a class="wb-btn wb-btn-secondary wb-btn-sm" href="{{ route('admin.system.settings.antispam.sites.edit', $antispamSite) }}">{{ $antispamText('configure_site', ['site' => $antispamSite->name]) }}</a>
+                                    <a class="wb-btn wb-btn--outline wb-btn--neutral wb-btn-sm" href="{{ route('admin.system.settings.antispam.sites.edit', $antispamSite) }}">{{ $antispamText('configure_site', ['site' => $antispamSite->name]) }}</a>
                                 </div></td>
                             </tr>
                         @empty

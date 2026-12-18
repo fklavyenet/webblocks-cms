@@ -8,7 +8,7 @@
 
 <div class="wb-stack wb-gap-4">
     @if (isset($activeLocale) && $block->supportsTranslations())
-        <div class="wb-alert wb-alert-info">
+        <div class="wb-alert wb-alert--soft wb-alert-info">
             <div>
                 <div class="wb-alert-title">{{ $adminText('translation_title') }}</div>
                 <div>{{ $adminText('translation_help') }}</div>
@@ -39,7 +39,7 @@
         </div>
     </div>
 
-    <div class="wb-alert wb-alert-info">
+    <div class="wb-alert wb-alert--soft wb-alert-info">
         <div>{{ $adminText('buttons_help') }}</div>
     </div>
 

@@ -8,8 +8,8 @@
     $recoveryText = static fn (string $key, array $replace = []) => $recoveryTranslator->admin('plugin_recovery.'.$key, $recoveryLocale, $replace);
     $heading = $recoveryText('title');
     $actions = Route::has('admin.system.plugins.index')
-        ? '<a href="'.e(route('admin.system.plugins.index')).'" class="wb-btn wb-btn-secondary"><i class="wb-icon wb-icon-arrow-left wb-cms-directional-icon" aria-hidden="true"></i> '.e($recoveryText('back_to_plugins')).'</a>'
-        : (Route::has('admin.dashboard') ? '<a href="'.e(route('admin.dashboard')).'" class="wb-btn wb-btn-secondary">'.e($recoveryText('return')).'</a>' : null);
+        ? '<a href="'.e(route('admin.system.plugins.index')).'" class="wb-btn wb-btn--outline wb-btn--neutral"><i class="wb-icon wb-icon-arrow-left wb-cms-directional-icon" aria-hidden="true"></i> '.e($recoveryText('back_to_plugins')).'</a>'
+        : (Route::has('admin.dashboard') ? '<a href="'.e(route('admin.dashboard')).'" class="wb-btn wb-btn--outline wb-btn--neutral">'.e($recoveryText('return')).'</a>' : null);
 @endphp
 
 @extends('webblocks-cms::layouts.admin-recovery', ['title' => $heading])
@@ -17,7 +17,7 @@
 @section('content')
     @include('webblocks-cms::admin.partials.page-header', ['title' => $heading, 'actions' => $actions])
 
-    <div class="wb-alert wb-alert-info">
+    <div class="wb-alert wb-alert--soft wb-alert-info">
         <div class="wb-cluster wb-cluster-2">
             <i class="wb-icon wb-icon-shield-check" aria-hidden="true"></i>
             <strong>{{ $recoveryText('mode') }}</strong>
@@ -25,10 +25,10 @@
         <p class="wb-m-0">{{ $recoveryText('description') }}</p>
     </div>
     @if (session('status'))
-        <div class="wb-alert wb-alert-success" role="status">{{ session('status') }}</div>
+        <div class="wb-alert wb-alert--soft wb-alert-success" role="status">{{ session('status') }}</div>
     @endif
     @if ($errors->any())
-        <div class="wb-alert wb-alert-danger" role="alert">{{ $errors->first() }}</div>
+        <div class="wb-alert wb-alert--soft wb-alert-danger" role="alert">{{ $errors->first() }}</div>
     @endif
 
     @if ($plugins === [])
@@ -87,7 +87,7 @@
                                 <div class="wb-cluster wb-cluster-2 wb-flex-wrap">
                                     @foreach ($operations as $operation => $label)
                                         @php($modalId = 'extension-recovery-'.$operation.'-'.$plugin['handle'])
-                                        <button class="wb-btn wb-btn-secondary wb-btn-sm" type="button" data-wb-toggle="modal"
+                                        <button class="wb-btn wb-btn--outline wb-btn--neutral wb-btn-sm" type="button" data-wb-toggle="modal"
                                                 data-wb-target="#{{ $modalId }}" aria-haspopup="dialog" aria-controls="{{ $modalId }}"
                                                 aria-label="{{ $label }} · {{ $plugin['label'] }}">{{ $label }}</button>
                                         @push('overlays')

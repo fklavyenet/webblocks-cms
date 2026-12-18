@@ -50,7 +50,7 @@
                         <p id="mcp-draft-page-help" class="wb-text-sm wb-text-muted">{{ __('webblocks-cms::mcp.existing_draft_help') }}</p>
                     </div>
 
-                    <section class="wb-alert wb-alert-info" aria-labelledby="mcp-consent-permissions">
+                    <section class="wb-alert wb-alert--soft wb-alert-info" aria-labelledby="mcp-consent-permissions">
                         <h2 class="wb-alert-title" id="mcp-consent-permissions">{{ __('webblocks-cms::mcp.consent_permissions') }}</h2>
                         <ul class="wb-stack-2">
                             @foreach ($permissions as $permission)
@@ -60,8 +60,8 @@
                     </section>
 
                     <div class="wb-cluster wb-gap-2">
-                        <button class="wb-btn wb-btn-primary" type="submit" data-wb-action-label="{{ __('webblocks-cms::modal-submit.authorizing') }}" name="decision" value="allow">{{ __('webblocks-cms::mcp.allow') }}</button>
-                        <button class="wb-btn wb-btn-secondary" type="submit" data-wb-action-label="{{ __('webblocks-cms::modal-submit.rejecting') }}" name="decision" value="deny" formnovalidate>{{ __('webblocks-cms::mcp.deny') }}</button>
+                        <button class="wb-btn wb-btn--solid wb-btn--primary" type="submit" data-wb-action-label="{{ __('webblocks-cms::modal-submit.authorizing') }}" name="decision" value="allow">{{ __('webblocks-cms::mcp.allow') }}</button>
+                        <button class="wb-btn wb-btn--outline wb-btn--neutral" type="submit" data-wb-action-label="{{ __('webblocks-cms::modal-submit.rejecting') }}" name="decision" value="deny" formnovalidate>{{ __('webblocks-cms::mcp.deny') }}</button>
                     </div>
                 </div>
             </form>

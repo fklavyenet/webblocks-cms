@@ -11,13 +11,13 @@
 <div class="{{ $inPanel ? 'wb-stack-4' : 'wb-container wb-py-6 wb-stack-4' }}">
     @include('webblocks-cms::admin.partials.page-header', ['title' => __('webblocks-cms::two-factor.title'), 'description' => __('webblocks-cms::two-factor.description')])
     @if ($errors->any())
-        <div class="wb-alert wb-alert-danger" role="alert">{{ $errors->first() }}</div>
+        <div class="wb-alert wb-alert--soft wb-alert-danger" role="alert">{{ $errors->first() }}</div>
     @endif
     @if (session('status'))
-        <div class="wb-alert wb-alert-success" role="status">{{ session('status') }}</div>
+        <div class="wb-alert wb-alert--soft wb-alert-success" role="status">{{ session('status') }}</div>
     @endif
     @if ($required)
-        <div class="wb-alert wb-alert-info wb-stack-2">
+        <div class="wb-alert wb-alert--soft wb-alert-info wb-stack-2">
             <p>{{ __('webblocks-cms::two-factor.required_help') }}</p>
             @if (! $enabled)<p>{{ __('webblocks-cms::two-factor.required_setup_help') }}</p>@endif
             @if ($canConfigurePolicy)
@@ -46,14 +46,14 @@
                     <form method="POST" action="{{ route('webblocks.two-factor.confirm') }}" class="wb-stack-4">
                         @csrf
                         <div class="wb-field"><label class="wb-label" for="setup-code">{{ __('webblocks-cms::two-factor.code') }}</label><input dir="ltr" class="wb-input" id="setup-code" type="text" name="code" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="one-time-code" required></div>
-                        <button class="wb-btn wb-btn-primary" type="submit" data-wb-action-label="{{ __('webblocks-cms::modal-submit.enabling') }}">{{ __('webblocks-cms::two-factor.enable') }}</button>
+                        <button class="wb-btn wb-btn--solid wb-btn--primary" type="submit" data-wb-action-label="{{ __('webblocks-cms::modal-submit.enabling') }}">{{ __('webblocks-cms::two-factor.enable') }}</button>
                     </form>
                 @else
                     <p>{{ __('webblocks-cms::two-factor.start_help') }}</p>
                     <form method="POST" action="{{ route('webblocks.two-factor.start') }}" class="wb-stack-4">
                         @csrf
                         @include('webblocks-cms::auth.partials.two-factor-fields', ['fieldPrefix' => 'setup', 'password' => true, 'factor' => false])
-                        <button class="wb-btn wb-btn-primary" type="submit" data-wb-action-label="{{ __('webblocks-cms::modal-submit.starting') }}">{{ __('webblocks-cms::two-factor.start') }}</button>
+                        <button class="wb-btn wb-btn--solid wb-btn--primary" type="submit" data-wb-action-label="{{ __('webblocks-cms::modal-submit.starting') }}">{{ __('webblocks-cms::two-factor.start') }}</button>
                     </form>
                 @endif
             </div>
@@ -78,7 +78,7 @@
                         <form method="POST" action="{{ route('webblocks.two-factor.regenerate') }}" class="wb-stack-4">
                             @csrf
                             @include('webblocks-cms::auth.partials.two-factor-fields', ['fieldPrefix' => 'regenerate', 'password' => true])
-                            <button class="wb-btn wb-btn-secondary" type="submit" data-wb-action-label="{{ __('webblocks-cms::modal-submit.generating') }}">{{ __('webblocks-cms::two-factor.regenerate') }}</button>
+                            <button class="wb-btn wb-btn--outline wb-btn--neutral" type="submit" data-wb-action-label="{{ __('webblocks-cms::modal-submit.generating') }}">{{ __('webblocks-cms::two-factor.regenerate') }}</button>
                         </form>
                     </div></div>
                 </section>
@@ -89,7 +89,7 @@
                         <form method="POST" action="{{ route('webblocks.two-factor.start') }}" class="wb-stack-4">
                             @csrf
                             @include('webblocks-cms::auth.partials.two-factor-fields', ['fieldPrefix' => 'replace', 'password' => true])
-                            <button class="wb-btn wb-btn-secondary" type="submit" data-wb-action-label="{{ __('webblocks-cms::modal-submit.resetting') }}">{{ __('webblocks-cms::two-factor.replace') }}</button>
+                            <button class="wb-btn wb-btn--outline wb-btn--neutral" type="submit" data-wb-action-label="{{ __('webblocks-cms::modal-submit.resetting') }}">{{ __('webblocks-cms::two-factor.replace') }}</button>
                         </form>
                     </div></div>
                 </section>
@@ -101,7 +101,7 @@
                         <form method="POST" action="{{ route('webblocks.two-factor.disable') }}" class="wb-stack-4">
                                 @csrf @method('DELETE')
                                 @include('webblocks-cms::auth.partials.two-factor-fields', ['fieldPrefix' => 'disable', 'password' => true])
-                                <button class="wb-btn wb-btn-danger" type="submit" data-wb-action-label="{{ __('webblocks-cms::modal-submit.disabling') }}">{{ __('webblocks-cms::two-factor.disable') }}</button>
+                                <button class="wb-btn wb-btn--solid wb-btn--danger" type="submit" data-wb-action-label="{{ __('webblocks-cms::modal-submit.disabling') }}">{{ __('webblocks-cms::two-factor.disable') }}</button>
                             </form>
                         </div></div>
                     </section>
@@ -111,10 +111,10 @@
     @endif
     <div class="wb-action-group">
         @if ($inPanel)
-            <a class="wb-btn wb-btn-secondary" href="{{ route('admin.profile.edit') }}">{{ __('webblocks-cms::two-factor.back_profile') }}</a>
+            <a class="wb-btn wb-btn--outline wb-btn--neutral" href="{{ route('admin.profile.edit') }}">{{ __('webblocks-cms::two-factor.back_profile') }}</a>
         @else
-            @if ($enabled || ! $required)<a class="wb-btn wb-btn-secondary" href="{{ $continueUrl }}">{{ __('webblocks-cms::two-factor.continue') }}</a>@endif
-            <form method="POST" action="{{ route('webblocks.auth.logout') }}">@csrf<button class="wb-btn wb-btn-secondary" type="submit" data-wb-action-label="{{ __('webblocks-cms::modal-submit.signing_out') }}">{{ __('webblocks-cms::two-factor.logout') }}</button></form>
+            @if ($enabled || ! $required)<a class="wb-btn wb-btn--outline wb-btn--neutral" href="{{ $continueUrl }}">{{ __('webblocks-cms::two-factor.continue') }}</a>@endif
+            <form method="POST" action="{{ route('webblocks.auth.logout') }}">@csrf<button class="wb-btn wb-btn--outline wb-btn--neutral" type="submit" data-wb-action-label="{{ __('webblocks-cms::modal-submit.signing_out') }}">{{ __('webblocks-cms::two-factor.logout') }}</button></form>
         @endif
     </div>
 </div>

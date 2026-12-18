@@ -4,11 +4,11 @@
 @endphp
 
 @if (in_array($chainSchemaState, ['missing', 'unavailable'], true))
-  <div class="wb-alert wb-alert-warning wb-stack wb-stack-2" role="status" data-wb-update-schema>
+  <div class="wb-alert wb-alert--soft wb-alert-warning wb-stack wb-stack-2" role="status" data-wb-update-schema>
     <strong>{{ $schemaText('title') }}</strong>
     <p>{{ $schemaText($chainSchemaState) }}</p>
     @if ($canRepairChainSchema ?? false)
-      <div><button type="button" class="wb-btn wb-btn-secondary" data-wb-toggle="modal" data-wb-target="#update-schema-repair">{{ $schemaText('repair') }}</button></div>
+      <div><button type="button" class="wb-btn wb-btn--outline wb-btn--neutral" data-wb-toggle="modal" data-wb-target="#update-schema-repair">{{ $schemaText('repair') }}</button></div>
     @else
       <p>{{ $schemaText('support') }}</p>
     @endif
@@ -26,7 +26,7 @@
         <form method="POST" action="{{ route('admin.system.updates.repair-schema') }}" data-wb-action-progress="false" data-wb-action-label="{{ __('webblocks-cms::modal-submit.backing_up') }}">
           @csrf
           <div class="wb-modal-body"><p>{{ $schemaText('repair_help') }}</p></div>
-          <div class="wb-modal-footer"><button class="wb-btn wb-btn-primary" type="submit" data-wb-action-label="{{ __('webblocks-cms::modal-submit.backing_up') }}">{{ $schemaText('backup_and_repair') }}</button></div>
+          <div class="wb-modal-footer"><button class="wb-btn wb-btn--solid wb-btn--primary" type="submit" data-wb-action-label="{{ __('webblocks-cms::modal-submit.backing_up') }}">{{ $schemaText('backup_and_repair') }}</button></div>
         </form>
       </div>
     </div>

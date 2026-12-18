@@ -1,5 +1,5 @@
 @php($schedulerHealth = $schedulerHealth ?? app(\WebBlocks\Cms\Support\SiteNotifications\SchedulerHealth::class)->forSite($site))
-<div class="wb-alert {{ $schedulerHealth['required'] && in_array($schedulerHealth['status'], ['unverified', 'delayed', 'failed', 'unavailable'], true) ? 'wb-alert-warning' : 'wb-alert-info' }}">
+<div class="wb-alert wb-alert--soft {{ $schedulerHealth['required'] && in_array($schedulerHealth['status'], ['unverified', 'delayed', 'failed', 'unavailable'], true) ? 'wb-alert-warning' : 'wb-alert-info' }}">
 <strong>{{ $schedulerHealth['required'] ? __('webblocks-cms::notifications.health_title').': '.__('webblocks-cms::notifications.health_'.$schedulerHealth['status']) : __('webblocks-cms::jobs.manual_profile') }}</strong>
 <p>{{ __('webblocks-cms::notifications.panel_delivery_help') }}</p>
 @if ($schedulerHealth['required'] && in_array($schedulerHealth['status'], ['unverified', 'delayed', 'failed', 'unavailable'], true))

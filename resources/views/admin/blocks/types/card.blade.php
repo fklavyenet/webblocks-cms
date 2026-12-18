@@ -57,9 +57,9 @@
     @if ($cardMediaType)
         <div class="wb-card"><div class="wb-card-header">{{ __('webblocks-cms::card-media.title') }}</div><div class="wb-card-body">
             @if ($managedCardMedia)
-                <a class="wb-btn wb-btn-secondary" href="{{ route('admin.blocks.edit', $managedCardMedia) }}">{{ __('webblocks-cms::card-media.edit') }}</a>
+                <a class="wb-btn wb-btn--outline wb-btn--neutral" href="{{ route('admin.blocks.edit', $managedCardMedia) }}">{{ __('webblocks-cms::card-media.edit') }}</a>
             @else
-                <a class="wb-btn wb-btn-secondary" href="{{ route('admin.blocks.create', ['page_id' => $block->page_id, 'slot_type_id' => $block->slot_type_id, 'parent_id' => $block->id, 'block_type_id' => $cardMediaType->id]) }}">{{ __('webblocks-cms::card-media.add') }}</a>
+                <a class="wb-btn wb-btn--outline wb-btn--neutral" href="{{ route('admin.blocks.create', ['page_id' => $block->page_id, 'slot_type_id' => $block->slot_type_id, 'parent_id' => $block->id, 'block_type_id' => $cardMediaType->id]) }}">{{ __('webblocks-cms::card-media.add') }}</a>
             @endif
         </div></div>
     @endif

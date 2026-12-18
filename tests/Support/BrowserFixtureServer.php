@@ -12,6 +12,7 @@ use WebBlocks\Cms\Support\WebBlocks;
 final class BrowserFixtureServer
 {
   private const SCENARIOS = [
+    'feedback-controls' => ['BlockSettingsSchemaTest', 'WEBBLOCKS_FEEDBACK_CONTROLS_FIXTURE', 'feedback_controls_browser_fixture'],
     'sidebar' => ['AdminSidebarGroupingTest', 'WEBBLOCKS_SIDEBAR_FIXTURE', 'desktop_sidebar_toggle_and_preference'],
     'sidebar-recovery' => ['AdminSidebarGroupingTest', 'WEBBLOCKS_SIDEBAR_FIXTURE', 'desktop_sidebar_toggle_and_preference'],
     'accordion' => ['AccordionBlocksTest', 'WEBBLOCKS_ACCORDION_FIXTURE', 'browser_fixture_uses_real_editor'],
@@ -142,6 +143,7 @@ final class BrowserFixtureServer
     $file = match (true) {
       $path === '/fixture-site.css' && $scenario === 'slot-colors' => $root.'/tests/Browser/slot-colors-site.css',
       $path === '/fixture.js' && in_array($scenario, ['sidebar', 'sidebar-recovery'], true) => $root.'/tests/Browser/sidebar-state-fixture.js',
+      $path === '/fixture.js' && $scenario === 'feedback-controls' => $root.'/tests/Browser/feedback-controls-fixture.js',
       $path === '/fixture.js' && $scenario === 'filter-fields' => $root.'/tests/Browser/filter-fields-fixture.js',
       $path === '/fixture.js' && $scenario === 'slot-colors' => $root.'/tests/Browser/slot-colors-fixture.js',
       $path === '/fixture.js' && $scenario === 'appearance' => $root.'/tests/Browser/appearance-fixture.js',

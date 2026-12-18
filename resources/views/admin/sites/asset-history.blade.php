@@ -1,6 +1,6 @@
 @extends('webblocks-cms::layouts.admin', ['title' => $screenTitle])
 @section('content')
-  @include('webblocks-cms::admin.partials.page-header', ['title' => $screenTitle, 'actions' => '<a class="wb-btn wb-btn-secondary" href="'.e(route('admin.site-assets.index', ['site' => $site, 'tab' => $asset['type']])).'">'.e(__('webblocks-cms::site-assets.back')).'</a>'])
+  @include('webblocks-cms::admin.partials.page-header', ['title' => $screenTitle, 'actions' => '<a class="wb-btn wb-btn--outline wb-btn--neutral" href="'.e(route('admin.site-assets.index', ['site' => $site, 'tab' => $asset['type']])).'">'.e(__('webblocks-cms::site-assets.back')).'</a>'])
   @include('webblocks-cms::admin.partials.flash')
   <section class="wb-card" data-wb-admin-bulk-listing>
     <div class="wb-card-body">

@@ -9375,5 +9375,99 @@
       "883361d5d682a1574410961ce51450b6e036a779c9f098dec71e28aec832bfa6",
       "Справа"
     ]
+  },
+  "webblocks-cms::feedback-controls": {
+    "appearance": [
+      "3907fa7f80722a6fc58cd8c1bd30abf7638095d6774f183b6e831b7093957d1b",
+      "Оформление"
+    ],
+    "existing": [
+      "0a205b710f1c5677018fb6a7c405fe47560c64a000b1ac90c998b516e8c792b9",
+      "Прежнее оформление"
+    ],
+    "solid": [
+      "b8b311b0f2739e0cc32af32a91b5913e852ed565cf319a4eceb58898e3f50a9c",
+      "Сплошная заливка"
+    ],
+    "outline": [
+      "eabbf3abaf8d98abb9763d83f29b04716524a9d697dfdd06ae3ed77bdd12c929",
+      "Контур"
+    ],
+    "soft": [
+      "5964d46729562387b10a78d65b7f67e8a237f197c65ebccd12298ffe9f098de1",
+      "Мягкая заливка"
+    ],
+    "ghost": [
+      "df1bc4984a055e10b2863eb03abf11701cb63a1e2371dc398889e8291812fb80",
+      "Прозрачное"
+    ],
+    "tone": [
+      "c2c8b72e302ec730ef9cb107c7625360e70482594e237b11dd9097fcb72c27f2",
+      "Смысловой цвет"
+    ],
+    "primary": [
+      "efe10c80ec8a9f38624cbb47103010a8cf32488a503e4b4bfe4f92307a9cefa7",
+      "Основной"
+    ],
+    "secondary": [
+      "5bed6a64870852780388c5c7d3bde180be8c7191b52f65686529e72f169e1b56",
+      "Прежний вторичный"
+    ],
+    "neutral": [
+      "1c6ac69f1e5db9c36e9f549d72ef77d23ceab19c557a7eb3a27c7f06f4484b44",
+      "Нейтральный"
+    ],
+    "success": [
+      "c88a0b907419a70c27ab7c1f8e5fb54441a4d9c3567e4c928fa7b2091194aecf",
+      "Успех"
+    ],
+    "warning": [
+      "e981ddae45d8f4ca53f1ccbe613ad254a041dacf65a06026099a6302d332113b",
+      "Предупреждение"
+    ],
+    "danger": [
+      "8412c070024304212e51bc25bcb0a14c2f01254f27e3cab14f5c611e88c4a5c0",
+      "Опасность"
+    ],
+    "info": [
+      "1cb0ba125f84c982b00ba3639cdfb2cee6b70f94b5e0115c045fef607af4f216",
+      "Информация"
+    ],
+    "icon": [
+      "a35abcd6dac9a2e5c1d7d6a58b9bcd2e7b00cad33a8aa63b75766f1ba6ce207b",
+      "Значок"
+    ],
+    "none": [
+      "27d54c9f84b9e7c0bf65d2085811f34db3af562cd89af555a9936a60d71fcdb1",
+      "Без значка"
+    ],
+    "check": [
+      "c88a0b907419a70c27ab7c1f8e5fb54441a4d9c3567e4c928fa7b2091194aecf",
+      "Успех"
+    ],
+    "triangle-alert": [
+      "e981ddae45d8f4ca53f1ccbe613ad254a041dacf65a06026099a6302d332113b",
+      "Предупреждение"
+    ],
+    "octagon-alert": [
+      "54a0e8c17ebb21a11f8a25b8042786ef7efe52441e6cc87e92c67e0c4c0c6e78",
+      "Ошибка"
+    ],
+    "help": [
+      "a3b8d814d1d047083bdb7cce19fb16d8dd6d2ebdd6437ac98330f05ae667404b",
+      "Существующие основные и вторичные кнопки сохраняют своё оформление. Выберите оформление, чтобы использовать новое семейство кнопок; для других смысловых цветов по умолчанию используется сплошная заливка."
+    ],
+    "enable_block": [
+      "76f55e2a1d903a61a30df24493c385611bf497285a42c5f8c73fe7b7086007bc",
+      "Включить блок"
+    ],
+    "disable_block": [
+      "e4338333230a9d605db1e7586e50599391a035c9aa3ac824beff702e48eea6a2",
+      "Отключить блок"
+    ],
+    "block_confirmation": [
+      "13caff8a3966b36b421ff487caa245c43b9f14ed6015931dce2b39e9ec4b7fb1",
+      "Изменить статус блока :name на :status."
+    ]
   }
 }

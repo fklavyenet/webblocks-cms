@@ -110,11 +110,11 @@
       </div>
 
       <div class="wb-modal-footer wb-flex wb-justify-between wb-gap-2">
-        <button type="button" class="wb-btn wb-btn-secondary" data-wb-icon-picker-clear>{{ $iconPickerText('clear_icon') }}</button>
+        <button type="button" class="wb-btn wb-btn--outline wb-btn--neutral" data-wb-icon-picker-clear>{{ $iconPickerText('clear_icon') }}</button>
 
         <div class="wb-cluster wb-cluster-2">
-          <button type="button" class="wb-btn wb-btn-secondary" data-wb-dismiss="modal">{{ $iconPickerText('cancel') }}</button>
-          <button type="button" class="wb-btn wb-btn-primary" data-wb-icon-picker-apply>{{ $iconPickerText('apply') }}</button>
+          <button type="button" class="wb-btn wb-btn--outline wb-btn--neutral" data-wb-dismiss="modal">{{ $iconPickerText('cancel') }}</button>
+          <button type="button" class="wb-btn wb-btn--solid wb-btn--primary" data-wb-icon-picker-apply>{{ $iconPickerText('apply') }}</button>
         </div>
       </div>
     </div>

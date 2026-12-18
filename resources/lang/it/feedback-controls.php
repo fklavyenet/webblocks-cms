@@ -1,0 +1,27 @@
+<?php
+
+return [
+  'appearance' => 'Aspetto',
+  'existing' => 'Aspetto esistente',
+  'solid' => 'Pieno',
+  'outline' => 'Contorno',
+  'soft' => 'Tenue',
+  'ghost' => 'Trasparente',
+  'tone' => 'Colore semantico',
+  'primary' => 'Primario',
+  'secondary' => 'Secondario precedente',
+  'neutral' => 'Neutro',
+  'success' => 'Successo',
+  'warning' => 'Avviso',
+  'danger' => 'Pericolo',
+  'info' => 'Informazione',
+  'icon' => 'Icona',
+  'none' => 'Nessuna icona',
+  'check' => 'Successo',
+  'triangle-alert' => 'Avviso',
+  'octagon-alert' => 'Errore',
+  'help' => 'I pulsanti primari e secondari esistenti mantengono il loro aspetto. Scegli un aspetto per usare la nuova famiglia di pulsanti; gli altri colori semantici usano Pieno per impostazione predefinita.',
+  'enable_block' => 'Attiva blocco',
+  'disable_block' => 'Disattiva blocco',
+  'block_confirmation' => 'Imposta lo stato di :name su :status.',
+];

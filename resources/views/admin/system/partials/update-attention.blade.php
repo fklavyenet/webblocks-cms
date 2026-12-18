@@ -1,7 +1,7 @@
 @if (($unfinishedUpdates ?? collect())->isNotEmpty())
   <section aria-labelledby="update-attention-title" class="wb-stack wb-stack-3">
     <h3 id="update-attention-title">{{ __('webblocks-cms::update_recovery.title') }}</h3>
-    <div class="wb-alert wb-alert-warning" role="status"><p>{{ __('webblocks-cms::update_recovery.help') }}</p></div>
+    <div class="wb-alert wb-alert--soft wb-alert-warning" role="status"><p>{{ __('webblocks-cms::update_recovery.help') }}</p></div>
     <div class="wb-table-wrap">
       <table class="wb-table">
         <thead><tr>
@@ -35,7 +35,7 @@
                     </form>
                   @endif
                   @if (($item['can_resolve_pre_apply'] || $item['liveness']['can_reconcile']) && ($canReconcileUpdates ?? false))
-                    <button type="button" class="wb-btn wb-btn-secondary wb-btn-sm" data-wb-toggle="modal" data-wb-target="#reconcile-{{ $item['kind'] }}-{{ $item['record']->getKey() }}">{{ __('webblocks-cms::update_recovery.'.($item['can_resolve_pre_apply'] ? 'resolve' : 'reconcile')) }}</button>
+                    <button type="button" class="wb-btn wb-btn--outline wb-btn--neutral wb-btn-sm" data-wb-toggle="modal" data-wb-target="#reconcile-{{ $item['kind'] }}-{{ $item['record']->getKey() }}">{{ __('webblocks-cms::update_recovery.'.($item['can_resolve_pre_apply'] ? 'resolve' : 'reconcile')) }}</button>
                   @endif
                 </div>
               </td>
@@ -85,11 +85,11 @@
             <input type="hidden" name="record_type" value="{{ $item['kind'] }}">
             <input type="hidden" name="record_id" value="{{ $item['record']->getKey() }}">
             <div class="wb-modal-body wb-stack wb-stack-3">
-              <div class="wb-alert wb-alert-warning"><p>{{ __('webblocks-cms::update_recovery.'.($item['can_resolve_pre_apply'] ? 'resolve_help' : 'confirm_help')) }}</p></div>
+              <div class="wb-alert wb-alert--soft wb-alert-warning"><p>{{ __('webblocks-cms::update_recovery.'.($item['can_resolve_pre_apply'] ? 'resolve_help' : 'confirm_help')) }}</p></div>
               <label class="wb-label" for="reconcile-reason-{{ $item['kind'] }}-{{ $item['record']->getKey() }}">{{ __('webblocks-cms::update_recovery.reason') }}</label>
               <textarea class="wb-textarea" id="reconcile-reason-{{ $item['kind'] }}-{{ $item['record']->getKey() }}" name="reason" required minlength="10" maxlength="500">{{ old('record_type') === $item['kind'] && old('record_id') === (string) $item['record']->getKey() ? old('reason') : '' }}</textarea>
             </div>
-            <div class="wb-modal-footer"><button type="submit" class="wb-btn wb-btn-primary" data-wb-action-label="{{ __('webblocks-cms::modal-submit.reviewing') }}">{{ __('webblocks-cms::update_recovery.'.($item['can_resolve_pre_apply'] ? 'resolve' : 'reconcile')) }}</button></div>
+            <div class="wb-modal-footer"><button type="submit" class="wb-btn wb-btn--solid wb-btn--primary" data-wb-action-label="{{ __('webblocks-cms::modal-submit.reviewing') }}">{{ __('webblocks-cms::update_recovery.'.($item['can_resolve_pre_apply'] ? 'resolve' : 'reconcile')) }}</button></div>
           </form>
         </div>
       </div>

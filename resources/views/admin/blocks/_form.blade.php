@@ -92,7 +92,7 @@
             </div>
 
             <div class="wb-tabs-panel {{ $activeTab === 'block-fields' ? 'is-active' : '' }}" id="slot-block-fields-panel">
-                @if ($block->setting('content_bindings'))<div class="wb-alert wb-alert-info">{{ app(\WebBlocks\Cms\Support\Translations\CmsTranslator::class)->get('dynamic-authoring.fallback_help', $blockFormLocale) }} @include('webblocks-cms::admin.blocks.partials.dynamic-indicators', ['indicatorBlock' => $block])</div>@endif
+                @if ($block->setting('content_bindings'))<div class="wb-alert wb-alert--soft wb-alert-info">{{ app(\WebBlocks\Cms\Support\Translations\CmsTranslator::class)->get('dynamic-authoring.fallback_help', $blockFormLocale) }} @include('webblocks-cms::admin.blocks.partials.dynamic-indicators', ['indicatorBlock' => $block])</div>@endif
                 @if (($selectedBlockType?->slug ?? $block->typeSlug()) === 'gallery')
                     @include($block->adminFormView(), [
                         'block' => $block,

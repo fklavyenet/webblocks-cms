@@ -11,7 +11,7 @@
     @component('webblocks-cms::admin.partials.page-header', ['title' => $text('language_packs')])
         @slot('actions')
             @if ($extensionsAvailable)
-                <a class="wb-btn wb-btn-secondary" href="{{ route('admin.system.panel-languages.extensions.index') }}">
+                <a class="wb-btn wb-btn--outline wb-btn--neutral" href="{{ route('admin.system.panel-languages.extensions.index') }}">
                     <i class="wb-icon wb-icon-search" aria-hidden="true"></i> {{ $text('extensions_browse') }}
                 </a>
             @endif
@@ -20,7 +20,7 @@
     @include('webblocks-cms::admin.system.panel-languages.feedback', ['inlineErrors' => $uploadError && $manualInstallAvailable ? ['package'] : []])
 
     @unless ($manualInstallAvailable)
-        <p class="wb-alert wb-alert-warning" role="status">{{ $text('storage_unavailable') }}</p>
+        <p class="wb-alert wb-alert--soft wb-alert-warning" role="status">{{ $text('storage_unavailable') }}</p>
     @endunless
     @include('webblocks-cms::admin.partials.extension-list-filter', [
         'id' => 'panel-language-search',

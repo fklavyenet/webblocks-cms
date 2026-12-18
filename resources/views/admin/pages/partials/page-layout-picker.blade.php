@@ -52,7 +52,7 @@
             @endforeach
         </div>
         @error('public_shell')
-            <div class="wb-alert wb-alert-danger" role="alert">{{ $message }}</div>
+            <div class="wb-alert wb-alert--soft wb-alert-danger" role="alert">{{ $message }}</div>
         @enderror
         @if ($canEditContent)
             <div class="wb-page-layout-sidebars wb-cluster wb-cluster-4 wb-flex-wrap" role="group" aria-label="{{ $layoutText('sidebar_options') }}">
@@ -66,7 +66,7 @@
             </div>
         @endif
         @error('column_sidebars')
-            <div class="wb-alert wb-alert-danger" role="alert">{{ $message }}</div>
+            <div class="wb-alert wb-alert--soft wb-alert-danger" role="alert">{{ $message }}</div>
         @enderror
     </div>
 </section>

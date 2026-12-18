@@ -5,7 +5,7 @@
 
 <div class="wb-stack wb-gap-4">
     @if ($errors->any())
-        <div class="wb-alert wb-alert-danger">
+        <div class="wb-alert wb-alert--soft wb-alert-danger">
             <div>
                 <div class="wb-alert-title">{{ $blockTypeFormText('validation_error') }}</div>
                 <div>{{ $errors->first() }}</div>
@@ -65,7 +65,7 @@
         </div>
     </div>
 
-    <div class="wb-alert wb-alert-info">
+    <div class="wb-alert wb-alert--soft wb-alert-info">
         <div>
             <div class="wb-alert-title">{{ $blockTypeFormText('custom_title') }}</div>
             <div>{{ $blockTypeFormText('custom_help') }}</div>

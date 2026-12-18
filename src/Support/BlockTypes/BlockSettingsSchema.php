@@ -5,6 +5,7 @@ namespace WebBlocks\Cms\Support\BlockTypes;
 use WebBlocks\Cms\Models\NavigationItem;
 use WebBlocks\Cms\Support\Blocks\BlockLinkUrl;
 use WebBlocks\Cms\Support\Blocks\CoreBlockTypeCatalogSyncer;
+use WebBlocks\Cms\Support\Blocks\FeedbackControls;
 use WebBlocks\Cms\Support\Consent\ConsentPresets;
 use WebBlocks\Cms\Support\Contact\ContactPrivacyNotice;
 use WebBlocks\Cms\Support\InternalContentApi\BlockSettingsPatchPolicy;
@@ -68,7 +69,7 @@ final class BlockSettingsSchema
     }
     $variants = [
       'header' => ['h1', 'h2', 'h3', 'h4', 'h5', 'h6'], 'hero' => ['default', 'muted', 'soft', 'accent'], 'cta' => ['default', 'muted', 'soft', 'accent'],
-      'columns' => ['cards', 'plain', 'stats'], 'feature-grid' => ['cards'], 'button_link' => ['primary', 'secondary'], 'download' => ['primary', 'secondary', 'ghost'],
+      'columns' => ['cards', 'plain', 'stats'], 'feature-grid' => ['cards'], 'button_link' => FeedbackControls::BUTTON_VARIANTS, 'download' => ['primary', 'secondary', 'ghost'],
       'table' => ['header-row', 'plain'], 'quote' => ['default', 'testimonial'], 'card' => ['flat', 'muted', 'highlight', 'accent'], 'search-form' => ['primary', 'secondary'],
     ];
     if (isset($variants[$type])) {

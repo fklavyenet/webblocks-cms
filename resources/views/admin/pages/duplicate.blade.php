@@ -24,7 +24,7 @@
     @include('webblocks-cms::admin.partials.page-header', [
         'title' => $screenTitle,
         'description' => $pageDuplicateText('description'),
-        'actions' => '<a href="'.$backUrl.'" class="wb-btn wb-btn-secondary">'.$pageDuplicateText('back_to_page').'</a>',
+        'actions' => '<a href="'.$backUrl.'" class="wb-btn wb-btn--outline wb-btn--neutral">'.$pageDuplicateText('back_to_page').'</a>',
     ])
 
     @include('webblocks-cms::admin.partials.flash')
@@ -48,7 +48,7 @@
                     </table>
                 </div>
 
-                <div class="wb-alert wb-alert-warning">
+                <div class="wb-alert wb-alert--soft wb-alert-warning">
                     <div>
                         <div class="wb-alert-title">{{ $pageDuplicateText('warnings') }}</div>
                         <div>{{ $pageDuplicateText('draft_warning') }}</div>
@@ -67,7 +67,7 @@
                             </div>
 
                             @if ($sharedSlotCompatible->isNotEmpty())
-                                <div class="wb-alert wb-alert-info">
+                                <div class="wb-alert wb-alert--soft wb-alert-info">
                                     <div>
                                         <div class="wb-alert-title">{{ $pageDuplicateText('compatible_shared_slots') }}</div>
                                         <div>{{ $pageDuplicateText('compatible_count', ['count' => $sharedSlotCompatible->count()]) }}</div>
@@ -76,7 +76,7 @@
                             @endif
 
                             @if ($sharedSlotIssues->isNotEmpty())
-                                <div class="wb-alert wb-alert-warning">
+                                <div class="wb-alert wb-alert--soft wb-alert-warning">
                                     <div>
                                         <div class="wb-alert-title">{{ $pageDuplicateText('requires_attention') }}</div>
                                         <div>{{ $pageDuplicateText('missing_compatible_slots', ['count' => $sharedSlotIssues->count()]) }}</div>
@@ -104,7 +104,7 @@
                                     </table>
                                 </div>
                             @else
-                                <div class="wb-alert wb-alert-info">
+                                <div class="wb-alert wb-alert--soft wb-alert-info">
                                     <div>{{ $pageDuplicateText('all_shared_slots_compatible') }}</div>
                                 </div>
                             @endif
@@ -127,7 +127,7 @@
                             @endforeach
                         </select>
                         @error('target_site_id')
-                            <div class="wb-alert wb-alert-danger wb-text-sm">{{ $message }}</div>
+                            <div class="wb-alert wb-alert--soft wb-alert-danger wb-text-sm">{{ $message }}</div>
                          @enderror
                      </div>
 
@@ -147,7 +147,7 @@
                             <label for="title">{{ $pageDuplicateText('new_page_title') }}</label>
                             <input id="title" name="title" class="wb-input" type="text" value="{{ $defaultTitle }}" required>
                             @error('title')
-                                <div class="wb-alert wb-alert-danger wb-text-sm">{{ $message }}</div>
+                                <div class="wb-alert wb-alert--soft wb-alert-danger wb-text-sm">{{ $message }}</div>
                             @enderror
                         </div>
 
@@ -156,13 +156,13 @@
                             <input dir="ltr" id="slug" name="slug" class="wb-input" type="text" value="{{ $defaultSlug }}" required>
                             <div class="wb-text-sm wb-text-muted">{{ $pageDuplicateText('source_path', ['path' => $defaultTranslation?->path ?? $pageDuplicateText('missing')]) }}</div>
                             @error('slug')
-                                <div class="wb-alert wb-alert-danger wb-text-sm">{{ $message }}</div>
+                                <div class="wb-alert wb-alert--soft wb-alert-danger wb-text-sm">{{ $message }}</div>
                             @enderror
                         </div>
                     </div>
 
                     @error('translations')
-                        <div class="wb-alert wb-alert-danger wb-text-sm">{{ $message }}</div>
+                        <div class="wb-alert wb-alert--soft wb-alert-danger wb-text-sm">{{ $message }}</div>
                     @enderror
 
                     @if ($secondaryTranslations->isNotEmpty())
@@ -184,7 +184,7 @@
                                             <label for="translation-name-{{ $translation->locale_id }}">{{ $pageDuplicateText('locale_title', ['locale' => strtoupper($translation->locale?->code ?? (string) $translation->locale_id)]) }}</label>
                                             <input id="translation-name-{{ $translation->locale_id }}" name="translations[{{ $index }}][name]" class="wb-input" type="text" value="{{ $oldTranslation['name'] ?? $suggestedName }}" required>
                                             @error('translations.'.$index.'.name')
-                                                <div class="wb-alert wb-alert-danger wb-text-sm">{{ $message }}</div>
+                                                <div class="wb-alert wb-alert--soft wb-alert-danger wb-text-sm">{{ $message }}</div>
                                             @enderror
                                         </div>
 
@@ -193,7 +193,7 @@
                                             <input id="translation-slug-{{ $translation->locale_id }}" name="translations[{{ $index }}][slug]" class="wb-input" type="text" value="{{ $oldTranslation['slug'] ?? $suggestedSlug }}" required>
                                             <div class="wb-text-sm wb-text-muted">{{ $pageDuplicateText('source_path', ['path' => $translation->path]) }}</div>
                                             @error('translations.'.$index.'.slug')
-                                                <div class="wb-alert wb-alert-danger wb-text-sm">{{ $message }}</div>
+                                                <div class="wb-alert wb-alert--soft wb-alert-danger wb-text-sm">{{ $message }}</div>
                                             @enderror
                                         </div>
                                     </div>

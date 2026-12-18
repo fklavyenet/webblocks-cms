@@ -18,7 +18,7 @@
                 <strong>{{ $text('title') }}</strong>
                 <p class="wb-card-description">{{ $text('description') }}</p>
             </div>
-            <a href="{{ route('admin.embedded-applications.create') }}" class="wb-btn wb-btn-primary">{{ $text('create') }}</a>
+            <a href="{{ route('admin.embedded-applications.create') }}" class="wb-btn wb-btn--solid wb-btn--primary">{{ $text('create') }}</a>
         </div>
         <div class="wb-card-body">
             <div class="wb-table-wrap">
@@ -32,7 +32,7 @@
                         <td><span class="wb-status-pill {{ $application->is_enabled ? 'wb-status-success' : 'wb-status-muted' }}">{{ $application->is_enabled ? $text('enabled') : $text('disabled') }}</span></td>
                         <td><code dir="ltr">{{ $application->handle }}</code></td>
                         <td>{{ $text('render_mode_'.$application->render_mode) }}</td>
-                        <td><a class="wb-btn wb-btn-secondary" href="{{ $editUrl }}">{{ $text('edit') }}</a></td>
+                        <td><a class="wb-btn wb-btn--outline wb-btn--neutral" href="{{ $editUrl }}">{{ $text('edit') }}</a></td>
                     </tr>
                 @empty
                     <tr><td colspan="5">{{ $text('empty') }}</td></tr>

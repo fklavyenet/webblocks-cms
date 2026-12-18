@@ -7,16 +7,16 @@
              data-message-{{ str_replace('_', '-', $message) }}="{{ __('webblocks-cms::preview.'.$message) }}"
          @endforeach>
         <div class="wb-cluster wb-cluster-2 wb-flex-wrap">
-            <button type="button" class="wb-btn wb-btn-secondary wb-editor-preview-toggle" data-preview-toggle @disabled(! $editorPreview['supported']) aria-expanded="false">{{ __('webblocks-cms::preview.open') }}</button>
-            <a href="{{ $editorPreview['separate'] }}?locale={{ $editorPreview['locale'] }}" class="wb-btn wb-btn-secondary" target="_blank" rel="noopener noreferrer">{{ __('webblocks-cms::preview.separate') }}</a>
+            <button type="button" class="wb-btn wb-btn--outline wb-btn--neutral wb-editor-preview-toggle" data-preview-toggle @disabled(! $editorPreview['supported']) aria-expanded="false">{{ __('webblocks-cms::preview.open') }}</button>
+            <a href="{{ $editorPreview['separate'] }}?locale={{ $editorPreview['locale'] }}" class="wb-btn wb-btn--outline wb-btn--neutral" target="_blank" rel="noopener noreferrer">{{ __('webblocks-cms::preview.separate') }}</a>
         </div>
         <p class="wb-text-sm wb-text-muted">{{ __('webblocks-cms::preview.help') }}</p>
-        @unless ($editorPreview['supported'])<p class="wb-alert wb-alert-info">{{ __('webblocks-cms::preview.unsupported') }}</p>@endunless
+        @unless ($editorPreview['supported'])<p class="wb-alert wb-alert--soft wb-alert-info">{{ __('webblocks-cms::preview.unsupported') }}</p>@endunless
         <aside class="wb-card wb-editor-preview-panel" data-preview-panel hidden aria-label="{{ __('webblocks-cms::preview.title') }}">
             <div class="wb-card-header wb-stack wb-gap-2">
                 <div class="wb-cluster wb-cluster-between wb-cluster-2">
                     <strong>{{ __('webblocks-cms::preview.title') }}</strong>
-                    <button type="button" class="wb-btn wb-btn-sm wb-btn-secondary" data-preview-close>{{ __('webblocks-cms::preview.close') }}</button>
+                    <button type="button" class="wb-btn wb-btn-sm wb-btn--outline wb-btn--neutral" data-preview-close>{{ __('webblocks-cms::preview.close') }}</button>
                 </div>
                 <span class="wb-text-sm">#{{ $previewPage->id }} · {{ $previewPage->title }} · {{ $previewPage->workflowLabel() }}@if ($previewBlock ?? null) · #{{ $previewBlock->id }} {{ $previewBlock->adminTypeName() }}@endif · {{ strtoupper($editorPreview['locale']) }}</span>
                 <span class="wb-text-sm wb-text-muted">{{ __('webblocks-cms::preview.scope') }}</span>
@@ -34,7 +34,7 @@
                             <option value="phone">{{ __('webblocks-cms::preview.phone') }}</option>
                         </select>
                     </label>
-                    <button type="button" class="wb-btn wb-btn-primary" data-preview-refresh data-wb-action-label="{{ __('webblocks-cms::modal-submit.preparing') }}">{{ __('webblocks-cms::preview.refresh') }}</button>
+                    <button type="button" class="wb-btn wb-btn--solid wb-btn--primary" data-preview-refresh data-wb-action-label="{{ __('webblocks-cms::modal-submit.preparing') }}">{{ __('webblocks-cms::preview.refresh') }}</button>
                 </div>
                 <span class="wb-text-sm" data-preview-status role="status" aria-live="polite">{{ __('webblocks-cms::preview.ready') }}</span>
                 <span class="wb-text-sm wb-text-muted" data-preview-time></span>

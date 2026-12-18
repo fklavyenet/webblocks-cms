@@ -33,7 +33,7 @@
         <strong>{{ $inlineBlocksText('blocks') }}</strong>
 
         <div class="wb-dropdown wb-dropdown-end">
-            <button class="wb-btn wb-btn-primary" type="button" data-wb-toggle="dropdown" data-wb-target="#inline-block-menu" aria-expanded="false">{{ $inlineBlocksText('add_block') }}</button>
+            <button class="wb-btn wb-btn--solid wb-btn--primary" type="button" data-wb-toggle="dropdown" data-wb-target="#inline-block-menu" aria-expanded="false">{{ $inlineBlocksText('add_block') }}</button>
             <div class="wb-dropdown-menu" id="inline-block-menu">
                 @foreach ($pickerGroups as $category => $items)
                     <div class="wb-dropdown-label">{{ ucfirst($category) }}</div>

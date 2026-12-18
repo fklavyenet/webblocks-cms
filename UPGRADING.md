@@ -1,5 +1,15 @@
 # Upgrading and Installation Topologies
 
+## 1.167.0: UI v2.49.0 feedback controls
+
+Republish `webblocks-cms-assets` and clear compiled views during manual upgrades;
+the standard updater handles both. The package includes the versioned runtime
+and icon manifest. No database migration or automatic page/content conversion
+is required. Existing editorial buttons and alerts retain their rendering until
+an editor explicitly selects a new option. Plugin state and block visibility
+changes now use native confirmation dialogs. Embedded update progress retains
+its existing admission, elapsed time, logs and recovery behavior.
+
 ## 1.166.2: Appearance scrolling and inspection dialogs
 
 Republish CMS public assets and clear compiled views after a manual package

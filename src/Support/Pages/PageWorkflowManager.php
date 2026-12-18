@@ -197,22 +197,22 @@ class PageWorkflowManager
       [
         'value' => self::ACTION_SUBMIT_REVIEW,
         'label' => __('webblocks-cms::admin.page_workflow.submit_review'),
-        'class' => 'wb-btn wb-btn-secondary',
+        'class' => 'wb-btn wb-btn--outline wb-btn--neutral',
       ],
       [
         'value' => self::ACTION_PUBLISH,
         'label' => __('webblocks-cms::admin.page_workflow.publish'),
-        'class' => 'wb-btn wb-btn-primary',
+        'class' => 'wb-btn wb-btn--solid wb-btn--primary',
       ],
       [
         'value' => self::ACTION_RESTORE_DRAFT,
         'label' => __('webblocks-cms::admin.page_workflow.restore_draft'),
-        'class' => 'wb-btn wb-btn-secondary',
+        'class' => 'wb-btn wb-btn--outline wb-btn--neutral',
       ],
       [
         'value' => self::ACTION_ARCHIVE,
         'label' => __('webblocks-cms::admin.page_workflow.archive'),
-        'class' => 'wb-btn wb-btn-secondary',
+        'class' => 'wb-btn wb-btn--outline wb-btn--warning',
       ],
     ];
   }

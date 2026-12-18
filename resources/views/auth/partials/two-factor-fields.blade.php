@@ -11,7 +11,7 @@
         @if ($inlineSend ?? false)<div class="wb-action-feedback"><div class="wb-input-group">@endif
         <input dir="ltr" class="wb-input" id="{{ $fieldPrefix }}-code" type="text" name="code" maxlength="64" autocomplete="one-time-code" spellcheck="false" aria-describedby="{{ $fieldPrefix }}-factor-help{{ $errors->hasAny(['code', 'recovery_code']) ? ' '.$fieldPrefix.'-code-error' : '' }}" @if ($errors->hasAny(['code', 'recovery_code'])) aria-invalid="true" @endif required>
         @if ($inlineSend ?? false)
-            <button type="button" class="wb-btn wb-btn-secondary wb-input-addon-btn" data-wb-policy-send-code data-wb-action-feedback="adjacent"
+            <button type="button" class="wb-btn wb-btn--outline wb-btn--neutral wb-input-addon-btn" data-wb-policy-send-code data-wb-action-feedback="adjacent"
                 data-url="{{ route('webblocks.two-factor.send') }}" data-code-id="{{ $fieldPrefix }}-code"
                 data-sending="{{ __('webblocks-cms::two-factor.sending') }}"
                 data-retry="{{ __('webblocks-cms::two-factor.resend_wait') }}"

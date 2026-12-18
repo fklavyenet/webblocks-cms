@@ -24,13 +24,13 @@
             @if ($reportStatus === 'missing')
                 <form method="POST" action="{{ route('admin.dashboard.health.check') }}">
                     @csrf
-                    <button type="submit" class="wb-btn wb-btn-secondary wb-btn-sm" data-wb-busy data-wb-busy-label="{{ $adminTranslator->get('maintenance_reports.refreshing', $adminLocaleCode) }}">
+                    <button type="submit" class="wb-btn wb-btn--outline wb-btn--neutral wb-btn-sm" data-wb-busy data-wb-busy-label="{{ $adminTranslator->get('maintenance_reports.refreshing', $adminLocaleCode) }}">
                         <span data-wb-busy-text>{{ $healthText('details') }}</span>
                         <i class="wb-icon wb-icon-chevron-down" aria-hidden="true"></i>
                     </button>
                 </form>
             @else
-                <button type="button" class="wb-btn wb-btn-secondary wb-btn-sm wb-cms-health-toggle"
+                <button type="button" class="wb-btn wb-btn--outline wb-btn--neutral wb-btn-sm wb-cms-health-toggle"
                     data-wb-collapse="dashboard-health-details" aria-controls="dashboard-health-details" aria-expanded="{{ $detailsOpen ? 'true' : 'false' }}">
                     <span class="wb-cms-health-show">{{ $healthText('details') }}</span>
                     <span class="wb-cms-health-hide">{{ $healthText('dashboard_hide_checks') }}</span>
@@ -41,7 +41,7 @@
         </div>
         <div class="wb-card-body wb-stack wb-stack-2">
             @if (session('dashboard_health_failed'))
-                <div class="wb-alert wb-alert-danger" role="alert">{{ $healthText('dashboard_check_failed') }}</div>
+                <div class="wb-alert wb-alert--soft wb-alert-danger" role="alert">{{ $healthText('dashboard_check_failed') }}</div>
             @endif
             @if ($reportStatus === 'missing')
                 <p class="wb-text-sm wb-text-muted">
@@ -79,7 +79,7 @@
                                 @endforeach
                             </tbody>
                         </table>
-                        <div><a href="{{ $healthUrl }}" class="wb-btn wb-btn-secondary wb-btn-sm">{{ $healthText('title') }} <i class="wb-icon wb-icon-arrow-right wb-cms-directional-icon" aria-hidden="true"></i></a></div>
+                        <div><a href="{{ $healthUrl }}" class="wb-btn wb-btn--outline wb-btn--neutral wb-btn-sm">{{ $healthText('title') }} <i class="wb-icon wb-icon-arrow-right wb-cms-directional-icon" aria-hidden="true"></i></a></div>
                     </div>
                 </div>
             @endif

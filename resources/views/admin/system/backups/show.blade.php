@@ -36,13 +36,13 @@
     @include('webblocks-cms::admin.partials.page-header', [
         'title' => $screenTitle,
         'description' => $adminText('backups.details_description'),
-        'actions' => '<div class="wb-cluster wb-cluster-2"><a href="'.route('admin.system.backups.index').'" class="wb-btn wb-btn-secondary">'.$adminText('backups.back_to_backups').'</a>'.($canDownload ? '<a href="'.route('admin.system.backups.download', $backup).'" class="wb-btn wb-btn-primary">'.$adminText('common.download').'</a>' : '').'</div>',
+        'actions' => '<div class="wb-cluster wb-cluster-2"><a href="'.route('admin.system.backups.index').'" class="wb-btn wb-btn--outline wb-btn--neutral">'.$adminText('backups.back_to_backups').'</a>'.($canDownload ? '<a href="'.route('admin.system.backups.download', $backup).'" class="wb-btn wb-btn--solid wb-btn--primary">'.$adminText('common.download').'</a>' : '').'</div>',
     ])
 
     @include('webblocks-cms::admin.partials.flash')
 
     @if ($backup->isRunning())
-        <div class="wb-alert {{ $backupInterrupted ? 'wb-alert-danger' : 'wb-alert-info' }}" role="status"
+        <div class="wb-alert wb-alert--soft {{ $backupInterrupted ? 'wb-alert-danger' : 'wb-alert-info' }}" role="status"
             @unless ($backupInterrupted)
                 data-wb-backup-progress="{{ route('admin.system.backups.progress', $backup) }}"
                 data-completed="{{ $adminText('backups.worker_completed') }}"
@@ -86,7 +86,7 @@
                     </tbody></table></div>
 
                     @if ($error = $backup->panelError($adminLocale))
-                        <div class="wb-alert wb-alert-danger">
+                        <div class="wb-alert wb-alert--soft wb-alert-danger">
                             <div>
                                 <div class="wb-alert-title">{{ $adminText('backups.error') }}</div>
                                 <div>{{ $error }}</div>
@@ -158,7 +158,7 @@
             <div class="wb-card-header"><strong>{{ $adminText('backups.danger_zone') }}</strong></div>
 
             <div class="wb-card-body wb-stack wb-gap-3">
-                <div class="wb-alert wb-alert-danger">
+                <div class="wb-alert wb-alert--soft wb-alert-danger">
                     <div>
                         <div class="wb-alert-title">{{ $adminText('backups.restore_backup') }}</div>
                         <div>{{ $adminText('backups.restore_backup_warning') }}</div>
@@ -173,10 +173,10 @@
 
                         <div class="wb-flex wb-items-center wb-justify-between wb-gap-3 wb-flex-wrap">
                             <div class="wb-flex wb-items-center wb-gap-2 wb-flex-wrap">
-                                <a data-wb-action-dismiss href="{{ route('admin.system.backups.index') }}" class="wb-btn wb-btn-secondary">{{ $adminText('common.cancel') }}</a>
+                                <a data-wb-action-dismiss href="{{ route('admin.system.backups.index') }}" class="wb-btn wb-btn--outline wb-btn--neutral">{{ $adminText('common.cancel') }}</a>
                                 <button
                                     type="button"
-                                    class="wb-btn wb-btn-danger"
+                                    class="wb-btn wb-btn--solid wb-btn--danger"
                                     data-wb-toggle="modal"
                                     data-wb-target="#restore-backup-{{ $backup->id }}"
                                     aria-haspopup="dialog"
@@ -185,7 +185,7 @@
                         </div>
                     </div>
                 @else
-                    <div class="wb-alert wb-alert-warning">
+                    <div class="wb-alert wb-alert--soft wb-alert-warning">
                         <div>
                             <div class="wb-alert-title">{{ $adminText('backups.restore_unavailable') }}</div>
                             <div>{{ $archiveResolution ? $archiveFeedback($archiveResolution) : $adminText('backups.restore_unavailable_help') }}</div>
@@ -194,8 +194,8 @@
 
                     <div class="wb-flex wb-items-center wb-justify-between wb-gap-3 wb-flex-wrap">
                         <div class="wb-flex wb-items-center wb-gap-2 wb-flex-wrap">
-                            <a data-wb-action-dismiss href="{{ route('admin.system.backups.index') }}" class="wb-btn wb-btn-secondary">{{ $adminText('common.cancel') }}</a>
-                            <button type="button" class="wb-btn wb-btn-danger" disabled>{{ $adminText('backups.restore_backup') }}</button>
+                            <a data-wb-action-dismiss href="{{ route('admin.system.backups.index') }}" class="wb-btn wb-btn--outline wb-btn--neutral">{{ $adminText('common.cancel') }}</a>
+                            <button type="button" class="wb-btn wb-btn--solid wb-btn--danger" disabled>{{ $adminText('backups.restore_backup') }}</button>
                         </div>
                     </div>
                 @endif
@@ -281,7 +281,7 @@
             <form method="POST" action="{{ route('admin.system.backups.retention.update', $backup) }}">
                 @csrf @method('PUT')
                 <div class="wb-card-body">@include('webblocks-cms::admin.system.backups.retention-fields', ['retentionBackup' => $backup])</div>
-                <div class="wb-card-footer"><button class="wb-btn wb-btn-primary" type="submit" data-wb-action-label="{{ __('webblocks-cms::modal-submit.saving') }}">{{ __('webblocks-cms::backup-retention.save') }}</button></div>
+                <div class="wb-card-footer"><button class="wb-btn wb-btn--solid wb-btn--primary" type="submit" data-wb-action-label="{{ __('webblocks-cms::modal-submit.saving') }}">{{ __('webblocks-cms::backup-retention.save') }}</button></div>
             </form>
         @else
             <div class="wb-card-body">{{ __('webblocks-cms::backup-retention.schema_missing') }}</div>
@@ -306,7 +306,7 @@
         ])
             <p>{{ $adminText('backups.restore_confirm_prefix') }} <strong>{{ $backup->archive_filename ?? $adminText('backups.backup_number', ['id' => $backup->id]) }}</strong>?</p>
 
-            <div class="wb-alert wb-alert-danger">
+            <div class="wb-alert wb-alert--soft wb-alert-danger">
                 {{ $adminText('backups.restore_backup_warning') }}
             </div>
 

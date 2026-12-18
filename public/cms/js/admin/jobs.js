@@ -95,10 +95,10 @@
         pauseButton.hidden = true;
         results.hidden = false;
         closeButton.hidden = false;
-        outcome.className = 'wb-alert wb-alert-' + type;
+        outcome.className = 'wb-alert wb-alert--soft wb-alert-' + type;
         outcome.textContent = message;
         outcome.hidden = false;
-        current.status.className = 'wb-alert wb-alert-' + type;
+        current.status.className = 'wb-alert wb-alert--soft wb-alert-' + type;
         current.status.textContent = message + ' ';
         var link = document.createElement('a');
         link.className = 'wb-link';

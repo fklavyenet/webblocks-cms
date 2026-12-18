@@ -12,7 +12,7 @@
     @component('webblocks-cms::admin.partials.page-header', ['title' => $text('title')])
         @slot('actions')
             @if (app(\WebBlocks\Cms\Support\Theme\ThemeCatalog::class)->enabled())
-                <a class="wb-btn wb-btn-secondary" href="{{ route('admin.system.themes.catalog.index') }}">
+                <a class="wb-btn wb-btn--outline wb-btn--neutral" href="{{ route('admin.system.themes.catalog.index') }}">
                     <i class="wb-icon wb-icon-search" aria-hidden="true"></i> {{ $text('browse_catalog') }}
                 </a>
             @endif

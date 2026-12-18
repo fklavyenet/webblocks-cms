@@ -46,7 +46,7 @@ class BrandedMaintenancePageTest extends TestCase
     $this->assertStringContainsString('wb-error-shell', $html);
     $this->assertStringContainsString('data-wb-public-theme="canvas"', $html);
     $this->assertStringContainsString('/cms/css/public.css', $html);
-    $this->assertStringContainsString('<a href="" class="wb-btn wb-btn-primary">', $html);
+    $this->assertStringContainsString('<a href="" class="wb-btn wb-btn--solid wb-btn--primary">', $html);
     $this->assertStringNotContainsString('<script', $html);
     $this->assertStringNotContainsString('style=', $html);
   }
