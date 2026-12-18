@@ -8,7 +8,7 @@
     @php($navbarTrailing = $navbarArrangement['others']->reject(fn ($child) => $navbarLeading->contains($child)))
     <div class="wb-cms-navbar-placement" data-wb-logo-position="{{ $navbarArrangement['position'] }}">
         @if ($navbarArrangement['position'] === 'center')
-            <div class="wb-cms-navbar-leading wb-cluster wb-cluster-3" dir="{{ $navbarDirection }}">
+            <div class="wb-cms-navbar-leading wb-cluster wb-gap-3" dir="{{ $navbarDirection }}">
                 @foreach ($navbarLeading as $navbarChild)
                     @include('webblocks-cms::pages.partials.block', ['block' => $navbarChild])
                 @endforeach
@@ -17,7 +17,7 @@
         <div class="wb-cms-navbar-logo" dir="{{ $navbarDirection }}">
             @include('webblocks-cms::pages.partials.block', ['block' => $navbarArrangement['brand']])
         </div>
-        <div class="wb-cms-navbar-content wb-cluster wb-cluster-3" dir="{{ $navbarDirection }}">
+        <div class="wb-cms-navbar-content wb-cluster wb-gap-3" dir="{{ $navbarDirection }}">
             @foreach ($navbarTrailing as $navbarChild)
                 @include('webblocks-cms::pages.partials.block', ['block' => $navbarChild])
             @endforeach
