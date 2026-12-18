@@ -2686,9 +2686,9 @@ input.wb-admin-table-grid-input:focus {
 .wb-appearance-workspace { display: grid; grid-template-columns: minmax(260px, 340px) minmax(0, 1fr); gap: 1rem; align-items: start; }
 .wb-appearance-comparison { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
 .wb-appearance-viewport { --wb-appearance-scale: 1; direction: ltr; min-width: 0; overflow: hidden; height: calc(900px * var(--wb-appearance-scale)); border: 1px solid var(--wb-border); border-radius: var(--wb-radius); background: var(--wb-surface); }
-.wb-appearance-frame { display: block; width: 1440px; max-width: none; height: 900px; border: 0; transform: scale(var(--wb-appearance-scale)); transform-origin: top left; }
+.wb-appearance-frame { display: block; width: 1440px; max-width: none; height: var(--wb-appearance-frame-height, 900px); border: 0; transform: scale(var(--wb-appearance-scale)); transform-origin: top left; }
 .wb-appearance-comparison.is-narrow .wb-appearance-viewport { max-width: 390px; width: 100%; height: calc(844px * var(--wb-appearance-scale)); margin-inline: auto; }
-.wb-appearance-comparison.is-narrow .wb-appearance-frame { width: 390px; height: 844px; }
+.wb-appearance-comparison.is-narrow .wb-appearance-frame { width: 390px; height: var(--wb-appearance-frame-height, 844px); }
 @media (max-width: 1100px) { .wb-appearance-workspace { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 640px) { .wb-appearance-comparison { grid-template-columns: minmax(0, 1fr); } }
 .wb-appearance-field-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .5rem; align-items: center; }
@@ -2700,14 +2700,20 @@ input.wb-admin-table-grid-input:focus {
 .wb-appearance-site > .wb-input { flex: 1; }
 .wb-appearance-site strong { overflow-wrap: anywhere; min-width: 0; }
 
-/* Actions belong to the settings card; long forms use normal page scrolling. */
+/* Desktop cards share the available height; only the settings body scrolls. */
 .wb-appearance-settings { min-width: 0; }
 .wb-appearance-settings > .wb-card-body { min-height: 0; }
 .wb-appearance-change { color: var(--wb-accent); }
 .wb-appearance-preview-jump { display: none; }
 #appearance-preview { scroll-margin-top: 5rem; }
-@media (min-width: 1101px) {
-  .wb-appearance-workspace > .wb-stack { align-self: stretch; }
-  .wb-appearance-preview { position: sticky; top: 5rem; z-index: 1; }
+@media (min-width: 1101px) and (min-height: 700px) {
+  .wb-appearance-workspace { height: var(--wb-appearance-workspace-height, calc(100dvh - 24rem)); min-height: 20rem; }
+  .wb-appearance-settings, .wb-appearance-preview { height: 100%; min-height: 0; display: flex; flex-direction: column; }
+  .wb-appearance-settings > .wb-card-header, .wb-appearance-settings > .wb-card-footer, .wb-appearance-preview > .wb-card-header { flex-shrink: 0; }
+  .wb-appearance-settings > .wb-card-body { flex: 1; overflow-y: auto; overscroll-behavior: contain; scrollbar-gutter: stable; }
+  .wb-appearance-preview > .wb-card-body { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+  .wb-appearance-comparison { flex: 1; min-height: 0; }
+  .wb-appearance-comparison > .wb-stack { min-height: 0; }
+  .wb-appearance-viewport, .wb-appearance-comparison.is-narrow .wb-appearance-viewport { flex: 1; min-height: 0; height: auto; }
 }
-@media (max-width: 1100px) { .wb-appearance-preview-jump { display: inline-flex; } }
+@media (max-width: 1100px), (max-height: 699px) { .wb-appearance-preview-jump { display: inline-flex; } }

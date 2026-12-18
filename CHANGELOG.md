@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.166.2
+
+- Keep Appearance Settings independently scrollable beside a Preview card that fills the available desktop height. Preserve Save/Cancel in the Settings header and footer, and use normal page flow with a Preview shortcut on narrow or short windows.
+- Move Contrast into a native modal so it cannot hide behind Preview. Use accessible checklist and palette icon buttons for Values and changes and Contrast, with localized hover/focus tooltips; keep measurements updating after either dialog is opened and closed.
+- Show Values and changes for site design as well as block styles, including preset, palette, fonts and every Header, Footer and other slot colour. Compare saved, current and edited values, and mark submitted override changes even when they match the inherited appearance.
+- Republish CMS public assets and clear compiled views during manual upgrades; the standard updater handles both. No database migration, UI pin change or saved design change is required.
+
 ## 1.166.1
 
 - Simplify Appearance with one compact Site/Preset context card and a Manage CSS, JS and fonts button beside the page heading. Change sites directly from the selector and keep installed theme names and versions distinct from built-in presets.

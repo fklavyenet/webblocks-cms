@@ -3770,8 +3770,12 @@ is still required. The preset is an external control of the same site form,
 including previews and validation. Block-type scope links back to Site design
 for preset editing rather than submitting a site setting to a block-type route.
 Manage CSS, JS and fonts is a page-header navigation button. Identical Save/Cancel
-actions live in the settings card header and footer, with normal page scrolling
-and no full-width sticky action band. Preview mode and viewport width use native
+actions live in the settings card header and footer, without a full-width sticky
+action band. From CMS 1.166.2, on desktops at least 1101px wide and 700px high, Settings and Preview
+share the available viewport height. Only the named, keyboard-focusable Settings
+body scrolls; its header/footer actions remain available. Preview fills the space
+to the viewport bottom without overlapping other content. Narrow or short windows
+use normal page flow and a Preview anchor. Preview mode and viewport width use native
 icon dropdowns with visible chevrons, labelled choices, selected checks and
 localized accessible names/tooltips; these preview controls never save settings.
 Block styles retains the selected type's name and the illustrated type picker.
@@ -3874,14 +3878,18 @@ unrepresentable scalar values remain visible as inherited text/placeholders,
 not guessed overrides. Reset restores inheritance; merely loading, resizing or
 changing preview mode never pins defaults. Explicit submitted values remain
 server validated, including invalid/incomplete numeric input. Desktop settings
-have a named keyboard-focusable scrolling region beside the preview. Narrow
-layouts provide a Preview anchor. The preview header's Values and changes button
-opens a shared, named modal: Setting, Saved value, Current appearance, Edited
-appearance. The table keeps receiving measured values when the shared overlay
-manager moves its dialog. There is no Status column. Unchanged edited cells stay
-empty; actual computed differences use accent-coloured bold text and an assistive
-change label, without a cell background fill. Closing the modal does not save or
-discard the staged settings.
+have a named keyboard-focusable scrolling region beside the preview. Narrow or
+short layouts provide a Preview anchor. The preview header's Values and changes
+icon button (`list-checks`) is available for site and block-type settings. It opens a shared, named
+modal: Setting, Saved value, Current appearance, Edited appearance and Status.
+Site rows include the preset, palette, fonts and every slot/mode colour, including
+Header/Footer. The table keeps receiving measured values when the shared overlay
+manager moves its dialog. Edited cells show measured values, or explicit draft
+values when measurement is unavailable. Changed status includes submitted override
+changes even when the effective appearance is identical. Computed differences
+also count as changes; changed edited cells use accent-coloured bold text and an
+assistive change label, without a background fill. Closing either inspection
+modal does not save or discard the staged settings.
 
 
 Properties can be added in SQL using existing typed controls, allowed bindings
@@ -3900,8 +3908,13 @@ theme, palette, saved defaults and applicable site CSS. Edited adds only the
 candidate form values. Customer scripts, visitor actions and remote data binding
 are suppressed; a script-free sandbox/CSP protects the scene. The preview is a
 static style comparison, not a full interaction or content check. Computed values
-are advisory browser observations. Contrast uses separate text/link/button rows
-and an info popover/tooltip; 4.5:1 is a normal-text reference, not a complete
+are advisory browser observations. The Contrast button immediately before the
+preview mode menu uses the `palette` icon for colour-pair inspection. Both
+inspection buttons have localized accessible names and shared hover/focus
+tooltips, without browser title tooltips. Contrast opens a native named modal, with contextual help and separate
+text/link/button rows for block types or text/background rows per site slot.
+Measurements continue to update after the shared manager moves the dialog;
+4.5:1 is a normal-text reference, not a complete
 accessibility verdict. Unmeasurable pairs do not pass automatically. Ancestor opacity, filters,
 backdrop filters and blend modes make the pair unmeasurable even when the local
 background is opaque.

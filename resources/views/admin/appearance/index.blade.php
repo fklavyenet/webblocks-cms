@@ -71,7 +71,7 @@
         <div class="wb-appearance-workspace">
           <section class="wb-card wb-appearance-settings">
             <div class="wb-card-header wb-cluster wb-cluster-between wb-flex-wrap"><strong id="appearance-settings-title">{{ $type ? $text('type_settings') : $text('settings') }}</strong>@include('webblocks-cms::admin.appearance.actions')</div>
-            <div class="wb-card-body wb-stack wb-stack-4">
+            <div class="wb-card-body wb-stack wb-stack-4" tabindex="0" role="region" aria-labelledby="appearance-settings-title">
               @if ($type)<p class="wb-text-sm wb-text-muted">{{ $text('type_scope') }}</p>@endif
               @if (! $canWrite)<div class="wb-alert wb-alert-info">{{ $text('read_only') }}</div>@endif
               @if ($type)
@@ -145,12 +145,12 @@
             </div>
             <div class="wb-card-footer wb-stack wb-stack-2"><p class="wb-text-sm wb-text-muted">{{ $text('save_help') }}</p>@include('webblocks-cms::admin.appearance.actions')</div>
           </section>
-          <div class="wb-stack wb-stack-4">
             <section class="wb-card wb-appearance-preview" id="appearance-preview">
               <div class="wb-card-header wb-cluster wb-cluster-between wb-flex-wrap"><strong>{{ $text('preview') }}</strong><div class="wb-cluster wb-cluster-2 wb-appearance-preview-controls">
+                <button type="button" class="wb-btn wb-btn-secondary wb-btn-icon" data-wb-toggle="modal" data-wb-target="#appearance-values" aria-haspopup="dialog" aria-label="{{ $text('values') }}" data-wb-tooltip="{{ $text('values') }}"><i class="wb-icon wb-icon-list-checks" aria-hidden="true"></i></button>
+                <button type="button" class="wb-btn wb-btn-secondary wb-btn-icon" data-wb-toggle="modal" data-wb-target="#appearance-contrast" aria-haspopup="dialog" aria-label="{{ $text('contrast') }}" data-wb-tooltip="{{ $text('contrast') }}"><i class="wb-icon wb-icon-palette" aria-hidden="true"></i></button>
                 @include('webblocks-cms::admin.appearance.preview-control', ['control' => 'mode', 'label' => $text('preview_mode'), 'selected' => in_array($mode, ['light','dark','auto'], true) ? $mode : 'light', 'choices' => ['light' => ['sun', $text('modes.light')], 'dark' => ['moon', $text('modes.dark')], 'auto' => ['sun-moon', $text('modes.auto')]]])
                 @include('webblocks-cms::admin.appearance.preview-control', ['control' => 'width', 'label' => $text('width'), 'selected' => 'wide', 'choices' => ['wide' => ['monitor', $text('wide')], 'narrow' => ['smartphone', $text('narrow')]]])
-                @if ($type)<button type="button" class="wb-btn wb-btn-secondary" data-wb-toggle="modal" data-wb-target="#appearance-values" aria-haspopup="dialog">{{ $text('values') }}</button>@endif
               </div></div>
               <div class="wb-card-body">
                 <div class="wb-alert wb-alert-danger wb-mb-3" data-appearance-error role="alert" hidden></div>
@@ -164,9 +164,14 @@
                 <p class="wb-text-sm wb-text-muted wb-mt-3">{{ $text($type ? 'preview_help' : 'site_preview_help') }}</p>
               </div>
             </section>
-            <section class="wb-card">
-              <div class="wb-card-header wb-cluster"><strong>{{ $text('contrast') }}</strong><div class="wb-popover" data-wb-popover><button type="button" class="wb-action-btn" data-wb-toggle="popover" aria-controls="appearance-contrast-help" aria-label="{{ $text('contrast') }}" data-wb-tooltip="{{ $text('contrast_help') }}" data-wb-tooltip-wrap><i class="wb-icon wb-icon-info" aria-hidden="true"></i></button><div class="wb-popover-panel" id="appearance-contrast-help" popover="manual"><div class="wb-popover-body">{{ $text('contrast_help') }}</div></div></div></div>
-              <div class="wb-card-body"><div class="wb-table-wrap"><table class="wb-table">
+        </div>
+      </form>
+      <dialog class="wb-modal wb-modal-xl" id="appearance-contrast" aria-labelledby="appearance-contrast-title">
+        <div class="wb-modal-dialog">
+          <div class="wb-modal-header"><h2 class="wb-modal-title" id="appearance-contrast-title">{{ $text('contrast') }}</h2></div>
+          <div class="wb-modal-body wb-stack wb-stack-3">
+            <p class="wb-text-sm wb-text-muted">{{ $text('contrast_help') }}</p>
+            <div class="wb-table-wrap"><table class="wb-table" aria-labelledby="appearance-contrast-title">
                 <thead><tr><th scope="col">{{ $text('pair') }}</th><th scope="col">{{ $text('current') }}</th><th scope="col">{{ $text('candidate') }}</th></tr></thead>
                 <tbody>
                   @if ($type)
@@ -179,29 +184,38 @@
                     @endforeach
                   @endif
                 </tbody>
-              </table></div></div>
-            </section>
-
+            </table></div>
           </div>
+          <div class="wb-modal-footer"><button type="button" class="wb-btn wb-btn-secondary" data-wb-dismiss="modal">{{ app(\WebBlocks\Cms\Support\Translations\CmsTranslator::class)->admin('common.close') }}</button></div>
         </div>
-      </form>
-      @if ($type)
+      </dialog>
         <dialog class="wb-modal wb-modal-xl" id="appearance-values" aria-labelledby="appearance-values-title">
           <div class="wb-modal-dialog">
             <div class="wb-modal-header"><h2 class="wb-modal-title" id="appearance-values-title">{{ $text('values') }}</h2></div>
             <div class="wb-modal-body">
               <div class="wb-table-wrap">
                 <table class="wb-table" aria-labelledby="appearance-values-title">
-                  <thead><tr><th scope="col">{{ $text('setting') }}</th><th scope="col">{{ $text('saved_value') }}</th><th scope="col">{{ $text('current') }}</th><th scope="col">{{ $text('candidate') }}</th></tr></thead>
+                  <thead><tr><th scope="col">{{ $text('setting') }}</th><th scope="col">{{ $text('saved_value') }}</th><th scope="col">{{ $text('current') }}</th><th scope="col">{{ $text('candidate') }}</th><th scope="col">{{ $text('status') }}</th></tr></thead>
                   <tbody>
+                    @if ($type)
                     @foreach ($fields as $field)
-                      <tr data-appearance-row="{{ $field->context_id }}">
-                        <th scope="row" class="wb-table-wrap-text">{{ $text('parts.'.$field->part_key) }} · {{ app(\WebBlocks\Cms\Support\Appearance\BlockStyleCatalog::class)->label($field) }}</th>
-                        <td class="wb-table-wrap-text">{{ $styles->value($values->get($field->context_id)) ?? $text('inherit') }}</td>
-                        <td class="wb-table-wrap-text" data-side="current">{{ $text('unmeasured') }}</td>
-                        <td class="wb-table-wrap-text" data-side="candidate"></td>
-                      </tr>
+                      @include('webblocks-cms::admin.appearance.value-row', ['rowKey' => $field->context_id, 'rowLabel' => $text('parts.'.$field->part_key).' · '.app(\WebBlocks\Cms\Support\Appearance\BlockStyleCatalog::class)->label($field), 'savedValue' => $styles->value($values->get($field->context_id))])
                     @endforeach
+                    @else
+                      @include('webblocks-cms::admin.appearance.value-row', ['rowKey' => 'preset', 'rowLabel' => $text('preset'), 'savedValue' => $site->resolvedPublicThemePreset()])
+                      @foreach (['brand_accent','brand_accent_secondary','brand_surface','brand_text','brand_font_heading','brand_font_body'] as $key)
+                        @include('webblocks-cms::admin.appearance.value-row', ['rowKey' => 'appearance-'.$key, 'rowLabel' => app(\WebBlocks\Cms\Support\Translations\CmsTranslator::class)->admin('site_form.'.$key), 'savedValue' => $site->{$key}])
+                      @endforeach
+                      @if ($slotColorsReady)
+                        @foreach ($appearanceSlots as $slot)
+                          @foreach (\WebBlocks\Cms\Support\Appearance\SlotColors::MODES as $slotMode)
+                            @foreach (\WebBlocks\Cms\Support\Appearance\SlotColors::PROPERTIES as $property => $cssProperty)
+                              @include('webblocks-cms::admin.appearance.value-row', ['rowKey' => 'appearance-slot-'.$slot->id.'-'.$slotMode.'-'.$property, 'rowLabel' => $text('slot_field', ['slot' => $slot->name, 'mode' => $text('modes.'.$slotMode), 'field' => $text('fields.'.$property)]), 'savedValue' => $slotColors[$slot->id][$slotMode][$property] ?? null])
+                            @endforeach
+                          @endforeach
+                        @endforeach
+                      @endif
+                    @endif
                   </tbody>
                 </table>
               </div>
@@ -209,7 +223,6 @@
             <div class="wb-modal-footer"><button type="button" class="wb-btn wb-btn-secondary" data-wb-dismiss="modal">{{ app(\WebBlocks\Cms\Support\Translations\CmsTranslator::class)->admin('common.close') }}</button></div>
           </div>
         </dialog>
-      @endif
       <dialog class="wb-modal" id="appearance-unsaved" aria-labelledby="appearance-unsaved-title"><div class="wb-modal-dialog"><div class="wb-modal-header"><h2 class="wb-modal-title" id="appearance-unsaved-title">{{ $text('unsaved') }}</h2></div><div class="wb-modal-body" data-appearance-unsaved-message data-navigation-help="{{ $text('unsaved_help') }}" data-preset-help="{{ $text('preset_unsaved_help') }}">{{ $text('unsaved_help') }}</div><div class="wb-modal-footer"><button type="button" class="wb-btn wb-btn-secondary" data-wb-dismiss="modal">{{ $text('keep_editing') }}</button><button type="button" class="wb-btn wb-btn-primary" data-appearance-discard>{{ $text('discard') }}</button></div></div></dialog>
     </div>
     @include('webblocks-cms::admin.pages.partials.slot-block-picker', [

@@ -7,6 +7,8 @@
   const frames = Array.from(root.querySelectorAll('[data-appearance-frame]'));
   // The shared modal manager can move the values dialog out of this workspace.
   const valueRows = new Map(Array.from(document.querySelectorAll('#appearance-values [data-appearance-row]')).map(row => [row.dataset.appearanceRow, row]));
+  const contrastRows = Array.from(document.querySelectorAll('#appearance-contrast [data-appearance-contrast], #appearance-contrast [data-appearance-slot-contrast]'));
+  const comparisonFields = new Map();
   // Keep the submitted override separate from its effective, inherited display.
   const fields = Array.from(root.querySelectorAll('[data-appearance-field]'));
   fields.forEach(field => {
@@ -17,6 +19,8 @@
     value.disabled = control.disabled; value.dataset.appearanceValue = '';
     control.removeAttribute('name'); control.removeAttribute('data-appearance-value');
     control.dataset.appearanceControl = '';
+    field.dataset.comparisonKey = field.dataset.contextId || control.id;
+    comparisonFields.set(field.dataset.comparisonKey, field);
     control.insertAdjacentElement('afterend', value);
     const inherited = document.createElement('span');
     inherited.className = 'wb-text-sm wb-text-muted'; inherited.dataset.appearanceInherited = '';
@@ -44,19 +48,32 @@
   let pendingNavigation;
   const dirty = () => designValues() !== initial;
   const rows = () => {
-    valueRows.forEach(row => {
+    valueRows.forEach((row, key) => {
+      const field = comparisonFields.get(key);
+      const control = key === 'preset' ? preset : field?.querySelector('[data-appearance-control]');
+      const raw = key === 'preset' ? preset?.value : field?.querySelector('[data-appearance-value]').value;
+      const selectedLabel = value => control?.tagName === 'SELECT' ? Array.from(control.options).find(option => option.value === value)?.textContent || value : value;
+      if (key === 'preset') row.dataset.current = selectedLabel(row.dataset.saved);
       const cell = row.querySelector('[data-side="candidate"]');
-      const changed = row.dataset.current !== undefined && row.dataset.candidate !== undefined && row.dataset.current !== row.dataset.candidate;
+      const changed = (raw !== undefined && raw !== row.dataset.saved) || (row.dataset.current !== undefined && row.dataset.candidate !== undefined && row.dataset.current !== row.dataset.candidate);
+      const candidate = key === 'preset' ? selectedLabel(raw) : row.dataset.candidate || (raw ? selectedLabel(raw) : root.dataset.unknownLabel);
+      row.querySelector('[data-side="current"]').textContent = row.dataset.current || root.dataset.unknownLabel;
+      row.querySelector('[data-appearance-change-status]').textContent = changed ? root.dataset.changedLabel : root.dataset.unchangedLabel;
       cell.replaceChildren();
       cell.classList.toggle('wb-appearance-change', changed);
       if (changed) {
         const strong = document.createElement('strong');
-        strong.textContent = row.dataset.candidate;
+        strong.textContent = candidate;
         const label = document.createElement('span');
         label.className = 'wb-sr-only'; label.textContent = root.dataset.changedLabel + ': ';
         cell.append(label, strong);
-      }
+      } else cell.textContent = candidate;
     });
+  };
+  const computedValue = (field, side, value) => {
+    const row = valueRows.get(field.dataset.comparisonKey);
+    if (!row) return;
+    if (value) row.dataset[side] = value; else delete row.dataset[side];
   };
   const rgb = value => {
     const m = value.match(/^rgba?\(\s*([\d.]+)[, ]+([\d.]+)[, ]+([\d.]+)(?:\s*[,/]\s*([\d.]+))?\s*\)$/);
@@ -119,56 +136,55 @@
   };
   const luminance = colour => colour.slice(0, 3).map(v => v / 255).map(v => v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4).reduce((sum, v, i) => sum + v * [0.2126, 0.7152, 0.0722][i], 0);
   const measure = frame => {
+    if (!frame.srcdoc) return;
     const doc = frame.contentDocument;
     const win = frame.contentWindow;
     if (!doc || !win) return;
     const side = frame.dataset.appearanceFrame;
     root.querySelectorAll('[data-appearance-field][data-context-id]').forEach(field => {
       const target = doc.querySelector(`[data-wb-style-part="${field.dataset.part}"]`);
-      const row = valueRows.get(field.dataset.contextId);
       const style = target ? win.getComputedStyle(target) : null;
       const computed = style?.getPropertyValue(field.dataset.cssProperty).trim();
-      if (row) {
-        if (computed) row.dataset[side] = computed; else delete row.dataset[side];
-        if (side === 'current') row.querySelector('[data-side="current"]').textContent = computed || root.dataset.unknownLabel;
+      computedValue(field, side, computed);
+      if (side === 'candidate') showEffective(field, computed, style);
+    });
+    root.querySelectorAll('[data-site-token]').forEach(field => {
+      const computed = win.getComputedStyle(doc.body).getPropertyValue(field.dataset.siteToken).trim();
+      computedValue(field, side, computed);
+      if (side === 'candidate') showEffective(field, computed);
+    });
+    root.querySelectorAll('[data-site-font]').forEach(field => {
+      const heading = field.dataset.siteFont === 'brand_font_heading';
+      let target = heading ? doc.querySelector('h1,h2,h3,h4,.wb-content-title,.wb-promo-title') : doc.body;
+      let probe;
+      if (!target) {
+        probe = doc.createElement('h2'); probe.hidden = true;
+        (doc.querySelector('[data-wb-appearance-scene]') || doc.body).append(probe);
+        target = probe;
       }
+      const computed = win.getComputedStyle(target).fontFamily;
+      computedValue(field, side, computed);
+      if (side === 'candidate') showEffective(field, computed);
+      probe?.remove();
+    });
+    root.querySelectorAll('[data-appearance-field][data-slot]').forEach(field => {
+      const target = doc.querySelector(`[data-wb-slot="${field.dataset.slot}"]`);
+      const style = target ? win.getComputedStyle(target) : null;
+      const activeMode = doc.documentElement.dataset.mode;
+      const matches = field.dataset.slotMode === 'all' || field.dataset.slotMode === activeMode || (activeMode === 'auto' && field.dataset.slotMode === (win.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'));
+      const control = field.querySelector('[data-appearance-control]');
+      if (side === 'candidate' && !matches && !field.querySelector('[data-appearance-value]').value) control.value = '';
+      let computed = matches ? style?.getPropertyValue(field.dataset.cssProperty).trim() : null;
+      if (matches && target && field.dataset.cssProperty === 'background-color') {
+        const painted = background(target, win);
+        if (painted) computed = `rgb(${painted.slice(0, 3).map(v => Math.round(v)).join(', ')})`;
+      }
+      computedValue(field, side, computed);
       if (side === 'candidate') showEffective(field, computed, style);
     });
     rows();
-    if (side === 'candidate') {
-      root.querySelectorAll('[data-site-token]').forEach(field => {
-        showEffective(field, win.getComputedStyle(doc.body).getPropertyValue(field.dataset.siteToken).trim());
-      });
-      root.querySelectorAll('[data-site-font]').forEach(field => {
-        const heading = field.dataset.siteFont === 'brand_font_heading';
-        let target = heading ? doc.querySelector('h1,h2,h3,h4,.wb-content-title,.wb-promo-title') : doc.body;
-        let probe;
-        if (!target) {
-          probe = doc.createElement('h2'); probe.hidden = true;
-          (doc.querySelector('[data-wb-appearance-scene]') || doc.body).append(probe);
-          target = probe;
-        }
-        showEffective(field, win.getComputedStyle(target).fontFamily);
-        probe?.remove();
-      });
-    }
-    if (side === 'candidate') {
-      root.querySelectorAll('[data-appearance-field][data-slot]').forEach(field => {
-        const target = doc.querySelector(`[data-wb-slot="${field.dataset.slot}"]`);
-        const style = target ? win.getComputedStyle(target) : null;
-        const activeMode = doc.documentElement.dataset.mode;
-        const matches = field.dataset.slotMode === 'all' || field.dataset.slotMode === activeMode || (activeMode === 'auto' && field.dataset.slotMode === (win.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'));
-        const control = field.querySelector('[data-appearance-control]');
-        if (!matches && !field.querySelector('[data-appearance-value]').value) control.value = '';
-        let computed = matches ? style?.getPropertyValue(field.dataset.cssProperty).trim() : null;
-        if (matches && target && field.dataset.cssProperty === 'background-color') {
-          const painted = background(target, win);
-          if (painted) computed = `rgb(${painted.slice(0, 3).map(v => Math.round(v)).join(', ')})`;
-        }
-        showEffective(field, computed, style);
-      });
-    }
-    root.querySelectorAll('[data-appearance-contrast], [data-appearance-slot-contrast]').forEach(row => {
+    // Both dialogs may be portaled outside the workspace by the shared manager.
+    contrastRows.forEach(row => {
       const pair = row.dataset.appearanceContrast;
       const scene = doc.querySelector('[data-wb-appearance-scene]');
       const slot = row.dataset.appearanceSlotContrast;
@@ -259,15 +275,37 @@
   });
   root.querySelector('[data-appearance-mode]').addEventListener('change', schedule);
   // Scale a real viewport instead of changing its responsive breakpoints to fit the card.
+  const workspace = root.querySelector('.wb-appearance-workspace');
+  const desktopWorkspace = window.matchMedia('(min-width: 1101px) and (min-height: 700px)');
   const fit = () => frames.forEach(frame => {
     const viewport = frame.parentElement;
     const width = Number.parseFloat(getComputedStyle(frame).width);
-    viewport.style.setProperty('--wb-appearance-scale', Math.min(1, viewport.clientWidth / width));
+    const scale = Math.min(1, viewport.clientWidth / width);
+    viewport.style.setProperty('--wb-appearance-scale', scale);
+    if (desktopWorkspace.matches && scale > 0) frame.style.setProperty('--wb-appearance-frame-height', `${viewport.clientHeight / scale}px`);
+    else frame.style.removeProperty('--wb-appearance-frame-height');
   });
+  const sizeWorkspace = () => {
+    if (desktopWorkspace.matches) {
+      const top = Math.max(80, workspace.getBoundingClientRect().top);
+      const minimum = Number.parseFloat(getComputedStyle(workspace).minHeight) || 320;
+      workspace.style.setProperty('--wb-appearance-workspace-height', `${Math.max(minimum, window.innerHeight - top - 16)}px`);
+    } else workspace.style.removeProperty('--wb-appearance-workspace-height');
+    fit();
+  };
+  let layoutFrame;
+  const scheduleLayout = () => { cancelAnimationFrame(layoutFrame); layoutFrame = requestAnimationFrame(sizeWorkspace); };
+  window.addEventListener('resize', scheduleLayout);
+  document.addEventListener('scroll', scheduleLayout, { capture: true, passive: true });
+  desktopWorkspace.addEventListener('change', scheduleLayout);
+  document.fonts?.ready.then(scheduleLayout);
+  sizeWorkspace();
   const observer = new ResizeObserver(fit);
   frames.forEach(frame => observer.observe(frame.parentElement));
+  const contextObserver = new ResizeObserver(scheduleLayout);
+  contextObserver.observe(root.querySelector('.wb-appearance-context'));
   root.querySelector('[data-appearance-width]').addEventListener('change', event => {
-    root.querySelector('[data-appearance-comparison]').classList.toggle('is-narrow', event.target.value === 'narrow');
+    root.querySelector('[data-appearance-comparison]')?.classList.toggle('is-narrow', event.target.value === 'narrow');
     fit();
     frames.forEach(measure);
   });
@@ -333,6 +371,7 @@
   unsavedModal.addEventListener('wb:modal:close', () => { pendingNavigation = null; });
   root.addEventListener('wb:tabs:change', event => {
     if (event.target !== root) return;
+    scheduleLayout();
     const section = event.detail.tabId.replace(/^appearance-section-/, '');
     const button = root.querySelector(`[data-wb-tab="${event.detail.tabId}"]`);
     if (root.dataset.appearanceHasType === '1' && section !== 'blocks') {

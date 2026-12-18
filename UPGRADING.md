@@ -1,5 +1,19 @@
 # Upgrading and Installation Topologies
 
+## 1.166.2: Appearance scrolling and inspection dialogs
+
+Republish CMS public assets and clear compiled views after a manual package
+update (`vendor:publish --tag=webblocks-cms-assets --force`, then `view:clear`).
+The standard updater handles both. No database migration or UI pin change is
+required, and existing design values and Shared Slot bindings are preserved.
+
+On desktop windows at least 1101px wide and 700px high, Settings scrolls inside
+its card while Preview fills the remaining viewport height. Narrow or short
+windows retain normal page flow. Preview's checklist and palette icon buttons
+open Values and changes and Contrast dialogs; hover or focus reveals their
+localized labels. Values and changes now includes site design and every region
+colour as well as block styles. Closing either dialog leaves unsaved edits intact.
+
 ## 1.166.0: site-user Appearance and region shortcuts
 
 Run the package update migrations, republish CMS public assets and clear compiled

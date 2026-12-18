@@ -179,6 +179,16 @@ class AppearanceAccessTest extends TestCase
     $this->assertSame(0, $xpath->query('//*[contains(@class,"wb-appearance-actions")]')->length);
     $this->assertSame(1, $xpath->query('//*[contains(@class,"wb-page-actions")]//a[@data-appearance-navigation]')->length);
     $this->assertSame(0, $xpath->query('//*[contains(@class,"wb-appearance-context")]//*[text()="Theme:"]')->length);
+    $this->assertSame(1, $xpath->query('//dialog[@id="appearance-contrast"][contains(@class,"wb-modal")]')->length);
+    $this->assertSame(0, $xpath->query('//form[@id="appearance-design-form"]//dialog')->length);
+    $this->assertSame(1, $xpath->query('//section[@id="appearance-preview"]//button[@data-wb-target="#appearance-values"]')->length);
+    $this->assertSame(1, $xpath->query('//section[@id="appearance-preview"]//button[@data-wb-target="#appearance-contrast"][following-sibling::*[@data-appearance-preview-control="mode"]]')->length);
+    $fieldCount = $xpath->query('//*[@data-appearance-field]')->length;
+    $this->assertSame($fieldCount + 1, $xpath->query('//dialog[@id="appearance-values"]//tr[@data-appearance-row]')->length);
+    foreach ($xpath->query('//*[@data-appearance-field]//*[@data-appearance-value]') as $control) {
+      $this->assertSame(1, $xpath->query('//dialog[@id="appearance-values"]//tr[@data-appearance-row="'.$control->getAttribute('id').'"]')->length);
+    }
+    $this->assertSame($fieldCount + 1, $xpath->query('//dialog[@id="appearance-values"]//*[@data-appearance-change-status]')->length);
     if ($path = getenv('WEBBLOCKS_APPEARANCE_SITE_USER_FIXTURE')) {
       file_put_contents($path, $html);
     }
