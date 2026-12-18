@@ -1,5 +1,23 @@
 # Upgrading and Installation Topologies
 
+## 1.165.0: desktop administration sidebar
+
+Republish CMS public assets and clear compiled views after a manual package
+update. The standard updater performs both steps. CMS now bundles WebBlocks UI
+v2.48.0; the old UI asset directory is replaced by the versioned runtime. This
+feature needs no database migration or site Appearance change.
+
+The external navbar button hides or restores the entire desktop sidebar in the
+normal and recovery panels. UI remembers the choice in this browser under the
+CMS-specific scope `webblocks-cms.admin.sidebar`. Restricted storage falls back
+to in-memory interaction. Mobile drawer state is independent; entering mobile
+starts with a closed drawer and returning to desktop restores its preference.
+Backdrop, Escape and navigation-link closing, focus return, native group state
+and unsaved controls remain available. No CMS-specific toggle controller or
+sidebar visibility stylesheet is added. Other host panels adopt the shared UI
+opt-in separately; public site slot colours, logo settings and Shared Slots are
+unchanged.
+
 ## 1.164.0: navbar logo measurements and placement
 
 Run the package update migrations, republish CMS public assets and clear compiled

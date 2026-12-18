@@ -254,6 +254,17 @@ Put long technical identifiers in an optional details area; preserve access to
 the full value without forcing horizontal page overflow. Review existing
 summaries against this rule whenever their screen is changed.
 
+The normal administration and recovery layouts opt in to the shared UI desktop
+sidebar controller with `data-wb-sidebar-desktop="collapsible"`. The external
+navbar toggle uses `data-wb-sidebar-desktop-toggle`, preserving a restoring
+control outside the hidden sidebar. The optional storage scope
+`webblocks-cms.admin.sidebar` remembers only the desktop preference in this
+browser. UI owns visibility, ARIA, inertness, focus return and persistence;
+do not add a CMS controller or copy its CSS. Mobile keeps the drawer, backdrop,
+Escape and navigation-link closing, independently of the desktop preference.
+CMS 1.165.0 bundles UI v2.48.0 for this contract. Older UI runtimes safely ignore
+the new opt-in hooks and retain their existing mobile-only behavior.
+
 Disclosure panels use the bundled WebBlocks UI accordion/collapse contracts.
 Prefer `details.wb-accordion-item > summary.wb-accordion-trigger` for groups and
 `details.wb-collapse-panel > summary.wb-collapse-trigger` for independent panels,
