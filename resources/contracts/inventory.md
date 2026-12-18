@@ -1174,7 +1174,7 @@ and does not claim that no ZIP package is installed.
 | Editable content | Shared title as ARIA label; selected Navigation menu. |
 | Settings and variants | `menu_key`; `active_indicator`: underline, pill, dot, background, none; `active_matching`: path, section, current-page, exact, off. |
 | Children/media | CMS NavigationItem tree, up to three levels: top-level items, items in a group, and links in a subgroup. Use the menu editor's Parent group field or `PATCH /navigation-menus/{menu}/items/{item}` with `parent_id` to place a subgroup and its links. Content plans support two levels. |
-| HTML | Desktop `.wb-navbar-links` uses WebBlocks UI dropdowns for top-level groups. Inside a dropdown, a subgroup uses a `button.wb-dropdown-item[data-wb-toggle="submenu"]` immediately followed by its `.wb-dropdown-menu`. The mobile `.wb-navbar-drawer` shows group labels and links inline, with each subgroup displayed as an indented, named group. |
+| HTML | Desktop `.wb-navbar-links` uses WebBlocks UI dropdowns for top-level groups. Inside a dropdown, a subgroup uses a `button.wb-dropdown-item[data-wb-toggle="submenu"]` immediately followed by its `.wb-dropdown-menu`. The mobile `.wb-navbar-drawer` remains a sibling of the navbar, carries its rendered slot slug in `data-wb-slot-surface`, and uses nested native lists with named static groups. Root links and group labels align; every child level has a 16 px logical indent and a subtle guide. Links wrap and have a minimum 44 px height. |
 | Visibility and active state | Groups appear only when they contain a renderable link at some level. Hidden items and links that cannot be resolved for the rendered page are excluded at every level. On desktop, the active-link match propagates to its ancestor group triggers. Active links are marked in both views. |
 | Example appearance | A desktop Products dropdown contains a Software submenu. The same links are grouped vertically in the mobile drawer. |
 | Preview labels | The selected page preview language applies to menu item and group labels, including Shared Slot navbars, desktop dropdowns and mobile drawers. Missing or blank label translations use the existing item label fallback. |
@@ -3760,8 +3760,13 @@ sets inherited public/text tokens and native navbar labels; background uses only
 `background-color` so authored background images survive. Nested native navbars follow the slot
 background through a lower-specificity adapter. Block-type overrides and explicit
 block styling retain their precedence; custom CSS can affect the final result.
-Links, muted text, borders, hover/focus colours and embedded application interiors
-have no new slot controls. From CMS 1.163.1, saved values also expose local
+From CMS 1.163.2, native mobile drawers use the same slot colour declarations
+through their `data-wb-slot-surface` hook, including rendered Shared Slot context
+and all/light/dark/auto precedence. Drawer labels and links inherit foreground;
+active/hover fills mix 10% current text over the slot surface when slot text is
+set. The navbar toggle hover/focus fill follows the same treatment. Explicit
+navigation block colours and later custom CSS retain precedence. This introduces
+no separate link, muted-text, border, hover/focus or embedded-application controls. From CMS 1.163.1, saved values also expose local
 `--wb-cms-slot-background` / `--wb-cms-slot-text` tokens. Custom slot CSS may use
 these with existing-colour fallbacks to defer to Appearance while preserving
 unset colours; the CMS never rewrites site assets automatically. Appearance Save

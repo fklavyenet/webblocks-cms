@@ -1,5 +1,20 @@
 # Upgrading and Installation Topologies
 
+## 1.163.2: mobile navigation slot colours and hierarchy
+
+Republish CMS public assets and clear compiled views after updating the package.
+The standard updater handles both. No schema migration or UI dependency change
+is required. Native mobile drawers now follow the Appearance colours of their
+rendered slot, including Header, in light/dark and automatic modes. Each child
+level has a 16 px logical indent; group labels remain static.
+
+The drawer stays a sibling of the navbar and uses `data-wb-slot-surface` to carry
+its slot colour context. It does not create another slot or change Shared Slot
+bindings. Site design uses the same renderer; its previews remain inert.
+Existing custom drawer CSS still loads last and may override these defaults.
+Review temporary contrast or indentation workarounds after upgrading; the CMS
+never removes or rewrites site CSS automatically.
+
 ## 1.163.1: slot colour previews and custom CSS
 
 Republish CMS public assets and clear compiled views after updating the package.

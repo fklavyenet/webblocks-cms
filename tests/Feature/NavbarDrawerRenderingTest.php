@@ -106,11 +106,12 @@ class NavbarDrawerRenderingTest extends TestCase
 
     $drawer = $xpath->query('//div[@class="wb-navbar-drawer"]')->item(0);
     $this->assertInstanceOf(DOMElement::class, $drawer);
-    $drawerGroup = $xpath->query('./div[@role="group"]', $drawer)->item(0);
+    $drawerGroup = $xpath->query('./ul/li/div/ul/li/div[@role="group"]', $drawer)->item(0);
     $this->assertInstanceOf(DOMElement::class, $drawerGroup);
+    $this->assertSame(2, $xpath->query('ancestor::ul', $drawerGroup)->length);
     $this->assertSame('Software', $document->getElementById($drawerGroup->getAttribute('aria-labelledby'))?->textContent);
-    $this->assertSame('Demo home', $xpath->evaluate('string(./a[@href="/" and @aria-current="page"])', $drawerGroup));
-    $this->assertSame('Demo docs', $xpath->evaluate('string(./a[@href="/docs"])', $drawerGroup));
+    $this->assertSame('Demo home', $xpath->evaluate('string(.//a[@href="/" and @aria-current="page"])', $drawerGroup));
+    $this->assertSame('Demo docs', $xpath->evaluate('string(.//a[@href="/docs"])', $drawerGroup));
     $this->assertSame(0, $xpath->query('.//button[@data-wb-toggle="submenu"]', $drawer)->length);
   }
 

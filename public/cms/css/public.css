@@ -787,3 +787,55 @@ body.wb-gallery.wb-gallery-document-scope {
         gap: var(--wb-s4);
     }
 }
+
+/* CMS navigation hierarchy; native UI owns drawer placement and disclosure. */
+:where(.wb-public-body) .wb-navbar-drawer[data-wb-slot-surface] {
+    --wb-muted: var(--wb-text);
+    color: var(--wb-text);
+}
+:where(.wb-navbar-drawer[data-wb-slot-surface]) .wb-cms-navbar-items {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    min-width: 0;
+}
+:where(.wb-navbar-drawer[data-wb-slot-surface]) .wb-cms-navbar-items > li {
+    margin: 0;
+    padding: 0;
+    min-width: 0;
+}
+:where(.wb-navbar-drawer[data-wb-slot-surface]) .wb-cms-navbar-children {
+    position: relative;
+    margin-inline-start: 16px;
+}
+:where(.wb-navbar-drawer[data-wb-slot-surface]) .wb-cms-navbar-children::before {
+    content: "";
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: -8px;
+    width: 1px;
+    background-color: currentColor;
+    opacity: .25;
+}
+.wb-navbar-drawer[data-wb-slot-surface] .wb-navbar-link,
+.wb-navbar-drawer[data-wb-slot-surface] .wb-cms-navbar-group-title {
+    display: flex;
+    align-items: center;
+    gap: .5em;
+    box-sizing: border-box;
+    min-height: 44px;
+    padding: 9px 8px;
+    font-size: 1rem;
+    color: inherit;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    min-width: 0;
+}
+.wb-navbar-drawer[data-wb-slot-surface] .wb-cms-navbar-group-title,
+.wb-navbar-drawer[data-wb-slot-surface] .wb-navbar-link:is(.is-active, [aria-current="page"]) {
+    font-weight: 600;
+}
+.wb-navbar-drawer[data-wb-slot-surface] .wb-navbar-link:is(.is-active, [aria-current="page"]) {
+    text-decoration: underline;
+    text-underline-offset: .2em;
+}

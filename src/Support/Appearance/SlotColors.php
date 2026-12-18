@@ -121,12 +121,17 @@ final class SlotColors
           continue;
         }
         $target = '.wb-public-body [data-wb-slot="'.$slug.'"]';
-        $rules = [$target => $declarations];
+        // Drawers are siblings of the navbar under the pinned UI contract.
+        // Their surface hook carries render ownership without creating a second slot.
+        $surface = '.wb-public-body [data-wb-slot-surface="'.$slug.'"]';
+        $rules = [$target => $declarations, $surface => $declarations];
         $text = $modes[$mode]['text'] ?? null;
         if (is_string($text) && preg_match('/\A#[0-9a-fA-F]{6}\z/', $text)) {
           // Normal menu labels use muted UI text; follow the navigation's own
           // inherited foreground so explicit block foregrounds still take priority.
           $rules[':where('.$target.') .wb-navbar-link'] = 'color:inherit;';
+          $rules[$surface] .= '--wb-primary-soft:color-mix(in srgb,currentColor 10%,transparent);--wb-surface-2:color-mix(in srgb,currentColor 10%,transparent);';
+          $rules[':where('.$target.') .wb-navbar-toggle:is(:hover,:focus-visible)'] = 'background-color:color-mix(in srgb,currentColor 10%,transparent);';
         }
         $background = $modes[$mode]['background'] ?? null;
         if (is_string($background) && preg_match('/\A#[0-9a-fA-F]{6}\z/', $background)) {

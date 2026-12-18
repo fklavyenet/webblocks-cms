@@ -97,6 +97,11 @@ final class BrowserFixtureServer
       '/cms/css/feedback.css',
       '/cms/css/public.css',
     ];
+    if ($scenario === 'slot-colors') {
+      foreach (['public-search-modal', 'sidebar-navigation', 'grouped-image-viewer'] as $script) {
+        $assets[] = '/cms/js/public/'.$script.'.js';
+      }
+    }
     $script = match ($scenario) {
       'job-progress' => '/cms/js/admin/jobs.js',
       'accordion', 'filter-fields', 'consent-admin', 'system-picker', 'block-picker' => '/cms/js/admin/core.js',

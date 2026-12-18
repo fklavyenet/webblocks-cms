@@ -63,39 +63,30 @@
       .'<span>'.$title.'</span>';
   };
 
-  $renderDrawerItems = function ($items, bool $insideGroup = false) use (&$renderDrawerItems, $isItemActive, $renderItemContent, $block) {
-    $html = '';
+  $renderDrawerItems = function ($items, bool $nested = false) use (&$renderDrawerItems, $isItemActive, $renderItemContent, $block) {
+    $html = '<ul class="wb-cms-navbar-items'.($nested ? ' wb-cms-navbar-children' : '').'">';
 
     foreach ($items as $item) {
       if ($item->link_type === \WebBlocks\Cms\Models\NavigationItem::LINK_GROUP) {
-        $title = e($item->resolvedTitleForBlock($block));
-
-        if ($insideGroup) {
-          $labelId = 'navbar-navigation-drawer-group-'.$block->id.'-'.$item->id;
-          $html .= '<div class="wb-stack wb-stack-1 wb-px-4" role="group" aria-labelledby="'.$labelId.'">';
-          $html .= '<span class="wb-text-sm wb-text-muted" id="'.$labelId.'">'.$title.'</span>';
-          $html .= $renderDrawerItems($item->children, true);
-          $html .= '</div>';
-        } else {
-          $html .= '<span class="wb-text-sm wb-text-muted">'.$title.'</span>';
-          $html .= $renderDrawerItems($item->children, true);
-        }
+        $labelId = 'navbar-navigation-drawer-group-'.$block->id.'-'.$item->id;
+        $html .= '<li><div role="group" aria-labelledby="'.$labelId.'">';
+        $html .= '<span class="wb-cms-navbar-group-title" id="'.$labelId.'">'.e($item->resolvedTitleForBlock($block)).'</span>';
+        $html .= $renderDrawerItems($item->children, true).'</div></li>';
 
         continue;
       }
 
       $url = $item->resolvedUrlForBlock($block);
-
       if (! $url) {
         continue;
       }
 
       $isActive = $isItemActive($item);
       $target = $item->target ? ' target="'.e($item->target).'" rel="noopener noreferrer"' : '';
-      $html .= '<a href="'.e($url).'" class="wb-navbar-link'.($isActive ? ' is-active' : '').'"'.($isActive ? ' aria-current="page"' : '').$target.\WebBlocks\Cms\Support\Seo\SeoHtmlEvidence::navigationAttribute((int) $item->id, $block).'>'.$renderItemContent($item).'</a>';
+      $html .= '<li><a href="'.e($url).'" class="wb-navbar-link'.($isActive ? ' is-active' : '').'"'.($isActive ? ' aria-current="page"' : '').$target.\WebBlocks\Cms\Support\Seo\SeoHtmlEvidence::navigationAttribute((int) $item->id, $block).'>'.$renderItemContent($item).'</a></li>';
     }
 
-    return $html;
+    return $html.'</ul>';
   };
 
   $renderDropdownItems = function ($items) use (&$renderDropdownItems, $block, $isItemActive) {
@@ -163,14 +154,17 @@
     // Mobile menu: the shipped wb-navbar-drawer contract. The drawer must sit
     // directly after the navbar element, so it is pushed to the navbar drawer
     // registry and rendered by the navbar container after its own </nav>.
-    $drawerHtml = '<div class="wb-navbar-drawer" id="'.e($drawerId).'" aria-label="'.e($label).'">'
+    $surface = $block->renderSlotSlug();
+    $surfaceAttribute = \WebBlocks\Cms\Support\Pages\LayoutMarkup::hasValidSlotName($surface)
+      ? ' data-wb-slot-surface="'.e($surface).'"' : '';
+    $drawerHtml = '<div class="wb-navbar-drawer" id="'.e($drawerId).'" aria-label="'.e($label).'"'.$surfaceAttribute.' '.$block->publicStyleAttributes().'>'
       .$renderDrawerItems($items)
       .'</div>';
     app(\WebBlocks\Cms\Support\Blocks\PublicNavbarDrawerRegistry::class)->push($drawerHtml);
   @endphp
 
   <button
- {{ $block->publicStyleAttributes() }}     type="button"
+    type="button"
     class="wb-navbar-toggle"
     data-wb-collapse="{{ $drawerId }}"
     aria-expanded="false"

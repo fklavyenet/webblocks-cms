@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.163.2
+
+- Make native mobile navigation drawers follow their owning slot's Appearance background and text colours, including light/dark and automatic modes, promoted navbars and Shared Slots. Keep active/hover states readable and preserve block colour overrides and custom CSS precedence.
+- Align mobile root links and group headings, indent each child level by 16 px using logical spacing, and add subtle group guides. Keep group labels static, links at least 44 px tall and long labels wrapped without horizontal overflow.
+- Keep the same slot ownership and colour rendering in Site design previews. Republish CMS public assets and clear compiled views during manual upgrades; the standard updater handles both. No schema migration or WebBlocks UI pin change is required.
+
 ## 1.163.1
 
 - Use a published public page for Site design comparisons, including its layout, Shared Slots, promoted navbar, static content, media and custom CSS. Prefer the public home page; retain synthetic samples when no eligible page exists. Omit executable, interactive, plugin and provider-bound content, and keep previews private, script-free and read-only.

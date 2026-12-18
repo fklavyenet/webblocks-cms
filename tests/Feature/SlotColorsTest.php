@@ -439,6 +439,76 @@ class SlotColorsTest extends TestCase
     }
   }
 
+  public function test_mobile_slot_surfaces_share_saved_modes_and_public_preview_rendering(): void
+  {
+    $site = $this->publishedPreviewSite();
+    $base = ['site_id' => $site->id, 'menu_key' => 'primary', 'visibility' => 'visible'];
+    NavigationItem::create($base + ['title' => 'Home', 'link_type' => 'custom_url', 'url' => '/', 'position' => -1]);
+    $group = NavigationItem::create($base + ['title' => 'Resources', 'link_type' => NavigationItem::LINK_GROUP, 'position' => 1]);
+    NavigationItem::create($base + ['title' => 'Guide', 'parent_id' => $group->id, 'link_type' => 'custom_url', 'url' => '/guide']);
+    $nested = NavigationItem::create($base + ['title' => 'More resources', 'parent_id' => $group->id, 'link_type' => NavigationItem::LINK_GROUP, 'position' => 1]);
+    NavigationItem::create($base + ['title' => 'A longer resource label that wraps safely on narrow phones', 'parent_id' => $nested->id, 'link_type' => 'custom_url', 'url' => '/resource']);
+    $candidate = [];
+    foreach (SlotType::whereIn('slug', ['header', 'footer'])->get() as $slot) {
+      $candidate[$slot->id] = ['all' => ['background' => '#a6c9af', 'text' => '#263b32']];
+    }
+    $this->save($site, $candidate);
+    $navbar = Block::where('type', 'sticky-navbar')->firstOrFail();
+    $source = SharedSlot::where('handle', 'header-fixture')->firstOrFail();
+    $assignment = $source->slotBlocks()->where('block_id', $navbar->id)->firstOrFail();
+    $type = BlockType::where('slug', 'header-actions')->firstOrFail();
+    $actions = Block::create(['page_id' => $navbar->page_id, 'slot_type_id' => $navbar->slot_type_id, 'parent_id' => $navbar->id, 'type' => $type->slug, 'block_type_id' => $type->id, 'status' => 'published', 'settings' => ['show_search' => false, 'show_language_switcher' => false]]);
+    $source->slotBlocks()->create(['block_id' => $actions->id, 'parent_id' => $assignment->id, 'sort_order' => 1]);
+    app(RequestMemo::class)->clear();
+    $page = $site->pages()->where('status', 'published')->firstOrFail();
+    $before = DB::table('wbcms_page_slots')->get()->toArray();
+    $html = view('webblocks-cms::public.pages.show', app(PublicPagePresenter::class)->present($page, locale: 'en'))->render();
+    $this->assertStringContainsString('data-wb-slot-surface="header"', $html);
+    $this->assertSame(1, substr_count($html, 'data-wb-slot="header"'));
+    $this->assertStringContainsString('wb-cms-navbar-children', $html);
+    $this->assertEquals($before, DB::table('wbcms_page_slots')->get()->toArray());
+    foreach (['light', 'dark'] as $mode) {
+      $preview = app(BlockStylePreviewBuilder::class)->renderSite($site, [], $mode);
+      $this->assertStringContainsString('data-wb-slot-surface="header"', $preview);
+      $this->assertStringContainsString('.wb-public-body [data-wb-slot-surface="header"]{--wb-cms-slot-background:#a6c9af;', $this->css($preview));
+      $this->assertStringContainsString('--wb-primary-soft:color-mix(in srgb,currentColor 10%,transparent);', $this->css($preview));
+    }
+    $id = SlotType::where('slug', 'header')->value('id');
+    $css = app(SlotColors::class)->css($site, [$id => ['dark' => ['background' => '#112233', 'text' => '#ffffff']]]);
+    $this->assertStringContainsString(':where(html[data-mode="dark"]) .wb-public-body [data-wb-slot-surface="header"]{--wb-cms-slot-background:#112233;background-color:#112233;--wb-cms-slot-text:#ffffff;', $css);
+    $this->assertStringNotContainsString('[data-wb-slot-surface="main"]', $css);
+    $reset = app(SlotColors::class)->css($site, [$id => ['all' => ['background' => null, 'text' => null]]]);
+    $this->assertStringNotContainsString('[data-wb-slot-surface="header"]', $reset);
+    if ($path = getenv('WEBBLOCKS_MOBILE_NAV_FIXTURE')) {
+      // Export the real public document and its generated stylesheet, never a
+      // simulated drawer. Production keeps its content-addressed CSS URL.
+      $html = preg_replace_callback('~href="([^"]+)" data-wb-appearance-stylesheet~', function ($match) {
+        return 'href="data:text/css;base64,'.base64_encode($this->get($match[1])->assertOk()->getContent()).'" data-wb-appearance-stylesheet';
+      }, $html);
+      file_put_contents($path, str_replace('http://localhost/', '/', $html));
+      file_put_contents($path.'.preview', str_replace('http://localhost/', '/', app(BlockStylePreviewBuilder::class)->renderSite($site, [], 'dark')));
+    }
+  }
+
+  public function test_shared_drawer_uses_the_rendered_custom_slot_context(): void
+  {
+    $site = $this->publishedPreviewSite();
+    $header = SlotType::where('slug', 'header')->firstOrFail();
+    $header->update(['slug' => 'utility-nav']);
+    $shared = SharedSlot::where('handle', 'header-fixture')->firstOrFail();
+    $shared->update(['slot_name' => 'utility-nav']);
+    $this->save($site, [$header->id => ['all' => ['background' => '#123456']]]);
+    $page = $site->pages()->where('status', 'published')->firstOrFail();
+    $slot = collect(app(PublicPagePresenter::class)->present($page, locale: 'en')['slots'])->firstWhere('slug', 'utility-nav');
+    $this->assertNotEmpty($slot['blocks']);
+    $html = view('webblocks-cms::pages.partials.slot', ['page' => $page, 'slot' => $slot])->render();
+    $this->assertStringContainsString('data-wb-slot-surface="utility-nav"', $html);
+    $this->assertStringNotContainsString('data-wb-slot-surface="header"', $html);
+    $this->assertStringContainsString('[data-wb-slot-surface="utility-nav"]{--wb-cms-slot-background:#123456;background-color:#123456;}', app(SlotColors::class)->css($site));
+    $this->assertStringNotContainsString('--wb-cms-slot-text:', app(SlotColors::class)->css($site));
+    $this->assertDatabaseHas('wbcms_page_slots', ['page_id' => $page->id, 'slot_type_id' => $header->id, 'source_type' => 'shared_slot', 'shared_slot_id' => $shared->id]);
+  }
+
   private function css(string $html): string
   {
     preg_match('/href="data:text\/css;base64,([^" ]+)"/', $html, $match);
