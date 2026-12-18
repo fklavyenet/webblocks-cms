@@ -1,6 +1,22 @@
 <?php
 
 return [
+  'settings' => 'Ajustes',
+  'header' => 'Cabecera',
+  'footer' => 'Pie de página',
+  'block_styles' => 'Estilos de bloques',
+  'content' => 'Contenido',
+  'shared_content_help' => 'Edite la fuente existente que utilizan sus páginas. Los cambios afectan a todas las páginas que utilizan esa fuente.',
+  'shared_content_unavailable' => 'Su rol no permite acceder al contenido compartido.',
+  'no_shared_source' => 'No hay ningún slot compartido configurado para esta región.',
+  'shared_source' => 'Slot compartido',
+  'used_on' => 'Páginas',
+  'actions' => 'Acciones',
+  'edit_blocks' => 'Editar bloques',
+  'related_settings' => 'Ajustes relacionados',
+  'logo_settings' => 'Tamaño y posición del logotipo',
+  'navigation_menus' => 'Menús de navegación',
+
   'slot_colors' => 'Colores de los slots',
   'slot_scope' => 'Define los colores de fondo y texto de cada slot de este sitio. Los valores específicos del modo claro u oscuro tienen prioridad sobre Todos los modos. Heredar sigue los estilos existentes; los colores definidos expresamente en los bloques y el CSS personalizado pueden afectar al resultado.',
   'no_slots' => 'Los slots aparecen aquí cuando se utilizan en una página de este sitio.',

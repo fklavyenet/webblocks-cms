@@ -206,6 +206,7 @@ final class CmsResourcePolicy
   public function group(string $name): ?string
   {
     return match (true) {
+      str_starts_with($name, 'appearance.') => 'appearance',
       str_starts_with($name, 'consent.') => 'consent',
       str_starts_with($name, 'profile.api-tokens.') => 'personal-tokens',
       str_starts_with($name, 'pages.') && (str_contains($name, 'versions') || str_contains($name, 'revision') || str_contains($name, 'candidate')) => 'revisions',
@@ -274,7 +275,7 @@ final class CmsResourcePolicy
       'messages' => in_array($action, ['destroy', 'bulk-destroy'], true) ? 'delete' : 'update-status',
       'engagement' => $action === 'destroy' ? 'delete' : 'moderate',
       'consent' => 'update',
-      'site-settings' => 'update',
+      'site-settings', 'appearance' => 'update',
       'automatic-pages' => in_array($action, ['activate', 'pause'], true) ? 'activate' : 'configure',
       'sources' => $action === 'preview' ? 'preview' : 'read',
       default => 'read',

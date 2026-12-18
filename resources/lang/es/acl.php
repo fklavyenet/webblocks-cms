@@ -58,8 +58,9 @@ return [
   'stale' => 'Este rol ha cambiado desde que lo abriste. Recarga antes de guardar.', 'in_use' => 'Este rol está asignado o ha cambiado. Retira las asignaciones o recarga antes de eliminarlo.',
   'last_admin' => 'Debe quedar al menos un superadministrador activo.', 'panel_required' => 'Incluye el acceso al panel al conceder permisos de operación.',
   'read_required' => 'Incluye el permiso de lectura necesario: :permission.',
-  'groups' => ['site-backups' => 'Copias de seguridad del sitio', 'consent' => 'Cookies y privacidad', 'panel' => 'Panel', 'pages' => 'Páginas', 'translations' => 'Traducciones', 'seo' => 'SEO', 'revisions' => 'Versiones', 'media' => 'Medios', 'navigation' => 'Navegación', 'shared-slots' => 'Slots compartidos', 'messages' => 'Mensajes', 'engagement' => 'Comentarios y valoraciones', 'reports' => 'Informes', 'site-settings' => 'Ajustes del sitio', 'sources' => 'Fuentes de contenido', 'automatic-pages' => 'Páginas automáticas', 'personal-tokens' => 'Tokens personales de API', 'plugins' => 'Plugins'],
+  'groups' => ['appearance' => 'Apariencia', 'site-backups' => 'Copias de seguridad del sitio', 'consent' => 'Cookies y privacidad', 'panel' => 'Panel', 'pages' => 'Páginas', 'translations' => 'Traducciones', 'seo' => 'SEO', 'revisions' => 'Versiones', 'media' => 'Medios', 'navigation' => 'Navegación', 'shared-slots' => 'Slots compartidos', 'messages' => 'Mensajes', 'engagement' => 'Comentarios y valoraciones', 'reports' => 'Informes', 'site-settings' => 'Ajustes del sitio', 'sources' => 'Fuentes de contenido', 'automatic-pages' => 'Páginas automáticas', 'personal-tokens' => 'Tokens personales de API', 'plugins' => 'Plugins'],
   'permissions' => [
+    'appearance' => ['read' => 'Ver la apariencia del sitio', 'update' => 'Cambiar la apariencia del sitio'],
     'site-backups' => ['read' => 'Ver y descargar copias del sitio', 'create' => 'Crear copias del sitio'],
     'consent' => ['read' => 'Ver configuración de cookies y privacidad', 'update' => 'Cambiar configuración de cookies y privacidad'],
     'panel' => ['access' => 'Acceder al panel'],

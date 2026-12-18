@@ -1,6 +1,22 @@
 <?php
 
 return [
+  'settings' => 'Ayarlar',
+  'header' => 'Üst bilgi',
+  'footer' => 'Alt bilgi',
+  'block_styles' => 'Blok stilleri',
+  'content' => 'İçerik',
+  'shared_content_help' => 'Sayfalarınızın kullandığı mevcut kaynağı düzenleyin. Değişiklikler bu kaynağı kullanan tüm sayfaları etkiler.',
+  'shared_content_unavailable' => 'Rolünüz paylaşılan içeriğe erişime izin vermiyor.',
+  'no_shared_source' => 'Bu bölge için yapılandırılmış Paylaşılan Alan yok.',
+  'shared_source' => 'Paylaşılan Alan',
+  'used_on' => 'Sayfalar',
+  'actions' => 'İşlemler',
+  'edit_blocks' => 'Blokları düzenle',
+  'related_settings' => 'İlgili ayarlar',
+  'logo_settings' => 'Logo boyutu ve konumu',
+  'navigation_menus' => 'Gezinme menüleri',
+
   'slot_colors' => 'Slot renkleri',
   'slot_scope' => 'Bu sitedeki her slotun zemin ve yazı renklerini belirleyin. Açık veya koyu moda özel değerler Tüm modlar değerlerini geçersiz kılar. Devral seçeneği mevcut stilleri izler; bloklara özel renkler ve özel CSS sonucu etkileyebilir.',
   'no_slots' => 'Slotlar bu sitedeki bir sayfada kullanıldıklarında burada görünür.',

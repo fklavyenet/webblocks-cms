@@ -1,6 +1,22 @@
 <?php
 
 return [
+  'settings' => 'Paramètres',
+  'header' => 'En-tête',
+  'footer' => 'Pied de page',
+  'block_styles' => 'Styles de blocs',
+  'content' => 'Contenu',
+  'shared_content_help' => 'Modifiez la source existante utilisée par vos pages. Les modifications affectent toutes les pages qui utilisent cette source.',
+  'shared_content_unavailable' => 'Votre rôle ne permet pas d’accéder au contenu partagé.',
+  'no_shared_source' => 'Aucun emplacement partagé n’est configuré pour cette zone.',
+  'shared_source' => 'Emplacement partagé',
+  'used_on' => 'Pages',
+  'actions' => 'Actions',
+  'edit_blocks' => 'Modifier les blocs',
+  'related_settings' => 'Paramètres associés',
+  'logo_settings' => 'Taille et position du logo',
+  'navigation_menus' => 'Menus de navigation',
+
   'slot_colors' => 'Couleurs des slots',
   'slot_scope' => 'Définissez les couleurs de fond et de texte de chaque slot sur ce site. Les valeurs propres au mode clair ou sombre prévalent sur Tous les modes. Hériter suit les styles existants ; les couleurs définies explicitement sur les blocs et le CSS personnalisé peuvent modifier le résultat.',
   'no_slots' => 'Les slots apparaissent ici dès leur utilisation sur une page de ce site.',

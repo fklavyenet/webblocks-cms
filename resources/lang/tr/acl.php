@@ -58,8 +58,9 @@ return [
   'stale' => 'Bu rol, siz açtıktan sonra değişti. Kaydetmeden önce yeniden yükleyin.', 'in_use' => 'Bu rol atanmış veya değiştirilmiş. Silmeden önce atamaları kaldırın veya yeniden yükleyin.',
   'last_admin' => 'En az bir etkin Süper Yönetici kalmalıdır.', 'panel_required' => 'İşlem izni verirken panel erişimini de ekleyin.',
   'read_required' => 'Gerekli okuma iznini ekleyin: :permission.',
-  'groups' => ['site-backups' => 'Site yedekleri', 'consent' => 'Çerez ve Gizlilik', 'panel' => 'Panel', 'pages' => 'Sayfalar', 'translations' => 'Çeviriler', 'seo' => 'SEO', 'revisions' => 'Sürümler', 'media' => 'Medya', 'navigation' => 'Navigasyon', 'shared-slots' => 'Paylaşılan Slotlar', 'messages' => 'Mesajlar', 'engagement' => 'Yorumlar ve puanlar', 'reports' => 'Raporlar', 'site-settings' => 'Site ayarları', 'sources' => 'İçerik kaynakları', 'automatic-pages' => 'Otomatik sayfalar', 'personal-tokens' => 'Kişisel API tokenları', 'plugins' => 'Eklentiler'],
+  'groups' => ['appearance' => 'Görünüm', 'site-backups' => 'Site yedekleri', 'consent' => 'Çerez ve Gizlilik', 'panel' => 'Panel', 'pages' => 'Sayfalar', 'translations' => 'Çeviriler', 'seo' => 'SEO', 'revisions' => 'Sürümler', 'media' => 'Medya', 'navigation' => 'Navigasyon', 'shared-slots' => 'Paylaşılan Slotlar', 'messages' => 'Mesajlar', 'engagement' => 'Yorumlar ve puanlar', 'reports' => 'Raporlar', 'site-settings' => 'Site ayarları', 'sources' => 'İçerik kaynakları', 'automatic-pages' => 'Otomatik sayfalar', 'personal-tokens' => 'Kişisel API tokenları', 'plugins' => 'Eklentiler'],
   'permissions' => [
+    'appearance' => ['read' => 'Site görünümünü görüntüle', 'update' => 'Site görünümünü değiştir'],
     'site-backups' => ['read' => 'Site yedeklerini gör ve indir', 'create' => 'Site yedeği oluştur'],
     'consent' => ['read' => 'Çerez ve gizlilik ayarlarını görüntüleme', 'update' => 'Çerez ve gizlilik ayarlarını değiştirme'],
     'panel' => ['access' => 'Panele giriş yapma'],

@@ -1,6 +1,6 @@
 @php
   $text = fn (string $key, array $replace = []) => app(\WebBlocks\Cms\Support\Translations\CmsTranslator::class)->get('appearance.'.$key, app(\WebBlocks\Cms\Support\Translations\AdminLocaleResolver::class)->locale(), $replace);
-  $appearanceContext = ['site' => $site?->id, 'block_type_id' => $type?->id, 'edit_mode' => $mode, 'state' => $state, 'variant' => $variant];
+  $appearanceContext = ['site' => $site?->id, 'block_type_id' => $type?->id, 'edit_mode' => $mode, 'state' => $state, 'variant' => $variant, 'section' => $section];
   $formRoute = $type ? 'admin.appearance.types.update' : 'admin.appearance.update';
   $previewRoute = $type ? 'admin.appearance.types.preview' : 'admin.appearance.preview';
   $routeArgs = $site ? ['site' => $site, 'blockType' => $type] : [];
@@ -14,25 +14,30 @@
   @if (! $site)
     <div class="wb-alert wb-alert-info">{{ $text('no_site') }}</div>
   @else
-    <div data-wb-appearance data-preview-enabled="{{ $previewSupported ? '1' : '0' }}" data-preview-url="{{ route($previewRoute, $routeArgs) }}" data-preview-error="{{ $text('preview_error') }}" data-inherit-label="{{ $text('inherit') }}" data-inherited-label="{{ $text('inherited') }}" data-changed-label="{{ $text('changed') }}" data-unchanged-label="{{ $text('unchanged') }}" data-unknown-label="{{ $text('unmeasured') }}" data-pass-label="{{ $text('contrast_pass') }}" data-low-label="{{ $text('contrast_low') }}">
+    <div class="wb-tabs" data-wb-tabs data-wb-tabs-field="[name=appearance_section]" data-appearance-has-type="{{ $type ? '1' : '0' }}" data-wb-appearance data-preview-enabled="{{ $previewSupported ? '1' : '0' }}" data-preview-url="{{ route($previewRoute, $routeArgs) }}" data-preview-error="{{ $text('preview_error') }}" data-inherit-label="{{ $text('inherit') }}" data-inherited-label="{{ $text('inherited') }}" data-changed-label="{{ $text('changed') }}" data-unchanged-label="{{ $text('unchanged') }}" data-unknown-label="{{ $text('unmeasured') }}" data-pass-label="{{ $text('contrast_pass') }}" data-low-label="{{ $text('contrast_low') }}">
       <section class="wb-card wb-mb-4">
         <div class="wb-card-body wb-cluster wb-cluster-between wb-flex-wrap">
           <div class="wb-stack wb-stack-1"><strong>{{ $text('editing_site', ['name' => $site->name]) }}</strong><span class="wb-text-sm wb-text-muted">{{ $site->domain ?: $site->handle }}</span></div>
           <div class="wb-cluster wb-cluster-2"><span>{{ $text('theme') }}:</span><strong>{{ $currentTheme?->name ? $currentTheme->name.' · '.$currentTheme->version : ucfirst($site->resolvedPublicThemePreset()) }}</strong></div>
+        @if (app(\WebBlocks\Cms\Policies\CmsNavigationPolicy::class)->visible(auth()->user(), 'admin.site-assets.index'))
+          <a class="wb-link" href="{{ route('admin.site-assets.index', ['site' => $site->id, 'tab' => 'fonts']) }}" data-appearance-navigation>{{ $text('manage_assets') }}</a>
+        @endif
           @if ($sites->count() > 1)
             <form method="GET" action="{{ route('admin.appearance.index') }}" class="wb-cluster wb-cluster-2" data-appearance-context-form>
-              <label for="appearance-site">{{ $text('site') }}</label>
+              <input type="hidden" name="section" value="{{ $section }}"><label for="appearance-site">{{ $text('site') }}</label>
               <select id="appearance-site" name="site" class="wb-input">@foreach ($sites as $option)<option value="{{ $option->id }}" @selected($site->id === $option->id)>{{ $option->name }} · {{ $option->domain ?: $option->handle }}</option>@endforeach</select>
               <button class="wb-btn wb-btn-secondary" type="submit">{{ $text('select') }}</button>
             </form>
           @endif
         </div>
       </section>
-      <div class="wb-cluster wb-cluster-between wb-flex-wrap wb-mb-4">
-        <div class="wb-cluster wb-cluster-2"><a class="wb-btn wb-btn-secondary" href="{{ route('admin.appearance.index', ['site' => $site->id]) }}" data-appearance-navigation>{{ $text('site_design') }}</a><a class="wb-btn wb-btn-secondary" href="{{ route('admin.appearance.index', $appearanceContext + ['picker' => 1]) }}" data-appearance-navigation>{{ $text('choose_type') }}</a>@if ($type)<strong>{{ $type->displayName() }}</strong>@endif</div>
-        @if (app(\WebBlocks\Cms\Policies\CmsNavigationPolicy::class)->visible(auth()->user(), 'admin.site-assets.index'))
-          <a class="wb-link" href="{{ route('admin.site-assets.index', ['site' => $site->id, 'tab' => 'fonts']) }}" data-appearance-navigation>{{ $text('manage_assets') }}</a>
-        @endif
+      <div class="wb-mb-4">
+        <div class="wb-tabs-nav" role="tablist" aria-label="{{ $text('title') }}">
+          @foreach (['site' => 'site_design', 'header' => 'header', 'footer' => 'footer', 'blocks' => 'block_styles'] as $tab => $label)
+            <button type="button" class="wb-tabs-btn {{ $section === $tab ? 'is-active' : '' }}" id="appearance-tab-{{ $tab }}" role="tab" aria-selected="{{ $section === $tab ? 'true' : 'false' }}" aria-controls="appearance-section-{{ $tab }}" data-wb-tab="appearance-section-{{ $tab }}" data-appearance-url="{{ route('admin.appearance.index', ['site' => $site->id, 'section' => $tab]) }}">{{ $text($label) }}</button>
+          @endforeach
+        </div>
+
       </div>
       @if ($retainedValues->isNotEmpty())
         <div class="wb-alert wb-alert-warning wb-mb-4">
@@ -54,14 +59,17 @@
       @endif
       <form method="POST" action="{{ route($formRoute, $routeArgs + ['edit_mode' => $mode, 'state' => $state, 'variant' => $variant]) }}" data-appearance-form>
         @csrf @method('PATCH')
+        <input type="hidden" name="appearance_section" value="appearance-section-{{ $section }}">
         <input type="hidden" name="expected_revision" value="{{ $revision }}"><input type="hidden" name="dependencies" value="{{ $dependencies }}">
         <div class="wb-appearance-workspace">
           <section class="wb-card wb-appearance-settings">
-            <div class="wb-card-header wb-cluster wb-cluster-between"><strong id="appearance-settings-title">{{ $type ? $text('type_settings') : $text('site_design') }}</strong>@if ($type && $canWrite)<button type="button" class="wb-btn wb-btn-sm wb-btn-secondary" data-appearance-reset-all>{{ $text('reset_type') }}</button>@endif</div>
+            <div class="wb-card-header wb-cluster wb-cluster-between"><strong id="appearance-settings-title">{{ $type ? $text('type_settings') : $text('settings') }}</strong>@if ($type && $canWrite)<button type="button" class="wb-btn wb-btn-sm wb-btn-secondary" data-appearance-reset-all>{{ $text('reset_type') }}</button>@endif</div>
             <div class="wb-card-body wb-stack wb-stack-4" tabindex="0" role="region" aria-labelledby="appearance-settings-title">
-              <p class="wb-text-sm wb-text-muted">{{ $type ? $text('type_scope') : $text('site_scope') }}</p>
+              @if ($type)<p class="wb-text-sm wb-text-muted">{{ $text('type_scope') }}</p>@endif
               @if (! $canWrite)<div class="wb-alert wb-alert-info">{{ $text('read_only') }}</div>@endif
               @if ($type)
+                <div class="wb-tabs-panel is-active" id="appearance-section-blocks" role="tabpanel" aria-labelledby="appearance-tab-blocks"><div class="wb-stack wb-stack-4">
+                <div class="wb-cluster wb-cluster-between wb-flex-wrap"><strong>{{ $type->displayName() }}</strong><a class="wb-btn wb-btn-secondary" href="{{ route('admin.appearance.index', $appearanceContext + ['picker' => 1]) }}" data-appearance-navigation>{{ $text('choose_type') }}</a></div>
                 @forelse ($fields->groupBy('part_key') as $part => $partFields)
                   <div class="wb-stack wb-stack-3" role="group" aria-labelledby="appearance-part-{{ $part }}">
                     <h2 class="wb-text-lg" id="appearance-part-{{ $part }}">{{ $text('parts.'.$part) }}</h2>
@@ -96,9 +104,12 @@
                 @empty
                   <div class="wb-alert wb-alert-info">{{ $text($previewSupported ? 'no_state_fields' : 'unsupported_help') }}</div>
                 @endforelse
+                </div></div>
               @else
+                <div class="wb-tabs-panel {{ $section === 'site' ? 'is-active' : '' }}" id="appearance-section-site" role="tabpanel" aria-labelledby="appearance-tab-site" @if ($section !== 'site') hidden aria-hidden="true" @endif><div class="wb-stack wb-stack-4">
+                <p class="wb-text-sm wb-text-muted">{{ $text('site_scope') }}</p>
                 <div class="wb-field"><label class="wb-label" for="appearance-preset">{{ $text('preset') }}</label><select id="appearance-preset" class="wb-input" name="public_theme_preset" @disabled(! $canWrite)>@foreach (\WebBlocks\Cms\Models\Site::PUBLIC_THEME_PRESETS as $preset)<option value="{{ $preset }}" @selected(old('public_theme_preset', $site->resolvedPublicThemePreset()) === $preset)>{{ ucfirst($preset) }}</option>@endforeach</select></div>
-                @if ($canWrite)<a class="wb-link" href="{{ route('admin.sites.themes.index', $site) }}" data-appearance-navigation>{{ $text('manage_theme') }}</a>@endif
+                @if ($canManageTheme)<a class="wb-link" href="{{ route('admin.sites.themes.index', $site) }}" data-appearance-navigation>{{ $text('manage_theme') }}</a>@endif
                 @foreach (['brand_accent','brand_accent_secondary','brand_surface','brand_text'] as $key)
                   <div class="wb-field wb-stack wb-stack-1" data-appearance-field data-kind="colour" data-site-token="{{ ['brand_accent' => '--wb-public-accent', 'brand_accent_secondary' => '--wb-public-tone-accent-value', 'brand_surface' => '--wb-public-page-bg', 'brand_text' => '--wb-public-text'][$key] }}" data-saved="{{ $site->{$key} }}"><label class="wb-label" for="appearance-{{ $key }}">{{ app(\WebBlocks\Cms\Support\Translations\CmsTranslator::class)->admin('site_form.'.$key) }}</label><div class="wb-appearance-field-row has-colour"><input type="color" class="wb-color" value="{{ old($key, $site->{$key}) ?: '#000000' }}" data-appearance-colour aria-label="{{ app(\WebBlocks\Cms\Support\Translations\CmsTranslator::class)->admin('site_form.'.$key) }}" @disabled(! $canWrite)><input class="wb-input" type="text" id="appearance-{{ $key }}" name="{{ $key }}" value="{{ old($key, $site->{$key}) }}" placeholder="{{ $text('inherit') }}" data-appearance-value @disabled(! $canWrite)><button type="button" class="wb-btn wb-btn-secondary" data-appearance-reset @disabled(! $canWrite)>{{ $text('reset') }}</button></div></div>
                 @endforeach
@@ -106,8 +117,23 @@
                   <div class="wb-field" data-appearance-field data-kind="font" data-site-font="{{ $key }}" data-saved="{{ $site->{$key} }}"><label class="wb-label" for="appearance-{{ $key }}">{{ app(\WebBlocks\Cms\Support\Translations\CmsTranslator::class)->admin('site_form.'.$key) }}</label><select id="appearance-{{ $key }}" name="{{ $key }}" class="wb-input" data-appearance-value @disabled(! $canWrite)><option value="">{{ $text('inherit') }}</option>@if ($site->{$key} && ! array_key_exists($site->{$key}, $fonts))<option value="{{ $site->{$key} }}" selected>{{ $site->{$key} }}</option>@endif @foreach ($fonts as $stack => $fontLabel)<option value="{{ $stack }}" @selected(old($key, $site->{$key}) === $stack)>{{ $fontLabel }}</option>@endforeach</select></div>
                 @endforeach
                 @if ($slotColorsReady)
-                  @include('webblocks-cms::admin.appearance.slot-colors')
+                  @include('webblocks-cms::admin.appearance.slot-colors', ['appearanceSlots' => $appearanceSlots->whereNotIn('slug', ['header', 'footer'])->values()])
                 @endif
+                </div></div>
+                @foreach (['header', 'footer'] as $region)
+                  <div class="wb-tabs-panel {{ $section === $region ? 'is-active' : '' }}" id="appearance-section-{{ $region }}" role="tabpanel" aria-labelledby="appearance-tab-{{ $region }}" @if ($section !== $region) hidden aria-hidden="true" @endif><div class="wb-stack wb-stack-4">
+                    @include('webblocks-cms::admin.appearance.region')
+                  </div></div>
+                @endforeach
+                <div class="wb-tabs-panel {{ $section === 'blocks' ? 'is-active' : '' }}" id="appearance-section-blocks" role="tabpanel" aria-labelledby="appearance-tab-blocks" @if ($section !== 'blocks') hidden aria-hidden="true" @endif><div class="wb-stack wb-stack-4">
+                  <p>{{ $text('picker_help') }}</p>
+                  <div><a class="wb-btn wb-btn-secondary" href="{{ route('admin.appearance.index', ['site' => $site->id, 'section' => 'blocks', 'picker' => 1]) }}" data-appearance-navigation>{{ $text('choose_type') }}</a></div>
+                </div></div>
+              @endif
+              @if ($type)
+                @foreach (['site' => 'site_design', 'header' => 'header', 'footer' => 'footer'] as $tab => $label)
+                  <div class="wb-tabs-panel" id="appearance-section-{{ $tab }}" role="tabpanel" aria-labelledby="appearance-tab-{{ $tab }}" hidden aria-hidden="true"><a href="{{ route('admin.appearance.index', ['site' => $site->id, 'section' => $tab]) }}" data-appearance-navigation>{{ $text($label) }}</a></div>
+                @endforeach
               @endif
             </div>
           </section>
@@ -178,8 +204,8 @@
     @include('webblocks-cms::admin.pages.partials.slot-block-picker', [
       'pickerPurpose' => 'design', 'pickerSearch' => request('block_type_search', ''), 'isPickerOpen' => request()->boolean('picker'), 'slotModalMode' => 'select', 'pickerParentBlock' => null,
       'pickerBlockTypes' => $types, 'blockTypes' => $types, 'activeLocale' => (object) ['is_default' => true],
-      'slotBlockRoute' => function (array $params = []) use ($site, $type) { if (isset($params['block_type_id'])) { unset($params['picker']); } return route('admin.appearance.index', array_merge(['site' => $site->id, 'block_type_id' => $type?->id], $params)); },
-      'slotBlockBaseRoute' => fn (array $params = []) => route('admin.appearance.index', ['site' => $site->id] + $params),
+      'slotBlockRoute' => function (array $params = []) use ($site, $type) { if (isset($params['block_type_id'])) { unset($params['picker']); } return route('admin.appearance.index', array_merge(['site' => $site->id, 'section' => 'blocks', 'block_type_id' => $type?->id], $params)); },
+      'slotBlockBaseRoute' => fn (array $params = []) => route('admin.appearance.index', ['site' => $site->id, 'section' => 'blocks'] + $params),
     ])
   @endif
 @endsection

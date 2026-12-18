@@ -17,6 +17,8 @@ final class AppearancePolicy
         && ($token->allowed_site_ids === null || in_array((int) $site->id, $token->allowed_site_ids, true));
     }
 
-    return $request->user() !== null && app(CmsAuthorization::class)->allows($request->user(), 'cms.site-settings.'.($write ? 'update' : 'read'), $site->id);
+    $group = $token instanceof CmsApiToken ? 'site-settings' : 'appearance';
+
+    return $request->user() !== null && app(CmsAuthorization::class)->allows($request->user(), 'cms.'.$group.'.'.($write ? 'update' : 'read'), $site->id);
   }
 }

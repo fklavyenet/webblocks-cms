@@ -1,6 +1,22 @@
 <?php
 
 return [
+  'settings' => 'Impostazioni',
+  'header' => 'Intestazione',
+  'footer' => 'Piè di pagina',
+  'block_styles' => 'Stili dei blocchi',
+  'content' => 'Contenuto',
+  'shared_content_help' => 'Modifica la fonte esistente utilizzata dalle pagine. Le modifiche si applicano a tutte le pagine che utilizzano quella fonte.',
+  'shared_content_unavailable' => 'Il tuo ruolo non consente di accedere ai contenuti condivisi.',
+  'no_shared_source' => 'Nessuno slot condiviso è configurato per questa area.',
+  'shared_source' => 'Slot condiviso',
+  'used_on' => 'Pagine',
+  'actions' => 'Azioni',
+  'edit_blocks' => 'Modifica blocchi',
+  'related_settings' => 'Impostazioni correlate',
+  'logo_settings' => 'Dimensioni e posizione del logo',
+  'navigation_menus' => 'Menu di navigazione',
+
   'slot_colors' => 'Colori degli slot',
   'slot_scope' => 'Imposta i colori di sfondo e testo di ogni slot del sito. I valori specifici della modalità chiara o scura hanno la precedenza su Tutte le modalità. Eredita segue gli stili esistenti; i colori impostati esplicitamente nei blocchi e il CSS personalizzato possono influire sul risultato.',
   'no_slots' => 'Gli slot compaiono qui quando vengono usati in una pagina di questo sito.',

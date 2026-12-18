@@ -17,6 +17,7 @@ final class AppearanceRequest extends FormRequest
   public function rules(): array
   {
     return [
+      'appearance_section' => ['sometimes', Rule::in(['appearance-section-site', 'appearance-section-header', 'appearance-section-footer', 'appearance-section-blocks'])],
       'expected_revision' => [$this->isMethod('GET') ? 'sometimes' : 'required', 'integer', 'min:0'],
       'dependencies' => [$this->isMethod('GET') ? 'sometimes' : 'required', 'string', 'regex:/\A[0-9a-f]{64}\z/'],
       'slot_colors' => ['sometimes', Rule::prohibitedIf($this->route('blockType') !== null), 'array', 'max:500'],

@@ -15,6 +15,7 @@ use WebBlocks\Cms\Models\BlockType;
 use WebBlocks\Cms\Models\Site;
 use WebBlocks\Cms\Policies\AppearancePolicy;
 use WebBlocks\Cms\Queries\AppearanceQuery;
+use WebBlocks\Cms\Support\Access\CmsAuthorization;
 use WebBlocks\Cms\Support\Appearance\BlockStyleCatalog;
 use WebBlocks\Cms\Support\Appearance\BlockStylePreviewBuilder;
 use WebBlocks\Cms\Support\Appearance\BlockStyles;
@@ -40,9 +41,33 @@ final class AppearanceController
     $variant = $request->query('variant') ?: ($type?->slug === 'header' ? 'h2' : 'all');
     abort_unless($variant === 'all' || $variants->contains($variant), 422);
     abort_unless(preg_match('/\A[a-z0-9-]{1,32}\z/', $variant), 422);
+    $section = $type || $request->boolean('picker') ? 'blocks' : $request->query('section', 'site');
+    $slots = $site ? app(SlotColors::class)->slots($site) : collect();
+    if (! $type && ! $request->boolean('picker') && $request->hasSession()) {
+      $oldSection = $request->old('appearance_section');
+      if (is_string($oldSection)) {
+        $section = str_replace('appearance-section-', '', $oldSection);
+      }
+      foreach ($request->session()->get('errors')?->getBag('default')->keys() ?? [] as $key) {
+        if (str_starts_with($key, 'brand_') || $key === 'public_theme_preset') {
+          $section = 'site';
+          break;
+        }
+        if (preg_match('/\Aslot_colors\.(\d+)\./', $key, $matches)) {
+          $slug = $slots->firstWhere('id', (int) $matches[1])?->slug;
+          $section = in_array($slug, ['header', 'footer'], true) ? $slug : 'site';
+          break;
+        }
+      }
+    }
+    $section = in_array($section, ['site', 'header', 'footer', 'blocks'], true) ? $section : 'site';
 
     return view('webblocks-cms::admin.appearance.index', [
       'sites' => $sites, 'site' => $site, 'types' => $types, 'type' => $type,
+      'section' => $section,
+      'regions' => $site ? $this->query->regions($request, $site) : [],
+      'canManageTheme' => $site && app(CmsAuthorization::class)->allows($request->user(), 'cms.site-settings.update', $site->id),
+      'canReadNavigation' => $site && app(CmsAuthorization::class)->allows($request->user(), 'cms.navigation.read', $site->id),
       'fields' => $type ? $this->catalog->fields($type->id)->where('mode', $mode)->where('state', $state)->where('viewport', 'all')
         ->groupBy('id')->map(fn ($rows) => $rows->firstWhere('variant', $variant) ?? $rows->firstWhere('variant', 'all'))->filter()->keyBy('context_id') : collect(),
       'mode' => $mode, 'state' => $state, 'variant' => $variant, 'variants' => $variants,
@@ -52,7 +77,7 @@ final class AppearanceController
       'fonts' => $site ? $this->styles->fonts($site) : [],
       'currentTheme' => $site ? app(PublicThemes::class)->current($site) : null,
       'slotColors' => $site ? app(SlotColors::class)->values($site) : [],
-      'appearanceSlots' => $site ? app(SlotColors::class)->slots($site) : collect(),
+      'appearanceSlots' => $slots,
       'slotColorsReady' => app(SlotColors::class)->ready(),
       'styles' => $this->styles,
       'previewSupported' => ! $type || (bool) $type->appearance_supported,
@@ -84,7 +109,9 @@ final class AppearanceController
       return response()->json(['revision' => $revision, 'dependencies' => $this->styles->dependencies($site->fresh())]);
     }
 
-    return redirect()->route('admin.appearance.index', ['site' => $site->id, 'block_type_id' => $blockType?->id, 'edit_mode' => $request->query('edit_mode'), 'state' => $request->query('state'), 'variant' => $request->query('variant')])->with('status', __('webblocks-cms::appearance.saved'));
+    $section = str_replace('appearance-section-', '', $request->validated('appearance_section', 'site'));
+
+    return redirect()->route('admin.appearance.index', ['site' => $site->id, 'block_type_id' => $blockType?->id, 'section' => $section, 'edit_mode' => $request->query('edit_mode'), 'state' => $request->query('state'), 'variant' => $request->query('variant')])->with('status', __('webblocks-cms::appearance.saved'));
   }
 
   public function preview(AppearanceRequest $request, Site $site, ?BlockType $blockType = null): JsonResponse

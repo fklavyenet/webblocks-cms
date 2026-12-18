@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.166.0
+
+- Allow Site Admin and Editor roles to change the appearance of their assigned sites through separate Appearance read/update permissions. Fix panel route authorization without expanding Editor site-settings privileges. Adopt existing custom site-settings grants once and preserve later revocations.
+- Add Site design, Header, Footer and Block styles tabs. Preserve preset, palette, font and custom-slot controls, previews and saved values. Link Header/Footer to their existing Shared Slot sources and Header to logo/navigation settings without copying content or changing bindings.
+- Manual upgrades must run package update migrations, republish CMS public assets and clear compiled views. The normal updater handles these steps. No WebBlocks UI pin change or content publication is required.
+
 ## 1.165.1
 
 - Replace the administration hamburger with an arrowless panel indicator in normal and recovery layouts. Keep the same panel outline in both states; localized Show sidebar / Hide sidebar action names and tooltips follow the current desktop or mobile state through WebBlocks UI v2.48.2.

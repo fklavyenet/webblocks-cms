@@ -1,5 +1,22 @@
 # Upgrading and Installation Topologies
 
+## 1.166.0: site-user Appearance and region shortcuts
+
+Run the package update migrations, republish CMS public assets and clear compiled
+views when adopting this change. Appearance now uses `cms.appearance.read` and
+`cms.appearance.update` in the panel. Both built-in Site Admin and Editor roles
+receive these grants for their assigned sites. Editor does not receive general
+site-settings update authority. The one-time migration also copies each existing
+custom role's site-settings read/update scope into the matching Appearance grants;
+custom roles without those grants stay unchanged. Subsequent permission edits
+and revocations are preserved on repeat execution and rollback.
+
+Review custom roles through Roles and permissions. Internal Content API token
+capabilities and its existing site-settings checks remain unchanged. The new
+tabs retain all existing Appearance fields and values; Header/Footer source
+links reuse existing Shared Slots without converting or rebinding pages. There
+is no UI version change or content publication in this update.
+
 ## 1.165.1: sidebar indicator and restored state
 
 Republish CMS public assets and clear compiled views after a manual package

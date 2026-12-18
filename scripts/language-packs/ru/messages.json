@@ -154,6 +154,18 @@
     "link_error": ["366540f33ab8ecf32cb04edbd8d4974df4eadfd9509d2ef819aaf0d0194aba6a", "Карточка-ссылка не может содержать ссылку на изображение или кнопку просмотра."]
   },
   "webblocks-cms::acl": {
+    "groups.appearance": [
+      "3907fa7f80722a6fc58cd8c1bd30abf7638095d6774f183b6e831b7093957d1b",
+      "Оформление"
+    ],
+    "permissions.appearance.read": [
+      "3468a4835c63df046b3a06766303a40437bcfd6f6c6630ba32fd20433eebce4c",
+      "Просматривать оформление сайта"
+    ],
+    "permissions.appearance.update": [
+      "912a9fb426cf2ec1444be1843c22817b4587cc7dfa129bff050627e1cbaa9291",
+      "Изменять оформление сайта"
+    ],
     "groups.site-backups": ["1d03f4f99a363569f3622f150e76f80b452fb0f36cb30c4da9943087bc5e1a28", "Резервные копии сайта"],
     "permissions.site-backups.read": ["bbc9e5ed5644127074ea655f382c5be44fcac186b051a99484370683b906ed4b", "Просматривать и скачивать резервные копии сайта"],
     "permissions.site-backups.create": ["ca3b57c76227f64852a4456e2569531e49831a092d7d265516c6c24a12b3126e", "Создавать резервные копии сайта"],
@@ -8481,6 +8493,66 @@
     ]
   },
   "webblocks-cms::appearance": {
+    "settings": [
+      "74a883a037bc227f91891ab654a753d3a99f31ab06ae5b5d2b6e594a692b41f8",
+      "Настройки"
+    ],
+    "header": [
+      "ba5caa4285a84d88129280d2c3f6d796b4e2da069981e845bdaa55d9e6cfe7b5",
+      "Шапка"
+    ],
+    "footer": [
+      "26c87bb51e6978fe3987340c0056537a696a85a7d46c8bf3291ed13c45b34958",
+      "Подвал"
+    ],
+    "block_styles": [
+      "5535b8377610d8a9c19379b29ebc1ba74c9aea67ce748d6b2b9c2e8135ad5cdb",
+      "Стили блоков"
+    ],
+    "content": [
+      "47bd29075f8b8019f0beec6d86beda7c9bf67aaf05053dcbe0b3bcb63968517f",
+      "Содержимое"
+    ],
+    "shared_content_help": [
+      "ffbbf903bf08f19618d370c67956b122013378d795a6a5ebe7a9c5c260efa3b3",
+      "Редактируйте существующий источник, используемый на страницах. Изменения затронут все страницы, использующие этот источник."
+    ],
+    "shared_content_unavailable": [
+      "54b34fa48d6b5222593230f77e9f00cc90bf8fbc2379bbae000fd2a9809fb2ec",
+      "Ваша роль не разрешает доступ к общему содержимому."
+    ],
+    "no_shared_source": [
+      "fbe2fe54c53ceb28e2b14e6ea254ca706c301aa0b88a2c203ae0e4845bd4438d",
+      "Для этой области не настроен общий слот."
+    ],
+    "shared_source": [
+      "fdf369bde82dbb2b0c9c11e5a52964679ef8a0175250423ee46ec4ac5c3a9f86",
+      "Общий слот"
+    ],
+    "used_on": [
+      "9046da16aea909ba75a36cec13b56cb2144dc2ede45cde361e99a8d79802eabf",
+      "Страницы"
+    ],
+    "actions": [
+      "ff8059dc6752afdd30d275932b1d5031a2ec854b387a8c57ecc6689915293a43",
+      "Действия"
+    ],
+    "edit_blocks": [
+      "d59b53261adaba1d038bf19bd4982585d00104cf9120b7d91932b64050ed272b",
+      "Редактировать блоки"
+    ],
+    "related_settings": [
+      "50b00b910c64521d38d9f4de2d42bad1523b9205df8762e0d5a95e2eb4d150a9",
+      "Связанные настройки"
+    ],
+    "logo_settings": [
+      "3c912a02586b04c9d10c4bbaf980195970cb90bf99f254d3916c97d12afcbf3a",
+      "Размер и положение логотипа"
+    ],
+    "navigation_menus": [
+      "7b62231d29612d98b1be68cfe0c2f9eced8f17f662a13d66c39a27478cd4374b",
+      "Меню навигации"
+    ],
     "site_preview_help": ["c7a20d8b43f38fab34ba8ec18f3af2a55489ecc0ed6a9361e0b80e8e7e1fa3e1", "В обоих предпросмотрах используется одна и та же опубликованная общедоступная страница, если она есть, иначе — пример содержимого. Скрипты, интерактивные и динамические блоки исключены. Пользовательский CSS применяется."],
     "preview_omitted": ["86990b640c9a95576242b81ec0ec147dcaab117e400ee2cbcd5552a15253c14a", "Интерактивное или динамическое содержимое исключено из этого предпросмотра цветов."],
     "slot_colors": ["5ed6cd58fa95d5c3e76eb72c9a9935d8673ea386dc170706acffb5b976b1216b", "Цвета слотов"],

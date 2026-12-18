@@ -3728,8 +3728,12 @@ require CMS 1.160.0 or later on the destination.
 
 Structure and design → Appearance edits the selected site's public appearance.
 The site identity is always visible; a selector appears only when the operator
-can access more than one site. Site settings read/update permissions govern
-viewing and saving. The API uses `site-settings.write`, with the existing token
+can access more than one site. From CMS 1.166.0, panel `cms.appearance.read/update` permissions govern
+viewing and saving within assigned sites. Standard Site Admin and Editor roles
+receive both; Editor's general site-settings update permission is unchanged.
+The one-time grant migration preserves existing custom roles' site-settings
+read/update scope and does not restore later revocations on repeat execution.
+The API retains its site-settings read/update authorization and uses `site-settings.write`, with the existing token
 site restrictions, for GET/PATCH `/sites/{site}/appearance`, GET/PATCH
 `/sites/{site}/appearance/block-types/{blockType}`, and POST preview under each
 path, relative to `/webadmin/api`. GET exposes revision, dependency fingerprint,
@@ -3752,7 +3756,25 @@ and `text`. Site PATCH/preview accept the same `slot_colors` shape, at most 500
 slot types. Only used or previously saved slot types are writable for this site;
 unknown IDs, modes and properties are refused. Block-type endpoints refuse slot
 colour writes. Palette and slot changes save atomically under the existing
-site-settings permission, revision lock, dependency fingerprint and save event.
+Appearance permission in the panel (existing site-settings authorization in the
+API), revision lock, dependency fingerprint and save event.
+
+The panel provides native Site design, Header, Footer and Block styles tabs.
+Block styles retains the selected type's name and the illustrated type picker.
+Site design retains the preset, four palette colours, two font stacks and other
+slot colours. Header/Footer expose their existing slot colours and list declared
+or actually bound Shared Slot sources for that region within this site. Multiple
+sources and layout variants stay separate; inactive and unused sources remain
+identified. Source counts refer to matching page-slot bindings on ordinary
+pages, including drafts. Content edit links require shared-content read/update
+authority. Header also links to Navbar Brand logo defaults and, with navigation
+read permission, the site's navigation list. These are navigation/read operations;
+they do not create sources, convert page-owned content or change bindings.
+Site/header/footer form controls remain present once each, retaining unsaved
+values across local tab changes. Save retains the selected section; validation opens the section containing the invalid field.
+Block-type scope navigation uses the existing unsaved-change modal. Palette,
+fonts, all slot colours, reset/inheritance, real-renderer comparisons and custom
+CSS precedence retain their existing persistence and preview behavior.
 
 An unset slot property emits no CSS and preserves the existing design. All-mode
 colours apply in both modes; explicit light/dark colours override them, including

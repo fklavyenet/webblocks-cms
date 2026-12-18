@@ -1,6 +1,22 @@
 <?php
 
 return [
+  'settings' => 'Settings',
+  'header' => 'Header',
+  'footer' => 'Footer',
+  'block_styles' => 'Block styles',
+  'content' => 'Content',
+  'shared_content_help' => 'Edit the existing source used by your pages. Changes affect every page using that source.',
+  'shared_content_unavailable' => 'Your role does not allow access to shared content.',
+  'no_shared_source' => 'No Shared Slot is configured for this region.',
+  'shared_source' => 'Shared Slot',
+  'used_on' => 'Pages',
+  'actions' => 'Actions',
+  'edit_blocks' => 'Edit blocks',
+  'related_settings' => 'Related settings',
+  'logo_settings' => 'Logo size and position',
+  'navigation_menus' => 'Navigation menus',
+
   'slot_colors' => 'Slot colours',
   'slot_scope' => 'Set background and text colours for each slot across this site. Specific light or dark values override All modes. Inherit follows existing styles; explicit block colours and custom CSS can affect the result.',
   'no_slots' => 'Slots appear here after they are used on a page in this site.',

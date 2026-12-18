@@ -835,6 +835,18 @@ scope rather than duplicating an unexplained badge.
 
 ## Appearance extensions
 
+Panel Appearance uses dedicated `cms.appearance.read/update` grants, scoped to
+assigned sites. Both standard site roles may edit design; general site-settings,
+Shared Slot content and navigation permissions remain separate. Keep existing
+Internal Content API transport and site-settings authorization unchanged.
+Use the native UI tabs for Site design, Header, Footer and Block styles. Preserve
+the full preset/palette/font form, custom slot controls and unsaved site changes
+across local tabs. Type-scope navigation retains the existing unsaved-change
+confirmation. Save retains the selected section; validation opens the section containing the invalid field. Header/Footer
+list all matching declared or actually bound Shared Slot sources in that site,
+including distinct layout variants; guard content links with shared-content
+permissions. Never infer ownership from a name, duplicate sources or rebind pages.
+
 Slot colours are site-wide defaults for actual Slot Type identities, with typed
 background/text columns per site, slot and all/light/dark mode. Keep slot
 discovery site-scoped and retain saved settings for temporarily unused slots.

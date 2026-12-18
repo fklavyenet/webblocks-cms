@@ -1,5 +1,5 @@
-<div class="wb-stack wb-stack-3" role="group" aria-labelledby="appearance-slot-colors-title">
-  <h2 class="wb-text-lg" id="appearance-slot-colors-title">{{ $text('slot_colors') }}</h2>
+<div class="wb-stack wb-stack-3" role="group" aria-labelledby="appearance-slot-colors-title-{{ $slotColorsId ?? 'site' }}">
+  <h2 class="wb-text-lg" id="appearance-slot-colors-title-{{ $slotColorsId ?? 'site' }}">{{ $text('slot_colors') }}</h2>
   <p class="wb-text-sm wb-text-muted">{{ $text('slot_scope') }}</p>
   @forelse ($appearanceSlots as $slot)
     <details class="wb-collapse-panel" @if ($loop->first || $errors->has('slot_colors.'.$slot->id.'.*')) open @endif>

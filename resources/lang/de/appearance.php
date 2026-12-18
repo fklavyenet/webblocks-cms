@@ -1,6 +1,22 @@
 <?php
 
 return [
+  'settings' => 'Einstellungen',
+  'header' => 'Kopfbereich',
+  'footer' => 'Fußbereich',
+  'block_styles' => 'Blockstile',
+  'content' => 'Inhalt',
+  'shared_content_help' => 'Bearbeiten Sie die vorhandene Quelle Ihrer Seiten. Änderungen wirken sich auf alle Seiten aus, die diese Quelle verwenden.',
+  'shared_content_unavailable' => 'Ihre Rolle erlaubt keinen Zugriff auf geteilte Inhalte.',
+  'no_shared_source' => 'Für diesen Bereich ist kein geteilter Slot eingerichtet.',
+  'shared_source' => 'Geteilter Slot',
+  'used_on' => 'Seiten',
+  'actions' => 'Aktionen',
+  'edit_blocks' => 'Blöcke bearbeiten',
+  'related_settings' => 'Weitere Einstellungen',
+  'logo_settings' => 'Logogröße und Position',
+  'navigation_menus' => 'Navigationsmenüs',
+
   'slot_colors' => 'Slot-Farben',
   'slot_scope' => 'Legen Sie Hintergrund- und Textfarben für jeden Slot dieser Website fest. Eigene Werte für den hellen oder dunklen Modus haben Vorrang vor Alle Modi. Vererben übernimmt bestehende Stile; ausdrücklich festgelegte Blockfarben und eigenes CSS können das Ergebnis beeinflussen.',
   'no_slots' => 'Slots erscheinen hier, sobald sie auf einer Seite dieser Website verwendet werden.',

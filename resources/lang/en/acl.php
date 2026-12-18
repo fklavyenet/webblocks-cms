@@ -58,8 +58,9 @@ return [
   'stale' => 'This role changed after you opened it. Reload before saving.', 'in_use' => 'This role is assigned or has changed. Remove assignments or reload before deleting.',
   'last_admin' => 'At least one active Super Admin must remain.', 'panel_required' => 'Include panel access when granting operation permissions.',
   'read_required' => 'Include the required read permission: :permission.',
-  'groups' => ['site-backups' => 'Site backups', 'consent' => 'Cookies and Privacy', 'panel' => 'Panel', 'pages' => 'Pages', 'translations' => 'Translations', 'seo' => 'SEO', 'revisions' => 'Versions', 'media' => 'Media', 'navigation' => 'Navigation', 'shared-slots' => 'Shared Slots', 'messages' => 'Messages', 'engagement' => 'Comments and ratings', 'reports' => 'Reports', 'site-settings' => 'Site settings', 'sources' => 'Content sources', 'automatic-pages' => 'Automatic pages', 'personal-tokens' => 'Personal API tokens', 'plugins' => 'Plugins'],
+  'groups' => ['appearance' => 'Appearance', 'site-backups' => 'Site backups', 'consent' => 'Cookies and Privacy', 'panel' => 'Panel', 'pages' => 'Pages', 'translations' => 'Translations', 'seo' => 'SEO', 'revisions' => 'Versions', 'media' => 'Media', 'navigation' => 'Navigation', 'shared-slots' => 'Shared Slots', 'messages' => 'Messages', 'engagement' => 'Comments and ratings', 'reports' => 'Reports', 'site-settings' => 'Site settings', 'sources' => 'Content sources', 'automatic-pages' => 'Automatic pages', 'personal-tokens' => 'Personal API tokens', 'plugins' => 'Plugins'],
   'permissions' => [
+    'appearance' => ['read' => 'View site appearance', 'update' => 'Change site appearance'],
     'site-backups' => ['read' => 'Read and download site backups', 'create' => 'Create site backups'],
     'consent' => ['read' => 'View cookie and privacy settings', 'update' => 'Change cookie and privacy settings'],
     'panel' => ['access' => 'Enter the panel'],

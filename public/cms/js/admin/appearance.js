@@ -1,7 +1,7 @@
 (() => {
   'use strict';
   const root = document.querySelector('[data-wb-appearance]');
-  if (!root || root.dataset.previewEnabled === '0') return;
+  if (!root) return;
   const form = root.querySelector('[data-appearance-form]');
   const error = root.querySelector('[data-appearance-error]');
   const frames = Array.from(root.querySelectorAll('[data-appearance-frame]'));
@@ -27,12 +27,17 @@
   // CSS can resolve to fractional/out-of-range values. Only explicit overrides
   // are validated by the authoritative FormRequest, not the inherited display.
   form.noValidate = true;
-  const initial = new URLSearchParams(new FormData(form)).toString();
+  const designValues = () => {
+    const data = new FormData(form);
+    data.delete('appearance_section');
+    return new URLSearchParams(data).toString();
+  };
+  const initial = designValues();
   let generation = 0;
   let controller;
   let timer;
   let pendingNavigation;
-  const dirty = () => new URLSearchParams(new FormData(form)).toString() !== initial;
+  const dirty = () => designValues() !== initial;
   const rows = () => {
     valueRows.forEach(row => {
       const cell = row.querySelector('[data-side="candidate"]');
@@ -180,6 +185,7 @@
     try { await frame.contentDocument?.fonts?.ready; measure(frame); } catch { /* A replacement preview may have navigated. */ }
   }));
   const preview = async () => {
+    if (root.dataset.previewEnabled === '0') return;
     const currentGeneration = ++generation;
     controller?.abort();
     controller = new AbortController();
@@ -267,6 +273,26 @@
   document.querySelectorAll('[data-appearance-navigation]').forEach(link => link.addEventListener('click', event => guard(event, () => { window.location.href = link.href; })));
   root.querySelectorAll('[data-appearance-context-form]').forEach(contextForm => contextForm.addEventListener('submit', event => guard(event, () => contextForm.submit())));
   document.querySelector('[data-appearance-discard]')?.addEventListener('click', () => pendingNavigation?.());
+  root.addEventListener('wb:tabs:change', event => {
+    if (event.target !== root) return;
+    const section = event.detail.tabId.replace(/^appearance-section-/, '');
+    const button = root.querySelector(`[data-wb-tab="${event.detail.tabId}"]`);
+    if (root.dataset.appearanceHasType === '1' && section !== 'blocks') {
+      // Changing scope loads the existing site form; UI still owns tab state.
+      const navigate = () => { window.location.href = button.dataset.appearanceUrl; };
+      if (dirty()) {
+        window.WBTabs.activate(root, 'appearance-section-blocks');
+        pendingNavigation = navigate;
+        window.WBModal.open(document.getElementById('appearance-unsaved'), button);
+      } else navigate();
+      return;
+    }
+    root.querySelectorAll('[data-appearance-context-form] [name="section"]').forEach(input => { input.value = section; });
+    const cancel = root.querySelector('[data-appearance-cancel]');
+    const url = new URL(cancel.href);
+    url.searchParams.set('section', section);
+    cancel.href = url.href;
+  });
   rows();
   preview();
 })();
