@@ -160,6 +160,36 @@ class AppearanceAccessTest extends TestCase
     $this->assertEquals($before, DB::table('wbcms_page_slots')->get()->toArray());
   }
 
+  public function test_context_controls_share_the_settings_form_and_keep_site_scope(): void
+  {
+    $this->actingAs($this->cmsActor((new User)->forceFill(['role' => 'site_admin', 'name' => 'Fixture operator', 'is_active' => true]), [$this->site->id, $this->other->id]));
+    $this->other->update(['name' => 'Northstar Journal', 'handle' => 'northstar-journal']);
+    $this->regionSources();
+    $html = $this->get(route('admin.appearance.index', ['site' => $this->site->id]))->assertOk()->getContent();
+    $document = new \DOMDocument;
+    @$document->loadHTML($html);
+    $xpath = new \DOMXPath($document);
+    $this->assertSame(1, $xpath->query('//select[@name="public_theme_preset"][@form="appearance-design-form"]')->length);
+    $this->assertSame(0, $xpath->query('//form[@id="appearance-design-form"]//select[@name="public_theme_preset"]')->length);
+    $this->assertSame(2, $xpath->query('//form[@id="appearance-design-form"]//section[contains(@class,"wb-appearance-settings")]//button[@type="submit"]')->length);
+    $this->assertSame(2, $xpath->query('//*[@data-appearance-cancel]')->length);
+    $this->assertSame(0, $xpath->query('//form[@data-appearance-site-form]//button[not(ancestor::noscript)]')->length);
+    $this->assertSame(2, $xpath->query('//*[@data-appearance-preview-trigger][@aria-label][@data-wb-tooltip]')->length);
+    $this->assertSame(2, $xpath->query('//*[@role="menuitemradio"][@aria-checked="true"]')->length);
+    $this->assertSame(0, $xpath->query('//*[contains(@class,"wb-appearance-actions")]')->length);
+    $this->assertSame(1, $xpath->query('//*[contains(@class,"wb-page-actions")]//a[@data-appearance-navigation]')->length);
+    $this->assertSame(0, $xpath->query('//*[contains(@class,"wb-appearance-context")]//*[text()="Theme:"]')->length);
+    if ($path = getenv('WEBBLOCKS_APPEARANCE_SITE_USER_FIXTURE')) {
+      file_put_contents($path, $html);
+    }
+    $before = DB::table('wbcms_page_slots')->get()->toArray();
+    $this->patch(route('admin.appearance.update', $this->site), $this->payload() + ['public_theme_preset' => 'atlas', 'appearance_section' => 'appearance-section-site'])->assertRedirect();
+    $this->assertSame('atlas', $this->site->fresh()->public_theme_preset);
+    $this->assertSame('#123456', $this->site->fresh()->brand_accent);
+    $this->assertSame('canvas', $this->other->fresh()->resolvedPublicThemePreset());
+    $this->assertEquals($before, DB::table('wbcms_page_slots')->get()->toArray());
+  }
+
   private function regionSources(): SharedSlot
   {
     $page = Page::create(['site_id' => $this->site->id, 'slug' => 'sample', 'title' => 'Sample', 'status' => 'draft']);

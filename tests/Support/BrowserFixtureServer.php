@@ -18,7 +18,7 @@ final class BrowserFixtureServer
     'filter-fields' => ['ListingFiltersDatesTest', 'WEBBLOCKS_FILTER_FIELDS_FIXTURE', 'selected_fields_compare_explicit_defaults'],
     'slot-colors' => ['SlotColorsTest', 'WEBBLOCKS_SLOT_COLORS_FIXTURE', 'workspace_and_browser_fixture'],
     'appearance' => ['AppearanceTest', 'WEBBLOCKS_APPEARANCE_FIXTURE', 'appearance_browser_fixture'],
-    'appearance-site-user' => ['AppearanceAccessTest', 'WEBBLOCKS_APPEARANCE_SITE_USER_FIXTURE', 'regions_keep_all_site_controls'],
+    'appearance-site-user' => ['AppearanceAccessTest', 'WEBBLOCKS_APPEARANCE_SITE_USER_FIXTURE', 'context_controls_share_the_settings_form'],
     'adjacent-feedback' => ['AdjacentActionFeedbackTest', 'WEBBLOCKS_ADJACENT_FEEDBACK_FIXTURE', 'short_actions_render'],
     'editor-save' => ['EditorRecoveryTest', 'WEBBLOCKS_EDITOR_SAVE_FIXTURE', 'editor_save_browser_fixture'],
     'two-factor-policy' => ['TwoFactorAuthenticationTest', 'WEBBLOCKS_TWO_FACTOR_POLICY_FIXTURE', 'policy_card_keeps_delivery_with_confirmation'],

@@ -3760,6 +3760,20 @@ Appearance permission in the panel (existing site-settings authorization in the
 API), revision lock, dependency fingerprint and save event.
 
 The panel provides native Site design, Header, Footer and Block styles tabs.
+From CMS 1.166.1, the context card places Site and the built-in Preset selector
+on one compact row; an active installed theme is identified separately by name
+and version. Site changes navigate directly. When edits are pending, both site
+and preset selection require the shared unsaved-change modal. Keeping editing
+preserves the previous selection and all draft values. Confirming a preset
+change discards draft edits from this view before staging the new preset; Save
+is still required. The preset is an external control of the same site form,
+including previews and validation. Block-type scope links back to Site design
+for preset editing rather than submitting a site setting to a block-type route.
+Manage CSS, JS and fonts is a page-header navigation button. Identical Save/Cancel
+actions live in the settings card header and footer, with normal page scrolling
+and no full-width sticky action band. Preview mode and viewport width use native
+icon dropdowns with visible chevrons, labelled choices, selected checks and
+localized accessible names/tooltips; these preview controls never save settings.
 Block styles retains the selected type's name and the illustrated type picker.
 Site design retains the preset, four palette colours, two font stacks and other
 slot colours. Header/Footer expose their existing slot colours and list declared

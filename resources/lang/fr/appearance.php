@@ -83,6 +83,7 @@ return [
   'cancel' => 'Annuler',
   'unsaved' => 'Modifications non enregistrées',
   'unsaved_help' => 'Quitter cette vue et abandonner vos modifications non enregistrées ?',
+  'preset_unsaved_help' => 'Abandonner les modifications d’apparence non enregistrées et sélectionner ce préréglage ? Le nouveau préréglage ne sera appliqué au site qu’après avoir choisi Enregistrer.',
   'keep_editing' => 'Continuer la modification',
   'discard' => 'Abandonner les modifications',
   'invalid_value' => 'Saisissez une valeur prise en charge dans les limites autorisées.',

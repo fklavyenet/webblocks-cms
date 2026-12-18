@@ -33,6 +33,11 @@
     return new URLSearchParams(data).toString();
   };
   const initial = designValues();
+  const initialControls = new Map(Array.from(form.elements).filter(control => control.matches('input,select,textarea')).map(control => [control, control.value]));
+  const preset = root.querySelector('[data-appearance-preset]');
+  let selectedPreset = preset?.value;
+  const unsavedModal = document.getElementById('appearance-unsaved');
+  const unsavedMessage = unsavedModal.querySelector('[data-appearance-unsaved-message]');
   let generation = 0;
   let controller;
   let timer;
@@ -230,8 +235,10 @@
     }
     schedule();
   };
-  form.addEventListener('input', edit);
-  form.addEventListener('change', edit);
+  // The preset belongs to this form through its form attribute, outside the card.
+  const formEdit = event => { if (event.target.form === form && event.target !== preset) edit(event); };
+  root.addEventListener('input', formEdit);
+  root.addEventListener('change', formEdit);
   form.addEventListener('focusout', event => {
     if (event.target.matches('[data-appearance-control]')) {
       try { measure(frames.find(frame => frame.dataset.appearanceFrame === 'candidate')); } catch { /* Preview may be loading. */ }
@@ -264,15 +271,66 @@
     fit();
     frames.forEach(measure);
   });
-  const guard = (event, navigate) => {
+  // UI owns dropdown opening, keyboard movement, focus and selected check styling.
+  root.querySelectorAll('[data-appearance-preview-control]').forEach(control => {
+    const input = control.querySelector('input');
+    const trigger = control.querySelector('[data-appearance-preview-trigger]');
+    const icon = trigger.querySelector('[data-appearance-preview-icon]');
+    const menu = document.getElementById(trigger.getAttribute('aria-controls'));
+    menu.querySelectorAll('[data-appearance-preview-choice]').forEach(choice => choice.addEventListener('click', () => {
+      input.value = choice.dataset.appearancePreviewChoice;
+      menu.querySelectorAll('[data-appearance-preview-choice]').forEach(item => {
+        const selected = item === choice;
+        item.classList.toggle('is-active', selected);
+        item.setAttribute('aria-checked', String(selected));
+      });
+      icon.className = 'wb-icon wb-icon-' + choice.dataset.icon;
+      const label = control.dataset.label + ': ' + choice.dataset.label;
+      trigger.setAttribute('aria-label', label); trigger.dataset.wbTooltip = label;
+      window.WBDropdown.close(menu);
+      input.dispatchEvent(new Event('change', { bubbles: true }));
+    }));
+  });
+  const guard = (event, navigate, help = 'navigationHelp') => {
     if (!dirty()) return;
     event.preventDefault();
     pendingNavigation = navigate;
-    window.WBModal?.open(document.getElementById('appearance-unsaved'), event.submitter || event.currentTarget);
+    unsavedMessage.textContent = unsavedMessage.dataset[help];
+    window.WBModal?.open(unsavedModal, event.submitter || event.currentTarget);
   };
   document.querySelectorAll('[data-appearance-navigation]').forEach(link => link.addEventListener('click', event => guard(event, () => { window.location.href = link.href; })));
   root.querySelectorAll('[data-appearance-context-form]').forEach(contextForm => contextForm.addEventListener('submit', event => guard(event, () => contextForm.submit())));
-  document.querySelector('[data-appearance-discard]')?.addEventListener('click', () => pendingNavigation?.());
+  root.querySelectorAll('[data-appearance-site]').forEach(select => {
+    const selectedSite = select.value;
+    select.addEventListener('change', event => {
+      const next = select.value;
+      select.value = selectedSite;
+      if (next === selectedSite) return;
+      const navigate = () => { select.value = next; select.form.submit(); };
+      if (dirty()) guard(event, navigate); else navigate();
+    });
+  });
+  preset?.addEventListener('change', event => {
+    const next = preset.value;
+    preset.value = selectedPreset;
+    if (next === selectedPreset) return;
+    const change = () => {
+      // Discard draft overrides only after explicit confirmation, keeping the tab.
+      const section = form.querySelector('[name="appearance_section"]').value;
+      if (dirty()) {
+        initialControls.forEach((value, control) => { control.value = value; });
+        form.querySelector('[name="reset_type"]')?.remove();
+        form.querySelector('[name="appearance_section"]').value = section;
+      }
+      preset.value = next; selectedPreset = next; schedule();
+    };
+    if (dirty()) guard(event, change, 'presetHelp'); else change();
+  });
+  document.querySelector('[data-appearance-discard]')?.addEventListener('click', () => {
+    const navigate = pendingNavigation; pendingNavigation = null;
+    window.WBModal.close(unsavedModal); navigate?.();
+  });
+  unsavedModal.addEventListener('wb:modal:close', () => { pendingNavigation = null; });
   root.addEventListener('wb:tabs:change', event => {
     if (event.target !== root) return;
     const section = event.detail.tabId.replace(/^appearance-section-/, '');
@@ -283,15 +341,17 @@
       if (dirty()) {
         window.WBTabs.activate(root, 'appearance-section-blocks');
         pendingNavigation = navigate;
-        window.WBModal.open(document.getElementById('appearance-unsaved'), button);
+        unsavedMessage.textContent = unsavedMessage.dataset.navigationHelp;
+        window.WBModal.open(unsavedModal, button);
       } else navigate();
       return;
     }
     root.querySelectorAll('[data-appearance-context-form] [name="section"]').forEach(input => { input.value = section; });
-    const cancel = root.querySelector('[data-appearance-cancel]');
-    const url = new URL(cancel.href);
-    url.searchParams.set('section', section);
-    cancel.href = url.href;
+    root.querySelectorAll('[data-appearance-cancel]').forEach(cancel => {
+      const url = new URL(cancel.href);
+      url.searchParams.set('section', section);
+      cancel.href = url.href;
+    });
   });
   rows();
   preview();

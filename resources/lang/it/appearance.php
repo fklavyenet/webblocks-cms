@@ -83,6 +83,7 @@ return [
   'cancel' => 'Annulla',
   'unsaved' => 'Modifiche non salvate',
   'unsaved_help' => 'Uscire da questa vista e scartare le modifiche non salvate?',
+  'preset_unsaved_help' => 'Scartare le modifiche all’aspetto non salvate e selezionare questa preimpostazione? La nuova preimpostazione verrà applicata al sito solo scegliendo Salva.',
   'keep_editing' => 'Continua a modificare',
   'discard' => 'Scarta modifiche',
   'invalid_value' => 'Inserisci un valore supportato entro i limiti consentiti.',

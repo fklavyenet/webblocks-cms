@@ -2695,19 +2695,18 @@ input.wb-admin-table-grid-input:focus {
 .wb-appearance-field-row.has-colour { grid-template-columns: auto minmax(0, 1fr) auto; }
 .wb-appearance-field-row > .wb-input { min-width: 0; width: 100%; }
 .wb-appearance-preview-controls { flex-wrap: wrap; }
-.wb-appearance-preview-controls .wb-input { width: auto; min-width: 7rem; max-width: 100%; }
-.wb-appearance-actions { position: sticky; bottom: 0; z-index: 2; }
+.wb-appearance-context .wb-input { width: auto; min-width: 0; max-width: 100%; }
+.wb-appearance-site { flex: 1 1 16rem; min-width: 0; }
+.wb-appearance-site > .wb-input { flex: 1; }
+.wb-appearance-site strong { overflow-wrap: anywhere; min-width: 0; }
 
-/* Appearance controls scroll independently so lower fields keep a live comparison. */
+/* Actions belong to the settings card; long forms use normal page scrolling. */
 .wb-appearance-settings { min-width: 0; }
 .wb-appearance-settings > .wb-card-body { min-height: 0; }
 .wb-appearance-change { color: var(--wb-accent); }
 .wb-appearance-preview-jump { display: none; }
 #appearance-preview { scroll-margin-top: 5rem; }
 @media (min-width: 1101px) {
-  .wb-appearance-settings { position: sticky; top: 5rem; display: flex; flex-direction: column; max-height: calc(100dvh - 8rem); }
-  .wb-appearance-settings > .wb-card-header { flex-shrink: 0; }
-  .wb-appearance-settings > .wb-card-body { overflow-y: auto; scrollbar-gutter: stable; }
   .wb-appearance-workspace > .wb-stack { align-self: stretch; }
   .wb-appearance-preview { position: sticky; top: 5rem; z-index: 1; }
 }

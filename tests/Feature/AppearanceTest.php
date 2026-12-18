@@ -139,7 +139,7 @@ final class AppearanceTest extends TestCase
     $site = Site::query()->create(['name' => 'Studio', 'handle' => 'studio']);
     app(CoreBlockTypeCatalogSyncer::class)->sync();
     AppearanceSchema::ensure();
-    $this->get(route('admin.appearance.index'))->assertOk()->assertSee('Editing appearance: Studio')->assertDontSee('id="appearance-site"', false);
+    $this->get(route('admin.appearance.index'))->assertOk()->assertSee('Studio')->assertDontSee('id="appearance-site"', false);
     $this->get(route('admin.appearance.index', ['site' => $site->id, 'picker' => 1]))->assertOk()->assertSee('data-wb-slot-block-picker-search', false)->assertSee('data-block-preview=', false);
     $type = BlockType::query()->where('slug', 'card')->firstOrFail();
     $this->get(route('admin.appearance.index', ['site' => $site->id, 'block_type_id' => $type->id]))->assertOk()->assertSee('Current appearance')->assertSee('Edited appearance')->assertSee('name="expected_revision"', false);
@@ -299,7 +299,7 @@ final class AppearanceTest extends TestCase
     $this->assertSame('atlas', $site->fresh()->public_theme_preset);
     $this->assertSame('#aabbcc', $site->fresh()->brand_accent);
     $this->assertSame('Georgia, serif', $site->fresh()->brand_font_body);
-    $this->get(route('admin.appearance.index', ['site' => $other->id]))->assertOk()->assertSee('id="appearance-site"', false)->assertSee('Editing appearance: Other');
+    $this->get(route('admin.appearance.index', ['site' => $other->id]))->assertOk()->assertSee('id="appearance-site"', false)->assertSee('Other');
     $this->get(route('admin.sites.edit', $site))->assertOk()->assertDontSee('data-wb-tab="appearance"', false);
     app(CoreBlockTypeCatalogSyncer::class)->sync();
     AppearanceSchema::ensure();

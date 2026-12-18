@@ -83,6 +83,7 @@ return [
   'cancel' => 'İptal',
   'unsaved' => 'Kaydedilmemiş değişiklikler',
   'unsaved_help' => 'Bu görünümden ayrılıp kaydedilmemiş değişiklikleri silmek istiyor musunuz?',
+  'preset_unsaved_help' => 'Kaydedilmemiş görünüm değişikliklerini bırakıp bu ön ayarı seçmek istiyor musunuz? Yeni ön ayar, yalnızca Kaydet seçildiğinde siteye uygulanır.',
   'keep_editing' => 'Düzenlemeye devam et',
   'discard' => 'Değişiklikleri bırak',
   'invalid_value' => 'İzin verilen sınırlar içinde desteklenen bir değer girin.',

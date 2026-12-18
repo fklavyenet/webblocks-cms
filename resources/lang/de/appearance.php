@@ -83,6 +83,7 @@ return [
   'cancel' => 'Abbrechen',
   'unsaved' => 'Ungespeicherte Änderungen',
   'unsaved_help' => 'Diese Ansicht verlassen und ungespeicherte Änderungen verwerfen?',
+  'preset_unsaved_help' => 'Ungespeicherte Änderungen am Erscheinungsbild verwerfen und diese Voreinstellung auswählen? Die neue Voreinstellung wird erst mit Speichern auf die Website angewendet.',
   'keep_editing' => 'Weiter bearbeiten',
   'discard' => 'Änderungen verwerfen',
   'invalid_value' => 'Geben Sie einen unterstützten Wert innerhalb der zulässigen Grenzen ein.',

@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.166.1
+
+- Simplify Appearance with one compact Site/Preset context card and a Manage CSS, JS and fonts button beside the page heading. Change sites directly from the selector and keep installed theme names and versions distinct from built-in presets.
+- Move Save/Cancel to the settings card header and footer, removing the sticky page-wide action band and the settings card's internal scrolling. Preserve every site, region and block-style field and the selected tab.
+- Use accessible icon dropdowns for preview mode and viewport width. Changing a site or preset asks before discarding unsaved edits; canceling the confirmation preserves the previous selection and all draft values. Presets remain pending until Save.
+- Republish CMS public assets and clear compiled views during manual upgrades; the standard updater handles both. No database migration, UI pin change or content publication is required.
+
 ## 1.166.0
 
 - Allow Site Admin and Editor roles to change the appearance of their assigned sites through separate Appearance read/update permissions. Fix panel route authorization without expanding Editor site-settings privileges. Adopt existing custom site-settings grants once and preserve later revocations.

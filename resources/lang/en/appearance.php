@@ -83,6 +83,7 @@ return [
   'cancel' => 'Cancel',
   'unsaved' => 'Unsaved changes',
   'unsaved_help' => 'Leave this view and discard your unsaved changes?',
+  'preset_unsaved_help' => 'Discard your unsaved appearance changes and select this preset? The new preset is applied to the site only when you choose Save.',
   'keep_editing' => 'Keep editing',
   'discard' => 'Discard changes',
   'invalid_value' => 'Enter a supported value within the allowed limits.',
