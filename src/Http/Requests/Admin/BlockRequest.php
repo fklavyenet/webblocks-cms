@@ -251,6 +251,9 @@ class BlockRequest extends FormRequest
       'image_align' => ['prohibited', Rule::in(['start', 'center', 'end', 'stretch'])],
       'image_aspect' => ['prohibited', Rule::in(['auto', 'square', 'wide', 'portrait'])],
       ...($selectedBlockType?->slug === 'card_media' ? collect(CardMedia::rules())->mapWithKeys(fn ($rule, $key) => [$key => ['nullable', ...($rule[0] === 'enum' ? [Rule::in($rule[1])] : ($rule[0] === 'int' ? ['integer', 'min:'.$rule[1], 'max:'.$rule[2]] : []))]])->all() : []),
+      'logo_position' => [$isNavbarBrand ? 'nullable' : 'prohibited', Rule::in(['existing', 'left', 'center', 'right'])],
+      'logo_width' => [$isNavbarBrand ? 'nullable' : 'prohibited', 'integer', 'min:32', 'max:1600'],
+      'logo_mobile_width' => [$isNavbarBrand ? 'nullable' : 'prohibited', 'integer', 'min:32', 'max:600'],
       'image_usage' => [$selectedBlockType?->slug === 'image' ? 'nullable' : 'prohibited', Rule::in(['content', 'logo'])],
       'image_viewer_enabled' => [$isImage ? 'nullable' : 'prohibited', 'boolean'],
       'image_viewer_group' => [$isImage ? 'nullable' : 'prohibited', 'string', 'max:64', 'regex:/^[a-z0-9][a-z0-9_-]*$/'],
@@ -2068,6 +2071,14 @@ class BlockRequest extends FormRequest
           $settings['target'] = ($data['target'] ?? '_self') === '_blank' ? '_blank' : '_self';
           $settings['aria_label'] = trim((string) ($data['navbar_brand_aria_label'] ?? '')) ?: null;
         }
+        if (array_key_exists('logo_position', $data)) {
+          $settings['logo_position'] = $data['logo_position'];
+        }
+        foreach (['logo_width', 'logo_mobile_width'] as $key) {
+          if (array_key_exists($key, $data)) {
+            $settings[$key] = isset($data[$key]) ? (int) $data[$key] : null;
+          }
+        }
 
         $data['title'] = trim((string) ($data['title'] ?? '')) ?: null;
         $data['subtitle'] = trim((string) ($data['subtitle'] ?? '')) ?: null;
@@ -2661,6 +2672,7 @@ class BlockRequest extends FormRequest
     unset($data['comments_data_scope'], $data['comments_form_enabled'], $data['comments_show_approved'], $data['comments_show_author_name'], $data['comments_sort_order']);
     unset($data['image_usage'], $data['label'], $data['target'], $data['action_label'], $data['card_url'], $data['card_target'], $data['card_variant'], $data['image_position'], $data['image_align'], $data['image_aspect'], $data['image_viewer_enabled'], $data['image_viewer_group'], $data['alert_variant']);
     unset($data['header_actions_show_mode_toggle'], $data['header_actions_show_accent_toggle']);
+    unset($data['logo_width'], $data['logo_mobile_width'], $data['logo_position']);
     unset($data['sticky_navbar_mode'], $data['navbar_brand_aria_label'], $data['navbar_navigation_menu_key']);
     unset($data['navbar_navigation_active_indicator'], $data['navbar_navigation_active_matching']);
     unset($data['sidebar_navigation_menu_key'], $data['sidebar_navigation_show_icons'], $data['sidebar_navigation_active_matching']);

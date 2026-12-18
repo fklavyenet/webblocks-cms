@@ -96,7 +96,7 @@ final class BlockStylePreviewBuilder
       $block->setRelation($relation, collect());
     }
     $block->setRelation('media', null)->setRelation('asset', null);
-    if (in_array($type->slug, ['download', 'file', 'slide', 'gallery'], true)) {
+    if (in_array($type->slug, ['download', 'file', 'slide', 'gallery', 'navbar-brand'], true)) {
       $media = new PreviewMedia(['kind' => 'image', 'title' => __('webblocks-cms::appearance.sample_title'), 'visibility' => 'public', 'filename' => 'sample.svg', 'mime_type' => 'image/svg+xml']);
       $media->id = -1;
       $block->setRelation('media', $media)->setRelation('asset', $media);

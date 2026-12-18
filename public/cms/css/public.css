@@ -839,3 +839,93 @@ body.wb-gallery.wb-gallery-document-scope {
     text-decoration: underline;
     text-underline-offset: .2em;
 }
+
+/* Logo measurements are opt-in. Unsized brands retain the pinned UI defaults. */
+.wb-navbar:has([data-wb-cms-logo-sized]) {
+    height: auto;
+    min-height: var(--wb-navbar-h, 56px);
+}
+.wb-navbar-brand[data-wb-cms-logo-sized],
+.wb-navbar-brand[data-wb-cms-logo-sized] picture {
+    min-width: 0;
+    max-width: 100%;
+}
+/* Physical logo positions are independent of text direction in the two regions. */
+.wb-navbar :is(.wb-cluster, .wb-container):has(> .wb-cms-navbar-placement) {
+    width: 100%;
+    min-width: 0;
+}
+.wb-cms-navbar-placement {
+    display: grid;
+    direction: ltr;
+    align-items: center;
+    gap: var(--wb-s4);
+    width: 100%;
+    min-width: 0;
+    grid-template-columns: minmax(0, max-content) minmax(max-content, 1fr);
+}
+.wb-cms-navbar-placement > .wb-cms-navbar-logo {
+    grid-column: 1;
+    grid-row: 1;
+    min-width: 0;
+}
+.wb-cms-navbar-placement > .wb-cms-navbar-content {
+    grid-column: 2;
+    grid-row: 1;
+    min-width: 0;
+    justify-content: flex-end;
+}
+.wb-cms-navbar-logo .wb-navbar-brand {
+    max-width: 100%;
+    white-space: normal;
+    flex-wrap: wrap;
+}
+.wb-cms-navbar-logo .wb-navbar-identity {
+    overflow-wrap: anywhere;
+}
+.wb-cms-navbar-placement[data-wb-logo-position="right"] {
+    grid-template-columns: minmax(max-content, 1fr) minmax(0, max-content);
+}
+.wb-cms-navbar-placement[data-wb-logo-position="right"] > .wb-cms-navbar-logo {
+    grid-column: 2;
+}
+.wb-cms-navbar-placement[data-wb-logo-position="right"] > .wb-cms-navbar-content {
+    grid-column: 1;
+    justify-content: flex-start;
+}
+.wb-cms-navbar-placement[data-wb-logo-position="center"] {
+    grid-template-columns: minmax(44px, 1fr) minmax(0, max-content) minmax(44px, 1fr);
+}
+.wb-cms-navbar-placement[data-wb-logo-position="center"] > .wb-cms-navbar-leading {
+    grid-column: 1;
+    grid-row: 1;
+    min-width: 0;
+}
+.wb-cms-navbar-placement[data-wb-logo-position="center"] > .wb-cms-navbar-logo {
+    grid-column: 2;
+}
+.wb-cms-navbar-placement[data-wb-logo-position="center"] .wb-navbar-brand {
+    flex-direction: column;
+    justify-content: center;
+    white-space: normal;
+    max-width: 100%;
+}
+.wb-cms-navbar-placement[data-wb-logo-position="center"] .wb-navbar-identity {
+    overflow-wrap: anywhere;
+}
+.wb-cms-navbar-placement[data-wb-logo-position="center"] > .wb-cms-navbar-content {
+    grid-column: 3;
+}
+.wb-cms-navbar-placement[data-wb-logo-position="center"] .wb-navbar-links {
+    min-width: 0;
+    max-width: 100%;
+}
+.wb-cms-navbar-placement[data-wb-logo-position="center"] .wb-navbar-nav {
+    flex-wrap: wrap;
+}
+.wb-cms-navbar-placement[data-wb-logo-position="center"] .wb-navbar-end,
+.wb-cms-navbar-placement[data-wb-logo-position="center"] .wb-navbar-end > .wb-cluster {
+    min-width: 0;
+    max-width: 100%;
+    flex-wrap: wrap;
+}

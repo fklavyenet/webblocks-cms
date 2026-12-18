@@ -160,6 +160,7 @@ final class BlockSettingsPatchPolicy
       'list_frame' => ['enum', ['cards']],
       'thumb_size' => ['enum', ['wide']],
     ],
+    'navbar-brand' => ['logo_position' => ['enum', ['existing', 'left', 'center', 'right']], 'logo_width' => ['int', 32, 1600], 'logo_mobile_width' => ['int', 32, 600]],
     'navbar-navigation' => [
       'menu_key' => ['menu_key'],
       'active_indicator' => ['enum', ['underline', 'pill', 'dot', 'background', 'none']],

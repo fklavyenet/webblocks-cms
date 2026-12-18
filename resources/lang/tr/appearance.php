@@ -91,6 +91,7 @@ return [
     'active' => 'Basılı',
   ],
   'parts' => [
+    'logo' => 'Logo',
     'root' => 'Bloğun tamamı',
     'title' => 'Başlık',
     'body' => 'Gövde metni',

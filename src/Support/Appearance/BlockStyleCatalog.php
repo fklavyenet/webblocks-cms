@@ -44,12 +44,16 @@ final class BlockStyleCatalog
     'column_gap' => ['column-gap', 'number', 'px', 0, 120],
     'border_top_width' => ['border-top-width', 'number', 'px', 0, 20],
     'border_bottom_width' => ['border-bottom-width', 'number', 'px', 0, 20],
+    'logo_position' => ['--wb-cms-logo-position', 'option', '', null, null],
+    'logo_width' => ['width', 'number', 'px', 32, 1600],
+    'logo_mobile_width' => ['width', 'number', 'px', 32, 600],
     'text_decoration' => ['text-decoration', 'option', '', null, null],
   ];
 
   public const DEFAULT_BINDINGS = ['background', 'text', 'border_colour', 'border_width', 'border_style', 'radius', 'padding', 'font', 'font_size', 'line_height', 'alignment', 'gap', 'opacity'];
 
   public const OPTIONS = [
+    'logo_position' => ['existing', 'left', 'center', 'right'],
     'alignment' => ['start', 'center', 'end', 'justify'],
     'border_style' => ['none', 'solid', 'dashed', 'dotted'],
     'font_weight' => ['100', '200', '300', '400', '500', '600', '700', '800', '900'],
@@ -85,7 +89,7 @@ final class BlockStyleCatalog
         }
       }
 
-      return Block::PUBLIC_STYLE_EXPLICIT_BINDINGS;
+      return [...Block::PUBLIC_STYLE_EXPLICIT_BINDINGS, ...($slug === 'navbar-brand' ? ['logo_width', 'logo_mobile_width', 'logo_position'] : [])];
     });
   }
 
@@ -95,7 +99,7 @@ final class BlockStyleCatalog
     if (! $definition || $definition['status'] !== 'published') {
       return app(PluginBlockCatalog::class)->enabledDefinitionForCatalogSlug($slug)?->appearanceParts() ?? [];
     }
-    $parts = ['root'];
+    $parts = $slug === 'navbar-brand' ? ['root', 'logo'] : ['root'];
     if (in_array($slug, ['card', 'quote', 'hero', 'cta', 'content_header', 'stat-card', 'alert', 'contact_form', 'comments', 'rating', 'column_item', 'feature-item'], true)) {
       $parts = [...$parts, 'title', 'body'];
     }
@@ -109,17 +113,19 @@ final class BlockStyleCatalog
       $properties = [];
       foreach (BlockType::query()->where('status', 'published')->get() as $type) {
         foreach ($this->capabilities($type->slug) as $groupOrder => $part) {
-          foreach (self::DEFAULT_BINDINGS as $binding) {
+          foreach ($part === 'logo' ? ['logo_width', 'logo_mobile_width', 'logo_position'] : self::DEFAULT_BINDINGS as $binding) {
             [$css, $kind, $unit, $minimum, $maximum] = self::BINDINGS[$binding];
             if (($type->slug === 'application' && in_array($binding, ['text', 'font', 'font_size', 'line_height', 'alignment'], true))
-              || ($part !== 'root' && ! in_array($binding, ['text', 'font', 'font_size', 'line_height', 'alignment'], true))
+              || (! in_array($part, ['root', 'logo'], true) && ! in_array($binding, ['text', 'font', 'font_size', 'line_height', 'alignment'], true))
               || ($binding === 'gap' && ! $type->is_container)) {
               continue;
             }
             $properties[] = [
               'block_type_id' => $type->id, 'property_key' => $part.'.'.$binding, 'part_key' => $part,
               'binding_key' => $binding, 'control_key' => $kind, 'value_kind' => $kind,
-              'label_key' => 'appearance.fields.'.$binding, 'group_key' => $part, 'group_order' => $groupOrder,
+              'label_key' => $part === 'logo' ? 'navbar-logo.'.match ($binding) {
+              'logo_width' => 'desktop_width', 'logo_mobile_width' => 'mobile_width', default => 'position'
+              } : 'appearance.fields.'.$binding, 'group_key' => $part, 'group_order' => $groupOrder,
               'minimum' => $minimum, 'maximum' => $maximum, 'step' => in_array($binding, ['line_height', 'opacity'], true) ? 0.1 : 1,
               'unit' => $unit, 'sort_order' => array_search($binding, array_keys(self::BINDINGS), true),
               'owner' => 'core', 'schema_version' => 1, 'is_enabled' => true,
@@ -142,14 +148,14 @@ final class BlockStyleCatalog
           default => ['all'],
         };
         foreach ($variants as $variant) {
-          foreach (['all', 'light', 'dark'] as $mode) {
+          foreach ($property['binding_key'] === 'logo_position' ? ['all'] : ['all', 'light', 'dark'] as $mode) {
             foreach ($property['value_kind'] === 'colour' ? ['normal', 'hover', 'focus-visible', 'active'] : ['normal'] as $state) {
               $contexts[] = ['property_id' => $id, 'variant' => $variant, 'mode' => $mode, 'state' => $state, 'viewport' => 'all'];
             }
           }
         }
         foreach (self::OPTIONS[$property['binding_key']] ?? [] as $order => $option) {
-          $options[] = ['property_id' => $id, 'value' => $option, 'label_key' => 'appearance.options.'.$option, 'sort_order' => $order];
+          $options[] = ['property_id' => $id, 'value' => $option, 'label_key' => $property['binding_key'] === 'logo_position' ? 'navbar-logo.positions.'.$option : 'appearance.options.'.$option, 'sort_order' => $order];
         }
       }
       foreach (array_chunk($contexts, 100) as $chunk) {
@@ -208,6 +214,8 @@ final class BlockStyleCatalog
       && $row->control_key === $row->value_kind
       && self::BINDINGS[$row->binding_key][2] === $row->unit
       && in_array($row->part_key, $this->capabilities($row->slug), true)
+      && ($row->binding_key !== 'logo_position' || ($row->mode === 'all' && $row->state === 'normal' && $row->viewport === 'all' && $row->variant === 'all'))
+      && (! str_starts_with($row->binding_key, 'logo_') || ($row->slug === 'navbar-brand' && $row->part_key === 'logo'))
       && in_array($row->mode, ['all', 'light', 'dark'], true)
       && in_array($row->state, ['normal', 'hover', 'focus-visible', 'active', 'disabled'], true)
       && in_array($row->viewport, ['all', 'narrow', 'wide'], true)

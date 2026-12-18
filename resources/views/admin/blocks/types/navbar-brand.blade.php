@@ -30,6 +30,32 @@
         ])
     </div>
 
+    <div class="wb-stack wb-stack-3" role="group" aria-labelledby="navbar-logo-size-title">
+        <h3 id="navbar-logo-size-title" class="wb-text-base">{{ $adminTranslator->get('navbar-logo.title', $adminLocale) }}</h3>
+        <div class="wb-grid wb-grid-2">
+            @foreach (['logo_width' => 'desktop_width', 'logo_mobile_width' => 'mobile_width'] as $key => $label)
+                <div class="wb-stack wb-stack-1">
+                    <label for="{{ $key }}">{{ $adminTranslator->get('navbar-logo.'.$label, $adminLocale) }} (px)</label>
+                    <input id="{{ $key }}" class="wb-input" name="{{ $key }}" type="number" min="32" max="{{ $key === 'logo_width' ? 1600 : 600 }}" step="1" value="{{ old($key, \WebBlocks\Cms\Support\Blocks\NavbarLogo::width($block, $key)) }}" placeholder="{{ $adminTranslator->get('navbar-logo.inherit', $adminLocale) }}">
+                    @error($key)<div class="wb-text-danger wb-text-sm">{{ $message }}</div>@enderror
+                </div>
+            @endforeach
+        </div>
+        <p class="wb-text-sm wb-text-muted">{{ $adminTranslator->get('navbar-logo.help', $adminLocale) }}</p>
+        <p class="wb-text-sm wb-text-muted">{{ $adminTranslator->get('navbar-logo.quality_help', $adminLocale) }}</p>
+        <div class="wb-stack wb-stack-1">
+            <label for="logo_position">{{ $adminTranslator->get('navbar-logo.position', $adminLocale) }}</label>
+            <select id="logo_position" name="logo_position" class="wb-select">
+                <option value="">{{ $adminTranslator->get('navbar-logo.inherit', $adminLocale) }}</option>
+                @foreach (\WebBlocks\Cms\Support\Blocks\NavbarLogo::POSITIONS as $position)
+                    <option value="{{ $position }}" @selected(old('logo_position', $block->setting('logo_position')) === $position)>{{ $adminTranslator->get('navbar-logo.positions.'.$position, $adminLocale) }}</option>
+                @endforeach
+            </select>
+            <p class="wb-text-sm wb-text-muted">{{ $adminTranslator->get('navbar-logo.position_help', $adminLocale) }}</p>
+            @error('logo_position')<div class="wb-text-danger wb-text-sm">{{ $message }}</div>@enderror
+        </div>
+    </div>
+
     <div class="wb-grid wb-grid-2">
         <div class="wb-stack wb-gap-1">
             <label for="title">{{ $adminText('title_label') }}</label>

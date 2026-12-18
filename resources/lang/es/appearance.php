@@ -91,6 +91,7 @@ return [
     'active' => 'Pulsado',
   ],
   'parts' => [
+    'logo' => 'Logotipo',
     'root' => 'Bloque completo',
     'title' => 'Título',
     'body' => 'Cuerpo del texto',

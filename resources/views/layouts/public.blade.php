@@ -61,9 +61,10 @@
         $blockStylesCss = app(\WebBlocks\Cms\Support\Appearance\BlockStyles::class)->css($resolvedSite, $blockStyleCandidate ?? [], $themePackage, $blockStylePreviewState ?? null);
         $slotColorsCss = app(\WebBlocks\Cms\Support\Appearance\SlotColors::class)->css($resolvedSite, $slotColorCandidate ?? []);
         $appearanceCss = $slotColorsCss.$brandPaletteCss.($brandPaletteCss !== '' && $blockStylesCss !== '' ? "\n" : '').$blockStylesCss;
+        $appearanceCss .= app(\WebBlocks\Cms\Support\Blocks\NavbarLogo::class)->css($slots ?? [], $block ?? null);
         // Candidate/theme preview CSS lives only in this private document. It must
         // never create a public cache file, even when the candidate equals saved data.
-        $appearanceCssUrl = isset($themePreview) || ($appearancePreview ?? false)
+        $appearanceCssUrl = isset($themePreview) || ($appearancePreview ?? false) || request()->attributes->get('cms_editor_preview')
             ? ($appearanceCss !== '' ? 'data:text/css;base64,'.base64_encode($appearanceCss) : null)
             : app(\WebBlocks\Cms\Support\Appearance\SiteAppearanceStylesheet::class)->url($resolvedSite, $appearanceCss);
         $applicationAssets = $applicationAssets ?? ['css' => collect(), 'head_js' => collect(), 'body_end_js' => collect(), 'has_applications' => false];

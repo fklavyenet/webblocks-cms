@@ -25,6 +25,7 @@ use WebBlocks\Cms\Support\Blocks\BlockTranslationResolver;
 use WebBlocks\Cms\Support\Blocks\CardMedia;
 use WebBlocks\Cms\Support\Blocks\HeaderAnchors;
 use WebBlocks\Cms\Support\Blocks\MobileBlockMedia;
+use WebBlocks\Cms\Support\Blocks\NavbarLogo;
 use WebBlocks\Cms\Support\ContentSources\ContentBindingResolver;
 use WebBlocks\Cms\Support\ContentSources\ContentCollectionRenderer;
 use WebBlocks\Cms\Support\Locales\LocaleResolver;
@@ -1554,6 +1555,17 @@ class Block extends CmsModel
       };
       if ($gap) {
         $explicit = [...$explicit, 'gap', 'row_gap', 'column_gap'];
+      }
+    }
+
+    if ($slug === 'navbar-brand') {
+      if (in_array($this->setting('logo_position'), NavbarLogo::POSITIONS, true)) {
+        $explicit[] = 'logo_position';
+      }
+      foreach (array_keys(NavbarLogo::WIDTHS) as $key) {
+        if (NavbarLogo::width($this, $key) !== null) {
+          $explicit[] = $key;
+        }
       }
     }
 

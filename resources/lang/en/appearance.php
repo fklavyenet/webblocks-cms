@@ -91,6 +91,7 @@ return [
     'active' => 'Pressed',
   ],
   'parts' => [
+    'logo' => 'Logo',
     'root' => 'Whole block',
     'title' => 'Title',
     'body' => 'Body text',

@@ -1,5 +1,27 @@
 # Upgrading and Installation Topologies
 
+## 1.164.0: navbar logo measurements and placement
+
+Run the package update migrations, republish CMS public assets and clear compiled
+views. The standard updater performs these steps. The additive migration adds
+nullable typed navigation fields to live settings and revision snapshots, and
+registers the Logo Appearance part. It can safely resume after partial MySQL DDL;
+rollback retains the columns to preserve authored values and snapshots. No UI pin
+change, content conversion or Shared Slot rebinding is required.
+
+Existing installations retain their logo size and placement until configured.
+Appearance → Navbar Brand → Logo supplies independent desktop/mobile widths and
+a static position. The logo block can override each property; blank inherits.
+Existing layout preserves the authored arrangement. Left/centre/right require
+one direct brand and its siblings in the same native navbar/container/cluster.
+
+Size changes preserve aspect ratio and may grow the native navbar height. Custom
+CSS loads afterward: review fixed logo width/height/max-height, header height and
+positioning rules if they prevent the controls from taking effect. The updater
+does not edit site CSS. A larger image derivative avoids the previous 128 px
+height cap for configured logos, but processing never enlarges a small source.
+Use a sufficiently large image or an existing SVG for a large display size.
+
 ## 1.163.2: mobile navigation slot colours and hierarchy
 
 Republish CMS public assets and clear compiled views after updating the package.

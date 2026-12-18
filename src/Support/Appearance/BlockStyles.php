@@ -6,6 +6,7 @@ use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 use WebBlocks\Cms\Models\Site;
+use WebBlocks\Cms\Support\Blocks\NavbarLogo;
 use WebBlocks\Cms\Support\PublicRendering\RequestMemo;
 use WebBlocks\Cms\Support\PublicRendering\SiteAssetResolver;
 use WebBlocks\Cms\Support\Sites\SiteAssetStore;
@@ -239,6 +240,15 @@ final class BlockStyles
         $suffix = '}';
       }
       $auto = $field->mode === 'all' ? null : [$prefix.'@media(prefers-color-scheme:'.$field->mode.'){', ':where(html[data-mode="auto"]) .wb-public-body '.$target, '}'.$suffix];
+      if (array_key_exists($field->binding_key, NavbarLogo::WIDTHS)) {
+        $logoMedia = '@media'.NavbarLogo::media($field->binding_key).'{';
+        $prefix = $logoMedia.$prefix;
+        $suffix .= '}';
+        $value .= ';'.NavbarLogo::IMAGE_DECLARATIONS;
+        if ($auto) {
+          $auto = [$logoMedia.$auto[0], $auto[1], $auto[2].'}'];
+        }
+      }
       $rules[] = [$prefix, $selector, $suffix, $property, $value, $layer, $auto];
     }
 

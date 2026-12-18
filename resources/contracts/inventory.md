@@ -1159,12 +1159,15 @@ and does not claim that no ZIP package is installed.
 
 ### `navbar-brand` — Navbar Brand
 
+Logo measurements and placement controls are available from CMS 1.164.0.
+
 | Contract area | Source-backed behavior |
 | --- | --- |
 | Editable content | `translations.title`, `translations.subtitle`; shared URL, target, aria label. |
-| Settings and variants | `url`; `target`: _self or _blank; `aria_label`. |
-| Children/media | Optional image `media_id` for logo. Public raster logos use a contain derivative bounded by 1024×128 pixels, preserving ratio and alpha without enlargement. A successfully generated WebP source is optional; original-format fallback, SVG URLs and intrinsic proportions are retained. |
-| HTML | Generic wrapper plus `<a class="wb-navbar-brand">` with optional image and identity copy. |
+| Settings and variants | `url`; `target`: _self or _blank; `aria_label`; nullable integer `logo_width` (32–1600 px, viewport ≥768 px), `logo_mobile_width` (32–600 px, viewport <768 px); nullable `logo_position`: existing, left, center, right. Block overrides take precedence per property; null inherits site Appearance → Navbar Brand → Logo, then theme/preset defaults. Unset size and existing placement preserve native/authored defaults. |
+| Children/media | Optional image `media_id` for logo. Unsized public raster logos use a 1024×128 contain derivative; configured widths select the existing 1024×320 logo derivative. Both preserve ratio and alpha without enlargement during processing. A generated WebP source is optional; original-format fallback and SVG URLs are retained. Display height follows the source ratio; the displayed width can shrink to fit the available navbar space. Larger rendered logos need a sufficiently large source or an existing SVG. |
+| HTML and placement | Generic wrapper plus `<a class="wb-navbar-brand" data-wb-cms-logo="ID">` with optional image and identity copy. `data-wb-style="navbar-brand.logo"` targets the image. Explicit sizing uses the derived Appearance stylesheet, never inline CSS. Left/centre/right compose exactly one direct Navbar Brand and its siblings within a native navbar, container or cluster; multiple direct brands keep the authored composition. Left/right are physical positions in both text directions. Centre uses equal side regions, with direct Navbar Navigation on the leading side and other sibling blocks on the trailing side. Size alone does not move the logo. Native navbar height can grow with the image; custom site CSS still loads last and can constrain or override sizing/placement. |
+| Editing, preview and persistence | The block editor exposes shared widths and placement in every locale. Translation-only edits preserve them. Unsaved editor preview/recovery captures these fields. Typed relational navigation settings and independent revision snapshots store block values. Shared Slot bindings and media ownership remain unchanged. Appearance Logo exposes per-device widths in all/light/dark modes and static placement in all modes/normal state only. Explicit block values override Appearance independently; reset removes only the selected site override. Both candidate and saved previews use the actual renderer; candidates do not save settings or public CSS files. |
 | Example appearance | Logo, site name, and concise tagline. |
 
 ### `navbar-navigation` — Navbar Navigation

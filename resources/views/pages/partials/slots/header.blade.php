@@ -42,8 +42,6 @@
       @include('webblocks-cms::pages.partials.block', ['block' => $block])
     @endforeach
   @else
-    @foreach ($slot['blocks'] as $block)
-      @include('webblocks-cms::pages.partials.block', ['block' => $block])
-    @endforeach
+    @include('webblocks-cms::pages.partials.navbar-children', ['navbarChildren' => $slot['blocks']])
   @endif
 @endif

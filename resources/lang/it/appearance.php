@@ -91,6 +91,7 @@ return [
     'active' => 'Premuto',
   ],
   'parts' => [
+    'logo' => 'Logo',
     'root' => 'Intero blocco',
     'title' => 'Titolo',
     'body' => 'Corpo del testo',

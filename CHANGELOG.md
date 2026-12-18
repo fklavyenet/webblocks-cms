@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.164.0
+
+- Add independent desktop/mobile Navbar Brand logo widths and Existing layout / Left / Centre / Right placement in Appearance and the logo block editor. Preserve existing layouts until configured, keep image proportions and constrain large logos to the available space.
+- Keep per-block overrides, Shared Slot ownership, unsaved previews/recovery and revision restoration aligned through typed SQL settings. Use a larger existing logo derivative when sizing is configured.
+
 ## 1.163.2
 
 - Make native mobile navigation drawers follow their owning slot's Appearance background and text colours, including light/dark and automatic modes, promoted navbars and Shared Slots. Keep active/hover states readable and preserve block colour overrides and custom CSS precedence.

@@ -91,6 +91,7 @@ return [
     'active' => 'Gedrückt',
   ],
   'parts' => [
+    'logo' => 'Logo',
     'root' => 'Gesamter Block',
     'title' => 'Titel',
     'body' => 'Fließtext',

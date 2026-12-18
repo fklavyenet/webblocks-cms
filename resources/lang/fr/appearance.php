@@ -91,6 +91,7 @@ return [
     'active' => 'Appuyé',
   ],
   'parts' => [
+    'logo' => 'Logo',
     'root' => 'Bloc entier',
     'title' => 'Titre',
     'body' => 'Corps du texte',
