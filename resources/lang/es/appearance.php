@@ -83,7 +83,7 @@ return [
   'cancel' => 'Cancelar',
   'unsaved' => 'Cambios sin guardar',
   'unsaved_help' => '¿Salir de esta vista y descartar los cambios sin guardar?',
-  'preset_unsaved_help' => '¿Descartar los cambios de apariencia sin guardar y seleccionar este ajuste predefinido? El nuevo ajuste solo se aplicará al sitio al elegir Guardar.',
+  'preset_unsaved_help' => '¿Descartar los cambios de apariencia sin guardar y seleccionar este preajuste? El nuevo preajuste solo se aplicará al sitio al elegir Guardar.',
   'keep_editing' => 'Seguir editando',
   'discard' => 'Descartar cambios',
   'invalid_value' => 'Introduzca un valor compatible dentro de los límites permitidos.',
