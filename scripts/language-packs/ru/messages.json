@@ -1162,6 +1162,8 @@
     "navigation.communication_analytics": ["c321af893bb7315dff5ac06c4774deb90d52a311e9642614aa1030508a9f583f", "Обратная связь и аналитика"],
     "navigation.users_access": ["ee64c15b73bbb3c8475a28bd8215e9e3c8818271b9740862d53b326bb9b6be82", "Пользователи и доступ"],
     "navigation.aria": ["3e761ea1462510145a9eb5b0f165b432ea1fdd0d454ade32693fc02ed399d29b", "Навигация по панели управления"],
+    "navigation.hide": ["d1db29ebc76d9f61a28f3432121b308f1110ea5adf549be8c1e5285c4a29dc23", "Скрыть боковую панель"],
+    "navigation.show": ["9e8197ce9e5f9592caa99fbf2b178e642f383525a1580981b9d25ed62644b838", "Показать боковую панель"],
     "navigation.toggle": ["dfc1e6d16ba5e2e5f8632c1c6e90ee41dfcbda8c31f1a23afe5601823431b183", "Показать или скрыть меню"],
     "navigation.close": ["99904db30de4a2a32ee6672a99e77e79c482d4e188860695723d3dd306749879", "Закрыть меню"],
     "navigation.dashboard": ["67b696468610b879ed7f224dbf6b0861f27e39d20454cb9d7af1ec52d3e5eeaa", "Панель управления"],

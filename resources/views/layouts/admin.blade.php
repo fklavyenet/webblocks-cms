@@ -221,15 +221,15 @@
                 <header class="wb-navbar wb-admin-navbar">
                     <button
                         class="wb-navbar-toggle"
-                        data-wb-sidebar-desktop-toggle
+                        data-wb-sidebar-desktop-toggle data-wb-sidebar-label-expanded="{{ $adminText('navigation.hide') }}" data-wb-sidebar-label-collapsed="{{ $adminText('navigation.show') }}"
                         type="button"
                         data-wb-toggle="sidebar"
                         data-wb-target="#admin-sidebar"
                         aria-expanded="false"
                         aria-controls="admin-sidebar"
-                        data-wb-tooltip="{{ $adminText('navigation.toggle') }}" data-wb-tooltip-placement="bottom" aria-label="{{ $adminText('navigation.toggle') }}"
+                        data-wb-tooltip="{{ $adminText('navigation.show') }}" data-wb-tooltip-placement="bottom" aria-label="{{ $adminText('navigation.show') }}"
                     >
-                        <i class="wb-icon wb-icon-menu wb-icon-lg" aria-hidden="true"></i>
+                        <i class="wb-icon wb-icon-panel-left wb-icon-lg" aria-hidden="true"></i>
                     </button>
 
                     <div class="wb-navbar-identity">

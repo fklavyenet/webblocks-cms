@@ -1,6 +1,6 @@
 @charset "UTF-8";
 /*!
- * WebBlocks UI v2.48.0 (https://webblocksui.com/)
+ * WebBlocks UI v2.48.2 (https://webblocksui.com/)
  * Copyright 2026 WebBlocks UI
  * Licensed under MIT
  */
@@ -1754,6 +1754,9 @@ display: inline-flex;
 .wb-sidebar[data-wb-sidebar-desktop="collapsible"].is-collapsed {
 display: none;
 }
+}
+[data-wb-toggle="sidebar"][aria-expanded="true"] [data-wb-sidebar-icon="panel"] {
+--wb-icon-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect width='18' height='18' x='3' y='3' rx='2'/%3E%3Cpath d='M9 3v18'/%3E%3Cpath d='M4 4h5v16H4z' fill='currentColor' stroke='none'/%3E%3C/svg%3E");
 }
 .wb-btn {
 display: inline-flex;

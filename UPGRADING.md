@@ -1,5 +1,18 @@
 # Upgrading and Installation Topologies
 
+## 1.165.1: sidebar indicator and restored state
+
+Republish CMS public assets and clear compiled views after a manual package
+update (`vendor:publish --tag=webblocks-cms-assets --force`, then `view:clear`).
+The standard updater handles both. This release bundles UI v2.48.2 and uses
+the same arrowless panel outline in both open and closed states. Localized Show sidebar / Hide sidebar names and tooltips follow visibility
+on desktop and mobile, including reload and browser-history restoration.
+CMS transient cleanup reconciles with the shared controller rather than leaving
+an expanded desktop sidebar announced as collapsed. Existing desktop preference,
+mobile drawer controls and site Appearance settings are preserved. No schema
+migration is required. Review overridden normal/recovery layouts for the new
+label and icon hooks instead of adding a second JavaScript toggle controller.
+
 ## 1.165.0: desktop administration sidebar
 
 Republish CMS public assets and clear compiled views after a manual package

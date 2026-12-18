@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.165.1
+
+- Replace the administration hamburger with an arrowless panel indicator in normal and recovery layouts. Keep the same panel outline in both states; localized Show sidebar / Hide sidebar action names and tooltips follow the current desktop or mobile state through WebBlocks UI v2.48.2.
+- Reconcile the shared sidebar controller after initial and pageshow transient cleanup, preserving desktop preference, correct expanded state and mobile scroll ownership.
+- Republish CMS public assets and clear compiled views during manual upgrades; the standard updater handles both. No database migration or site Appearance change is required.
+
 ## 1.165.0
 
 - Bundle WebBlocks UI v2.48.0 and enable its desktop sidebar controller in the administration and recovery layouts. The top-left navigation button fully hides or restores the sidebar, giving its space to the content and remembering the choice in this browser.

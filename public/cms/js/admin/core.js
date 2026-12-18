@@ -69,6 +69,15 @@
             trigger.setAttribute('aria-expanded', 'false');
         });
 
+        // The shared controller owns desktop preference, mobile scroll locks,
+        // trigger state and localized action names, including BFCache restores.
+        if (sidebar && window.WBSidebar) {
+            if (window.matchMedia('(max-width: 768px)').matches) {
+                window.WBSidebar.close(sidebar);
+            } else {
+                window.WBSidebar.init(sidebar);
+            }
+        }
     }
 
     function bindAdminTransientUiReset() {

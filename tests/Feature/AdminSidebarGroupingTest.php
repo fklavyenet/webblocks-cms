@@ -92,13 +92,15 @@ class AdminSidebarGroupingTest extends TestCase
       $this->assertNotNull($toggle);
       $this->assertTrue($toggle->hasAttribute('data-wb-sidebar-desktop-toggle'));
       $this->assertSame('admin-sidebar', $toggle->getAttribute('aria-controls'));
-      $this->assertNotSame('', $toggle->getAttribute('aria-label'));
+      $this->assertSame('Show sidebar', $toggle->getAttribute('aria-label'));
+      $this->assertSame('Hide sidebar', $toggle->getAttribute('data-wb-sidebar-label-expanded'));
+      $this->assertSame('Show sidebar', $toggle->getAttribute('data-wb-sidebar-label-collapsed'));
+      $this->assertSame(1, $xpath->query('./i[contains(@class,"wb-icon-panel-left") and not(@data-wb-sidebar-icon) and @aria-hidden="true"]', $toggle)->length);
       $this->assertSame(1, $xpath->query('//aside[@id="admin-sidebar"]//button[@data-wb-toggle="sidebar" and contains(@class,"wb-visible-mobile")]')->length);
     }
 
     if ($path = getenv('WEBBLOCKS_SIDEBAR_FIXTURE')) {
-      file_put_contents($path, $normal->document->saveHTML());
-      file_put_contents($path.'.recovery.html', $recoveryHtml);
+      file_put_contents($path, getenv('WEBBLOCKS_SIDEBAR_RECOVERY') ? $recoveryHtml : $normal->document->saveHTML());
     }
   }
 

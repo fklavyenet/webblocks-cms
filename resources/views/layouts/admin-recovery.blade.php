@@ -64,9 +64,9 @@
 
             <div class="wb-dashboard-body">
                 <header class="wb-navbar wb-admin-navbar">
-                    <button class="wb-navbar-toggle" data-wb-sidebar-desktop-toggle type="button" data-wb-toggle="sidebar" data-wb-target="#admin-sidebar"
-                            aria-controls="admin-sidebar" aria-expanded="false" data-wb-tooltip="{{ $text('navigation.toggle') }}" data-wb-tooltip-placement="bottom" aria-label="{{ $text('navigation.toggle') }}">
-                        <i class="wb-icon wb-icon-menu wb-icon-lg" aria-hidden="true"></i>
+                    <button class="wb-navbar-toggle" data-wb-sidebar-desktop-toggle data-wb-sidebar-label-expanded="{{ $text('navigation.hide') }}" data-wb-sidebar-label-collapsed="{{ $text('navigation.show') }}" type="button" data-wb-toggle="sidebar" data-wb-target="#admin-sidebar"
+                            aria-controls="admin-sidebar" aria-expanded="false" data-wb-tooltip="{{ $text('navigation.show') }}" data-wb-tooltip-placement="bottom" aria-label="{{ $text('navigation.show') }}">
+                        <i class="wb-icon wb-icon-panel-left wb-icon-lg" aria-hidden="true"></i>
                     </button>
                     <div class="wb-navbar-identity">
                         <nav class="wb-breadcrumb" aria-label="{{ $text('page_layouts.breadcrumb') }}">

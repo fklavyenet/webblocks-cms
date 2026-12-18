@@ -262,8 +262,15 @@ control outside the hidden sidebar. The optional storage scope
 browser. UI owns visibility, ARIA, inertness, focus return and persistence;
 do not add a CMS controller or copy its CSS. Mobile keeps the drawer, backdrop,
 Escape and navigation-link closing, independently of the desktop preference.
-CMS 1.165.0 bundles UI v2.48.0 for this contract. Older UI runtimes safely ignore
+CMS 1.165.1 bundles UI v2.48.2 for this contract. Older UI runtimes safely ignore
 the new opt-in hooks and retain their existing mobile-only behavior.
+Use the same arrowless `wb-icon-panel-left` outline in both states, without
+the optional filled-pane hook. Supply localized
+`data-wb-sidebar-label-expanded` / `data-wb-sidebar-label-collapsed` action names;
+UI synchronizes ARIA and an existing tooltip. After host transient cleanup,
+reconcile desktop state with `WBSidebar.init(sidebar)` or close the mobile drawer
+through `WBSidebar.close(sidebar)`, including pageshow/BFCache restoration.
+
 
 Disclosure panels use the bundled WebBlocks UI accordion/collapse contracts.
 Prefer `details.wb-accordion-item > summary.wb-accordion-trigger` for groups and
@@ -578,6 +585,13 @@ Chrome in a new test tab and close only that tab when done.
 The update-progress fixture uses the real rendered modal, shared progress script and bundled WebBlocks UI. It intercepts all update/status requests with synthetic responses; its read-only server rejects mutations. The default case tests delayed server admission, monotonic elapsed time, fixed modal height, short status outages, foreign status, interruption/recheck and verified completion. The `reconnect` case covers sustained outages, continued polling and automatic recovery. Query cases `resume`, `client`, `legacy`, `auth` and `rejected` cover an existing operation, client-owned admission, older product views and admission failures. Each case reports PASS or FAIL on the page. These browser checks are optional and separate from the PHP-only CI suite.
 
 The update-attention fixture renders the compact unfinished-update table and native review modal with synthetic stopped-worker evidence. It checks the required review reason and retained recovery warning without submitting a reconciliation. PHP tests exercise authorization, retention, live/unknown workers, locks, evidence changes and atomic audit/status writes.
+
+The sidebar fixture renders the real normal and recovery admin layouts with
+the bundled UI and CMS core: run `php -S 127.0.0.1:8089 tests/Browser/sidebar-state-fixture.php`
+and open `/` or `/?recovery=1` in the existing Chrome session. Check desktop and
+mobile in light/dark modes, native Enter/Space activation, reload preference and
+browser back/forward. The fixture asserts initial and persisted pageshow cleanup,
+localized action names, panel masks, inert navigation and mobile scroll release.
 
 The consent fixtures use real public/admin fragments and the shipped UI. Public cases cover first visit, `?choice=accepted`, `?choice=rejected`, and `?choice=custom&storage-blocked=1`, with local synthetic embeds/scripts and intercepted consent writes. They check reopening without consent changes, saved and unsaved preferences, one-time content loads, withdrawal, failure handling and script reload requests. The admin fixture checks tabs, retained panel state, cookie rows and the service form action without submitting a mutation. Its `/general`, `/texts`, `/general-edit` and `/texts-edit` cases cover shared filter/list cards, icon actions, effective translations and dirty-close protection for individual field editors. Both report PASS/FAIL. The public fixture also covers the native Cookie Settings block, generated menu URL and explicit `?direct=1`/`#cookie-settings` entries. The System picker fixture exports the real picker with synthetic catalog data for tab, eligibility and badge checks.
 

@@ -12,6 +12,8 @@ use WebBlocks\Cms\Support\WebBlocks;
 final class BrowserFixtureServer
 {
   private const SCENARIOS = [
+    'sidebar' => ['AdminSidebarGroupingTest', 'WEBBLOCKS_SIDEBAR_FIXTURE', 'desktop_sidebar_toggle_and_preference'],
+    'sidebar-recovery' => ['AdminSidebarGroupingTest', 'WEBBLOCKS_SIDEBAR_FIXTURE', 'desktop_sidebar_toggle_and_preference'],
     'accordion' => ['AccordionBlocksTest', 'WEBBLOCKS_ACCORDION_FIXTURE', 'browser_fixture_uses_real_editor'],
     'filter-fields' => ['ListingFiltersDatesTest', 'WEBBLOCKS_FILTER_FIELDS_FIXTURE', 'selected_fields_compare_explicit_defaults'],
     'slot-colors' => ['SlotColorsTest', 'WEBBLOCKS_SLOT_COLORS_FIXTURE', 'workspace_and_browser_fixture'],
@@ -104,7 +106,7 @@ final class BrowserFixtureServer
     }
     $script = match ($scenario) {
       'job-progress' => '/cms/js/admin/jobs.js',
-      'accordion', 'filter-fields', 'consent-admin', 'system-picker', 'block-picker' => '/cms/js/admin/core.js',
+      'sidebar', 'sidebar-recovery', 'accordion', 'filter-fields', 'consent-admin', 'system-picker', 'block-picker' => '/cms/js/admin/core.js',
       'consent' => '/cms/js/privacy-consent-sync.js',
       'dirty-overlay' => '/cms/js/admin/core.js',
       'asset-picker', 'brand-media' => '/cms/js/admin/asset-picker.js',
@@ -138,6 +140,7 @@ final class BrowserFixtureServer
     }
     $file = match (true) {
       $path === '/fixture-site.css' && $scenario === 'slot-colors' => $root.'/tests/Browser/slot-colors-site.css',
+      $path === '/fixture.js' && in_array($scenario, ['sidebar', 'sidebar-recovery'], true) => $root.'/tests/Browser/sidebar-state-fixture.js',
       $path === '/fixture.js' && $scenario === 'filter-fields' => $root.'/tests/Browser/filter-fields-fixture.js',
       $path === '/fixture.js' && $scenario === 'slot-colors' => $root.'/tests/Browser/slot-colors-fixture.js',
       $path === '/fixture.js' && $scenario === 'appearance' => $root.'/tests/Browser/appearance-fixture.js',
@@ -182,6 +185,9 @@ final class BrowserFixtureServer
     }
     try {
       $environment = [$environmentKey => $fixture];
+      if ($scenario === 'sidebar-recovery') {
+        $environment['WEBBLOCKS_SIDEBAR_RECOVERY'] = '1';
+      }
       if ($consentScreen !== null) {
         $environment['WEBBLOCKS_CONSENT_ADMIN_SCREEN'] = $consentScreen;
       }
@@ -195,7 +201,7 @@ final class BrowserFixtureServer
       unlink($fixture);
     }
 
-    if (in_array($scenario, ['consent-admin', 'block-picker'], true)) {
+    if (in_array($scenario, ['sidebar', 'sidebar-recovery', 'consent-admin', 'block-picker'], true)) {
       $html = preg_replace('~<head>.*?</head>|<script\b[^>]*>.*?</script>~s', '', $html);
     }
     if (in_array($scenario, ['parent', 'dirty-overlay'], true)) {
@@ -213,7 +219,7 @@ final class BrowserFixtureServer
     $head .= '<script src="/cms/webblocks-ui/'.$version.'/webblocks-ui.js" defer></script>';
     if (! in_array($scenario, ['appearance', 'slot-colors', 'parent', 'job-progress', 'update-progress', 'update-attention', 'retention', 'scheduler', 'health', 'consent', 'asset-picker', 'brand-media', 'adjacent-feedback'], true)) {
       $script = match ($scenario) {
-        'accordion', 'filter-fields', 'consent-admin', 'system-picker', 'block-picker' => 'core',
+        'sidebar', 'sidebar-recovery', 'accordion', 'filter-fields', 'consent-admin', 'system-picker', 'block-picker' => 'core',
         'dirty-overlay' => 'core',
         'asset-picker' => 'asset-picker',
         'editor-save' => 'editor-recovery',

@@ -217,6 +217,8 @@ return [
     'communication_analytics' => 'Contact & analytics',
     'users_access' => 'Users & access',
     'aria' => 'Admin navigation',
+    'hide' => 'Hide sidebar',
+    'show' => 'Show sidebar',
     'toggle' => 'Toggle navigation',
     'close' => 'Close navigation',
     'dashboard' => 'Dashboard',
