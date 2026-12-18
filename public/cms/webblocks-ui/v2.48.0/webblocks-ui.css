@@ -1,6 +1,6 @@
 @charset "UTF-8";
 /*!
- * WebBlocks UI v2.47.0 (https://webblocksui.com/)
+ * WebBlocks UI v2.48.0 (https://webblocksui.com/)
  * Copyright 2026 WebBlocks UI
  * Licensed under MIT
  */
@@ -1745,6 +1745,14 @@ box-shadow: var(--wb-shadow-lg);
 }
 .wb-sidebar.is-open {
 transform: translateX(0);
+}
+}
+.wb-navbar-toggle[data-wb-sidebar-desktop-toggle] {
+display: inline-flex;
+}
+@media (min-width: 769px) {
+.wb-sidebar[data-wb-sidebar-desktop="collapsible"].is-collapsed {
+display: none;
 }
 }
 .wb-btn {

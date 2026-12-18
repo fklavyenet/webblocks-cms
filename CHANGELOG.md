@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.165.0
+
+- Bundle WebBlocks UI v2.48.0 and enable its desktop sidebar controller in the administration and recovery layouts. The top-left navigation button fully hides or restores the sidebar, giving its space to the content and remembering the choice in this browser.
+- Keep mobile drawer state independent of the desktop preference. Preserve backdrop, Escape and navigation-link closing, accessible expanded state, focus return, native navigation groups and unsaved form values. Restricted browser storage does not disable the control.
+- Republish CMS public assets and clear compiled views during manual upgrades; the standard updater handles both. No database migration or site Appearance change is required.
+
 ## 1.164.0
 
 - Add independent desktop/mobile Navbar Brand logo widths and Existing layout / Left / Centre / Right placement in Appearance and the logo block editor. Preserve existing layouts until configured, keep image proportions and constrain large logos to the available space.

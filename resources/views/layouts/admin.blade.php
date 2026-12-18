@@ -132,7 +132,7 @@
         <div class="wb-dashboard-shell">
             <div class="wb-sidebar-backdrop" data-wb-sidebar-backdrop></div>
 
-            <aside class="wb-sidebar" id="admin-sidebar">
+            <aside class="wb-sidebar" id="admin-sidebar" data-wb-sidebar-desktop="collapsible" data-wb-sidebar-storage="webblocks-cms.admin.sidebar">
                 <div class="wb-flex wb-items-center wb-flex-shrink-0 wb-border-bottom wb-px-4">
                     <a href="{{ route('admin.dashboard') }}" class="wb-sidebar-brand wb-flex-1 wb-min-w-0 wb-border-0 wb-p-0" aria-label="{{ WebBlocks::name() }}">
                         <x-webblocks-cms::brand-mark surface="sidebar" class="wb-sidebar-brand-logo" decorative="true" />
@@ -221,6 +221,7 @@
                 <header class="wb-navbar wb-admin-navbar">
                     <button
                         class="wb-navbar-toggle"
+                        data-wb-sidebar-desktop-toggle
                         type="button"
                         data-wb-toggle="sidebar"
                         data-wb-target="#admin-sidebar"

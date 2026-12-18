@@ -27,7 +27,7 @@
         {{-- Use CMS-owned chrome here. The normal admin layout resolves extension and site features. --}}
         <div class="wb-dashboard-shell">
             <div class="wb-sidebar-backdrop" data-wb-sidebar-backdrop></div>
-            <aside class="wb-sidebar" id="admin-sidebar">
+            <aside class="wb-sidebar" id="admin-sidebar" data-wb-sidebar-desktop="collapsible" data-wb-sidebar-storage="webblocks-cms.admin.sidebar">
                 <div class="wb-flex wb-items-center wb-border-bottom wb-px-4">
                     <div class="wb-sidebar-brand wb-flex-1 wb-min-w-0 wb-border-0 wb-p-0">
                         <x-webblocks-cms::brand-mark surface="sidebar" class="wb-sidebar-brand-logo" decorative="true" />
@@ -64,7 +64,7 @@
 
             <div class="wb-dashboard-body">
                 <header class="wb-navbar wb-admin-navbar">
-                    <button class="wb-navbar-toggle" type="button" data-wb-toggle="sidebar" data-wb-target="#admin-sidebar"
+                    <button class="wb-navbar-toggle" data-wb-sidebar-desktop-toggle type="button" data-wb-toggle="sidebar" data-wb-target="#admin-sidebar"
                             aria-controls="admin-sidebar" aria-expanded="false" data-wb-tooltip="{{ $text('navigation.toggle') }}" data-wb-tooltip-placement="bottom" aria-label="{{ $text('navigation.toggle') }}">
                         <i class="wb-icon wb-icon-menu wb-icon-lg" aria-hidden="true"></i>
                     </button>

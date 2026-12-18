@@ -74,6 +74,34 @@ class AdminSidebarGroupingTest extends TestCase
     return $groups;
   }
 
+  #[Test]
+  public function desktop_sidebar_toggle_and_preference_are_shared_by_normal_and_recovery_layouts(): void
+  {
+    $user = $this->user();
+    $normal = $this->sidebar($user);
+    $recoveryHtml = Blade::render("@extends('webblocks-cms::layouts.admin-recovery', ['title' => 'Sidebar QA']) @section('content') <h1>Sidebar QA</h1> @endsection");
+    $document = new DOMDocument;
+    @$document->loadHTML('<?xml encoding="UTF-8">'.$recoveryHtml);
+    $recovery = new DOMXPath($document);
+
+    foreach ([$normal, $recovery] as $xpath) {
+      $sidebar = $xpath->query('//aside[@id="admin-sidebar"]')->item(0);
+      $this->assertSame('collapsible', $sidebar->getAttribute('data-wb-sidebar-desktop'));
+      $this->assertSame('webblocks-cms.admin.sidebar', $sidebar->getAttribute('data-wb-sidebar-storage'));
+      $toggle = $xpath->query('//header/button[@data-wb-toggle="sidebar" and @data-wb-target="#admin-sidebar"]')->item(0);
+      $this->assertNotNull($toggle);
+      $this->assertTrue($toggle->hasAttribute('data-wb-sidebar-desktop-toggle'));
+      $this->assertSame('admin-sidebar', $toggle->getAttribute('aria-controls'));
+      $this->assertNotSame('', $toggle->getAttribute('aria-label'));
+      $this->assertSame(1, $xpath->query('//aside[@id="admin-sidebar"]//button[@data-wb-toggle="sidebar" and contains(@class,"wb-visible-mobile")]')->length);
+    }
+
+    if ($path = getenv('WEBBLOCKS_SIDEBAR_FIXTURE')) {
+      file_put_contents($path, $normal->document->saveHTML());
+      file_put_contents($path.'.recovery.html', $recoveryHtml);
+    }
+  }
+
   private function paths(DOMXPath $xpath, DOMElement $node): array
   {
     $paths = [];

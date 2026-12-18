@@ -1,5 +1,5 @@
 /*!
- * WebBlocks UI v2.47.0 (https://webblocksui.com/)
+ * WebBlocks UI v2.48.0 (https://webblocksui.com/)
  * Copyright 2026 WebBlocks UI
  * Licensed under MIT
  */
@@ -4664,135 +4664,199 @@
 /* ============================================================
    WebBlocks UI — Sidebar (sidebar.js)
 
-   Usage (toggle button — typically in .wb-navbar):
-     <button data-wb-toggle="sidebar" data-wb-target="#appSidebar"
-             aria-expanded="false" aria-controls="appSidebar">
-       ☰
-     </button>
-
-     <div class="wb-sidebar-backdrop" id="appBackdrop" data-wb-sidebar-backdrop></div>
-     <aside class="wb-sidebar" id="appSidebar"> ... </aside>
-
-   The sidebar is controlled purely via the "is-open" class.
-   On desktop (>768px) the sidebar is always visible via CSS —
-   JS open/close only affects mobile.
+   Existing sidebars retain their mobile-only controller.
+   Opt in to desktop full-hide with data-wb-sidebar-desktop="collapsible".
+   Optional data-wb-sidebar-storage="host.scope" remembers only desktop state.
+   Use data-wb-sidebar-desktop-toggle on wb-navbar-toggle for a persistent invoker.
    ============================================================ */
 
 (function () {
   'use strict';
 
+  var mobile = window.matchMedia('(max-width: 768px)');
+  var initialized = new WeakSet();
+  var viewportStates = new WeakMap();
+  var scrollOwners = new Set();
+  var previousOverflow = '';
+
+  function collapsible(sidebar) {
+    return sidebar.getAttribute('data-wb-sidebar-desktop') === 'collapsible';
+  }
+
+  function storageKey(sidebar) {
+    var key = sidebar.getAttribute('data-wb-sidebar-storage');
+    return key ? 'wb-sidebar:' + key : null;
+  }
+
+  function init(sidebar) {
+    if (!sidebar) {
+      document.querySelectorAll('.wb-sidebar[data-wb-sidebar-desktop="collapsible"]').forEach(init);
+      return;
+    }
+    if (!collapsible(sidebar)) return;
+    if (!initialized.has(sidebar)) {
+      initialized.add(sidebar);
+      viewportStates.set(sidebar, mobile.matches);
+      var key = storageKey(sidebar);
+      if (key) {
+        try {
+          var saved = window.localStorage.getItem(key);
+          if (saved === 'collapsed' || saved === 'expanded') {
+            sidebar.classList.toggle('is-collapsed', saved === 'collapsed');
+          }
+        } catch (error) { /* Storage restrictions must not disable navigation. */ }
+      }
+    }
+    syncVisibility(sidebar);
+  }
+
   function getSidebar(trigger) {
-    var id = trigger.getAttribute('data-wb-target');
-    return id ? document.querySelector(id) : document.querySelector('.wb-sidebar');
+    var target = trigger.getAttribute('data-wb-target');
+    try {
+      return target ? document.querySelector(target) : document.querySelector('.wb-sidebar');
+    } catch (error) {
+      return null;
+    }
   }
 
   function getBackdrop(sidebar) {
-    // Look for a sibling/nearby backdrop element
     var parent = sidebar.parentElement;
     return parent ? parent.querySelector('[data-wb-sidebar-backdrop]') : null;
   }
 
   function isOpen(sidebar) {
+    if (collapsible(sidebar)) {
+      init(sidebar);
+      if (!mobile.matches) return !sidebar.classList.contains('is-collapsed');
+    }
     return sidebar.classList.contains('is-open');
   }
 
-  function open(sidebar) {
-    sidebar.classList.add('is-open');
-    var backdrop = getBackdrop(sidebar);
-    if (backdrop) backdrop.classList.add('is-open');
-    document.body.style.overflow = 'hidden'; // prevent scroll behind overlay
-
-    // Sync trigger button aria
-    syncTriggers(sidebar, true);
-    WBDom.emit(sidebar, 'wb:sidebar:open');
-  }
-
-  function close(sidebar) {
-    sidebar.classList.remove('is-open');
-    var backdrop = getBackdrop(sidebar);
-    if (backdrop) backdrop.classList.remove('is-open');
-    document.body.style.overflow = '';
-
-    syncTriggers(sidebar, false);
-    WBDom.emit(sidebar, 'wb:sidebar:close');
-  }
-
-  function toggle(sidebar) {
-    if (isOpen(sidebar)) {
-      close(sidebar);
-    } else {
-      open(sidebar);
-    }
-  }
-
-  function syncTriggers(sidebar, expanded) {
-    var id = sidebar.id;
-    if (!id) return;
-    document.querySelectorAll('[data-wb-target="#' + id + '"]').forEach(function (btn) {
-      btn.setAttribute('aria-expanded', expanded ? 'true' : 'false');
-      btn.classList.toggle('is-open', expanded);
+  function triggers(sidebar) {
+    return Array.from(document.querySelectorAll('[data-wb-toggle="sidebar"]')).filter(function (button) {
+      return getSidebar(button) === sidebar;
     });
   }
 
-  // ── Close sidebar on desktop resize ───────────────────────
+  function syncTriggers(sidebar, expanded) {
+    triggers(sidebar).forEach(function (button) {
+      button.setAttribute('aria-expanded', expanded ? 'true' : 'false');
+      button.classList.toggle('is-open', expanded);
+    });
+  }
 
+  function returnFocus(sidebar) {
+    if (!sidebar.contains(document.activeElement)) return;
+    var button = triggers(sidebar).find(function (candidate) {
+      return !sidebar.contains(candidate) && !candidate.disabled &&
+        !candidate.closest('[hidden], [inert]') && candidate.getClientRects().length > 0;
+    });
+    if (button) button.focus({ preventScroll: true });
+  }
+
+  function syncVisibility(sidebar) {
+    var visible = mobile.matches ? sidebar.classList.contains('is-open') : !sidebar.classList.contains('is-collapsed');
+    if (!visible) returnFocus(sidebar);
+    sidebar.inert = !visible;
+    sidebar.setAttribute('aria-hidden', visible ? 'false' : 'true');
+    syncTriggers(sidebar, visible);
+  }
+
+  function lockScroll(sidebar, lock) {
+    if (lock) {
+      if (!scrollOwners.size) previousOverflow = document.body.style.overflow;
+      scrollOwners.add(sidebar);
+      document.body.style.overflow = 'hidden';
+    } else if (scrollOwners.delete(sidebar) && !scrollOwners.size) {
+      document.body.style.overflow = previousOverflow;
+    }
+  }
+
+  function setOpen(sidebar, expanded) {
+    var desktop = collapsible(sidebar) && !mobile.matches;
+    if (collapsible(sidebar)) init(sidebar);
+    if (desktop) {
+      sidebar.classList.toggle('is-collapsed', !expanded);
+      var key = storageKey(sidebar);
+      if (key) {
+        try {
+          window.localStorage.setItem(key, expanded ? 'expanded' : 'collapsed');
+        } catch (error) { /* In-memory interaction still works. */ }
+      }
+    } else {
+      sidebar.classList.toggle('is-open', expanded);
+      var backdrop = getBackdrop(sidebar);
+      if (backdrop) backdrop.classList.toggle('is-open', expanded);
+      lockScroll(sidebar, expanded);
+    }
+    if (collapsible(sidebar)) syncVisibility(sidebar);
+    else syncTriggers(sidebar, expanded);
+    WBDom.emit(sidebar, expanded ? 'wb:sidebar:open' : 'wb:sidebar:close');
+  }
+
+  function open(sidebar) { setOpen(sidebar, true); }
+  function close(sidebar) { setOpen(sidebar, false); }
+  function toggle(sidebar) { setOpen(sidebar, !isOpen(sidebar)); }
+
+  // Viewport changes never overwrite the desktop preference or carry an open
+  // mobile drawer to desktop. The next mobile visit starts with a closed menu.
   window.addEventListener('resize', WBDom.debounce(function () {
-    if (window.innerWidth > 768) {
-      document.querySelectorAll('.wb-sidebar.is-open').forEach(function (sidebar) {
+    document.querySelectorAll('.wb-sidebar').forEach(function (sidebar) {
+      if (!mobile.matches || collapsible(sidebar)) {
+        if (mobile.matches && viewportStates.get(sidebar) === true) return;
         sidebar.classList.remove('is-open');
         var backdrop = getBackdrop(sidebar);
         if (backdrop) backdrop.classList.remove('is-open');
-        document.body.style.overflow = '';
-        syncTriggers(sidebar, false);
-      });
-    }
+        lockScroll(sidebar, false);
+        if (collapsible(sidebar)) init(sidebar);
+        else syncTriggers(sidebar, false);
+      }
+      viewportStates.set(sidebar, mobile.matches);
+    });
   }, 100));
 
-  // ── Event delegation ──────────────────────────────────────
-
-  document.addEventListener('click', function (e) {
-    // Toggle button
-    var trigger = e.target.closest('[data-wb-toggle="sidebar"]');
+  document.addEventListener('click', function (event) {
+    var trigger = event.target.closest('[data-wb-toggle="sidebar"]');
     if (trigger) {
       var sidebar = getSidebar(trigger);
-      if (sidebar) toggle(sidebar);
-      return;
-    }
-
-    // Backdrop click — close
-    var backdrop = e.target.closest('[data-wb-sidebar-backdrop]');
-    if (backdrop) {
-      var openSidebar = document.querySelector('.wb-sidebar.is-open');
-      if (openSidebar) close(openSidebar);
-      return;
-    }
-
-    // Nav link click on mobile — close sidebar
-    if (window.innerWidth <= 768) {
-      var link = e.target.closest('.wb-sidebar-link[href]');
-      if (link) {
-        var openSb = document.querySelector('.wb-sidebar.is-open');
-        if (openSb) close(openSb);
+      if (sidebar) {
+        event.preventDefault();
+        toggle(sidebar);
       }
+      return;
+    }
+    var backdrop = event.target.closest('[data-wb-sidebar-backdrop]');
+    if (backdrop && mobile.matches) {
+      var parent = backdrop.parentElement;
+      var opened = parent && parent.querySelector('.wb-sidebar.is-open');
+      if (opened) close(opened);
+      return;
+    }
+    if (mobile.matches) {
+      var link = event.target.closest('.wb-sidebar a[href]');
+      var owner = link && link.closest('.wb-sidebar');
+      if (owner && owner.classList.contains('is-open') &&
+          (collapsible(owner) || link.classList.contains('wb-sidebar-link'))) close(owner);
     }
   });
 
-  document.addEventListener('keydown', function (e) {
-    if (e.key === 'Escape') {
-      var openSidebar = document.querySelector('.wb-sidebar.is-open');
-      if (openSidebar && window.innerWidth <= 768) close(openSidebar);
+  document.addEventListener('keydown', function (event) {
+    if (event.key === 'Escape' && mobile.matches) {
+      var sidebar = document.querySelector('.wb-sidebar.is-open');
+      if (sidebar) close(sidebar);
     }
   });
 
-  // ── Public API ─────────────────────────────────────────────
+  function ready() {
+    document.querySelectorAll('.wb-sidebar').forEach(function (sidebar) {
+      viewportStates.set(sidebar, mobile.matches);
+    });
+    init();
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', ready);
+  else ready();
 
-  window.WBSidebar = {
-    open:   open,
-    close:  close,
-    toggle: toggle,
-    isOpen: isOpen
-  };
-
+  window.WBSidebar = { open: open, close: close, toggle: toggle, isOpen: isOpen, init: init };
 })();
 /* ============================================================
    WebBlocks UI — Section Nav (WBSectionNav)
