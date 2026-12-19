@@ -363,8 +363,11 @@ query context and target window. Use native links or buttons. Never make the who
 row clickable or make a name download, delete, restore, start, cancel or mutate a
 record. Pages use separate fixed ID and Title columns, each independently
 sortable. Page titles open the existing editor with the list return context;
-Page details stays in the row action group. Sites names open record details;
-public-view actions remain separate. Media names open the existing preview in list and grid views.
+Page details stays in the row action group. Site names open site settings;
+details stays in Actions. Sites use a first public-view column with a globe
+heading and a named new-tab link, show the handle on the final Domains line,
+and display locale codes inline separated by commas. Media names open the
+existing preview in list and grid views.
 
 Chronological revision, access audit, import/export and restore histories may keep
 their event-first structure. Update history keeps its source/target version pair

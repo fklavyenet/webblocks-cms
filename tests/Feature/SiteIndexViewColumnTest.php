@@ -8,12 +8,7 @@ use WebBlocks\Cms\Models\Site;
 use WebBlocks\Cms\Support\Admin\AdminPagination;
 use WebBlocks\Cms\Tests\TestCase;
 
-/**
- * The Sites list showed every site's domain as plain text, so opening a site
- * meant copying the hostname into the address bar. Pages already carries a View
- * column; this pins the same affordance on Sites, pointing at the site home
- * page on its own canonical domain.
- */
+/** Sites keep public viewing separate from the settings and details links. */
 class SiteIndexViewColumnTest extends TestCase
 {
   protected function defineEnvironment($app): void
@@ -45,7 +40,7 @@ class SiteIndexViewColumnTest extends TestCase
     $html = $this->renderIndex();
 
     $this->assertStringNotContainsString('<th>View</th>', $html);
-    $this->assertStringNotContainsString('data-column="view"', $html);
+    $this->assertStringContainsString('data-column="view"', $html);
     $this->assertStringContainsString('href="https://shop.example.test/"', $html);
     $this->assertStringContainsString('target="_blank"', $html);
     $this->assertStringContainsString('rel="noopener noreferrer"', $html);
@@ -54,23 +49,27 @@ class SiteIndexViewColumnTest extends TestCase
   }
 
   #[Test]
-  public function identity_and_status_lead_the_row_and_public_view_is_a_final_action(): void
+  public function public_view_leads_the_row_and_the_name_opens_site_settings(): void
   {
     $site = $this->makeSite('shop.example.test');
     $document = new \DOMDocument;
     @$document->loadHTML($this->renderIndex([$site->id]));
     $xpath = new \DOMXPath($document);
     $headers = $xpath->query('//table/thead/tr/th');
-    $this->assertSame('Name', trim($headers->item(0)->textContent));
-    $this->assertSame('Status', trim($headers->item(1)->textContent));
+    $this->assertSame('View', trim($headers->item(0)->textContent));
+    $this->assertSame(1, $xpath->query('.//i[contains(@class, "wb-icon-globe")]', $headers->item(0))->length);
+    $this->assertSame('Name', trim($headers->item(1)->textContent));
+    $this->assertSame('Status', trim($headers->item(2)->textContent));
     $cells = $xpath->query('//table/tbody/tr[@data-site-id="'.$site->id.'"]/td');
-    $titleLink = $xpath->query('.//a', $cells->item(0))->item(0);
+    $titleLink = $xpath->query('.//a', $cells->item(1))->item(0);
     $this->assertSame('Shop', $titleLink->textContent);
+    $this->assertSame(route('admin.sites.edit', $site), $titleLink->getAttribute('href'));
+    $this->assertFalse($titleLink->hasAttribute('aria-haspopup'));
     $details = $xpath->query('//td[contains(@class, "wb-table-actions")]//a[@aria-controls="siteDetailsModal"]')->item(0);
-    $this->assertSame($details->getAttribute('href'), $titleLink->getAttribute('href'));
-    $this->assertSame('dialog', $titleLink->getAttribute('aria-haspopup'));
-    $public = $xpath->query('//td[contains(@class, "wb-table-actions")]//a[@target="_blank"]')->item(0);
+    $this->assertSame(route('admin.sites.index', ['modal' => 'site-details', 'details_site' => $site->id]), $details->getAttribute('href'));
+    $public = $xpath->query('.//a', $cells->item(0))->item(0);
     $this->assertSame($site->publicHomeUrl(), $public->getAttribute('href'));
+    $this->assertSame(0, $xpath->query('//td[contains(@class, "wb-table-actions")]//i[contains(@class, "wb-icon-globe")]')->length);
   }
 
   #[Test]
@@ -80,7 +79,7 @@ class SiteIndexViewColumnTest extends TestCase
     $document = new \DOMDocument;
     @$document->loadHTML($this->renderIndex());
     $xpath = new \DOMXPath($document);
-    $public = $xpath->query('//td[contains(@class, "wb-table-actions")]//a[@target="_blank"]')->item(0);
+    $public = $xpath->query('//td[@data-column="view"]//a[@target="_blank"]')->item(0);
     $this->assertSame('noopener noreferrer', $public->getAttribute('rel'));
     $this->assertSame(1, $xpath->query('.//i[contains(@class, "wb-icon-globe")]', $public)->length);
   }
@@ -130,13 +129,22 @@ class SiteIndexViewColumnTest extends TestCase
     $this->assertSame(1, $xpath->query('//*[@id="'.$menuId.'"]')->length);
   }
 
-  private function cellAfter(string $html, string $needle): string
+  #[Test]
+  public function domains_end_with_the_handle_and_locales_are_comma_separated(): void
   {
-    $start = strpos($html, $needle);
+    $site = $this->makeSite('shop.example.test');
+    $locale = Locale::query()->create(['code' => 'tr', 'name' => 'Turkish', 'is_enabled' => true]);
+    $site->locales()->syncWithoutDetaching([$locale->id => ['is_enabled' => true]]);
+    $document = new \DOMDocument;
+    @$document->loadHTML($this->renderIndex());
+    $xpath = new \DOMXPath($document);
+    $cells = $xpath->query('//table/tbody/tr[@data-site-id="'.$site->id.'"]/td');
 
-    $this->assertNotFalse($start, 'Expected to find '.$needle.' in the rendered table.');
-
-    return substr($html, $start, strpos($html, '</td>', $start) - $start);
+    $this->assertSame(8, $cells->length);
+    $this->assertSame('Domains', trim($xpath->query('//table/thead/tr/th')->item(3)->textContent));
+    $this->assertSame('Handle: shop', trim($xpath->query('./div/span[last()]', $cells->item(3))->item(0)->textContent));
+    $this->assertSame('en, tr', trim($cells->item(4)->textContent));
+    $this->assertSame(0, $xpath->query('.//*[contains(@class, "wb-status-pill")]', $cells->item(4))->length);
   }
 
   #[Test]

@@ -3567,8 +3567,10 @@ row icons keep their compact `wb-action-group`.
 Record names reuse the existing safe inspection target, or the existing edit target
 when no inspection exists, with matching permission, query context and window.
 Page titles open the existing editor with their list return URL; Page details
-remains a separate row action. Sites names open their record detail modal;
-public viewing stays separate.
+remains a separate row action. Site names open site settings; their record detail
+modal stays in Actions. Sites use a first public-view column with a globe heading
+and a named new-tab link. The handle is the final Domains line, and Locales
+lists locale codes inline separated by commas.
 Media names open the existing preview in both table and grid views. Names never
 initiate downloads, deletion, restores, job execution or state changes. Notes retain
 the permitted edit target because their separate read action marks them as read.

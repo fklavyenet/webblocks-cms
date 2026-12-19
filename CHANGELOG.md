@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.167.1
+
+- Compact the Sites table: move the public-home globe link to the first column with a globe heading, show the handle on the final Domains line, and list locale codes inline separated by commas.
+- Open site settings from the Name link; keep details, edit and secondary actions in Actions. Preserve public viewing in a separate tab.
+- Manual upgrades must clear compiled views; the standard updater handles this. No database migration, public asset publication or WebBlocks UI version change is required.
+
 ## 1.167.0
 
 - Bundle WebBlocks UI v2.49.0 and adopt its appearance/tone buttons and soft alerts across CMS administration, authentication and recovery. Preserve persistent results, field-error contrast, native confirmations and shared pending protection.

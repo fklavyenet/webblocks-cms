@@ -128,7 +128,7 @@ class AdminTableSortingTest extends TestCase
       $expectedHeadings = [
         'pages' => ['id', 'title', 'status', 'blocks_count', 'created_at', 'updated_at'],
         'media' => ['title', 'folder', 'usage', 'created_at', 'updated_at'],
-        'sites' => ['name', 'is_primary', 'handle', 'pages_count', 'created_at'],
+        'sites' => ['name', 'is_primary', 'pages_count', 'created_at'],
         'shared-slots' => ['name', 'handle', 'slot_name', 'public_shell', 'updated_at'],
         'blocks' => ['id', 'status', 'sort_order'],
         'automatic-pages' => ['name', 'status', 'source_handle', 'base_path'],
@@ -179,7 +179,7 @@ class AdminTableSortingTest extends TestCase
   {
     foreach ([
       ['admin.pages.index', 'wb-admin-pages-table', 'pageDetailsModal-'],
-      ['admin.sites.index', '', 'siteDetailsModal'],
+      ['admin.sites.index', '', ''],
       ['admin.block-types.index', '', 'blockTypeContractModal-'],
       ['admin.media.index', '', ''],
     ] as [$route, $tableClass, $controls]) {
@@ -191,7 +191,7 @@ class AdminTableSortingTest extends TestCase
       $row = $table.'/tbody/tr[1]';
       $name = $xpath->query($row.'/td//strong/a')->item(0);
       $this->assertNotNull($name, $route);
-      $target = $route === 'admin.pages.index'
+      $target = in_array($route, ['admin.pages.index', 'admin.sites.index'], true)
         ? $xpath->query($row.'//a[contains(@class, "wb-action-btn-edit")]')->item(0)
         : ($controls
         ? $xpath->query($row.'//a[contains(@class, "wb-action-btn") and starts-with(@aria-controls, "'.$controls.'")]')->item(0)

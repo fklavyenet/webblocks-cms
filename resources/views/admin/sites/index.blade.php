@@ -49,9 +49,12 @@
                 <table class="wb-table wb-table-striped wb-table-hover" @include('webblocks-cms::admin.partials.table-sort-attributes')>
                     <thead>
                         <tr>
+                            <th scope="col" class="wb-table-fit">
+                                <i class="wb-icon wb-icon-globe" aria-hidden="true"></i>
+                                <span class="wb-sr-only">{{ $adminText('sites.columns.view') }}</span>
+                            </th>
                             @include('webblocks-cms::admin.partials.table-sort-heading', ['key' => 'name', 'label' => $adminText('sites.columns.name')])
                             @include('webblocks-cms::admin.partials.table-sort-heading', ['key' => 'is_primary', 'label' => $adminText('sites.columns.status')])
-                            @include('webblocks-cms::admin.partials.table-sort-heading', ['key' => 'handle', 'label' => $adminText('sites.columns.handle')])
                             <th>{{ $adminText('sites.columns.domains') }}</th>
                             <th>{{ $adminText('sites.columns.locales') }}</th>
                             @include('webblocks-cms::admin.partials.table-sort-heading', ['key' => 'pages_count', 'label' => $adminText('sites.columns.pages')])
@@ -63,14 +66,24 @@
                         @foreach ($sites as $site)
                             @php($editUrl = route('admin.sites.edit', $site))
                             <tr data-site-id="{{ $site->id }}">
-
+                                <td class="wb-table-fit" data-column="view">
+                                    <a
+                                        href="{{ $site->publicHomeUrl() }}"
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        class="wb-action-btn wb-action-btn-view"
+                                        data-wb-tooltip="{{ $adminText('sites.open_home_new_tab', ['name' => $site->name]) }}"
+                                        aria-label="{{ $adminText('sites.open_home_new_tab', ['name' => $site->name]) }}"
+                                    >
+                                        <i class="wb-icon wb-icon-globe" aria-hidden="true"></i>
+                                    </a>
+                                </td>
                                 <td><strong>
-                                    <a href="{{ route('admin.sites.index', ['modal' => 'site-details', 'details_site' => $site->id]) }}" class="wb-link" aria-haspopup="dialog" aria-controls="siteDetailsModal">{{ $site->name }}</a>
+                                    <a href="{{ $editUrl }}" class="wb-link">{{ $site->name }}</a>
                                 </strong></td>
                                 <td>
                                     <span class="wb-status-pill {{ $site->is_primary ? 'wb-status-info' : 'wb-status-pending' }}">{{ $site->is_primary ? $adminText('sites.primary') : $adminText('sites.standard') }}</span>
                                 </td>
-                                <td><code dir="ltr">{{ $site->handle }}</code></td>
                                 <td>
                                     <div class="wb-stack wb-gap-1">
                                         <span>{{ $site->canonicalDomain() ?: $adminText('common.not_set') }}</span>
@@ -81,14 +94,11 @@
                                         @if ($aliasCount > 0)
                                             <span class="wb-text-sm wb-text-muted">{{ $adminText('sites.alias_count', ['count' => $aliasCount]) }}</span>
                                         @endif
+                                        <span class="wb-text-sm wb-text-muted">{{ $adminText('sites.columns.handle') }}: <span class="wb-mono" dir="ltr">{{ $site->handle }}</span></span>
                                     </div>
                                 </td>
-                                <td>
-                                    <div class="wb-cluster wb-cluster-2 wb-text-sm">
-                                        @foreach ($site->locales as $locale)
-                                            <span class="wb-status-pill {{ $locale->is_default ? 'wb-status-info' : 'wb-status-active' }}">{{ $locale->code }}</span>
-                                        @endforeach
-                                    </div>
+                                <td class="wb-table-nowrap">
+                                    {{ $site->locales->pluck('code')->implode(', ') }}
                                 </td>
                                 <td data-column="pages">{{ $site->pages_count }}</td>
                                 <td class="wb-table-nowrap">
@@ -96,16 +106,6 @@
                                 </td>
                                 <td class="wb-table-actions">
                                     <div class="wb-action-group">
-                                        <a
-                                        href="{{ $site->publicHomeUrl() }}"
-                                        target="_blank"
-                                        rel="noopener noreferrer"
-                                        class="wb-action-btn wb-action-btn-view"
-                                        data-wb-tooltip="{{ $adminText('sites.open_home_new_tab', ['name' => $site->name]) }}"
-                                        aria-label="{{ $adminText('sites.open_home_new_tab', ['name' => $site->name]) }}"
-                                    >
-                                        <i class="wb-icon wb-icon-globe" aria-hidden="true"></i>
-                                    </a>
                                         <a
                                             href="{{ route('admin.sites.index', ['modal' => 'site-details', 'details_site' => $site->id]) }}"
                                             class="wb-action-btn"
