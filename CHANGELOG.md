@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.167.2
+
+- Make Jobs easier to scan with short task descriptions, latest results, explicit connection requirements and compact actions. Put active runs first and move manual connection probes into Automatic execution.
+- Add job, status and inclusive requested-date filters to Run history, with 20 records per page and filters preserved during pagination. Keep execution sources, full timestamps, scope and safe saved outcomes in native Details dialogs.
+- Remove timezone lines from Jobs and Run history without adding timezone text to date headings. Preserve application-timezone conversion, site permissions, explicit manual admission and existing retention policies.
+- Republish CMS public assets and clear compiled views during manual upgrades; the standard updater handles both. No database migration or WebBlocks UI version change is required.
+
 ## 1.167.1
 
 - Compact the Sites table: move the public-home globe link to the first column with a globe heading, show the handle on the final Domains line, and list locale codes inline separated by commas.

@@ -31,6 +31,10 @@ class JobRequest extends FormRequest
       'automatic' => ['sometimes', 'required', 'boolean'],
       'action' => ['sometimes', Rule::in(['pause', 'resume', 'cancel'])],
       'page' => ['sometimes', 'integer', 'min:1'],
+      'job' => ['sometimes', 'nullable', 'string', 'max:120'],
+      'state' => ['sometimes', 'nullable', Rule::in(['queued', 'running', 'paused', 'complete', 'failed', 'cancelled'])],
+      'from' => ['sometimes', 'nullable', 'date_format:Y-m-d'],
+      'to' => ['sometimes', 'nullable', 'date_format:Y-m-d', Rule::when($this->filled('from'), 'after_or_equal:from')],
     ];
   }
 }

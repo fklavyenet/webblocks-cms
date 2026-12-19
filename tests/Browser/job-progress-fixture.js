@@ -111,6 +111,10 @@
         await wait(100);
         assert(modal.classList.contains('is-open') && modal.dataset.runState === 'complete', 'Completion remains visible until explicit close');
         assert(modal.querySelector('[data-wb-job-count]').textContent === '10 / 10', 'Terminal counts remain visible');
+        document.querySelectorAll('[data-wb-job-record="1"]').forEach(function (record) {
+            assert(record.querySelector('[data-wb-job-state]').textContent === 'complete', 'List and detail states update together');
+            assert(record.querySelector('[data-wb-job-progress]').textContent === '10 / 10', 'List and detail counts update together');
+        });
         if (scenario === 'partial') assert(modal.querySelector('[data-wb-job-outcome]').classList.contains('wb-alert-warning'), 'Partial domain evidence is not presented as an all-clear');
         var elapsed = modal.querySelector('[data-wb-job-elapsed]').textContent;
         await wait(1100);

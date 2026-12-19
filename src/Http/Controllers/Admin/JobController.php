@@ -23,7 +23,7 @@ final class JobController
 
   public function index(JobRequest $request, JobQuery $query, JobAutomation $automation)
   {
-    $data = $query->read($request);
+    $data = $query->read($request, workspace: true);
 
     return response()->view('webblocks-cms::admin.system.jobs', [...$data, 'automation' => $data['system'] ? $automation->status() : null])->header('Cache-Control', 'private, no-store');
   }

@@ -1,19 +1,64 @@
-<section class="wb-card"><div class="wb-card-header"><div><h2 class="wb-card-title">{{ $runsTitle ?? $j('history') }}</h2><p class="wb-card-description">{{ $runsDescription ?? __('webblocks-cms::admin_lists.job_history') }}</p></div></div><div class="wb-card-body">
-@include('webblocks-cms::admin.partials.date-timezone')
-<div class="wb-table-wrap"><table class="wb-table"><thead><tr><th scope="col">{{ $j('jobs') }}</th><th scope="col">{{ $j('state') }}</th><th scope="col">{{ $j('source') }}</th><th scope="col">{{ $j('progress') }}</th><th scope="col">{{ __('webblocks-cms::dates.requested') }}</th><th scope="col">{{ $j('last_progress') }}</th><th scope="col">{{ __('webblocks-cms::admin.common.actions') }}</th></tr></thead><tbody>
-@forelse ($jobRuns as $run)
-    @php($definition = $definitions[$run->job_key] ?? null)
-    <tr><th scope="row">#{{ $run->id }} · {{ $definition ? $label($definition) : $run->job_key }} @if ($run->site_id) · #{{ $run->site_id }} @endif</th><td data-wb-job-state>{{ \WebBlocks\Cms\Support\Jobs\JobProgress::stateLabel($run, $locale) }}@if ($run->requested_state)<p>{{ $j('stop_pending') }}</p>@endif
-    @if ($run->reason)<p>{{ match ($run->reason) { 'partial' => trans('webblocks-cms::seo_workspace.incomplete', [], $locale), 'stale' => trans('webblocks-cms::seo.stale_report', [], $locale), 'policy_changed' => $j('policy_changed'), 'manual_limit' => $j('manual_limit'), 'busy', 'policy_disabled', 'nothing_to_do' => trans('webblocks-cms::maintenance_workspace.outcomes.'.$run->reason, [], $locale), default => $j('error') } }}</p>@endif</td><td>{{ $j($run->source) }}</td><td data-wb-job-progress>{{ $run->total === null ? (in_array($run->state, ['queued', 'running'], true) ? $j('preparing') : '—') : $run->processed.' / '.$run->total }}</td><td>@include('webblocks-cms::admin.partials.date-time', ['dateValue' => $run->created_at, 'dateSeconds' => true])</td><td>@include('webblocks-cms::admin.partials.date-time', ['dateValue' => $run->progress_at, 'dateSeconds' => true])</td><td data-wb-job-controls>
-    @if ($definition?->web && in_array($run->state, ['queued', 'running'], true))
-        <div data-wb-job-runner data-run-id="{{ $run->id }}" data-label="{{ $definition ? $label($definition) : $run->job_key }} #{{ $run->id }}" data-pause-url="{{ route('admin.jobs.transition', $run) }}" data-progress-url="{{ route('admin.jobs.progress', $run) }}" data-autostart="{{ (int) session('job_manual_run') === $run->id ? 'true' : 'false' }}" data-error="{{ $j('error') }}"><button type="button" class="wb-btn wb-btn--solid wb-btn--primary" data-wb-job-start data-url="{{ route('admin.jobs.step', $run) }}">{{ $j('run') }}</button><p role="status" aria-live="polite" data-wb-job-status></p></div>
-    @elseif (! $definition?->web && in_array($run->state, ['queued', 'running'], true)){{ $j('cli_only') }}@endif
-    @if (in_array($run->state, ['queued', 'running', 'paused'], true))
-        @foreach ($run->state === 'paused' ? ['resume', 'cancel'] : ['pause', 'cancel'] as $action)
-            <form data-wb-job-transition method="POST" action="{{ route('admin.jobs.transition', $run) }}">@csrf<input type="hidden" name="action" value="{{ $action }}"><button type="submit" class="wb-btn wb-btn--outline wb-btn--neutral" data-wb-action-label="{{ __('webblocks-cms::modal-submit.' . ['pause' => 'pausing', 'resume' => 'resuming', 'cancel' => 'cancelling'][$action]) }}">{{ $action === 'cancel' ? $j('cancel') : trans('webblocks-cms::seo_workspace.'.$action, [], $locale) }}</button></form>
-        @endforeach
-    @endif
-    </td></tr>
-@empty<tr><td colspan="7">{{ $j('empty') }}</td></tr>@endforelse
-</tbody></table></div>
-</div></section>
+@php
+    $runContext = $runContext ?? 'history';
+@endphp
+@if ($runContext === 'history')
+<div class="wb-stack wb-stack-4">
+    @include('webblocks-cms::admin.partials.listing-filters', [
+        'action' => route('admin.jobs.index'),
+        'hidden' => ['tab' => 'history'],
+        'showReset' => collect($historyFilters)->filter(fn ($value) => $value !== null && $value !== '')->isNotEmpty(),
+        'resetUrl' => route('admin.jobs.index', ['tab' => 'history']),
+        'selects' => [
+            ['id' => 'job-history-job', 'name' => 'job', 'label' => $j('job'), 'selected' => $historyFilters['job'] ?? '', 'placeholder' => $j('all_jobs'), 'options' => collect($historyJobs)->mapWithKeys(fn ($key) => [$key => isset($definitions[$key]) ? $label($definitions[$key]) : $key])->all()],
+            ['id' => 'job-history-state', 'name' => 'state', 'label' => $j('state'), 'selected' => $historyFilters['state'] ?? '', 'placeholder' => $j('all_states'), 'options' => collect(['queued', 'running', 'paused', 'complete', 'failed', 'cancelled'])->mapWithKeys(fn ($state) => [$state => $j('states.'.$state)])->all()],
+        ],
+        'dates' => [
+            ['id' => 'job-history-from', 'name' => 'from', 'label' => $j('from'), 'value' => $historyFilters['from'] ?? ''],
+            ['id' => 'job-history-to', 'name' => 'to', 'label' => $j('to'), 'value' => $historyFilters['to'] ?? ''],
+        ],
+    ])
+@endif
+<section class="wb-card">
+    <div class="wb-card-header"><div><h2 class="wb-card-title">{{ $runsTitle ?? $j('history') }}</h2><p class="wb-card-description">{{ $runsDescription ?? __('webblocks-cms::admin_lists.job_history') }}</p></div></div>
+    <div class="wb-card-body">
+        <div class="wb-table-wrap">
+            <table class="wb-table wb-table-sm" aria-label="{{ $runsTitle ?? $j('history') }}">
+                <thead><tr>
+                    <th scope="col">{{ $j('job') }}</th><th scope="col">{{ $j('result') }}</th><th scope="col">{{ $j('processed') }}</th><th scope="col">{{ __('webblocks-cms::dates.requested') }}</th><th scope="col" class="wb-table-actions">{{ $j('actions') }}</th>
+                </tr></thead>
+                <tbody>
+                @forelse ($jobRuns as $run)
+                    @php
+                        $definition = $definitions[$run->job_key] ?? null;
+                        $runLabel = $definition ? $label($definition) : $run->job_key;
+                        $runSite = $jobSites->firstWhere('id', $run->site_id);
+                        $detailId = 'job-run-'.$runContext.'-'.$run->id;
+                    @endphp
+                    <tr data-wb-job-record="{{ $run->id }}">
+                        <th scope="row" class="wb-table-wrap-text">{{ $runLabel }}@if ($run->site_id)<p class="wb-text-sm wb-text-muted wb-font-normal">{{ $runSite?->name ?? '#'.$run->site_id }}</p>@endif</th>
+                        <td>
+                            @include('webblocks-cms::admin.system.job-state', ['jobStateRun' => $run])
+                            @if ($run->requested_state)<p class="wb-text-sm">{{ $j('stop_pending') }}</p>@endif
+                            @if ($run->reason === 'partial')<p class="wb-text-sm">{{ trans('webblocks-cms::seo_workspace.incomplete', [], $locale) }}</p>@endif
+                        </td>
+                        <td data-wb-job-progress>{{ \WebBlocks\Cms\Support\Jobs\JobProgress::progressLabel($run, $locale) }}</td>
+                        <td>@include('webblocks-cms::admin.partials.date-time', ['dateValue' => $run->created_at])</td>
+                        <td class="wb-table-actions" data-wb-job-controls><div class="wb-action-group">
+                            @include('webblocks-cms::admin.system.job-run-controls')
+                            <button type="button" class="wb-btn wb-btn--ghost wb-btn--neutral wb-btn-sm" data-wb-toggle="modal" data-wb-target="#{{ $detailId }}" aria-label="{{ $j('details_for', ['name' => $runLabel.' #'.$run->id]) }}">{{ $j('view_details') }}</button>
+                        </div></td>
+                    </tr>
+                    @push('overlays')
+                        @include('webblocks-cms::admin.system.job-run-details')
+                    @endpush
+                @empty
+                    <tr><td colspan="5">{{ $j($runContext === 'history' && collect($historyFilters)->filter()->isNotEmpty() ? 'no_matches' : 'empty') }}</td></tr>
+                @endforelse
+                </tbody>
+            </table>
+        </div>
+    </div>
+    @if ($runContext === 'history')@include('webblocks-cms::admin.partials.pagination', ['paginator' => $jobRuns])@endif
+</section>
+
+@if ($runContext === 'history')</div>@endif

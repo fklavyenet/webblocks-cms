@@ -12,18 +12,36 @@ final class JobProgress
   public static function payload(JobRun $run): array
   {
     $locale = app(AdminLocaleResolver::class)->locale();
-    $notice = match ($run->reason) {
+
+    return ['run_id' => $run->id, 'subject_id' => $run->subject_id, 'state' => $run->state, 'processed' => $run->processed, 'total' => $run->total,
+      'requested_state' => $run->requested_state,
+      'message' => self::stateLabel($run, $locale),
+      'notice' => self::notice($run, $locale),
+      'pause_url' => route((NativeManagementResponse::active() ? 'internal-content-api.' : 'admin.').'jobs.transition', $run), 'progress_url' => route((NativeManagementResponse::active() ? 'internal-content-api.' : 'admin.').'jobs.progress', $run)];
+  }
+
+  public static function notice(JobRun $run, string $locale): ?string
+  {
+    $key = match ($run->reason) {
       'partial' => 'seo_workspace.incomplete', 'stale' => 'seo.stale_report',
       'policy_changed' => 'jobs.policy_changed', 'manual_limit' => 'jobs.manual_limit',
       'busy', 'policy_disabled', 'nothing_to_do' => 'maintenance_workspace.outcomes.'.$run->reason,
       null => null, default => 'jobs.error',
     };
 
-    return ['run_id' => $run->id, 'subject_id' => $run->subject_id, 'state' => $run->state, 'processed' => $run->processed, 'total' => $run->total,
-      'requested_state' => $run->requested_state,
-      'message' => self::stateLabel($run, $locale),
-      'notice' => $notice ? trans('webblocks-cms::'.$notice, [], $locale) : null,
-      'pause_url' => route((NativeManagementResponse::active() ? 'internal-content-api.' : 'admin.').'jobs.transition', $run), 'progress_url' => route((NativeManagementResponse::active() ? 'internal-content-api.' : 'admin.').'jobs.progress', $run)];
+    return $key ? trans('webblocks-cms::'.$key, [], $locale) : null;
+  }
+
+  public static function progressLabel(JobRun $run, string $locale): string
+  {
+    if (in_array($run->reason, ['busy', 'policy_disabled', 'nothing_to_do'], true)) {
+      return '—';
+    }
+    if ($run->total === null) {
+      return in_array($run->state, ['queued', 'running'], true) ? trans('webblocks-cms::jobs.preparing', [], $locale) : '—';
+    }
+
+    return $run->processed.' / '.$run->total;
   }
 
   public static function stateLabel(JobRun $run, string $locale): string

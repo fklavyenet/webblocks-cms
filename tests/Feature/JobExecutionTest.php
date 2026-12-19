@@ -94,9 +94,9 @@ class JobExecutionTest extends TestCase
     $this->assertSame(['Jobs'], $headings($this->get('/webadmin/jobs')->assertOk(), 'jobs-jobs'));
     $this->post('/webadmin/jobs', ['job_key' => 'probe'])->assertRedirect();
     $run = JobRun::latest('id')->firstOrFail();
-    $this->assertSame(['Jobs', 'Active runs'], $headings($this->get('/webadmin/jobs')->assertOk(), 'jobs-jobs'));
+    $this->assertSame(['Active runs', 'Jobs'], $headings($this->get('/webadmin/jobs')->assertOk(), 'jobs-jobs'));
     $run->update(['state' => 'complete']);
-    $response = $this->get('/webadmin/jobs?tab=history')->assertOk()->assertSee('#'.$run->id.' ·');
+    $response = $this->get('/webadmin/jobs?tab=history')->assertOk()->assertSee('#'.$run->id);
     $this->assertSame(['Jobs'], $headings($response, 'jobs-jobs'));
     $this->assertSame(['Run history'], $headings($response, 'jobs-history'));
   }
@@ -110,9 +110,94 @@ class JobExecutionTest extends TestCase
       ->assertDontSee('Run registered tasks, review progress and connect automatic execution.');
     $dom = new \DOMDocument;
     @$dom->loadHTML($response->getContent(), LIBXML_NONET | LIBXML_NOERROR | LIBXML_NOWARNING);
-    $this->assertSame(2, (new \DOMXPath($dom))->query('//section[@id="jobs-jobs"]//thead/tr/th')->length);
+    $this->assertSame(3, (new \DOMXPath($dom))->query('//section[@id="jobs-jobs"]//thead/tr/th')->length);
     $this->post('/webadmin/jobs', ['job_key' => 'probe'])->assertForbidden();
     $this->get('/webadmin/system/updates')->assertForbidden();
+  }
+
+  #[Test]
+  public function history_filters_run_before_pagination_and_preserve_inclusive_dates_and_links(): void
+  {
+    $this->actor();
+    $record = ['job_key' => 'editor-recovery', 'source' => 'cli', 'state' => 'failed', 'created_at' => '2026-12-19 23:59:59'];
+    for ($i = 0; $i < 23; $i++) {
+      JobRun::create($record);
+    }
+    JobRun::create([...$record, 'created_at' => '2026-12-18 23:59:59']);
+    JobRun::create([...$record, 'created_at' => '2026-12-20 00:00:00']);
+    JobRun::create([...$record, 'state' => 'complete']);
+    JobRun::create([...$record, 'job_key' => 'visitors-cleanup']);
+    $url = '/webadmin/jobs?tab=history&job=editor-recovery&state=failed&from=2026-12-19&to=2026-12-19';
+    $response = $this->get($url)->assertOk();
+    $runs = $response->viewData('runs');
+    $this->assertSame(23, $runs->total());
+    $this->assertSame(20, $runs->count());
+    $this->assertSame(23, $runs->first()->id);
+    parse_str(parse_url($runs->nextPageUrl(), PHP_URL_QUERY), $next);
+    $this->assertSame(['tab' => 'history', 'job' => 'editor-recovery', 'state' => 'failed', 'from' => '2026-12-19', 'to' => '2026-12-19', 'page' => '2'], $next);
+    $this->assertSame(3, $this->get($runs->nextPageUrl())->assertOk()->viewData('runs')->count());
+    $this->get('/webadmin/jobs?tab=history&to=2026-12-19')->assertOk();
+    $this->get('/webadmin/jobs?tab=history&job=missing')->assertOk()->assertSee('No runs match these filters.');
+    $this->assertDatabaseCount('wbcms_job_runs', 27);
+    $this->assertDatabaseCount('wbcms_job_attempts', 0);
+    $this->assertDatabaseCount('wbcms_job_ticks', 0);
+  }
+
+  #[Test]
+  public function history_rejects_invalid_filters_without_executing_work(): void
+  {
+    $this->actor();
+    foreach (['state=unknown', 'from=2026-02-30', 'from=2026-12-20&to=2026-12-19', 'job[]=seo'] as $query) {
+      $this->getJson('/webadmin/jobs?tab=history&'.$query)->assertUnprocessable();
+    }
+    $this->assertDatabaseCount('wbcms_job_runs', 0);
+  }
+
+  #[Test]
+  public function history_filters_and_latest_results_keep_site_authorization_and_unfiltered_active_work(): void
+  {
+    $site = $this->site();
+    $other = $this->site();
+    $other->update(['name' => 'Private studio']);
+    $this->actor('editor', [$site->id]);
+    $visible = JobRun::create(['job_key' => 'seo', 'site_id' => $site->id, 'source' => 'panel', 'state' => 'complete']);
+    $active = JobRun::create(['job_key' => 'seo', 'site_id' => $site->id, 'source' => 'panel', 'state' => 'paused']);
+    JobRun::create(['job_key' => 'seo', 'site_id' => $other->id, 'source' => 'panel', 'state' => 'failed']);
+    JobRun::create(['job_key' => 'private-plugin:job', 'source' => 'cli', 'state' => 'failed']);
+    $response = $this->get('/webadmin/jobs?tab=history&state=complete')->assertOk()->assertDontSee('private-plugin:job')->assertDontSee('Private studio');
+    $this->assertSame([$visible->id], $response->viewData('runs')->pluck('id')->all());
+    $this->assertSame($active->id, $response->viewData('latestRuns')->get('seo')->id);
+    $this->assertSame([$active->id], $response->viewData('activeRuns')->pluck('id')->all());
+    $this->assertSame(['seo'], $response->viewData('historyJobs'));
+    $this->assertSame(0, $this->get('/webadmin/jobs?tab=history&job=private-plugin:job')->assertOk()->viewData('runs')->total());
+  }
+
+  #[Test]
+  public function compact_jobs_keep_connection_requirements_outcomes_and_details_without_timezone_rows(): void
+  {
+    $this->actor();
+    $this->registry([
+      new JobDefinition('probe', 'webblocks-cms::jobs.probe', fn () => [], web: true),
+      new JobDefinition('web-task', 'Web task', fn () => [], '* * * * *', web: true, automatic: true),
+      new JobDefinition('server-task', 'Server task', fn () => [], '* * * * *', automatic: true),
+    ]);
+    DB::table('wbcms_job_automation')->where('id', 1)->update(['http_enabled' => true]);
+    foreach ([1, 2] as $minutes) {
+      DB::table('wbcms_job_ticks')->insert(['source' => 'http', 'minute' => now()->subMinutes($minutes), 'completed_at' => now()->subMinutes($minutes), 'probe_completed' => true]);
+    }
+    $run = JobRun::create(['job_key' => 'server-task', 'source' => 'cli', 'state' => 'complete', 'reason' => 'nothing_to_do', 'total' => 0]);
+    $response = $this->get('/webadmin/jobs')->assertOk()->assertDontSee('Time zone:')->assertSee('Nothing to clean');
+    $dom = new \DOMDocument;
+    @$dom->loadHTML($response->getContent(), LIBXML_NONET | LIBXML_NOERROR | LIBXML_NOWARNING);
+    $xpath = new \DOMXPath($dom);
+    $rows = $xpath->query('//section[@id="jobs-jobs"]//table/tbody/tr');
+    $this->assertCount(2, $rows);
+    $this->assertStringContainsString('Enabled', $rows->item(0)->textContent);
+    $this->assertStringContainsString('Connection required', $rows->item(1)->textContent);
+    $this->assertStringNotContainsString('0 / 0', $rows->item(1)->textContent);
+    $this->assertSame(0, $xpath->query('//section[@id="jobs-history"]//thead//th[contains(., "Execution source")]')->length);
+    $this->assertSame(1, $xpath->query('//dialog[@id="job-run-history-'.$run->id.'"]')->length);
+    $this->assertDatabaseCount('wbcms_job_runs', 1);
   }
 
   #[Test]
@@ -264,6 +349,35 @@ class JobExecutionTest extends TestCase
     if ($path = getenv('WEBBLOCKS_JOB_PROGRESS_FIXTURE')) {
     $control = '<form data-wb-block-status-form action="/synthetic-block-status" data-published-label="Published" data-draft-label="Draft" data-published-message="Published" data-draft-message="Draft" data-error-message="Not saved"><input type="checkbox" data-wb-block-status-toggle aria-label="Synthetic block status"><span data-wb-block-status-label>Draft</span><p data-wb-block-status-message role="status" hidden></p></form>';
     file_put_contents($path, str_replace('</main>', $control.'</main>', $response->getContent()));
+    }
+  }
+
+  #[Test]
+  public function jobs_browser_fixture_keeps_terminal_details_and_one_manual_autostart(): void
+  {
+    $this->actor();
+    $site = $this->site();
+    foreach (range(1, 24) as $index) {
+      JobRun::create(['job_key' => $index % 2 ? 'backups-cleanup' : 'cleanup-temporary-workspaces',
+        'source' => 'cli', 'state' => $index % 2 ? 'complete' : 'failed',
+        'reason' => $index % 2 ? 'nothing_to_do' : 'execution_failed',
+        'total' => $index % 2 ? 0 : 4, 'completed_at' => now()->subMinutes($index)]);
+    }
+    JobRun::create(['job_key' => 'seo', 'site_id' => $site->id, 'source' => 'panel', 'state' => 'paused', 'processed' => 3, 'total' => 10]);
+    $this->post('/webadmin/jobs', ['job_key' => 'editor-recovery', 'confirmed' => true])->assertRedirect();
+    $response = $this->get('/webadmin/jobs')->assertOk();
+    $dom = new \DOMDocument;
+    @$dom->loadHTML($response->getContent(), LIBXML_NONET | LIBXML_NOERROR | LIBXML_NOWARNING);
+    $xpath = new \DOMXPath($dom);
+    $this->assertSame(1, $xpath->query('//*[@data-autostart="true"]')->length);
+    $ids = array_map(fn ($node) => $node->getAttribute('id'), iterator_to_array($xpath->query('//*[@id]')));
+    $this->assertSame($ids, array_values(array_unique($ids)));
+    foreach ($xpath->query('//button[@data-wb-toggle="modal"]') as $button) {
+      $target = ltrim($button->getAttribute('data-wb-target'), '#');
+      $this->assertSame(1, $xpath->query('//*[@id="'.$target.'"]')->length);
+    }
+    if ($path = getenv('WEBBLOCKS_JOBS_FIXTURE')) {
+      file_put_contents($path, str_replace('data-autostart="true"', 'data-autostart="false"', $response->getContent()));
     }
   }
 

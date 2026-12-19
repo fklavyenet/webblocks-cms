@@ -754,6 +754,13 @@ pack source current. Translate directly from English and review meaning and
 terminology. Custom/plugin descriptions and edited core descriptions remain
 authored data; do not overwrite database values with interface translations.
 
+The local `tests/Browser/jobs-fixture.php` renders the real Jobs catalog, active
+runs, filtered-history controls and native Details dialogs with synthetic records.
+Use the already-running browser session; the fixture server does not launch a
+browser and refuses mutations. `job-progress-fixture.php` exercises the shared
+manual runner with synthetic transport, including synchronized list/detail
+state and counts.
+
 ## Runtime inventory review
 
 `resources/contracts/inventory.md` is the product-owned source of truth for AI authoring. Update it in the same product change as supported block fields, variants, enums, media, children, render behavior, editor behavior, API permissions, or plugin lifecycle changes. The copy in the documentation repository is a generated version snapshot; never fix product behavior by editing that copy first.
@@ -831,6 +838,11 @@ source object. Label that zone once beside each date-bearing list through
 `admin.partials.date-timezone`. Genuine daily statistics retain date-only
 values and their explicitly named reporting zone. Storage and API dates are
 not presentation values and must not be rewritten for this rule.
+
+Jobs and Run history are an approved compact-list exception: omit the standalone
+timezone line and timezone text in column headings. Use minute precision in the
+main list and retain second precision in run Details. All timestamps still use
+AdminDate and the application timezone; this exception changes presentation only.
 
 Display a translated **Not recorded** when a historical timestamp is unknown,
 **Never** when an event has not happened, and **Not applicable** only when the

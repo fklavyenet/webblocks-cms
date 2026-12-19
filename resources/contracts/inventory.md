@@ -3174,12 +3174,33 @@ POST again. No general command, class, path or free-form task arguments are
 accepted. This workspace is session-only; content API tokens do not acquire
 execution authority through content.read.
 
-The Jobs tab shows an Active runs card only when queued, running or paused runs
-exist. The Run history tab lists retained domain runs, including completed runs; automatic
-connection probes are excluded so they do not obscure work, while explicit panel
-probes remain visible.
-Site operators see the site jobs and their actions without system scheduling
-columns or automation help; system setup and update permissions are unchanged.
+The Jobs tab puts Active runs above the compact job catalog when queued, running
+or paused runs exist. The catalog shows short task descriptions and the latest
+visible run result; system operators also see effective automation and the next
+planned check. An enabled job without a suitable verified CLI/HTTP source shows
+Connection required; planned times do not guarantee execution. Connection probe
+requests belong to Automatic execution rather than the ordinary task catalog.
+Task Details retain scope, side effects, feature destinations and the explicit
+automatic-preference action. Manual-operation guidance is a native disclosure.
+
+Run history lists retained domain runs newest first, with 20 records per page.
+Job, SQL state and inclusive requested-date filters apply before pagination and
+persist in pagination links; Reset retains the history tab. The job filter also
+includes retained keys whose plugin is no longer registered. Main columns show
+the task/site, result, processed work, request time and Actions. Read-only Details
+retain the run ID, source, full timestamps, scope and safe saved outcome notice.
+No-work outcomes are labelled rather than rendered as a misleading 0 / 0. Failed
+runs do not invent exception details, which are not retained. Both lists omit
+the standalone timezone line and timezone text in their date headers; values
+still use the application timezone. Automatic connection probes are excluded
+from history, while explicit panel probes remain visible. Filters and reads do
+not execute work, prune history or change saved policies. Active-run controls
+remain independent of history filters; only the Active runs copy can autostart
+an explicitly requested manual run.
+
+Site operators see only their permitted SEO job/site results and actions,
+without system scheduling columns or automation help; system setup and update
+permissions are unchanged.
 
 Code-owned JobDefinition records supply a stable key, translated label, cron,
 owner, allowed scopes, web-batch support and side-effect classification.

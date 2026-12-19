@@ -1,5 +1,19 @@
 # Upgrading and Installation Topologies
 
+## 1.167.2: compact Jobs and Run history
+
+Republish `webblocks-cms-assets` and clear compiled views after a manual package
+update (`vendor:publish --tag=webblocks-cms-assets --force`, then `view:clear`).
+The standard updater handles both. No database migration or WebBlocks UI pin
+change is required. Job definitions, saved automation preferences, execution
+permissions and history retention remain unchanged.
+
+Active runs now appear above the Jobs catalog. Open Details for scope, limitations
+and automatic-execution changes; manual connection probes are in Automatic
+execution. Run history has job/status/requested-date filters and 20 rows per page.
+Execution source and full timestamps are in Details. The compact date columns
+still use the application timezone, without a separate timezone label.
+
 ## 1.167.0: UI v2.49.0 feedback controls
 
 Republish `webblocks-cms-assets` and clear compiled views during manual upgrades;

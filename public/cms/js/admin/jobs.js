@@ -71,13 +71,23 @@
             bar.removeAttribute('aria-valuenow');
             fill.style.removeProperty('width');
         }
-        var summary = current.host.closest('tr') || document.querySelector('[data-wb-job-summary]');
-        if (summary) {
-            var stateCell = summary.querySelector('[data-wb-job-state]');
-            var progressCell = summary.querySelector('[data-wb-job-progress]');
-            if (stateCell) stateCell.textContent = text;
-            if (progressCell) progressCell.textContent = count.textContent;
-        }
+        var summaries = document.querySelectorAll('[data-wb-job-record="' + data.run_id + '"]');
+        if (!summaries.length) summaries = [current.host.closest('tr') || document.querySelector('[data-wb-job-summary]')];
+        summaries.forEach(function (summary) {
+            if (!summary) return;
+            summary.querySelectorAll('[data-wb-job-state]').forEach(function (stateCell) {
+                stateCell.textContent = text;
+                if (stateCell.classList.contains('wb-status-pill')) {
+                    stateCell.classList.remove('wb-status-active', 'wb-status-error', 'wb-status-pending', 'wb-status-inactive');
+                    stateCell.classList.add(data.state === 'failed' ? 'wb-status-error'
+                        : (data.state === 'complete' && !data.notice ? 'wb-status-active'
+                            : (data.state === 'cancelled' ? 'wb-status-inactive' : 'wb-status-pending')));
+                }
+            });
+            summary.querySelectorAll('[data-wb-job-progress]').forEach(function (progressCell) {
+                progressCell.textContent = data.total === 0 && data.notice ? '—' : count.textContent;
+            });
+        });
     }
     function finish(current, data, error) {
         current.ended = true;

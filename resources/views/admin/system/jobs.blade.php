@@ -5,6 +5,9 @@
     $tab = request('tab', 'jobs');
     $m = fn ($key) => $translator->get('maintenance_workspace.'.$key, $locale);
     $label = fn ($definition) => trans($definition->label, [], $locale);
+    $latestRuns = $latestRuns ?? collect();
+    $historyFilters = $historyFilters ?? [];
+    $historyJobs = $historyJobs ?? array_keys($definitions);
 @endphp
 @extends('webblocks-cms::layouts.admin', ['title' => $j('title')])
 @section('content')
@@ -20,40 +23,30 @@
         </div>
         <div class="wb-tabs-panels">
             <section class="wb-tabs-panel {{ $tab === 'jobs' ? 'is-active' : '' }}" id="jobs-jobs" role="tabpanel" @if ($tab !== 'jobs') hidden @endif>
-                <p class="wb-mb-4">@if ($system){{ $j('manual_profile') }} {{ $j('manual_help') }}@else{{ $j('site_description') }}@endif</p>
-                <section class="wb-card"><div class="wb-card-header"><div><h2 class="wb-card-title">{{ $j('jobs') }}</h2>@if ($system)<p class="wb-card-description">{{ $j('description') }}</p>@endif</div></div><div class="wb-card-body">@include('webblocks-cms::admin.partials.date-timezone')
-<div class="wb-table-wrap"><table class="wb-table"><thead><tr><th scope="col">{{ $j('jobs') }}</th>@if ($system)<th scope="col">{{ $j('automation') }}</th><th scope="col">{{ $j('source') }}</th><th scope="col">{{ $j('next_check') }}</th>@endif<th scope="col">{{ $j('actions') }}</th></tr></thead><tbody>
-                    @foreach ($definitions as $definition)
-                        @php($scheduled = app(\WebBlocks\Cms\Support\Jobs\JobRegistry::class)->automatic($definition))
-                        <tr><th scope="row">{{ $label($definition) }}@if ($system && $definition->help)<details class="wb-collapse-panel"><summary class="wb-collapse-trigger">{{ $j('scope_details') }}</summary><div class="wb-collapse-body"><p>{{ trans($definition->help, [], $locale) }}</p></div></details>@endif</th>@if ($system)<td>{{ $j($scheduled ? 'enabled' : 'not_enabled') }}
-                            @if ($system && $definition->key !== 'probe')<button class="wb-btn wb-btn--ghost wb-btn--neutral wb-btn-icon" type="button" data-wb-toggle="modal" data-wb-target="#job-schedule-{{ $loop->index }}" aria-label="{{ $j('toggle').' · '.$label($definition) }}" data-wb-tooltip="{{ $j('toggle') }}"><i class="wb-icon wb-icon-settings" aria-hidden="true"></i></button>@endif</td>
-                            <td>{{ $j($definition->web ? 'web' : 'server') }}</td><td>@include('webblocks-cms::admin.partials.date-time', ['dateValue' => $scheduled && $definition->cron ? (new \Cron\CronExpression($definition->cron))->getNextRunDate(now(), 0, false, config('app.timezone')) : null, 'dateMissing' => 'not_applicable'])</td>@endif<td>
-                            @if ($definition->key === 'seo')
-                                @foreach ($jobSites as $jobSite)<a class="wb-btn wb-btn--outline wb-btn--neutral" href="{{ route('admin.sites.seo-audits.index', $jobSite) }}">{{ $jobSite->name }}</a>@endforeach
-                            @elseif (! $definition->web)
-                                <p>{{ $j('web_unavailable') }}</p>
-                            @elseif ($definition->effects)
-                                <button type="button" class="wb-btn wb-btn--outline wb-btn--neutral" data-wb-toggle="modal" data-wb-target="#job-request-{{ $loop->index }}">{{ $j('enqueue') }}</button>
-                            @else
-                                <form method="POST" action="{{ route('admin.jobs.store') }}">@csrf<input type="hidden" name="job_key" value="{{ $definition->key }}"><button class="wb-btn wb-btn--outline wb-btn--neutral" type="submit" data-wb-action-label="{{ __('webblocks-cms::modal-submit.preparing') }}">{{ $j('enqueue') }}</button></form>
-                            @endif
-                            @if ($definition->destination)<a class="wb-link" href="{{ route($definition->destination) }}">{{ $j('open_feature') }}</a>@endif
-                        </td></tr>
-                    @endforeach
-                </tbody></table></div></div></section>
-                @if ($system)<p class="wb-text-sm">{{ $j('automatic_optional') }}</p>@endif
-                @if ($activeRuns->isNotEmpty())
-                    @include('webblocks-cms::admin.system.job-runs', ['jobRuns' => $activeRuns, 'runsTitle' => $j('active_runs'), 'runsDescription' => $j('active_description')])
-                @endif
+                <div class="wb-stack wb-stack-4">
+                    @if ($activeRuns->isNotEmpty())
+                        @include('webblocks-cms::admin.system.job-runs', ['jobRuns' => $activeRuns, 'runsTitle' => $j('active_runs'), 'runsDescription' => $j('active_description'), 'runContext' => 'active'])
+                    @endif
+                    @include('webblocks-cms::admin.system.job-catalog')
+                    <details class="wb-collapse-panel">
+                        <summary class="wb-collapse-trigger">{{ $j('manual_heading') }}</summary>
+                        <div class="wb-collapse-body"><p>{{ $j('manual_profile') }} {{ $j('manual_help') }}</p>@if ($system)<p>{{ $j('automatic_optional') }}</p>@endif</div>
+                    </details>
+                </div>
             </section>
             <section class="wb-tabs-panel {{ $tab === 'history' ? 'is-active' : '' }}" id="jobs-history" role="tabpanel" @if ($tab !== 'history') hidden @endif>
-                @include('webblocks-cms::admin.system.job-runs', ['jobRuns' => $runs])
-                @include('webblocks-cms::admin.partials.pagination', ['paginator' => $runs->appends(['tab' => 'history'])])
+                @include('webblocks-cms::admin.system.job-runs', ['jobRuns' => $runs, 'runContext' => 'history'])
             </section>
             @if ($system)
             <section class="wb-tabs-panel {{ $tab === 'automation' ? 'is-active' : '' }}" id="jobs-automation" role="tabpanel" @if ($tab !== 'automation') hidden @endif>
                 <div class="wb-stack wb-stack-4">
                     @include('webblocks-cms::admin.partials.automation-status', ['automationStatus' => $automation])
+                    @if (isset($definitions['probe']))
+                        <section class="wb-card">
+                            <div class="wb-card-header"><div><h2 class="wb-card-title">{{ $j('probe') }}</h2><p class="wb-card-description">{{ $j('probe_help') }}</p></div></div>
+                            <div class="wb-card-body"><form method="POST" action="{{ route('admin.jobs.store') }}">@csrf<input type="hidden" name="job_key" value="probe"><button type="submit" class="wb-btn wb-btn--outline wb-btn--neutral" data-wb-action-label="{{ __('webblocks-cms::modal-submit.preparing') }}">{{ $j('run') }}</button></form></div>
+                        </section>
+                    @endif
                     <section class="wb-card">
                         <div class="wb-card-header"><div><h2 class="wb-card-title">{{ $m('connection') }}</h2><p class="wb-card-description">{{ $m('verify_help') }}</p></div></div>
                         <div class="wb-card-body">
@@ -101,8 +94,14 @@
 @endsection
 @push('overlays')
     @include('webblocks-cms::admin.partials.job-progress')
+    @if ($ready)
+        @foreach ($definitions as $definition)
+            @if ($definition->key !== 'probe')@include('webblocks-cms::admin.system.job-definition-details', ['definitionIndex' => $loop->index])@endif
+        @endforeach
+    @endif
     @if ($system && $ready)
         @foreach ($definitions as $definition)
+            @continue($definition->key === 'probe')
             @component('webblocks-cms::admin.partials.destructive-confirmation-modal', ['id' => 'job-schedule-'.$loop->index, 'title' => $label($definition), 'description' => $j('toggle'), 'action' => route('admin.jobs.automation', 'schedule'), 'method' => 'POST', 'submitLabel' => $j('confirm')])
                 <input type="hidden" name="confirmed" value="1"><input type="hidden" name="job_key" value="{{ $definition->key }}"><input type="hidden" name="automatic" value="{{ app(\WebBlocks\Cms\Support\Jobs\JobRegistry::class)->automatic($definition) ? '0' : '1' }}">
                 <p>{{ $j(app(\WebBlocks\Cms\Support\Jobs\JobRegistry::class)->automatic($definition) ? 'not_enabled' : 'enabled') }}</p>
