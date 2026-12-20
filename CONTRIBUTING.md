@@ -34,6 +34,15 @@ matching CMS version using the instructions in `scripts/language-packs/ru/README
 
 The package CI exercises the source tree, exported distribution, current Laravel consumer, and Laravel `13.46.*` resolution floor. Its reusable checks live under `tests/Support/` and clean their temporary directories.
 
+For the temporary-workspace database-cache regression, run
+`php tests/Support/check-temporary-workspace-cache-mysql.php` against a disposable
+MySQL test server. `CMS_CLEANUP_TEST_HOST`, `CMS_CLEANUP_TEST_PORT`,
+`CMS_CLEANUP_TEST_SOCKET`, `CMS_CLEANUP_TEST_USER` and
+`CMS_CLEANUP_TEST_PASSWORD` select the connection. The script creates and removes
+its own randomly named database and synthetic files; it never reads a host
+environment or accepts an existing database. `--allow-mariadb` permits an
+additional MariaDB compatibility run, which does not establish MySQL coverage.
+
 PHPUnit checks the rendered System Updates screen and serves its shared progress asset through the real route. These checks run in CI and the local pre-push hook without Node.js. They do not execute browser JavaScript.
 
 Ordinary SQLite in-memory tests reuse immutable fresh-schema fixtures within one PHP process, keyed by complete configuration, loaded providers and the migration/runtime/dependency source fingerprint. A bounded 32-entry pool restores schema and seed rows into a separate connection for every case; no transaction wrapper is added. Custom package-provider overrides and migration listeners, migration/restore opt-outs, bridge schemas, nonempty databases, other engines and `RefreshDatabase` retain real migrations. Migration and restore tests set `protected bool $cacheFreshDatabaseSchema = false`. Set `WEBBLOCKS_CMS_TEST_FRESH_SCHEMA_SCOPE=class` for the former class-local cache boundary, or `WEBBLOCKS_CMS_TEST_FRESH_SCHEMA_CACHE=0` for fully uncached setup. Process isolation remains independent; no disk fixture or database connection is shared.

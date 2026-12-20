@@ -31,6 +31,7 @@ use WebBlocks\Cms\Support\System\BackupArchiveValidation;
 use WebBlocks\Cms\Support\System\BackupRestoreArchiveInspector;
 use WebBlocks\Cms\Support\System\BackupRetentionPlan;
 use WebBlocks\Cms\Support\System\MaintenanceCleanup;
+use WebBlocks\Cms\Support\System\MaintenanceCleanupResult;
 use WebBlocks\Cms\Support\System\SystemBackupCleanup;
 use WebBlocks\Cms\Support\System\SystemMaintenanceReports;
 use WebBlocks\Cms\Support\System\SystemSettings;
@@ -737,7 +738,7 @@ class SystemMaintenanceReportsTest extends TestCase
 
       $this->post(route('admin.system.cleanup.run', 'all'))
         ->assertRedirect(route('admin.system.cleanup.index', ['tab' => 'actions']))->assertSessionHasNoErrors()
-        ->assertSessionHas('status', fn ($message) => str_starts_with($message, 'Cleanup removed 6 item(s),') && str_ends_with($message, '0 failure(s).'));
+        ->assertSessionHas('cleanup_result', fn ($result) => $result['count'] === 6 && $result['bytes'] > 0 && $result['failures'] === []);
       $after = $reports->read();
       $this->assertSame('fresh', $after['status']);
       $this->assertFalse($after['invalidated']);
@@ -753,7 +754,9 @@ class SystemMaintenanceReportsTest extends TestCase
       $this->assertDatabaseCount('wbcms_shared_slot_revisions', 50);
       $this->assertCount(20, File::files(storage_path('app/cms/site-assets/1/revisions/css')));
       $this->assertSame(6, JobRun::where('state', 'complete')->whereIn('job_key', ['backups-cleanup', ...array_map(fn ($category) => 'cleanup-'.$category, MaintenanceCleanup::RUNNABLE)])->count());
-      $response = $this->get(route('admin.system.cleanup.index', ['tab' => 'actions']))->assertOk()->assertSee(__('webblocks-cms::storage.nothing_to_clean'));
+      $response = $this->get(route('admin.system.cleanup.index', ['tab' => 'actions']))->assertOk()
+        ->assertSee(__('webblocks-cms::storage.nothing_to_clean'))
+        ->assertSee(__('webblocks-cms::cleanup-actions.completed'));
       @$dom->loadHTML($response->getContent());
       $xpath = new \DOMXPath($dom);
       $this->assertSame(6, $xpath->query('//*[@id="cleanup-actions-panel"]//tbody/tr[td[1][normalize-space(.)="0"] and td[2][normalize-space(.)="0 B"]]')->length);
@@ -779,12 +782,18 @@ class SystemMaintenanceReportsTest extends TestCase
       $reports = app(SystemMaintenanceReports::class);
       $this->assertTrue($reports->refresh());
       $this->assertTrue($lock->get());
-      $this->post(route('admin.system.cleanup.run', 'all'))->assertSessionHasErrors('cleanup');
+      $this->post(route('admin.system.cleanup.run', 'all'))->assertSessionHasNoErrors()
+        ->assertSessionHas('cleanup_result', fn ($result) => $result['count'] === 1 && $result['bytes'] > 0
+          && in_array(['category' => 'asset-revisions', 'code' => 'busy'], $result['failures'], true));
       $after = $reports->read();
       $this->assertFalse($after['invalidated']);
       $this->assertSame(0, $after['backup']->candidateCount());
       $this->assertSame(1, $after['cleanup']['asset_revisions']->candidateCount);
-      $response = $this->get(route('admin.system.cleanup.index', ['tab' => 'actions']))->assertOk();
+      $response = $this->get(route('admin.system.cleanup.index', ['tab' => 'actions']))->assertOk()
+        ->assertSee(__('webblocks-cms::cleanup-actions.incomplete'))
+        ->assertSee(__('webblocks-cms::cleanup-actions.failure_busy'))
+        ->assertSee(__('webblocks-cms::cleanup-actions.remaining_help'))
+        ->assertDontSee('Validation error');
       $dom = new \DOMDocument;
       @$dom->loadHTML($response->getContent());
       $xpath = new \DOMXPath($dom);
@@ -795,6 +804,33 @@ class SystemMaintenanceReportsTest extends TestCase
       $lock->release();
       File::deleteDirectory($root);
     }
+  }
+
+  #[Test]
+  public function cleanup_results_name_failed_categories_without_exposing_raw_failure_details(): void
+  {
+    $this->assertTrue(app(SystemMaintenanceReports::class)->refresh());
+    $cleanup = Mockery::mock(MaintenanceCleanup::class);
+    $cleanup->shouldReceive('run')->once()->andReturn(new MaintenanceCleanupResult(
+      4, 8000000000, 1, 9976947, [
+        ['path' => '/private/sensitive-workspace', 'code' => 'delete_failed'],
+        ['code' => 'untrusted-failure-detail', 'message' => 'Sensitive exception text'],
+      ],
+    ));
+    $this->app->instance(MaintenanceCleanup::class, $cleanup);
+
+    $this->post(route('admin.system.cleanup.run', 'temporary-workspaces'))->assertSessionHasNoErrors()
+      ->assertSessionHas('cleanup_result', ['count' => 1, 'bytes' => 9976947, 'failures' => [
+        ['category' => 'temporary-workspaces', 'code' => 'delete_failed'],
+        ['category' => 'temporary-workspaces', 'code' => 'failed'],
+      ]]);
+    $this->get(route('admin.system.cleanup.index', ['tab' => 'actions']))->assertOk()
+      ->assertSee(__('webblocks-cms::cleanup-actions.incomplete'))
+      ->assertSee(__('webblocks-cms::cleanup-actions.failure_delete_failed'))
+      ->assertSee(__('webblocks-cms::cleanup-actions.failure_failed'))
+      ->assertSee('Temporary workspaces:')->assertSee('9.5 MB')
+      ->assertDontSee('Validation error')->assertDontSee('sensitive-workspace')
+      ->assertDontSee('untrusted-failure-detail')->assertDontSee('Sensitive exception text');
   }
 
   #[Test]
@@ -831,7 +867,8 @@ class SystemMaintenanceReportsTest extends TestCase
     $lock = Cache::lock('cms:maintenance-cleanup-all', 86400);
     $this->assertTrue($lock->get());
     try {
-      $this->post(route('admin.system.cleanup.run', 'all'))->assertSessionHasErrors('cleanup');
+      $this->post(route('admin.system.cleanup.run', 'all'))->assertSessionHasNoErrors()
+        ->assertSessionHas('cleanup_result', ['count' => 0, 'bytes' => 0, 'failures' => [['category' => 'all', 'code' => 'busy']]]);
       $this->assertSame(2, SystemBackup::count());
       $this->assertEquals($before, $reports->read());
       $this->assertDatabaseCount('wbcms_job_runs', 0);

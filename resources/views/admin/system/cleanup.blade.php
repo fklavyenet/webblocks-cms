@@ -75,6 +75,22 @@
 
 @section('content')
     @include('webblocks-cms::admin.partials.page-header', ['title' => $text('title'), 'description' => $text('description')])
+
+    @if ($cleanupResult = session('cleanup_result'))
+        <div class="wb-alert wb-alert--soft {{ $cleanupResult['failures'] === [] ? 'wb-alert-success' : 'wb-alert-warning' }}" role="{{ $cleanupResult['failures'] === [] ? 'status' : 'alert' }}">
+            <div>
+                <strong>{{ $actionsText($cleanupResult['failures'] === [] ? 'completed' : 'incomplete') }}</strong>
+                <p>{{ $storageText('execution_result', ['count' => number_format($cleanupResult['count']), 'bytes' => number_format($cleanupResult['bytes']), 'failures' => count($cleanupResult['failures'])]) }} ({{ $formatBytes($cleanupResult['bytes']) }})</p>
+                @if ($cleanupResult['failures'] !== [])
+                    <ul>
+                        @foreach (collect($cleanupResult['failures'])->unique(fn ($failure) => $failure['category'].':'.$failure['code']) as $failure)
+                            <li>{{ $failure['category'] === 'all' ? $actionsText('title') : $text(str_replace('-', '_', $failure['category'])) }}: {{ $actionsText('failure_'.$failure['code']) }}</li>
+                        @endforeach
+                    </ul>
+                @endif
+            </div>
+        </div>
+    @endif
     @include('webblocks-cms::admin.partials.flash')
     @include('webblocks-cms::admin.partials.maintenance-refresh-feedback')
 
@@ -325,6 +341,7 @@
     <section class="wb-card wb-mt-4" aria-labelledby="cleanup-actions-title">
         <div class="wb-card-header"><h2 id="cleanup-actions-title" class="wb-card-title">{{ $actionsText('title') }}</h2></div>
         <div class="wb-card-body wb-stack wb-gap-3">
+            <p class="wb-text-muted">{{ $actionsText('remaining_help') }}</p>
             @if (! $allPreviewsAvailable)
                 <div class="wb-alert wb-alert--soft wb-alert-warning" role="status"><div>{{ $translator->get(! $overview ? 'maintenance_reports.cleanup_actions_unavailable' : (! $previewAvailable ? 'maintenance_reports.cleanup_preview_stale' : 'storage.preview_unavailable'), $adminLocale) }}</div></div>
                 @include('webblocks-cms::admin.partials.maintenance-refresh-form', ['refreshCleanupTab' => 'actions'])

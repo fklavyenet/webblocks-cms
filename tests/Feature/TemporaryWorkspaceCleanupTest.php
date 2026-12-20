@@ -345,6 +345,37 @@ class TemporaryWorkspaceCleanupTest extends TestCase
   }
 
   #[Test]
+  public function a_negative_cache_write_result_does_not_override_a_verified_current_heartbeat(): void
+  {
+    $this->workspace(self::BACKUP);
+    $this->workspace(self::RESTORE);
+    $original = Cache::getFacadeRoot();
+    $store = new class extends ArrayStore
+    {
+      public function put($key, $value, $seconds)
+      {
+        $saved = parent::put($key, $value, $seconds);
+
+        return $key === 'system-updates:run:heartbeat' ? false : $saved;
+      }
+    };
+    Cache::swap(new Repository($store));
+    try {
+      $result = app(MaintenanceCleanup::class)->run('temporary-workspaces');
+      $this->assertSame(2, $result->deletedCount);
+      $this->assertSame(16, $result->deletedBytes);
+      $this->assertSame([], $result->failures);
+      $this->assertNull(Cache::get('system-updates:run:heartbeat'));
+      $lease = Cache::lock('system-updates:run', 60);
+      $this->assertTrue($lease->get());
+      $lease->release();
+      $this->assertFalse(app(BackupOperations::class)->isBusy());
+    } finally {
+      Cache::swap($original);
+    }
+  }
+
+  #[Test]
   public function numeric_string_heartbeats_from_redis_style_stores_remain_compatible(): void
   {
     $this->workspace(self::BACKUP);

@@ -66,10 +66,20 @@ class MaintenanceCleanupController extends Controller
     $count = $result instanceof SystemBackupCleanupResult ? $result->deletedCount() : $result->deletedCount;
     $bytes = $result->deletedBytes;
 
-    $message = __('webblocks-cms::storage.execution_result', ['count' => $count, 'bytes' => number_format($bytes), 'failures' => count($result->failures)]);
+    // Operation failures are not form validation errors. Only expose known
+    // categories and safe codes, never filesystem paths or exception messages.
+    $failures = array_map(static function (array $failure) use ($category): array {
+      $failedCategory = $failure['category'] ?? $category;
+      $code = $failure['code'] ?? 'failed';
 
-    return $result->failures === []
-      ? redirect()->route('admin.system.cleanup.index', ['tab' => 'actions'])->with('status', $message)
-      : redirect()->route('admin.system.cleanup.index', ['tab' => 'actions'])->withErrors(['cleanup' => $message]);
+      return [
+        'category' => in_array($failedCategory, ['backups', ...MaintenanceCleanup::RUNNABLE], true) ? $failedCategory : 'all',
+        'code' => in_array($code, ['busy', 'schema_missing', 'delete_failed'], true) ? $code : 'failed',
+      ];
+    }, $result->failures);
+
+    return redirect()->route('admin.system.cleanup.index', ['tab' => 'actions'])->with('cleanup_result', [
+      'count' => $count, 'bytes' => $bytes, 'failures' => $failures,
+    ]);
   }
 }

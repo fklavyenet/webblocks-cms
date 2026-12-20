@@ -246,9 +246,10 @@ final class TemporaryWorkspaceCleanup
   private function keepAlive(Lock $lease): void
   {
     $beat = time();
-    if (! Cache::put($this->heartbeatKey(), $beat, 7200)) {
-      throw new \RuntimeException('Maintenance update lease heartbeat could not be saved.');
-    }
+    // MySQL database-cache upserts can report false when this same heartbeat
+    // and expiry were already saved in the current second. Verify the saved
+    // value and lease ownership rather than interpreting affected rows as I/O.
+    Cache::put($this->heartbeatKey(), $beat, 7200);
     $stored = Cache::get($this->heartbeatKey());
     if ((! is_int($stored) && (! is_string($stored) || ! ctype_digit($stored)))
       || (int) $stored !== $beat || ! $lease->isOwnedByCurrentProcess()) {

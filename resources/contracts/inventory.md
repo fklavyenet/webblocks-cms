@@ -2778,6 +2778,18 @@ custom log locations are excluded. Unavailable category previews carry a failure
 rather than claiming a confirmed zero. Existing logical revision byte totals
 remain separate from physical-file measurements.
 
+The panel cleanup result is operation feedback, separate from form validation.
+It retains actual removed item/byte totals on partial failure and identifies
+failed categories with localized, allowlisted reasons (busy, missing schema,
+delete failure or generic execution failure). Raw paths and exception messages
+are not displayed. The Cleanup actions table describes the remaining eligible
+items in the latest report; execution rechecks eligibility. Cleanup rules and
+the API result wire format are unchanged.
+Temporary-workspace cleanup verifies its saved heartbeat and execution-lease
+ownership even when a database-cache upsert reports no changed rows. A repeated
+heartbeat in the same second is not itself a cleanup failure; missing or
+unreadable heartbeats and lost execution leases still prevent deletion.
+
 The optional `automatic` object on maintenance settings writes patches boolean
 selection by `asset-revisions`, `media-variants`, `temporary-workspaces`,
 `page-revisions` and `shared-slot-revisions`. Omitted flags keep their values;

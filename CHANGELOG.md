@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.167.3
+
+- Fix temporary-workspace cleanup stopping before its first deletion when the database cache reports no changed rows for a repeated heartbeat. Verify the saved heartbeat and execution-lease ownership while preserving active-work, retention, changed-tree and protected-storage safeguards.
+- Show cleanup outcomes separately from form validation, retain actual removed item and byte totals on partial failure, and identify failed categories with safe localized explanations. Explain that the refreshed table shows remaining eligible items.
+- Manual upgrades must clear compiled views; the standard updater handles this. No database migration, public asset publication or WebBlocks UI version change is required. Existing cleanup policies remain unchanged.
+
 ## 1.167.2
 
 - Make Jobs easier to scan with short task descriptions, latest results, explicit connection requirements and compact actions. Put active runs first and move manual connection probes into Automatic execution.

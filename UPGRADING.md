@@ -1,5 +1,20 @@
 # Upgrading and Installation Topologies
 
+## 1.167.3: temporary-workspace cleanup and operation results
+
+Clear compiled views (`php artisan view:clear`) after a manual package update.
+The standard updater handles this. No database migration, public asset
+publication or WebBlocks UI pin change is required. Existing cleanup policies,
+active-operation locks and original-media protections remain unchanged.
+
+Temporary-workspace cleanup now verifies the saved heartbeat even when a
+database-cache write changes no rows. Cleanup outcomes use operation feedback
+instead of validation errors, retain successful deletion totals on partial
+failure and name failed categories. The refreshed table shows remaining
+eligible items, not the amount already removed. Retry cleanup explicitly after
+upgrading; installing the release does not itself run cleanup or change file
+permissions.
+
 ## 1.167.2: compact Jobs and Run history
 
 Republish `webblocks-cms-assets` and clear compiled views after a manual package
