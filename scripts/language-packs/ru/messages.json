@@ -826,6 +826,8 @@
     "panel_validation.plugin_zip_incompatible": ["b1ea33a5217f3b225c9d4e4539506eb324261bdd2f4009d38ebc5cb27150b7f8", "Плагин не совместим с этой версией CMS."],
     "panel_validation.plugin_catalog_english_required": ["2956d09e92d7f7b62b5d97ad45affbeb5e02d5e143e4797f62fb94097763724e", "Пакет плагинов должен предоставлять каталоги переводов на английский язык в разделе «Ресурсы/Lang/en»."],
     "panel_validation.plugin_catalog_missing": ["b585ba83d295c33464aa587bc4b6de3a50b4041fcfd9bfbc99b4a4a35a054f35", "В пакете плагинов отсутствует каталог перевода :locale для :file."],
+    "panel_validation.transfer_io_failed": ["5b8255ff923ebfeb446f55adca371ba211054902a2a0ecb3c51793d8fe4f2c55", "Не удалось прочитать или записать данные переноса. Проверьте временное хранилище и хранилище назначения."],
+    "panel_validation.transfer_memory_budget": ["ffa18838874892f74a5a77788bfb083ae6f3644f2c501d2632088ad89d99d84b", "Объём данных для переноса превышает доступный лимит памяти. Экспортируйте меньше страниц или разделите пакет на несколько пакетов меньшего размера."],
     "panel_validation.import_archive_open_failed": ["5546fc5dcdd38904d6b74b6e7f42016da94d3b3804ee34b4b46763e95d96e874", "Импортный пакет открыть не удалось."],
     "panel_validation.import_order_invalid": ["a25312fcd383e9e4dc32966c2c52bc88b31925e90149f667e637d4fe345f1ddc", "Недопустимое значение порядка в :path[:index].:field (исходная запись :record). Ожидается целое число от 0 до 4294967295."],
     "panel_validation.import_entry_empty": ["251ed514620bac7832e2662d1f4f244f57936d10677a4860c2b2d6010b85da7a", ":path пустой."],
