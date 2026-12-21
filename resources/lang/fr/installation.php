@@ -28,7 +28,7 @@ return [
   'apply' => 'Appliquer',
   'adopt' => 'Adopter l’identité existante',
   'history' => 'Historique Publisher',
-  'history_help' => 'Exportez l’aperçu de l’historique avec webblocks:installation export-history. Un administrateur Publisher doit examiner et approuver les sources avant d’accorder une autorisation temporaire.',
+  'history_help' => 'Lorsqu’un identifiant de production enregistré correspond, l’historique Publisher est associé automatiquement et son identifiant PROD est conservé. Utilisez la migration approuvée ci-dessous uniquement pour corriger l’historique dans des cas particuliers.',
   'request_id' => 'Identifiant de la demande de migration',
   'authorization' => 'Autorisation temporaire',
   'complete' => 'Terminer la migration approuvée',

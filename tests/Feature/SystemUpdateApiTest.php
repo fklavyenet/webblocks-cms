@@ -62,6 +62,8 @@ class SystemUpdateApiTest extends TestCase
     Http::fake(fn ($request) => $request->method() === 'POST'
       ? Http::response(['status' => 'ok', 'data' => ['schema_version' => 3, 'result' => 'accepted',
         'sequence' => $request['sequence'], 'accepted_at' => '2026-12-06T14:00:00Z',
+        'continuity' => ['state' => 'linked', 'production_id' => 1042,
+          'matched_alias_digests' => [hash('sha256', 'production_v2|'.$request['continuity']['production_id'])]],
         'installation_id' => 'must-not-be-exposed', 'plugins' => ['private-example']]])
       : Http::response(['status' => 'ok', 'data' => ['product' => 'webblocks-cms', 'channel' => 'stable',
         'version' => WebBlocks::version(), 'artifact_url' => 'https://publisher.example.test/cms.zip']]));
@@ -69,6 +71,7 @@ class SystemUpdateApiTest extends TestCase
       $response = $this->getJson('/webadmin/api/system/updates/check')->assertOk()
         ->assertJsonPath('plugin_inventory.state', 'accepted')->assertJsonPath('plugin_inventory.sequence', 1);
       $this->assertSame(['state' => 'accepted', 'sequence' => 1, 'accepted_at' => '2026-12-06T14:00:00Z'], $response->json('plugin_inventory'));
+      $this->assertArrayNotHasKey('continuity', $response->json('plugin_inventory'));
       $this->assertStringNotContainsString('must-not-be-exposed', $response->getContent());
       $this->assertStringNotContainsString('private-example', $response->getContent());
       config(['webblocks-updates.telemetry.enabled' => false]);

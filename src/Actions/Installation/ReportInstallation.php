@@ -7,6 +7,7 @@ use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
 use Throwable;
+use WebBlocks\Cms\Support\Installation\AutomaticInstallationContinuity;
 use WebBlocks\Cms\Support\Installation\InstallationIdentityRepository;
 use WebBlocks\Cms\Support\Plugins\PluginInventoryReader;
 use WebBlocks\Cms\Support\System\Updates\InstallationTelemetry;
@@ -58,6 +59,11 @@ final class ReportInstallation
           'sequence' => $sequence, 'generated_at' => now('UTC')->format('Y-m-d\TH:i:s\Z'),
           'php_version' => PHP_VERSION, 'laravel_version' => Application::VERSION,
           ...app(InstallationTelemetryDetails::class)->payload()];
+        $continuity = app(AutomaticInstallationContinuity::class);
+        $claim = $continuity->claim();
+        if ($claim !== null) {
+          $payload['continuity'] = $claim;
+        }
         try {
           $payload['plugins'] = app(PluginInventoryReader::class)->read();
         } catch (Throwable) {
@@ -73,11 +79,19 @@ final class ReportInstallation
         $response = Http::acceptJson()->asJson()->connectTimeout(1)->timeout(2)->withoutRedirecting()
           ->withBody($body, 'application/json')->post(ReleaseDefaults::SERVER_URL.'/api/telemetry/installations');
         $data = $response->json('data');
+        $digests = $claim === null ? [] : $continuity->verifiedDigests($claim, is_array($data) ? ($data['continuity'] ?? null) : null);
         if ($response->status() === 200 && $response->json('status') === 'ok' && is_array($data) && ($data['schema_version'] ?? null) === 3
           && in_array($data['result'] ?? null, ['accepted', 'duplicate'], true)
-          && ($data['sequence'] ?? null) === $sequence && $this->validTime($data['accepted_at'] ?? null)) {
-          DB::table('wbcms_installation_deliveries')->where('stream', $stream)->update(['accepted_sequence' => $sequence,
-            'accepted_at' => str_replace(['T', 'Z'], [' ', ''], $data['accepted_at']), 'state' => 'accepted', 'installed_version' => $result->installedVersion]);
+          && ($data['sequence'] ?? null) === $sequence && $this->validTime($data['accepted_at'] ?? null) && $digests !== null) {
+          DB::transaction(function () use ($payload, $continuity, $digests, $stream, $sequence, $data, $result): void {
+            $current = DB::table('wbcms_installations')->where('id', 1)->lockForUpdate()->first();
+            if ($current?->installation_id !== $payload['installation_id']) {
+              throw new \RuntimeException('identity_changed_during_report');
+            }
+            $continuity->acknowledge($digests);
+            DB::table('wbcms_installation_deliveries')->where('stream', $stream)->update(['accepted_sequence' => $sequence,
+              'accepted_at' => str_replace(['T', 'Z'], [' ', ''], $data['accepted_at']), 'state' => 'accepted', 'installed_version' => $result->installedVersion]);
+          });
 
           return ['state' => $data['result'], 'sequence' => $sequence, 'accepted_at' => $data['accepted_at']];
         }

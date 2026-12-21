@@ -51,7 +51,8 @@ class PluginInventoryTelemetryTest extends TestCase
     ]);
     // storage_path() prefixes the identity workspace, so use a relative path.
     config(['publisher-client.apply.workspace_root' => 'app/inventory-test-'.basename($this->root)]);
-    app(AdoptInstallationIdentity::class)->execute();
+    // Baseline reporting tests use a fresh sender; upgrade continuity has its own suite.
+    app(AdoptInstallationIdentity::class)->execute(true);
     $this->fake();
   }
 

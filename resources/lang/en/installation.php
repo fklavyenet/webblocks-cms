@@ -28,7 +28,7 @@ return [
   'apply' => 'Apply',
   'adopt' => 'Adopt existing identity',
   'history' => 'Publisher history',
-  'history_help' => 'Export the history preview with webblocks:installation export-history. A Publisher operator must review and approve the sources before issuing a temporary authorization.',
+  'history_help' => 'A matching saved production identity links Publisher history automatically and keeps its PROD ID. Use the approved migration below only for exceptional history repair.',
   'request_id' => 'Migration request ID',
   'authorization' => 'Temporary authorization',
   'complete' => 'Complete approved migration',

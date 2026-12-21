@@ -48,6 +48,7 @@ try {
   $app->usePublicPath($root.'/public');
   config(['database.default' => 'identity', 'database.connections.identity' => ['driver' => 'mysql', 'unix_socket' => $socket,
     'database' => $database, 'username' => $user, 'password' => $password, 'charset' => 'utf8mb4', 'collation' => 'utf8mb4_unicode_ci', 'strict' => true],
+    'app.key' => 'base64:'.base64_encode(str_repeat('i', 32)),
     'cache.default' => 'array', 'webblocks-cms.routes.admin' => false, 'webblocks-cms.routes.public' => false,
     'webblocks-cms.migrations.load' => false, 'webblocks-cms.install.load_routes' => false,
     'webblocks-updates.installer.workspace_root' => 'app/identity']);
@@ -108,6 +109,34 @@ try {
   }
   if (DB::table('wbcms_installations')->count() !== 1 || DB::table('wbcms_installation_events')->count() !== 1) {
   throw new RuntimeException('Concurrent adoption duplicated the identity.');
+  }
+  if ($fixture = getenv('IDENTITY_CONTINUITY_FIXTURE')) {
+    $app['env'] = 'production';
+    config(['webblocks-updates.telemetry.enabled' => true, 'publisher-client.telemetry.enabled' => true]);
+    Http::fake(fn ($request) => Http::response(['status' => 'ok', 'data' => [
+      'schema_version' => 3, 'result' => 'accepted', 'sequence' => $request['sequence'],
+      'accepted_at' => now('UTC')->format('Y-m-d\TH:i:s\Z'),
+      'continuity' => ['state' => 'linked', 'production_id' => 1042, 'matched_alias_digests' => [
+        hash('sha256', 'production_v2|'.$request['continuity']['production_id']),
+        hash('sha256', 'legacy_uuid|'.$request['installation_id']),
+      ]],
+    ]]));
+    $result = app(ReportInstallation::class)->afterCheck((object) [
+      'product' => 'webblocks-cms', 'serverUrl' => ReleaseDefaults::SERVER_URL,
+      'state' => 'up_to_date', 'serverReachable' => true, 'channel' => 'stable', 'installedVersion' => '1.168.0',
+    ]);
+    if ($result['state'] !== 'accepted') {
+      throw new RuntimeException('CMS continuity fixture was not accepted.');
+    }
+    $body = Http::recorded()->first()[0]->body();
+    $file = @fopen($fixture, 'xb');
+    if ($file === false) {
+      throw new RuntimeException('Continuity fixture output already exists or is unavailable.');
+    }
+    chmod($fixture, 0600);
+    fwrite($file, $body);
+    fclose($file);
+    $app['env'] = 'testing';
   }
   $children = [new Process([PHP_BINARY, __FILE__, '--fork-worker'], null, $environment), new Process([PHP_BINARY, __FILE__, '--fork-worker'], null, $environment)];
   foreach ($children as $child) {

@@ -28,7 +28,7 @@ return [
   'apply' => 'Anwenden',
   'adopt' => 'Vorhandene Identität übernehmen',
   'history' => 'Publisher-Verlauf',
-  'history_help' => 'Exportieren Sie die Verlaufsvorschau mit webblocks:installation export-history. Ein Publisher-Administrator muss die Quellen prüfen und genehmigen, bevor eine vorübergehende Berechtigung erteilt wird.',
+  'history_help' => 'Stimmt die gespeicherte Produktionskennung überein, wird der Publisher-Verlauf automatisch verknüpft und die PROD-ID beibehalten. Verwenden Sie die unten stehende genehmigte Migration nur für besondere Korrekturen am Verlauf.',
   'request_id' => 'ID des Migrationsantrags',
   'authorization' => 'Vorübergehende Berechtigung',
   'complete' => 'Genehmigte Migration abschließen',

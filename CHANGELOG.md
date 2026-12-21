@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.168.1
+
+- Automatically retain the existing Publisher PROD ID and history when upgrading a CMS with a matching saved production identity. Ordinary upgrades need no manual history export, approval or completion and do not create a duplicate production count.
+- Validate continuity acknowledgements, safely retry lost replies and exclude inherited identities from independent copies. Preserve UUIDs, telemetry opt-outs, service credentials and completed operator migrations; conflicting claims stop without a second production record.
+- Clarify automatic linking and exceptional manual repair in the Installation help across all six built-in locales. Install Publisher 0.5.2 before rolling out this CMS release.
+- No new database migration, public asset publication or WebBlocks UI pin change is required. Manual upgrades must clear compiled views; the standard updater handles this.
+
 ## 1.168.0
 
 - Preserve the existing installation UUID in one canonical SQL record and show it consistently in the Installation screen, CLI and explicitly authorized management API. Reporting preferences and service credentials remain separate.

@@ -79,8 +79,14 @@ and unrelated content are not silently discarded during retries.
 Canonical installation and complete plugin observations use a separate HTTPS
 POST and an acknowledged sequence. An omitted inventory means unobserved, never
 an empty installation. Update discovery carries no persistent identity. Both
-telemetry opt-outs remain effective. Publisher history linking needs separate
-operator approval; a public report cannot claim historical ownership. Legacy
+telemetry opt-outs remain effective. An upgrade report can carry the saved
+production-v2 pseudonym and historical UUID candidates. A supporting Publisher
+links an exact product-scoped predecessor automatically, retaining its PROD row,
+first-report dates, managed classification and plugin lifetime history. Repeated
+reports do not allocate another production row. Inherited clone aliases are never
+sent; conflicting canonical links or managed owners reject the report atomically.
+Knowing a UUID alone cannot claim an unrelated production record. Exceptional
+manual history repair still requires separate operator approval. Legacy
 source cleanup removes only exact acknowledged values, preserving unmatched
 sources and unrelated files. See the documentation workspace's installation
 identity and update guides for operator commands and the migration workflow.

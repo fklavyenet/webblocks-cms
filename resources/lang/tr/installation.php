@@ -28,7 +28,7 @@ return [
   'apply' => 'Uygula',
   'adopt' => 'Mevcut kimliği benimse',
   'history' => 'Publisher geçmişi',
-  'history_help' => 'Geçmiş ön incelemesini webblocks:installation export-history komutuyla dışa aktarın. Geçici yetkilendirme verilmeden önce Publisher yöneticisi kaynakları inceleyip onaylamalıdır.',
+  'history_help' => 'Kaydedilmiş üretim kimliği eşleştiğinde Publisher geçmişi otomatik bağlanır ve PROD ID’si korunur. Aşağıdaki onaylı geçişi yalnızca istisnai geçmiş düzeltmeleri için kullanın.',
   'request_id' => 'Geçiş isteği kimliği',
   'authorization' => 'Geçici yetkilendirme',
   'complete' => 'Onaylı geçişi tamamla',

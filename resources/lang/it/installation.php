@@ -28,7 +28,7 @@ return [
   'apply' => 'Applica',
   'adopt' => 'Adotta l’identità esistente',
   'history' => 'Cronologia Publisher',
-  'history_help' => 'Esporta l’anteprima della cronologia con webblocks:installation export-history. Un amministratore Publisher deve verificare e approvare le origini prima di concedere un’autorizzazione temporanea.',
+  'history_help' => 'Se l’identità di produzione salvata corrisponde, la cronologia di Publisher viene collegata automaticamente e il relativo ID PROD viene conservato. Usa la migrazione approvata qui sotto solo per correggere la cronologia in casi eccezionali.',
   'request_id' => 'ID richiesta di migrazione',
   'authorization' => 'Autorizzazione temporanea',
   'complete' => 'Completa la migrazione approvata',
