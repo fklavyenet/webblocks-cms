@@ -1,6 +1,12 @@
 <?php
 
 return [
+  // Unsafe or busy transforms keep the original; existing derivatives remain reusable.
+  'limits' => [
+    'source_bytes' => 52428800,
+    'source_pixels' => 64000000,
+    'memory_bytes' => 268435456,
+  ],
   'variants' => [
     'thumbnail' => ['width' => 320, 'height' => 240, 'fit' => 'crop', 'quality' => 82],
     'card' => ['width' => 800, 'height' => 600, 'fit' => 'crop', 'quality' => 84],

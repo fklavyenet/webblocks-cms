@@ -2,17 +2,19 @@
 
 namespace WebBlocks\Cms\Support\Media;
 
+use WebBlocks\Cms\Support\Sites\ExportImport\TransferRows;
+
 class LegacyAssetPayloadNormalizer
 {
   public function normalizePayload(array $payload): array
   {
     $normalized = $payload;
     $normalized['site'] = $this->normalizeSiteData((array) ($normalized['site'] ?? []));
-    $normalized['page_translations'] = array_map(fn (array $row) => $this->normalizePageTranslationData($row), (array) ($normalized['page_translations'] ?? []));
-    $normalized['blocks'] = array_map(fn (array $row) => $this->normalizeBlockData($row), (array) ($normalized['blocks'] ?? []));
-    $normalized['block_media'] = array_map(fn (array $row) => $this->normalizeBlockMediaData($row), $this->blockMediaRows($normalized));
-    $normalized['media_folders'] = (array) ($normalized['media_folders'] ?? $normalized['asset_folders'] ?? []);
-    $normalized['media'] = (array) ($normalized['media'] ?? $normalized['assets'] ?? []);
+    $normalized['page_translations'] = $this->mapRows($normalized['page_translations'] ?? [], fn (array $row) => $this->normalizePageTranslationData($row));
+    $normalized['blocks'] = $this->mapRows($normalized['blocks'] ?? [], fn (array $row) => $this->normalizeBlockData($row));
+    $normalized['block_media'] = $this->mapRows($this->blockMediaRows($normalized), fn (array $row) => $this->normalizeBlockMediaData($row));
+    $normalized['media_folders'] = ($normalized['media_folders'] ?? $normalized['asset_folders'] ?? []);
+    $normalized['media'] = ($normalized['media'] ?? $normalized['assets'] ?? []);
 
     return $normalized;
   }
@@ -112,8 +114,13 @@ class LegacyAssetPayloadNormalizer
     return $row;
   }
 
-  private function blockMediaRows(array $payload): array
+  private function mapRows(array|TransferRows $rows, \Closure $map): array|TransferRows
   {
-    return (array) ($payload['block_media'] ?? $payload['block_assets'] ?? []);
+    return $rows instanceof TransferRows ? $rows->map($map) : array_map($map, $rows);
+  }
+
+  private function blockMediaRows(array $payload): array|TransferRows
+  {
+    return $payload['block_media'] ?? $payload['block_assets'] ?? [];
   }
 }

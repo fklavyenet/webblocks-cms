@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.168.2
+
+- Bound image transformations by actual source dimensions and available memory. Keep the original public URL when a conversion exceeds its budget or another worker is processing the same source; retain reusable cached derivatives.
+- Stream compressed image input and encoded output through temporary files. Preserve focal points, output proportions, alpha, original files and saved branding selections.
+- Stream site exports in memory-sized SQL batches and import JSON through bounded temporary spools with disk-backed offsets. Preserve archive formats, page selections, native Shared Slot bindings and the existing import phase order and resume cursors.
+- Check large records, file and folder lists, and saved import progress before allocation. JSON records and metadata documents have an 8 MiB ceiling and may be rejected earlier by available memory; report budget and storage failures in all six built-in panel locales without truncating content.
+- Copy transferred files as streams and rebase site asset URLs across read boundaries. Keep committed import progress and recovery state when an operation fails.
+- Require writable temporary storage and a shared atomic-lock cache for cross-worker image serialization. Follow the normal CMS update procedure; no new database migration, public asset publication or WebBlocks UI pin change is required.
+
 ## 1.168.1
 
 - Automatically retain the existing Publisher PROD ID and history when upgrading a CMS with a matching saved production identity. Ordinary upgrades need no manual history export, approval or completion and do not create a duplicate production count.

@@ -533,6 +533,8 @@ return [
     'backup_validation_passed' => 'La convalida dell’archivio è riuscita.',
   ],
   'panel_validation' => [
+    'transfer_io_failed' => 'Impossibile leggere o scrivere i dati del trasferimento. Controlla lo spazio di archiviazione temporaneo e quello di destinazione.',
+    'transfer_memory_budget' => 'Questo trasferimento supera il budget di memoria disponibile. Esporta meno pagine oppure suddividi il pacchetto in trasferimenti più piccoli.',
     'email_required' => 'Inserisci un indirizzo e-mail.',
     'page_json_required' => 'Seleziona un file JSON.',
     'page_json_invalid' => 'Il file caricato deve contenere JSON valido.',

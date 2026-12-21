@@ -4601,6 +4601,29 @@ failures preserve saved bindings. Existing SVG records remain vectors without
 enabling SVG uploads. New system variants merge into older published maps
 without overwriting configured entries. Image purpose upgrades require the additive 1.156.1 live/snapshot scalar-column migration; each column is checked independently for safe partial-DDL retries. No UI pin change.
 
+Missing image derivatives are admitted before GD decoding using actual source
+headers, a 50 MiB compressed-source ceiling, 64-million-pixel ceiling and
+256 MiB estimated transformation ceiling from `media_transforms.limits`.
+The remaining PHP memory budget can reduce the ceiling; the CMS does not
+increase `memory_limit`. Input/output use temporary-file streams. Variants of
+one source use a nonblocking Laravel cache lock; web workers need a shared
+atomic-lock store for cross-request serialization. Busy, unavailable or
+oversized conversions retain the original public URL; existing derivatives
+remain reusable. Branding preparation keeps its 16-megapixel assignment limit
+and preserves saved selections when preparation fails.
+
+Site transfer archives retain their existing JSON fields and format versions.
+Production exports use memory-sized SQL batches and temporary JSON files;
+imports validate all entries before content writes and spool rows with
+request-local disk-backed offsets. Resumed imports revalidate their archive.
+File copies and handle rebasing stream their contents. Single JSON records and
+metadata documents have an 8 MiB ceiling and conservative decoded-memory
+admission; import also admits the saved identity maps before starting content
+writes. A budget failure reports localized feedback and retains committed
+progress. Page selection, native Shared Slot bindings and import phase order
+remain intact. Temporary storage must accommodate expanded data; this does not
+add a scheduler, queue service, database migration or new package format.
+
 ### Outlined administration selections
 
 From CMS 1.156.6, page-layout, Card Media and gallery radio-card choices use

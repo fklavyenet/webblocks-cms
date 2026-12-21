@@ -242,7 +242,7 @@ class SiteImportManager
     $payload = [];
 
     foreach (SiteTransferPackage::REQUIRED_DATA_FILES as $file) {
-      $payload[pathinfo($file, PATHINFO_FILENAME)] = $this->archiveInspector->decodeJsonFile($archive, $file);
+      $payload[pathinfo($file, PATHINFO_FILENAME)] = $this->archiveInspector->readEntry($archive, $file);
     }
 
     foreach (SiteTransferPackage::OPTIONAL_DATA_FILES as $file) {
@@ -260,8 +260,23 @@ class SiteImportManager
 
       $payload[$key] = ! $hasFile
         ? []
-        : $this->archiveInspector->decodeJsonFile($archive, $file);
+        : $this->archiveInspector->readEntry($archive, $file);
     }
+
+    // Exhaust and validate every entry before the mapper can commit content,
+    // including resumed imports whose archive may have changed since upload.
+    $identities = 0;
+    foreach ($payload as $key => $rows) {
+      if ($rows instanceof TransferRows) {
+        $count = count($rows);
+        if (in_array($key, ['pages', 'blocks', 'media', 'block_media', 'media_folders', 'navigation_items', 'shared_slots', 'page_assets', 'site_public_assets', 'site_variables', 'site_domains', 'locales', 'site_locales', 'embedded_applications'], true)) {
+          $identities += $count;
+        }
+      }
+    }
+    // Existing resume maps are kept in SQL and are still materialized by the
+    // mapper. Admit their worst-case working space before the first write.
+    TransferMemory::requireBytes($identities * 8192 + 8388608);
 
     return $payload;
   }

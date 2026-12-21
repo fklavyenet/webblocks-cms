@@ -146,6 +146,11 @@ class ImportDataMapper
   /**
    * @return array<string, mixed>
    */
+  private function boundedRows(array|TransferRows $rows): array
+  {
+    return $rows instanceof TransferRows ? $rows->all() : $rows;
+  }
+
   private function loadState(SiteImport $siteImport): array
   {
     $stored = $siteImport->resume_state ?? [];
@@ -260,7 +265,9 @@ class ImportDataMapper
 
     $rows = $payload[$listKey] ?? [];
     $offset = (int) $state['offset'];
-    $slice = array_slice($rows, $offset, SiteImportPlan::chunkSize($phase));
+    $slice = $rows instanceof TransferRows
+      ? $rows->slice($offset, SiteImportPlan::chunkSize($phase))
+      : array_slice($rows, $offset, SiteImportPlan::chunkSize($phase));
 
     if ($slice === []) {
       $this->advance($state);
@@ -515,24 +522,30 @@ class ImportDataMapper
 
   private function requiredBlockTypeSlugs(array $payload): array
   {
-    return $this->uniqueIdentifiers(array_map(
-      fn (array $blockData) => $blockData['block_type_slug'] ?? $blockData['type'] ?? null,
-      $payload['blocks'] ?? [],
-    ));
+    $identifiers = [];
+    foreach ($payload['blocks'] ?? [] as $row) {
+      $value = $row['block_type_slug'] ?? $row['type'] ?? null;
+      if (is_string($value) || is_numeric($value)) {
+        $identifiers[(string) $value] = $value;
+      }
+    }
+
+    return $this->uniqueIdentifiers($identifiers);
   }
 
   private function requiredSlotTypeSlugs(array $payload): array
   {
-    $pageSlotSlugs = array_map(
-      fn (array $slotData) => $slotData['slot_type_slug'] ?? null,
-      $payload['page_slots'] ?? [],
-    );
-    $blockSlotSlugs = array_map(
-      fn (array $blockData) => $blockData['slot_type_slug'] ?? $blockData['slot'] ?? null,
-      $payload['blocks'] ?? [],
-    );
+    $identifiers = [];
+    foreach (['page_slots', 'blocks'] as $key) {
+      foreach ($payload[$key] ?? [] as $row) {
+        $value = $row['slot_type_slug'] ?? $row['slot'] ?? null;
+        if (is_string($value) || is_numeric($value)) {
+          $identifiers[(string) $value] = $value;
+        }
+      }
+    }
 
-    return $this->uniqueIdentifiers(array_merge($pageSlotSlugs, $blockSlotSlugs));
+    return $this->uniqueIdentifiers($identifiers);
   }
 
   private function uniqueIdentifiers(array $identifiers): array
@@ -641,7 +654,7 @@ class ImportDataMapper
 
   private function importSiteDomains(Site $site, array $payload, SiteImportOptions $options, array &$output): void
   {
-    $importedDomains = collect($payload['site_domains'] ?? []);
+    $importedDomains = collect($this->boundedRows($payload['site_domains'] ?? []));
 
     if ($options->siteDomain !== null) {
       $site->refresh();
@@ -735,7 +748,7 @@ class ImportDataMapper
   {
     $site->siteVariables()->delete();
 
-    $rows = collect($payload['site_variables'] ?? [])
+    $rows = collect($this->boundedRows($payload['site_variables'] ?? []))
       ->map(function (array $siteVariable) use ($site): array {
         return [
           'site_id' => $site->id,
@@ -762,7 +775,7 @@ class ImportDataMapper
 
   private function importAssetFolders(array $payload, array &$output): array
   {
-    $folders = collect($payload['media_folders'] ?? [])->keyBy('id');
+    $folders = collect($this->boundedRows($payload['media_folders'] ?? []))->keyBy('id');
     $map = [];
 
     $resolveFolder = function (int $sourceId) use (&$resolveFolder, $folders, &$map): ?int {
@@ -1023,20 +1036,13 @@ class ImportDataMapper
         throw new RuntimeException('Could not create the site asset directory '.$targetDirectory.'. Check that the web user may write public/site.');
       }
 
-      $contents = $this->rebaseSiteAssetReferences(
-        (string) stream_get_contents($stream),
-        $targetRelativePath,
-        (string) ($payload['site']['handle'] ?? ''),
-        $site->handle,
-      );
-      $written = file_put_contents($targetPath, $contents);
-      fclose($stream);
-
-      // Both of the writes above used to have their result discarded, so a
-      // site could import "successfully" with none of its assets on disk and
-      // nothing anywhere saying so.
-      if ($written === false || $written !== strlen((string) $contents)) {
-        throw new RuntimeException('Could not write the site asset file '.$targetRelativePath.'.');
+      $sourceHandle = (string) ($payload['site']['handle'] ?? '');
+      $rebase = $sourceHandle !== '' && $sourceHandle !== $site->handle
+        && preg_match('/\.(css|js|html)$/i', $targetRelativePath);
+      try {
+        TransferFile::copy($stream, $targetPath, $rebase ? '/site/'.$sourceHandle.'/' : '', '/site/'.$site->handle.'/');
+      } finally {
+        fclose($stream);
       }
 
       $copiedFiles[] = ['public-root', $targetRelativePath];
@@ -1100,8 +1106,11 @@ class ImportDataMapper
       mkdir($targetDirectory, 0775, true);
     }
 
-    file_put_contents($targetPath, stream_get_contents($stream));
-    fclose($stream);
+    try {
+      TransferFile::copy($stream, $targetPath);
+    } finally {
+      fclose($stream);
+    }
     $copiedFiles[] = ['public-root', $relativePath];
   }
 

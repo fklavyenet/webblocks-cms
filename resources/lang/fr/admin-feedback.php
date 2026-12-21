@@ -533,6 +533,8 @@ return [
     'backup_validation_passed' => 'La vérification de l’archive a réussi.',
   ],
   'panel_validation' => [
+    'transfer_io_failed' => 'Impossible de lire ou d’écrire les données du transfert. Vérifiez le stockage temporaire et le stockage de destination.',
+    'transfer_memory_budget' => 'Ce transfert dépasse le budget mémoire disponible. Exportez moins de pages ou divisez le paquet en transferts plus petits.',
     'email_required' => 'Saisissez une adresse e-mail.',
     'page_json_required' => 'Sélectionnez un fichier JSON.',
     'page_json_invalid' => 'Le fichier téléversé doit contenir du JSON valide.',

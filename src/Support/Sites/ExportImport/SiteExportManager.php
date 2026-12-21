@@ -38,7 +38,7 @@ class SiteExportManager
     $output = [];
 
     try {
-      $payload = $this->dataBuilder->build($site, $includesMedia, $pageIds);
+      $payload = $this->dataBuilder->build($site, $includesMedia, $pageIds, stream: true);
       $timestamp = now();
       $archiveName = sprintf('webblocks-cms-site-export-%s-%s-%d.zip', $site->handle, $timestamp->format('Y-m-d-His'), $export->id);
       $archivePath = $archiveName;

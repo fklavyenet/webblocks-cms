@@ -24,7 +24,7 @@ class ImportOrderValidator
     }
   }
 
-  public function validateEntry(string $path, array $rows): void
+  public function validateEntry(string $path, iterable $rows): void
   {
     $field = self::FIELDS[pathinfo($path, PATHINFO_FILENAME)] ?? null;
 
@@ -33,7 +33,7 @@ class ImportOrderValidator
     }
   }
 
-  public function validateRows(array $rows, string $path, string $field = 'sort_order'): void
+  public function validateRows(iterable $rows, string $path, string $field = 'sort_order'): void
   {
     foreach ($rows as $index => $row) {
       // Missing and null values keep the importer's existing default.

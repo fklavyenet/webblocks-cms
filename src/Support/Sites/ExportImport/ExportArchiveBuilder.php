@@ -27,13 +27,14 @@ class ExportArchiveBuilder
       throw new RuntimeException('Could not create export package archive.');
     }
 
+    $temporaryFiles = [];
     try {
       $archive->addEmptyDir('data');
-      $archive->addFromString('manifest.json', json_encode($manifest, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES).PHP_EOL);
+      $this->addJson($archive, 'manifest.json', $manifest, $temporaryFiles);
 
       foreach (SiteTransferPackage::ALL_DATA_FILES as $file) {
         $key = pathinfo($file, PATHINFO_FILENAME);
-        $archive->addFromString($file, json_encode($payload[$key] ?? [], JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES).PHP_EOL);
+        $this->addJson($archive, $file, $payload[$key] ?? [], $temporaryFiles);
       }
 
       $fileCount = 0;
@@ -91,7 +92,9 @@ class ExportArchiveBuilder
         $fileCount++;
       }
 
-      $archive->close();
+      if (! $archive->close()) {
+        throw new RuntimeException(__('webblocks-cms::admin-feedback.panel_validation.transfer_io_failed'));
+      }
       $output[] = SiteTransferLog::entry('export_archive_created', ['file' => basename($archivePath)]);
       $output[] = SiteTransferLog::entry('export_manifests');
 
@@ -103,8 +106,32 @@ class ExportArchiveBuilder
 
       return $size === false ? 0 : $size;
     } catch (Throwable $throwable) {
-      $archive->close();
+      try {
+        $archive->close();
+      } catch (Throwable) {
+        // close() may itself have failed; retain the original failure.
+      }
+      @unlink($archivePath);
       throw $throwable;
+    } finally {
+      foreach ($temporaryFiles as $stream) {
+        fclose($stream);
+      }
+    }
+  }
+
+  private function addJson(ZipArchive $archive, string $path, mixed $value, array &$temporaryFiles): void
+  {
+    $stream = tmpfile();
+    if (! is_resource($stream)) {
+      throw new RuntimeException(__('webblocks-cms::admin-feedback.panel_validation.transfer_io_failed'));
+    }
+    $temporaryFiles[] = $stream;
+    TransferJson::write($stream, $value);
+    TransferJson::put($stream, PHP_EOL);
+    fflush($stream);
+    if (! $archive->addFile(stream_get_meta_data($stream)['uri'], $path)) {
+      throw new RuntimeException(__('webblocks-cms::admin-feedback.panel_validation.transfer_io_failed'));
     }
   }
 

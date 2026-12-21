@@ -533,6 +533,8 @@ return [
     'backup_validation_passed' => 'Arşiv doğrulaması başarılı.',
   ],
   'panel_validation' => [
+    'transfer_io_failed' => 'Aktarım verileri okunamadı veya yazılamadı. Geçici depolamayı ve hedef depolamayı kontrol edin.',
+    'transfer_memory_budget' => 'Bu aktarım kullanılabilir bellek bütçesini aşıyor. Daha az sayfayı dışa aktarın veya paketi daha küçük aktarımlara bölün.',
     'email_required' => 'E-posta adresini girin.',
     'page_json_required' => 'Bir JSON dosyası seçin.',
     'page_json_invalid' => 'Yüklenen dosya geçerli JSON içermelidir.',

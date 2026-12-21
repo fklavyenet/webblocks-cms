@@ -3,10 +3,11 @@
 namespace WebBlocks\Cms\Tests\Unit;
 
 use PHPUnit\Framework\Attributes\Test;
-use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
 use WebBlocks\Cms\Models\Site;
 use WebBlocks\Cms\Support\Sites\ExportImport\ImportDataMapper;
+use WebBlocks\Cms\Support\Sites\ExportImport\TransferFile;
+use WebBlocks\Cms\Tests\TestCase;
 
 /**
  * Guards for what a site transfer actually carries.
@@ -95,19 +96,24 @@ class SiteTransferCompletenessTest extends TestCase
   #[Test]
   public function a_site_asset_write_that_fails_stops_the_import(): void
   {
-    $mapper = $this->source('ImportDataMapper.php');
-
-    // Both writes used to discard their result, so a site could import with
-    // none of its assets on disk and nothing anywhere saying so.
-    $this->assertMatchesRegularExpression('/!\s*mkdir\(\$targetDirectory/', $mapper);
-    $this->assertStringContainsString('$written = file_put_contents($targetPath, $contents);', $mapper);
-    $this->assertStringContainsString('if ($written === false || $written !== strlen((string) $contents))', $mapper);
-
-    // An entry the importer cannot place is a broken package, not a skip.
-    $this->assertStringNotContainsString(
-      "if (\$sourceRelativePath === null) {\n        continue;",
-      $mapper
-    );
+    $directory = sys_get_temp_dir().'/cms-transfer-write-failure-'.bin2hex(random_bytes(6));
+    mkdir($directory);
+    file_put_contents($directory.'/keep.txt', 'existing user file');
+    $source = tmpfile();
+    fwrite($source, 'replacement bytes');
+    rewind($source);
+    try {
+      try {
+        @TransferFile::copy($source, $directory);
+        $this->fail('A failed destination replacement must stop the transfer.');
+      } catch (\RuntimeException) {
+        $this->assertSame('existing user file', file_get_contents($directory.'/keep.txt'));
+      }
+    } finally {
+      fclose($source);
+      unlink($directory.'/keep.txt');
+      rmdir($directory);
+    }
   }
 
   #[Test]

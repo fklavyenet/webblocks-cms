@@ -53,15 +53,15 @@ class ImportArchiveInspector
       }
 
       foreach (SiteTransferPackage::REQUIRED_DATA_FILES as $file) {
-        $this->decodeJsonFile($archive, $file);
+        $this->validateEntry($archive, $file);
       }
       if ((int) $manifest['format_version'] === 2) {
-        $this->decodeJsonFile($archive, 'data/appearance.json');
+        $this->validateEntry($archive, 'data/appearance.json');
       }
 
       foreach (SiteTransferPackage::OPTIONAL_DATA_FILES as $file) {
         if ($this->resolveJsonPath($archive, $file) !== null) {
-          $this->decodeJsonFile($archive, $file);
+          $this->validateEntry($archive, $file);
         }
       }
 
@@ -76,29 +76,59 @@ class ImportArchiveInspector
     }
   }
 
+  private function validateEntry(ZipArchive $archive, string $path): void
+  {
+    $rows = $this->readEntry($archive, $path);
+    if ($rows instanceof TransferRows) {
+      $this->orderValidator->validateEntry($this->resolveJsonPath($archive, $path) ?? $path, $rows);
+      // Validation must exhaust even entries with no ordering column.
+      count($rows);
+    }
+  }
+
   public function decodeJsonFile(ZipArchive $archive, string $path): array
   {
-    $resolvedPath = $this->resolveJsonPath($archive, $path);
+    $value = $this->readEntry($archive, $path);
 
+    return $value instanceof TransferRows ? $value->all() : $value;
+  }
+
+  public function readEntry(ZipArchive $archive, string $path): array|TransferRows
+  {
+    $resolvedPath = $this->resolveJsonPath($archive, $path);
     if ($resolvedPath === null) {
       throw new RuntimeException(__('webblocks-cms::admin-feedback.panel_copy.site_import_entry_missing', ['path' => $path]));
     }
-
-    $contents = $archive->getFromName($resolvedPath);
-
-    if (! is_string($contents) || trim($contents) === '') {
-      throw new RuntimeException(__('webblocks-cms::admin-feedback.panel_validation.import_entry_empty', ['path' => $resolvedPath], 'en'));
+    $read = function () use ($archive, $resolvedPath) {
+      $stream = $archive->getStream($resolvedPath);
+      if (! is_resource($stream)) {
+        throw new RuntimeException(__('webblocks-cms::admin-feedback.panel_copy.site_import_entry_missing', ['path' => $resolvedPath]));
+      }
+      try {
+        foreach ((new TransferJson($stream))->rows() as $index => $row) {
+          $this->orderValidator->validateEntry($resolvedPath, [$index => $row]);
+          yield $index => $row;
+        }
+      } catch (\JsonException) {
+        throw new RuntimeException(__('webblocks-cms::admin-feedback.panel_copy.site_import_entry_invalid_json', ['path' => $resolvedPath]));
+      } finally {
+        fclose($stream);
+      }
+    };
+    if (! in_array($path, ['manifest.json', 'data/site.json', 'data/appearance.json'], true)) {
+      return new TransferRows($read);
     }
-
-    $decoded = json_decode($contents, true);
-
-    if (! is_array($decoded)) {
+    $stream = $archive->getStream($resolvedPath);
+    if (! is_resource($stream)) {
+      throw new RuntimeException(__('webblocks-cms::admin-feedback.panel_copy.site_import_entry_missing', ['path' => $resolvedPath]));
+    }
+    try {
+      return TransferJson::document($stream);
+    } catch (\JsonException) {
       throw new RuntimeException(__('webblocks-cms::admin-feedback.panel_copy.site_import_entry_invalid_json', ['path' => $resolvedPath]));
+    } finally {
+      fclose($stream);
     }
-
-    $this->orderValidator->validateEntry($resolvedPath, $decoded);
-
-    return $decoded;
   }
 
   private function resolveJsonPath(ZipArchive $archive, string $path): ?string

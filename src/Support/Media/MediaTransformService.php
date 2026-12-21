@@ -2,6 +2,7 @@
 
 namespace WebBlocks\Cms\Support\Media;
 
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Storage;
 use Throwable;
 use WebBlocks\Cms\Models\Media;
@@ -37,13 +38,28 @@ class MediaTransformService
     $disk = Storage::disk($media->disk);
 
     if (! $disk->exists($path)) {
-      $generated = $this->generate($media, $path, $definition);
-
-      if ($generated === null) {
+      // Serialize all variants of this source. A busy renderer keeps the original.
+      $lock = null;
+      $acquired = false;
+      try {
+        $lock = Cache::lock('wbcms:media-transform:'.hash('sha256', $media->disk.'|'.$media->path), 180);
+        if (! ($acquired = $lock->get())) {
+          return $original;
+        }
+        if (! $disk->exists($path)) {
+          return $this->generate($media, $path, $definition) ?? $original;
+        }
+      } catch (Throwable) {
         return $original;
+      } finally {
+        if ($acquired) {
+          try {
+            $lock->release();
+          } catch (Throwable) {
+            // Expiry releases an unavailable cache backend; keep the image response.
+          }
+        }
       }
-
-      return $generated;
     }
 
     $dimensions = $this->outputDimensions($media, $definition);
@@ -221,24 +237,58 @@ class MediaTransformService
     return [max(1, (int) round($sourceWidth * $scale)), max(1, (int) round($sourceHeight * $scale))];
   }
 
+  private function fitsMemoryBudget(int $width, int $height, int $targetWidth, int $targetHeight): bool
+  {
+    $pixels = (float) $width * $height;
+    if ($pixels > max(1, (int) config('media_transforms.limits.source_pixels', 64000000))) {
+      return false;
+    }
+    // Allow decoder/resampling overhead, in addition to the two pixel buffers.
+    $needed = ($pixels + (float) $targetWidth * $targetHeight) * 8 + 16777216;
+    $budget = max(1, (int) config('media_transforms.limits.memory_bytes', 268435456));
+    $limit = ini_parse_quantity((string) ini_get('memory_limit'));
+    if ($limit > 0) {
+      $budget = min($budget, max(0, $limit - memory_get_usage(true) - 16777216));
+    }
+
+    return $needed <= $budget;
+  }
+
   private function generate(Media $media, string $path, array $definition): ?MediaTransformResult
   {
     $disk = Storage::disk($media->disk);
     $source = null;
     $target = null;
-    $buffering = false;
+    $sourceFile = null;
+    $outputFile = null;
 
     try {
-      $bytes = $disk->get($media->path);
-      $source = @imagecreatefromstring($bytes);
-
+      $sourceFile = MediaImageSource::open($media);
+      if (! is_resource($sourceFile)) {
+        return null;
+      }
+      $sourcePath = stream_get_meta_data($sourceFile)['uri'];
+      $size = @getimagesize($sourcePath);
+      if (! $size || $size[0] < 1 || $size[1] < 1) {
+        return null;
+      }
+      [$sourceWidth, $sourceHeight] = $size;
+      $geometry = clone $media;
+      $geometry->width = $sourceWidth;
+      $geometry->height = $sourceHeight;
+      [$targetWidth, $targetHeight] = $this->outputDimensions($geometry, $definition);
+      if (! $this->fitsMemoryBudget($sourceWidth, $sourceHeight, $targetWidth, $targetHeight)) {
+        return null;
+      }
+      $source = match ($size[2]) {
+        IMAGETYPE_PNG => @imagecreatefrompng($sourcePath),
+        IMAGETYPE_JPEG => @imagecreatefromjpeg($sourcePath),
+        IMAGETYPE_WEBP => function_exists('imagecreatefromwebp') ? @imagecreatefromwebp($sourcePath) : false,
+        default => false,
+      };
       if (! $source) {
         return null;
       }
-
-      $sourceWidth = imagesx($source);
-      $sourceHeight = imagesy($source);
-      [$targetWidth, $targetHeight] = $this->outputDimensions($media, $definition);
       $copyWidth = $sourceWidth;
       $copyHeight = $sourceHeight;
       $sourceX = 0;
@@ -288,18 +338,19 @@ class MediaTransformService
         return null;
       }
 
-      ob_start();
-      $buffering = true;
+      // Encode and upload streams, keeping compressed input/output out of PHP strings.
+      $outputFile = tmpfile();
+      if (! is_resource($outputFile)) {
+        return null;
+      }
+      $outputPath = stream_get_meta_data($outputFile)['uri'];
       $quality = (int) ($definition['quality'] ?? 85);
       $written = match ($format) {
-        'png' => imagepng($target, null, 6),
-        'webp' => imagewebp($target, null, $quality),
-        default => imagejpeg($target, null, $quality),
+        'png' => imagepng($target, $outputPath, 6),
+        'webp' => imagewebp($target, $outputPath, $quality),
+        default => imagejpeg($target, $outputPath, $quality),
       };
-      $output = ob_get_clean();
-      $buffering = false;
-
-      if (! $written || ! is_string($output) || $output === '' || ! $disk->put($path, $output)) {
+      if (! $written || filesize($outputPath) === 0 || ! $disk->put($path, $outputFile)) {
         $disk->delete($path);
 
         return null;
@@ -311,8 +362,10 @@ class MediaTransformService
 
       return null;
     } finally {
-      if ($buffering) {
-        ob_end_clean();
+      foreach ([$sourceFile, $outputFile] as $stream) {
+        if (is_resource($stream)) {
+          fclose($stream);
+        }
       }
       if ($source) {
         imagedestroy($source);

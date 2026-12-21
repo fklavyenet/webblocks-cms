@@ -49,7 +49,7 @@ final class BrandMedia
       $needsGeneration = $needsGeneration || ! $disk->exists($this->path($media, $variant, $definition));
     }
     if ($needsGeneration) {
-      $info = @getimagesizefromstring($disk->get($media->path));
+      $info = MediaImageSource::dimensions($media);
       if (! $info || $info[0] * $info[1] > 16000000) {
       $this->fail();
       }

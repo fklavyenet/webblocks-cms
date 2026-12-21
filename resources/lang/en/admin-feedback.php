@@ -533,6 +533,8 @@ return [
     'backup_validation_passed' => 'Archive validation passed.',
   ],
   'panel_validation' => [
+    'transfer_io_failed' => 'Transfer data could not be read or written. Check temporary and destination storage.',
+    'transfer_memory_budget' => 'This transfer exceeds the available memory budget. Export fewer pages or split the package into smaller transfers.',
     'email_required' => 'The email field is required.',
     'page_json_required' => 'The json file field is required.',
     'page_json_invalid' => 'The uploaded file must contain valid JSON.',
