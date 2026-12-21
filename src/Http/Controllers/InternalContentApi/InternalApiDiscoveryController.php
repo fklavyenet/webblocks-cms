@@ -467,6 +467,12 @@ class InternalApiDiscoveryController extends Controller
     ];
 
     return [
+      '/installation' => ['get' => ['summary' => 'Read the canonical installation identity without creating it', 'x-required-capability' => 'installation.read', 'responses' => ['200' => ['description' => 'Installation state']]]],
+      '/installation/adopt' => ['post' => ['summary' => 'Adopt the valid historical UUID once', 'x-required-capability' => 'installation.manage', 'x-destructive' => true, 'responses' => ['200' => ['description' => 'Adoption result'], '409' => ['description' => 'Review required']]]],
+      '/installation/resolve' => ['post' => ['summary' => 'Resolve relocation or create an independent copy', 'x-required-capability' => 'installation.manage', 'x-destructive' => true, 'x-required-fields' => ['mode', 'expected_uuid', 'operation_id'], 'responses' => ['200' => ['description' => 'Identity result'], '409' => ['description' => 'Conflict']]]],
+      '/installation/preview' => ['post' => ['summary' => 'Export local history candidates for separate Publisher approval', 'x-required-capability' => 'installation.manage', 'responses' => ['200' => ['description' => 'Private migration candidates']]]],
+      '/installation/cleanup' => ['post' => ['summary' => 'Retire only acknowledged exact legacy sources', 'x-required-capability' => 'installation.manage', 'x-destructive' => true, 'responses' => ['200' => ['description' => 'Retirement result']]]],
+      '/installation/complete' => ['post' => ['summary' => 'Complete and read back an operator-approved Publisher history migration', 'x-required-capability' => 'installation.manage', 'x-destructive' => true, 'x-required-fields' => ['request_id', 'authorization'], 'responses' => ['200' => ['description' => 'Confirmed migration'], '409' => ['description' => 'Unconfirmed migration']]]],
       '/sites' => ['get' => ['summary' => 'List accessible sites', 'x-required-capability' => 'content.read', 'responses' => ['200' => ['description' => 'Sites']]]],
       '/sites/{site}/domains' => ['get' => ['summary' => 'List site domains', 'x-required-capability' => 'content.read', 'parameters' => [['name' => 'site', 'in' => 'path', 'required' => true, 'schema' => ['type' => 'integer']]], 'responses' => ['200' => ['description' => 'Domains']]]],
       '/page-layouts' => ['get' => ['summary' => 'List page layouts and slots', 'x-required-capability' => 'content.read', 'responses' => ['200' => ['description' => 'Page layouts']]]],

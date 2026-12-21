@@ -16,7 +16,7 @@ return [
   'description' => 'Accédez aux extensions privées attribuées à cette installation du CMS.',
   'back' => 'Retour aux plugins',
   'identity' => 'Installation',
-  'installation_id' => 'Identifiant de l’installation',
+  'installation_id' => 'Identifiant d’enregistrement du service',
   'installation_url' => 'Adresse du CMS',
   'instructions' => 'Enregistrez cet identifiant et cette URL dans Extensions, attribuez des plugins privés, puis saisissez ici le code d’association à usage unique. Aucun plugin ne doit être installé au préalable.',
   'pairing' => 'Associer l’installation',

@@ -54,6 +54,10 @@ class CmsApiTokenCapabilities
 
   public const PANEL_LANGUAGES_MANAGE = 'panel-languages.manage';
 
+  public const INSTALLATION_READ = 'installation.read';
+
+  public const INSTALLATION_MANAGE = 'installation.manage';
+
   public const SYSTEM_HEALTH_READ = 'system-health.read';
 
   public const MAINTENANCE_READ = 'maintenance.read';
@@ -175,6 +179,8 @@ class CmsApiTokenCapabilities
   public const BACKUPS_DOWNLOAD = 'backups.download';
 
   public const MANAGEMENT = [
+    self::INSTALLATION_READ,
+    self::INSTALLATION_MANAGE,
     self::BACKUPS_RESTORE,
     self::SITES_CLONE,
     self::SYSTEM_SETTINGS_READ,
@@ -272,6 +278,7 @@ class CmsApiTokenCapabilities
   ];
 
   public const DESTRUCTIVE = [
+    self::INSTALLATION_MANAGE,
     self::BACKUPS_RESTORE,
     self::SITES_CLONE,
     self::DEFINITIONS_DELETE,

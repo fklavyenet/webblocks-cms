@@ -11,6 +11,7 @@ use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
 use Throwable;
+use WebBlocks\Cms\Actions\Installation\AdoptInstallationIdentity;
 use WebBlocks\Cms\Database\Seeders\CoreCatalogSeeder;
 use WebBlocks\Cms\Database\Seeders\FoundationSiteLocaleSeeder;
 use WebBlocks\Cms\Models\Locale;
@@ -97,6 +98,8 @@ class InstallWebBlocksCmsCommand extends Command
       $this->installState->markInstalled($freshInstallation);
     });
 
+    app(AdoptInstallationIdentity::class)->execute($freshInstallation);
+
     if ($freshInstallation) {
       $this->reportInstallation();
     }
@@ -110,7 +113,7 @@ class InstallWebBlocksCmsCommand extends Command
   private function reportInstallation(): void
   {
     try {
-      if (config('webblocks-updates.enabled', true) && app(InstallationTelemetry::class)->installationId() !== null) {
+      if (config('webblocks-updates.enabled', true) && app(InstallationTelemetry::class)->enabled() && app(InstallationTelemetry::class)->installationId() !== null) {
         app(UpdateServerClient::class)->check();
       }
     } catch (Throwable) {

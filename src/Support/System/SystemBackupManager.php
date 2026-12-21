@@ -11,6 +11,7 @@ use RuntimeException;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
 use Throwable;
 use WebBlocks\Cms\Models\SystemBackup;
+use WebBlocks\Cms\Support\Installation\InstallationRestoreContext;
 
 class SystemBackupManager
 {
@@ -302,7 +303,8 @@ class SystemBackupManager
   {
     app(BackupOperations::class)->run(function () use ($backup, $allowRunning): void {
       $backup->refresh();
-      if ($backup->is_protected) {
+      $identitySafetyArchive = app(InstallationRestoreContext::class)->protectedArchive();
+      if ($backup->is_protected || ($identitySafetyArchive !== null && $backup->archive_path === $identitySafetyArchive)) {
         throw new BackupOperationException(__('webblocks-cms::backup-retention.protected_error'));
       }
       $this->deleteBackupUnderLease($backup, $allowRunning);

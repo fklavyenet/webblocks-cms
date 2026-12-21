@@ -1,6 +1,8 @@
 <?php
 
 return [
+  'installation_read' => 'Installationsidentität und Meldestatus lesen',
+  'installation_manage' => 'Installationsidentität, Umzug und Verlaufsmigration verwalten',
   'backups_restore' => 'Die gesamte Installation aus einer per Prüfsumme bestätigten Sicherung wiederherstellen',
   'sites_clone' => 'Websites mit ausdrücklicher Lebenszyklusberechtigung klonen',
   'system_settings_read' => 'Installationseinstellungen lesen',

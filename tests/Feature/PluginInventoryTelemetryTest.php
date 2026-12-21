@@ -7,13 +7,15 @@ use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\Factory;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Str;
 use Mockery;
 use RuntimeException;
+use WebBlocks\Cms\Actions\Installation\AdoptInstallationIdentity;
 use WebBlocks\Cms\Models\PluginLifecycle;
 use WebBlocks\Cms\Models\Site;
-use WebBlocks\Cms\Models\SystemSetting;
 use WebBlocks\Cms\Support\Plugins\InstalledPluginRepository;
 use WebBlocks\Cms\Support\System\InstalledVersionStore;
 use WebBlocks\Cms\Support\System\Updates\InventoryReportingUpdateClient;
@@ -49,6 +51,7 @@ class PluginInventoryTelemetryTest extends TestCase
     ]);
     // storage_path() prefixes the identity workspace, so use a relative path.
     config(['publisher-client.apply.workspace_root' => 'app/inventory-test-'.basename($this->root)]);
+    app(AdoptInstallationIdentity::class)->execute();
     $this->fake();
   }
 
@@ -59,7 +62,7 @@ class PluginInventoryTelemetryTest extends TestCase
     parent::tearDown();
   }
 
-  public function test_both_checks_report_after_the_normal_header_with_one_multisite_identity(): void
+  public function test_both_checks_report_separately_with_one_multisite_identity(): void
   {
     Site::query()->create(['name' => 'Second site', 'handle' => 'second-site', 'domain' => 'second.example.test']);
     $this->plugin('example-plugin', '1.0.0', true);
@@ -72,16 +75,15 @@ class PluginInventoryTelemetryTest extends TestCase
     $ids = [];
     foreach ([0, 2] as $index) {
       $request = $records[$index][0];
-      $header = json_decode($request->header('X-WebBlocks-Telemetry')[0], true);
       $body = $records[$index + 1][0]->data();
-      $this->assertSame($header['installation_id'], $body['installation_id']);
-      $this->assertSame('2', $header['telemetry_schema_version']);
-      $this->assertArrayNotHasKey('plugins', $header);
-      $this->assertLessThanOrEqual(2048, strlen($request->header('X-WebBlocks-Telemetry')[0]));
+      $this->assertFalse($request->hasHeader('X-WebBlocks-Telemetry'));
+      $this->assertSame(3, $body['schema_version']);
+      $this->assertTrue(Str::isUuid($body['installation_id']));
       $this->assertSame([['handle' => 'example-plugin', 'version' => '1.0.0', 'enabled' => true]], $body['plugins']);
       $this->assertSame((int) ($index / 2) + 1, $body['sequence']);
       $this->assertMatchesRegularExpression('/\A\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z\z/', $body['generated_at']);
-      $this->assertSame(['schema_version', 'product_key', 'environment', 'installation_id', 'sequence', 'generated_at', 'plugins'], array_keys($body));
+      $this->assertSame('webblocks-cms', $body['product_key']);
+      $this->assertSame('production', $body['environment']);
       $ids[] = $body['installation_id'];
     }
     $this->assertSame($ids[0], $ids[1]);
@@ -105,7 +107,7 @@ class PluginInventoryTelemetryTest extends TestCase
     $this->assertSame([1, 2, 3, 4], array_column($bodies, 'sequence'));
   }
 
-  public function test_malformed_missing_manifest_and_missing_enabled_code_never_send_empty_inventory(): void
+  public function test_malformed_missing_manifest_and_missing_enabled_code_report_core_without_an_empty_inventory(): void
   {
     $this->plugin('example-plugin', '1.0.0', true);
     $path = $this->root.'/plugins/example-plugin/1.0.0/manifest.json';
@@ -115,8 +117,10 @@ class PluginInventoryTelemetryTest extends TestCase
     $this->check();
     File::deleteDirectory($this->root.'/plugins/example-plugin');
     $this->check();
-    $this->assertSame([], $this->bodies());
-    $this->assertSame('0', $this->counter());
+    $this->assertNotEmpty($this->bodies());
+    foreach ($this->bodies() as $body) {
+    $this->assertArrayNotHasKey('plugins', $body);
+    }
   }
 
   public function test_reading_failure_does_not_prevent_the_normal_update_result(): void
@@ -127,18 +131,22 @@ class PluginInventoryTelemetryTest extends TestCase
       }
     });
     $this->assertSame('up_to_date', $this->check()->state);
-    $this->assertSame([], $this->bodies());
-    $this->assertSame('0', $this->counter());
+    $this->assertNotEmpty($this->bodies());
+    foreach ($this->bodies() as $body) {
+    $this->assertArrayNotHasKey('plugins', $body);
+    }
   }
 
-  public function test_plugin_limit_is_rejected_without_truncation_or_sequence_advancement(): void
+  public function test_plugin_limit_omits_inventory_without_truncating_the_core_report(): void
   {
     for ($index = 0; $index < 257; $index++) {
       $this->plugin('example-'.$index, '1.0.0', false);
     }
     $this->check();
-    $this->assertSame([], $this->bodies());
-    $this->assertSame('0', $this->counter());
+    $this->assertNotEmpty($this->bodies());
+    foreach ($this->bodies() as $body) {
+    $this->assertArrayNotHasKey('plugins', $body);
+    }
   }
 
   public function test_maximum_coordinates_fit_the_body_bound_without_truncation(): void
@@ -169,13 +177,13 @@ class PluginInventoryTelemetryTest extends TestCase
 
   public function test_busy_reporter_and_invalid_counter_never_send_or_reset_state(): void
   {
-    $lock = Cache::lock('webblocks-cms:plugin-inventory-report', 30);
+    $lock = Cache::lock('webblocks-cms:canonical-installation-report', 30);
     $this->assertTrue($lock->get());
     $this->check();
     $this->assertSame([], $this->bodies());
     $this->assertNull($this->counter());
     $lock->release();
-    SystemSetting::query()->create(['key' => PluginInventoryTelemetry::SEQUENCE_KEY, 'value' => '-1']);
+    DB::table('wbcms_installation_deliveries')->insert(['stream' => 'installation-v3', 'sequence' => -1]);
     $this->check();
     $this->assertSame([], $this->bodies());
     $this->assertSame('-1', $this->counter());
@@ -192,7 +200,7 @@ class PluginInventoryTelemetryTest extends TestCase
 
   public function test_stale_sequence_only_raises_floor_and_next_check_reads_new_content(): void
   {
-    $this->fake(fn () => Http::response(['data' => ['code' => 'stale_sequence', 'current_sequence' => 80, 'next_sequence' => 81]], 409));
+    $this->fake(fn () => Http::response(['data' => ['code' => 'sequence_conflict', 'current_sequence' => 80, 'next_sequence' => 81]], 409));
     $this->plugin('example-plugin', '1.0.0', false);
     $this->check();
     $this->assertCount(1, $this->bodies());
@@ -206,7 +214,7 @@ class PluginInventoryTelemetryTest extends TestCase
 
   public function test_exhaustion_stops_future_posts_without_resetting_identity(): void
   {
-    $this->fake(fn () => Http::response(['data' => ['code' => 'stale_sequence', 'current_sequence' => PluginInventoryTelemetry::MAX_SEQUENCE, 'next_sequence' => null]], 409));
+    $this->fake(fn () => Http::response(['data' => ['code' => 'sequence_exhausted', 'current_sequence' => PluginInventoryTelemetry::MAX_SEQUENCE, 'next_sequence' => null]], 409));
     $this->check();
     $this->check();
     $this->assertCount(1, $this->bodies());
@@ -240,7 +248,7 @@ class PluginInventoryTelemetryTest extends TestCase
   {
     foreach (['accepted', 'duplicate'] as $state) {
       $this->fake(fn ($request) => Http::response(['status' => 'ok', 'data' => [
-        'schema_version' => 1, 'result' => $state, 'sequence' => $request['sequence'],
+        'schema_version' => 3, 'result' => $state, 'sequence' => $request['sequence'],
         'accepted_at' => '2026-12-06T14:00:00Z', 'installation_id' => 'must-not-be-exposed',
         'plugins' => [['handle' => 'private-example']],
       ]]));
@@ -253,12 +261,12 @@ class PluginInventoryTelemetryTest extends TestCase
   public function test_invalid_acknowledgements_never_confirm_acceptance(): void
   {
     foreach ([
-      ['schema_version' => '1'], ['result' => 'unknown'], ['sequence' => -1],
+      ['schema_version' => '3'], ['result' => 'unknown'], ['sequence' => -1],
       ['accepted_at' => '2026-02-31T14:00:00Z'], ['accepted_at' => '2026-12-06 14:00:00'],
       ['accepted_at' => null],
     ] as $invalid) {
       $this->fake(fn ($request) => Http::response(['status' => 'ok', 'data' => array_merge([
-        'schema_version' => 1, 'result' => 'accepted', 'sequence' => $request['sequence'], 'accepted_at' => '2026-12-06T14:00:00Z',
+        'schema_version' => 3, 'result' => 'accepted', 'sequence' => $request['sequence'], 'accepted_at' => '2026-12-06T14:00:00Z',
       ], $invalid)]));
       $client = app(EmbeddedClient::class);
       $client->check();
@@ -269,7 +277,7 @@ class PluginInventoryTelemetryTest extends TestCase
   public function test_receipt_cannot_survive_a_later_skipped_or_failed_check_on_the_same_client(): void
   {
     $this->fake(fn ($request) => Http::response(['status' => 'ok', 'data' => [
-      'schema_version' => 1, 'result' => 'accepted', 'sequence' => $request['sequence'], 'accepted_at' => '2026-12-06T14:00:00Z',
+      'schema_version' => 3, 'result' => 'accepted', 'sequence' => $request['sequence'], 'accepted_at' => '2026-12-06T14:00:00Z',
     ]]));
     $client = app(EmbeddedClient::class);
     $client->check();
@@ -283,6 +291,29 @@ class PluginInventoryTelemetryTest extends TestCase
     $this->assertSame(['state' => 'unconfirmed', 'reason' => 'report_unavailable'], $client->inventoryReport());
   }
 
+  public function test_transport_failure_records_unconfirmed_instead_of_leaving_sending_state(): void
+  {
+    $this->fake(fn () => throw new ConnectionException('Synthetic outage'));
+    $this->assertSame('up_to_date', $this->check()->state);
+    $this->assertSame('unconfirmed', DB::table('wbcms_installation_deliveries')->where('stream', 'installation-v3')->value('state'));
+  }
+
+  public function test_successful_report_is_daily_but_version_change_reports_immediately(): void
+  {
+    $this->fake(fn ($request) => Http::response(['status' => 'ok', 'data' => [
+      'schema_version' => 3, 'result' => 'accepted', 'sequence' => $request['sequence'],
+      'accepted_at' => now('UTC')->format('Y-m-d\TH:i:s\Z'),
+    ]]));
+    $this->check();
+    $this->check(true);
+    $this->assertCount(1, $this->bodies());
+    app(EmbeddedClient::class)->checkForVersion('1.0.1');
+    $this->assertCount(2, $this->bodies());
+    $this->travel(25)->hours();
+    app(EmbeddedClient::class)->checkForVersion('1.0.1');
+    $this->assertCount(3, $this->bodies());
+  }
+
   private function fake(?callable $post = null): void
   {
     Http::swap(new Factory);
@@ -290,7 +321,7 @@ class PluginInventoryTelemetryTest extends TestCase
       $this->assertFalse($options['allow_redirects']);
       $this->assertStringNotContainsString('installation_id', $request->url());
       if ($request->method() === 'POST') {
-        $this->assertSame('https://publisher.webblocksui.com/api/telemetry/plugin-inventory', $request->url());
+        $this->assertSame('https://publisher.webblocksui.com/api/telemetry/installations', $request->url());
         $this->assertFalse($request->hasHeader('Authorization'));
         $this->assertSame(2, $options['timeout']);
 
@@ -334,6 +365,8 @@ class PluginInventoryTelemetryTest extends TestCase
 
   private function counter(): ?string
   {
-    return SystemSetting::query()->where('key', PluginInventoryTelemetry::SEQUENCE_KEY)->value('value');
+    $value = DB::table('wbcms_installation_deliveries')->where('stream', 'installation-v3')->value('sequence');
+
+    return $value === null ? null : (string) $value;
   }
 }

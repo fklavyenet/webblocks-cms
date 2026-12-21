@@ -16,7 +16,7 @@ return [
   'description' => 'Accedi ai plugin privati assegnati a questa installazione del CMS.',
   'back' => 'Torna ai plugin',
   'identity' => 'Installazione',
-  'installation_id' => 'ID installazione',
+  'installation_id' => 'ID di registrazione del servizio',
   'installation_url' => 'Indirizzo del CMS',
   'instructions' => 'Registra questo ID e questo URL in Extensions, assegna i plugin privati e inserisci qui il codice di abbinamento monouso. Non occorre installare prima un plugin.',
   'pairing' => 'Abbina installazione',

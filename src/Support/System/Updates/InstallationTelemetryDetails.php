@@ -8,6 +8,7 @@ use Illuminate\Support\Facades\DB;
 use Throwable;
 use WebBlocks\Cms\Models\SystemSetting;
 use WebBlocks\Cms\Support\Install\InstallState;
+use WebBlocks\Cms\Support\Installation\InstallationIdentityRepository;
 use WebBlocks\Cms\Support\System\SystemSettings;
 
 final class InstallationTelemetryDetails
@@ -16,7 +17,8 @@ final class InstallationTelemetryDetails
   {
     $details = [];
     try {
-      $day = SystemSetting::query()->where('key', InstallState::FIRST_INSTALLATION_DAY)->value('value');
+      $identity = app(InstallationIdentityRepository::class)->record();
+      $day = $identity !== null ? $identity->installed_on : SystemSetting::query()->where('key', InstallState::FIRST_INSTALLATION_DAY)->value('value');
       if (is_string($day) && preg_match('/\A[0-9]{4}-[0-9]{2}-[0-9]{2}\z/', $day)) {
         $details['installed_on'] = $day;
       }

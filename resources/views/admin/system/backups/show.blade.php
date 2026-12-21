@@ -310,6 +310,12 @@
                 {{ $adminText('backups.restore_backup_warning') }}
             </div>
 
+            <label class="wb-label" for="restore-identity-mode">{{ __('webblocks-cms::installation.restore_mode') }}</label>
+            <select class="wb-select" id="restore-identity-mode" name="identity_mode">
+                <option value="recover">{{ __('webblocks-cms::installation.recover') }}</option>
+                <option value="replace-content">{{ __('webblocks-cms::installation.replace_content') }}</option>
+                <option value="clone">{{ __('webblocks-cms::installation.fork') }}</option>
+            </select>
             <label class="wb-check" for="acknowledge_restore_risk">
                 <input id="acknowledge_restore_risk" type="checkbox" name="acknowledge_restore_risk" value="1" required data-wb-restore-ack>
                 <span>{{ $adminText('backups.acknowledge_restore_risk') }}</span>

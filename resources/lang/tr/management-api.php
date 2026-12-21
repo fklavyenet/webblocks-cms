@@ -1,6 +1,8 @@
 <?php
 
 return [
+  'installation_read' => 'Kurulum kimliğini ve bildirim durumunu oku',
+  'installation_manage' => 'Kurulum kimliğini, taşımayı ve geçmiş geçişini yönet',
   'backups_restore' => 'Sağlama toplamıyla onaylanmış bir yedekten tüm kurulumu geri yükle',
   'sites_clone' => 'Açık yaşam döngüsü yetkisiyle siteleri klonla',
   'system_settings_read' => 'Kurulum ayarlarını oku',

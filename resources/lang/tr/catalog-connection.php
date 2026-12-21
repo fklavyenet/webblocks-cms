@@ -16,7 +16,7 @@ return [
   'description' => 'Bu CMS kurulumuna atanmış özel eklentilere erişin.',
   'back' => 'Eklentilere dön',
   'identity' => 'Kurulum',
-  'installation_id' => 'Kurulum kimliği',
+  'installation_id' => 'Servis kayıt kimliği',
   'installation_url' => 'CMS adresi',
   'instructions' => 'Bu kurulum kimliğini ve adresini Extensions’a kaydedin, özel eklentileri atayın ve tek kullanımlık eşleştirme kodunu buraya girin. Önceden eklenti kurmanız gerekmez.',
   'pairing' => 'Kurulumu eşleştir',

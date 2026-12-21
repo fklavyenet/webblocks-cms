@@ -5,6 +5,7 @@ namespace WebBlocks\Cms\Support\Plugins\Catalog;
 use Illuminate\Foundation\Application;
 use Illuminate\Support\Facades\Http;
 use Throwable;
+use WebBlocks\Cms\Support\Installation\InstallationIdentityRepository;
 use WebBlocks\Cms\Support\WebBlocks;
 
 final class PrivateCatalogHttp
@@ -43,6 +44,9 @@ final class PrivateCatalogHttp
 
   public function request(string $method, string $path, array $data = [], ?string $token = null, ?string $installation = null): array
   {
+    if (! ($path === 'pair' && app(InstallationIdentityRepository::class)->mayReport()) && ! app(InstallationIdentityRepository::class)->mayUseConnection('private-catalog')) {
+      throw new PrivateCatalogException('installation_mismatch');
+    }
     try {
       $request = Http::acceptJson()->asJson()->connectTimeout(3)->timeout(10)->withoutRedirecting()
         ->withOptions(['progress' => static function ($total, $downloaded): void {

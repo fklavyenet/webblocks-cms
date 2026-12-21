@@ -3,6 +3,7 @@
 namespace WebBlocks\Cms\Support\System;
 
 use WebBlocks\Cms\Models\SystemBackup;
+use WebBlocks\Cms\Support\Installation\InstallationIdentityRepository;
 use WebBlocks\Cms\Support\WebBlocks;
 
 class BackupManifestBuilder
@@ -16,6 +17,7 @@ class BackupManifestBuilder
       'format_version' => SystemBackupArchivePackage::FORMAT_VERSION,
       'app_name' => config('app.name'),
       'app_version' => WebBlocks::version(),
+      'installation_id' => app(InstallationIdentityRepository::class)->id(),
       'backup_id' => $backup->id,
       'backup_type' => $backup->type,
       'created_at' => $backup->started_at?->toIso8601String(),

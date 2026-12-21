@@ -8,7 +8,7 @@ use WebBlocks\Cms\Support\System\SystemBackupRestoreManager;
 
 class SystemBackupRestoreCommand extends Command
 {
-  protected $signature = 'system:backup:restore {backup : Backup record ID or relative archive path on the backups disk} {--force : Skip the interactive confirmation prompt}';
+  protected $signature = 'system:backup:restore {backup : Backup record ID or relative archive path on the backups disk} {--identity-mode=recover : recover, replace-content or clone} {--force : Skip the interactive confirmation prompt}';
 
   protected $description = 'Restore a WebBlocks CMS backup archive into the current database and uploads storage';
 
@@ -58,7 +58,7 @@ class SystemBackupRestoreCommand extends Command
     }
 
     try {
-      $result = $this->restoreManager->restoreReference((string) $this->argument('backup'));
+      $result = $this->restoreManager->restoreReference((string) $this->argument('backup'), identityMode: (string) $this->option('identity-mode'));
 
       if ($result->safetyBackup) {
         $this->info('Pre-restore safety backup created: #'.$result->safetyBackup->id.' '.$result->safetyBackup->archive_filename);

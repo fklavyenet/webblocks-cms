@@ -16,7 +16,7 @@ return [
   'description' => 'Greifen Sie auf private Plugins zu, die dieser CMS-Installation zugewiesen sind.',
   'back' => 'Zurück zu Plugins',
   'identity' => 'Installation',
-  'installation_id' => 'Installations-ID',
+  'installation_id' => 'Dienstregistrierungs-ID',
   'installation_url' => 'CMS-Adresse',
   'instructions' => 'Registrieren Sie diese Installations-ID und URL in Extensions, weisen Sie private Plugins zu und geben Sie hier den einmaligen Kopplungscode ein. Dafür muss noch kein Plugin installiert sein.',
   'pairing' => 'Installation koppeln',

@@ -260,11 +260,11 @@ class SystemBackupController extends Controller
 
       if (Native::active()) {
         $result = app(RestoreVerifiedBackup::class)->execute($compatibilityBackup,
-          $request->validated('expected_checksum'), $request->user()?->id, $this->resolveCompatibilityRestoreManager());
+          $request->validated('expected_checksum'), $request->user()?->id, $this->resolveCompatibilityRestoreManager(), $request->validated('identity_mode', 'recover'));
 
         return Native::ok(['restored' => true, 'restore_id' => $result->restoreRecord?->id, 'safety_backup_id' => $result->safetyBackup?->id]);
       }
-      $this->resolveCompatibilityRestoreManager()->restoreFromBackup($compatibilityBackup, $request->user()?->id);
+      $this->resolveCompatibilityRestoreManager()->restoreFromBackup($compatibilityBackup, $request->user()?->id, $request->validated('identity_mode', 'recover'));
 
       return redirect()
         ->route('admin.system.backups.index')

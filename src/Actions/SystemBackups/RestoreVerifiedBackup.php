@@ -12,9 +12,9 @@ use WebBlocks\Cms\Support\System\SystemBackupRestoreManager;
 /** Verified whole-installation recovery, distinct from content authoring. */
 final class RestoreVerifiedBackup
 {
-  public function execute(SystemBackup $backup, string $checksum, ?int $actor, SystemBackupRestoreManager $restores): BackupRestoreResult
+  public function execute(SystemBackup $backup, string $checksum, ?int $actor, SystemBackupRestoreManager $restores, string $identityMode = 'recover'): BackupRestoreResult
   {
-    return app(BackupOperations::class)->run(function () use ($backup, $checksum, $actor, $restores): BackupRestoreResult {
+    return app(BackupOperations::class)->run(function () use ($backup, $checksum, $actor, $restores, $identityMode): BackupRestoreResult {
       $backup->refresh();
       $resolution = app(SystemBackupManager::class)->archiveResolution($backup);
       if (! $resolution->isAvailable() || ! hash_equals($checksum, hash_file('sha256', $resolution->absolutePath))) {
@@ -23,7 +23,7 @@ final class RestoreVerifiedBackup
 
       // The native engine re-enters this same lease, validates the archive,
       // creates a safety backup and retains its normal restore history.
-      return $restores->restoreFromBackup($backup, $actor);
+      return $restores->restoreFromBackup($backup, $actor, $identityMode);
     });
   }
 }

@@ -21,6 +21,7 @@ use WebBlocks\Cms\Http\Controllers\Admin\EmbeddedApplicationAssetController;
 use WebBlocks\Cms\Http\Controllers\Admin\EmbeddedApplicationController;
 use WebBlocks\Cms\Http\Controllers\Admin\EngagementController;
 use WebBlocks\Cms\Http\Controllers\Admin\IconCatalogController;
+use WebBlocks\Cms\Http\Controllers\Admin\InstallationController;
 use WebBlocks\Cms\Http\Controllers\Admin\JobController;
 use WebBlocks\Cms\Http\Controllers\Admin\LanguagePackCatalogController;
 use WebBlocks\Cms\Http\Controllers\Admin\ListingViewController;
@@ -206,6 +207,10 @@ Route::middleware(['web', 'install.required', 'throttle:internal-content-api', '
       Route::post('/packages', [PanelLanguageController::class, 'store'])->name('store');
       Route::put('/default', [PanelLanguageController::class, 'updateDefault'])->name('default');
     });
+    Route::get('/installation', [InstallationController::class, 'show'])->middleware('internal-api.capability:installation.read')->name('installation.show');
+    foreach (['adopt', 'resolve', 'preview', 'complete', 'cleanup'] as $operation) {
+      Route::post('/installation/'.$operation, [InstallationController::class, 'update'])->defaults('operation', $operation)->middleware(['internal-api.capability:installation.manage', 'throttle:6,1'])->name('installation.'.$operation);
+    }
     Route::get('/system/health', [InternalSystemHealthController::class, 'show'])->middleware('internal-api.capability:system-health.read')->name('system.health.show');
     Route::get('/system/cleanup', [InternalMaintenanceCleanupController::class, 'show'])->middleware('internal-api.capability:maintenance.read')->name('system.cleanup.show');
     Route::put('/system/cleanup', [InternalMaintenanceCleanupController::class, 'update'])->middleware('internal-api.capability:maintenance.settings.write')->name('system.cleanup.update');
@@ -668,6 +673,10 @@ Route::middleware(['web', 'install.required', UseCmsAuthenticationRedirect::clas
       Route::get('system/settings/antispam/sites/{site}', [ContactAntispamController::class, 'edit'])->name('system.settings.antispam.sites.edit');
       Route::put('system/settings/antispam/sites/{site}', [ContactAntispamController::class, 'update'])->name('system.settings.antispam.sites.update');
       Route::get('system/scheduler', [SystemHealthController::class, 'scheduler'])->name('system.scheduler.index');
+      Route::get('system/installation', [InstallationController::class, 'show'])->name('system.installation.show');
+      foreach (['adopt', 'resolve', 'preview', 'complete', 'cleanup'] as $operation) {
+        Route::post('system/installation/'.$operation, [InstallationController::class, 'update'])->defaults('operation', $operation)->middleware('throttle:6,1')->name('system.installation.'.$operation);
+      }
       Route::get('system/health', [SystemHealthController::class, 'index'])->name('system.health.index');
       Route::post('dashboard/health', [SystemHealthController::class, 'checkDashboard'])->middleware('throttle:6,1')->name('dashboard.health.check');
       Route::get('system/diagnostics', [SystemDiagnosticReportController::class, 'index'])->name('system.diagnostics.index');

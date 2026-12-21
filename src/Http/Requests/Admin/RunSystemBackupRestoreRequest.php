@@ -15,6 +15,7 @@ class RunSystemBackupRestoreRequest extends FormRequest
   public function rules(): array
   {
     return [
+      'identity_mode' => ['sometimes', 'in:recover,replace-content,clone'],
       'acknowledge_restore_risk' => ['accepted'],
       ...(NativeManagementResponse::active() ? ['expected_checksum' => ['required', 'string', 'regex:/^[a-f0-9]{64}$/D']] : []),
     ];

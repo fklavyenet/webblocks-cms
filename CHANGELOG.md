@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.168.0
+
+- Preserve the existing installation UUID in one canonical SQL record and show it consistently in the Installation screen, CLI and explicitly authorized management API. Reporting preferences and service credentials remain separate.
+- Detect local environment changes without hosting APIs. Relocation keeps the UUID; an independent copy receives a new UUID and quarantines copied service connections without revoking the source. Identical images may remain indistinguishable.
+- Add recover, replace-content and clone backup restore modes with protected, resumable SQL recovery controls. Interrupted clones reuse their selected UUID; old backups retain a valid restored SQL UUID.
+- Send one acknowledged canonical report from both update paths and link Publisher history only after operator approval and readback. Legacy cleanup removes only exact acknowledged sources; unmatched history is preserved.
+- Install Publisher 0.5.0 before rolling out canonical CMS reporting. Run package update migrations and clear compiled views during manual upgrades; the standard updater handles both. Existing telemetry opt-outs remain effective.
+
 ## 1.167.3
 
 - Fix temporary-workspace cleanup stopping before its first deletion when the database cache reports no changed rows for a repeated heartbeat. Verify the saved heartbeat and execution-lease ownership while preserving active-work, retention, changed-tree and protected-storage safeguards.

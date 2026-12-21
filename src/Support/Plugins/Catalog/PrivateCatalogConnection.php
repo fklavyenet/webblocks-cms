@@ -6,19 +6,20 @@ use Illuminate\Database\QueryException;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Str;
 use WebBlocks\Cms\Models\SystemSetting;
+use WebBlocks\Cms\Support\Installation\InstallationIdentityRepository;
 
 /** Fixed scalar SQL records, deliberately outside readable system settings. */
 final class PrivateCatalogConnection
 {
   private const PREFIX = 'private_catalog.';
 
-  public function installationId(): string
+  public function installationId(): ?string
   {
-    return (string) SystemSetting::query()->firstOrCreate(
-      ['key' => self::PREFIX.'installation_id'], ['value' => (string) Str::uuid()],
-    )->value;
+    $existing = $this->value('installation_id');
+    $id = $existing ?? app(InstallationIdentityRepository::class)->id();
+
+    return is_string($id) && $id !== '' ? $id : null;
   }
 
   public function value(string $key): ?string
@@ -88,6 +89,10 @@ final class PrivateCatalogConnection
     $expiry = $this->value('expires_at');
     if ($configured && $expiry !== null && Carbon::parse($expiry)->isPast()) {
       $state = 'unauthorized';
+    }
+
+    if (! app(InstallationIdentityRepository::class)->mayUseConnection('private-catalog')) {
+    $state = 'installation_mismatch';
     }
 
     return [

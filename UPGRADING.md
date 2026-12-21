@@ -1,5 +1,23 @@
 # Upgrading and Installation Topologies
 
+## 1.168.0: preserved installation identity
+
+Run the package update migrations before using the Installation screen. The
+migration adopts the existing database UUID, then the historical UUID file;
+it never substitutes the production pseudonym for that UUID. Original sources
+remain available until an explicitly verified history migration and cleanup.
+Invalid or unreadable sources require review. Telemetry opt-outs do not remove
+the installation identity.
+
+Install Publisher 0.5.0 with its database migrations before upgrading consumers.
+Public update discovery continues independently if reporting is unavailable.
+For release layouts with changing storage paths, configure a stable existing
+persistent identity root. A detected environment change requires an explicit
+relocation or independent-copy decision. Whole-installation restore exposes
+`recover`, `replace-content` and `clone` modes; interrupted restores must resume
+the same source and mode. See the canonical installation identity guide for
+history authorization, service re-pairing and recovery limits.
+
 ## 1.167.3: temporary-workspace cleanup and operation results
 
 Clear compiled views (`php artisan view:clear`) after a manual package update.

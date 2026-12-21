@@ -2,10 +2,14 @@
 
 namespace WebBlocks\Cms\Tests\Feature;
 
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Str;
 use Mockery;
+use WebBlocks\Cms\Actions\Installation\AdoptInstallationIdentity;
 use WebBlocks\Cms\Support\Install\InstallState;
+use WebBlocks\Cms\Support\Installation\InstallationIdentityRepository;
 use WebBlocks\Cms\Support\System\InstalledVersionStore;
 use WebBlocks\Cms\Support\System\Updates\InstallationTelemetry;
 use WebBlocks\Cms\Support\System\Updates\InventoryReportingUpdateClient as EmbeddedClient;
@@ -38,6 +42,8 @@ class CmsProductionTelemetryTest extends TestCase
       'webblocks-plugins.install.root' => storage_path($this->workspace.'/plugins'),
     ]);
     File::ensureDirectoryExists(storage_path($this->workspace.'/plugins'));
+    config(['webblocks-updates.installer.workspace_root' => $this->workspace]);
+    app(AdoptInstallationIdentity::class)->execute();
   }
 
   protected function tearDown(): void
@@ -46,7 +52,7 @@ class CmsProductionTelemetryTest extends TestCase
     parent::tearDown();
   }
 
-  public function test_panel_and_embedded_checks_report_the_same_production_identity_only_in_headers(): void
+  public function test_panel_and_embedded_checks_report_the_same_canonical_uuid_in_separate_posts(): void
   {
     $redirects = [];
     Http::fake(function ($request, array $options) use (&$redirects) {
@@ -59,17 +65,18 @@ class CmsProductionTelemetryTest extends TestCase
     Http::assertSentCount(4);
     $ids = [];
     foreach (Http::recorded() as [$request]) {
-      if ($request->method() !== 'GET') {
+      if ($request->method() !== 'POST') {
         continue;
       }
       $this->assertStringNotContainsString('installation_id', $request->url());
       $this->assertStringNotContainsString('telemetry_schema_version', $request->url());
-      $data = json_decode($request->header('X-WebBlocks-Telemetry')[0], true, flags: JSON_THROW_ON_ERROR);
-      $this->assertSame('2', $data['telemetry_schema_version']);
+      $this->assertFalse($request->hasHeader('X-WebBlocks-Telemetry'));
+      $data = $request->data();
+      $this->assertSame(3, $data['schema_version']);
       $this->assertSame('production', $data['environment']);
       $this->assertSame('webblocks-cms', $data['product_key']);
       $this->assertSame('1.0.0', $data['installed_version']);
-      $this->assertMatchesRegularExpression('/\A[a-f0-9]{64}\z/', $data['installation_id']);
+      $this->assertTrue(Str::isUuid($data['installation_id']));
       $this->assertStringNotContainsString(config('app.key'), json_encode($data));
       $ids[] = $data['installation_id'];
     }
@@ -80,22 +87,28 @@ class CmsProductionTelemetryTest extends TestCase
   public function test_fresh_install_day_survives_repair_and_reports_the_same_details_on_both_paths(): void
   {
     $this->travelTo(now('UTC')->setDate(2026, 11, 17));
+    DB::table('wbcms_installations')->delete();
     $state = app(InstallState::class);
     $state->markInstalled(true);
+    app(AdoptInstallationIdentity::class)->execute(true);
     $this->travel(3)->days();
     $state->markInstalled();
     config([
       'app.key' => 'base64:'.base64_encode(random_bytes(16)),
       'webblocks-updates.telemetry.country_code' => ' de ',
     ]);
-    Http::fake(['*' => Http::response([], 200)]);
+    Http::fake(['*' => Http::response(['status' => 'ok', 'data' => ['product' => 'webblocks-cms', 'channel' => 'stable', 'version' => '1.0.0', 'artifact_url' => 'https://publisher.example.test/cms.zip']], 200)]);
 
     $this->panelClient()->check();
     $this->embeddedClient()->check();
-    Http::assertSentCount(2);
+    Http::assertSentCount(4);
     $ids = [];
     foreach (Http::recorded() as [$request]) {
-      $data = json_decode($request->header('X-WebBlocks-Telemetry')[0], true, flags: JSON_THROW_ON_ERROR);
+      if ($request->method() !== 'POST') {
+      continue;
+      }
+      $this->assertFalse($request->hasHeader('X-WebBlocks-Telemetry'));
+      $data = $request->data();
       $this->assertSame('2026-11-17', $data['installed_on']);
       $this->assertSame('DE', $data['country_code']);
       $this->assertSame(strtolower(PHP_OS_FAMILY), $data['os_family']);
@@ -105,7 +118,7 @@ class CmsProductionTelemetryTest extends TestCase
       $this->assertStringNotContainsString('installed_on', $request->url());
       $ids[] = $data['installation_id'];
     }
-    $this->assertMatchesRegularExpression('/\A[a-f0-9]{64}\z/', $ids[0]);
+    $this->assertTrue(Str::isUuid($ids[0]));
     $this->assertSame($ids[0], $ids[1]);
   }
 
@@ -113,10 +126,9 @@ class CmsProductionTelemetryTest extends TestCase
   {
     app(InstallState::class)->markInstalled();
     $payload = app(TelemetryProvider::class)->updateCheckPayload('webblocks-cms', '1.0.0', 'stable');
-    $this->assertSame('2', $payload['telemetry_schema_version']);
-    $this->assertArrayHasKey('installation_id', $payload);
-    $this->assertArrayNotHasKey('installed_on', $payload);
-    $this->assertNull($payload['country_code']);
+    $this->assertSame([], $payload);
+    $this->assertTrue(Str::isUuid(app(InstallationTelemetry::class)->installationId()));
+    $this->assertNull(app(InstallationIdentityRepository::class)->record()->installed_on);
   }
 
   public function test_cms_and_shared_client_opt_out_both_suppress_telemetry_on_both_update_paths(): void
@@ -124,7 +136,7 @@ class CmsProductionTelemetryTest extends TestCase
     $this->assertInstanceOf(InstallationTelemetry::class, app(TelemetryProvider::class));
     foreach (['webblocks-updates.telemetry.enabled', 'publisher-client.telemetry.enabled'] as $key) {
       config([$key => false]);
-      Http::fake(['*' => Http::response([], 200)]);
+      Http::fake(['*' => Http::response(['status' => 'ok', 'data' => ['product' => 'webblocks-cms', 'channel' => 'stable', 'version' => '1.0.0', 'artifact_url' => 'https://publisher.example.test/cms.zip']], 200)]);
       $this->panelClient()->check();
       $this->embeddedClient()->check();
       Http::assertSentCount(2);
@@ -137,11 +149,11 @@ class CmsProductionTelemetryTest extends TestCase
     $this->assertFileDoesNotExist(storage_path($this->workspace.'/production-identity-'.hash('sha256', 'webblocks-cms')));
   }
 
-  public function test_non_production_environments_never_generate_an_installation_identity(): void
+  public function test_non_production_environments_retain_identity_without_reporting(): void
   {
     foreach (['local', 'testing', 'test', 'staging'] as $environment) {
       $this->app['env'] = $environment;
-      $this->assertNull(app(InstallationTelemetry::class)->installationId());
+      $this->assertTrue(Str::isUuid(app(InstallationTelemetry::class)->installationId()));
       $this->assertSame([], app(TelemetryProvider::class)->updateCheckPayload('webblocks-cms', '1.0.0', 'stable'));
     }
     $this->assertFileDoesNotExist(storage_path($this->workspace.'/production-identity-'.hash('sha256', 'webblocks-cms')));

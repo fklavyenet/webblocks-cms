@@ -1,6 +1,8 @@
 <?php
 
 return [
+  'installation_read' => 'Read the installation identity and reporting status',
+  'installation_manage' => 'Manage installation identity, relocation and history migration',
   'backups_restore' => 'Restore the full installation from a checksum-approved backup',
   'sites_clone' => 'Clone sites with explicit lifecycle authority',
   'system_settings_read' => 'Read installation settings',

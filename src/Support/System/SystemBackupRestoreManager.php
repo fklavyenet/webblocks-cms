@@ -9,6 +9,7 @@ use RuntimeException;
 use Throwable;
 use WebBlocks\Cms\Models\SystemBackup;
 use WebBlocks\Cms\Models\SystemBackupRestore;
+use WebBlocks\Cms\Support\Installation\InstallationRestoreContext;
 
 class SystemBackupRestoreManager
 {
@@ -40,14 +41,16 @@ class SystemBackupRestoreManager
     ];
   }
 
-  public function restoreReference(string $reference, ?int $triggeredByUserId = null): BackupRestoreResult
+  public function restoreReference(string $reference, ?int $triggeredByUserId = null, string $identityMode = 'recover'): BackupRestoreResult
   {
     $target = $this->resolveRestoreSource($reference);
+
+    $target['identity_mode'] = $identityMode;
 
     return $this->restoreTarget($target, $triggeredByUserId);
   }
 
-  public function restoreFromBackup(SystemBackup $backup, ?int $triggeredByUserId = null): BackupRestoreResult
+  public function restoreFromBackup(SystemBackup $backup, ?int $triggeredByUserId = null, string $identityMode = 'recover'): BackupRestoreResult
   {
     if (! $backup->isSuccessful() || $backup->archive_path === null) {
       throw new RuntimeException(__('webblocks-cms::admin-feedback.backup_archive.restore_incomplete'));
@@ -57,6 +60,7 @@ class SystemBackupRestoreManager
 
     return $this->restoreTarget([
       'backup' => $backup,
+      'identity_mode' => $identityMode,
       'archive_disk' => SystemBackupManager::ARCHIVE_DISK,
       'archive_path' => $backup->archive_path,
       'archive_filename' => $backup->archive_filename ?? basename((string) $backup->archive_path),
@@ -105,6 +109,8 @@ class SystemBackupRestoreManager
       $resolvedArchivePath = $disk->path($archivePath);
       $inspection = $this->archiveInspector->inspect($resolvedArchivePath);
       $output[] = 'Archive validation passed.';
+      $identityRecovery = app(InstallationRestoreContext::class);
+      $identityContext = $identityRecovery->prepare($target['identity_mode'] ?? 'recover', hash_file('sha256', $resolvedArchivePath), $inspection->manifest['installation_id'] ?? null);
 
       // Restores consume the existing listed archive directly. The only new archive
       // expected in this flow is the mandatory pre-restore safety backup.
@@ -118,6 +124,7 @@ class SystemBackupRestoreManager
       $this->archiveExtractor->extractTo($resolvedArchivePath, $extractedDirectory);
       $output[] = 'Archive extracted to temporary restore workspace.';
 
+      $identityRecovery->importing($identityContext, (string) $safetyBackup->archive_path);
       $this->databaseRestoreRunner->restoreFrom($extractedDirectory.DIRECTORY_SEPARATOR.$inspection->databaseSqlPath, $output);
       $sourceBackup = $this->completeRestoredSourceRecord($inspection, $archivePath, $sourceBackup);
 
@@ -144,6 +151,7 @@ class SystemBackupRestoreManager
       }
 
       $this->maintenanceRunner->run($output);
+      $identityRecovery->finish($identityContext);
 
       $restoreRecord = $this->recordRestoreOutcome(
         status: SystemBackupRestore::STATUS_COMPLETED,

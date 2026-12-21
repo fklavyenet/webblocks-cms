@@ -16,7 +16,7 @@ return [
   'description' => 'Accede a los plugins privados asignados a esta instalación del CMS.',
   'back' => 'Volver a los plugins',
   'identity' => 'Instalación',
-  'installation_id' => 'ID de instalación',
+  'installation_id' => 'ID de registro del servicio',
   'installation_url' => 'Dirección del CMS',
   'instructions' => 'Registra este ID y esta URL en Extensions, asigna plugins privados e introduce aquí su código de vinculación de un solo uso. No es necesario instalar ningún plugin previamente.',
   'pairing' => 'Vincular instalación',

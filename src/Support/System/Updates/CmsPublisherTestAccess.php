@@ -3,9 +3,11 @@
 namespace WebBlocks\Cms\Support\System\Updates;
 
 use Illuminate\Http\Client\PendingRequest;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Str;
 use Psr\Http\Message\ResponseInterface;
+use WebBlocks\Cms\Support\Installation\InstallationIdentityRepository;
 use WebBlocks\Cms\Support\Updates\Client\Contracts\UpdateRequestAuthorizer;
 use WebBlocks\Cms\Support\Updates\Client\Updates\UpdateAuthorizationException;
 use WebBlocks\Cms\Support\Updates\ReleaseDefaults;
@@ -47,6 +49,9 @@ final class CmsPublisherTestAccess implements UpdateRequestAuthorizer
   public function pair(#[\SensitiveParameter] string $code): void
   {
     $this->console('pair', ['installation_key' => $this->installationKey()], $code);
+    if (app(InstallationIdentityRepository::class)->record() !== null) {
+      DB::table('wbcms_installation_connections')->updateOrInsert(['service' => 'publisher-test'], ['remote_id' => config('webblocks-updates.test.installation_id'), 'state' => 'active']);
+    }
   }
 
   public function report(bool $healthy): bool
@@ -100,6 +105,9 @@ final class CmsPublisherTestAccess implements UpdateRequestAuthorizer
 
   private function console(string $action, #[\SensitiveParameter] array $body, #[\SensitiveParameter] ?string $pairingCode = null): string
   {
+    if (! ($action === 'pair' && app(InstallationIdentityRepository::class)->mayReport()) && ! app(InstallationIdentityRepository::class)->mayUseConnection('publisher-test')) {
+      throw $this->unavailable();
+    }
     $console = rtrim((string) config('webblocks-updates.test.console_url'), '/');
     $installation = (string) config('webblocks-updates.test.installation_id');
     $origin = parse_url($console);

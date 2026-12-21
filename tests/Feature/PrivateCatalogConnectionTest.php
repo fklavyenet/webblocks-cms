@@ -7,6 +7,7 @@ use Illuminate\Foundation\Application;
 use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\ViewErrorBag;
+use WebBlocks\Cms\Actions\Installation\AdoptInstallationIdentity;
 use WebBlocks\Cms\Models\CmsApiToken;
 use WebBlocks\Cms\Policies\Plugins\PrivateCatalogPolicy;
 use WebBlocks\Cms\Support\InternalApiTokens\CmsApiTokenAuthenticator;
@@ -45,6 +46,7 @@ final class PrivateCatalogConnectionTest extends TestCase
     if (! class_exists(User::class)) {
       class_alias(MaintenanceTestUser::class, User::class);
     }
+    app(AdoptInstallationIdentity::class)->execute();
     $this->withoutMiddleware();
     view()->share('errors', new ViewErrorBag);
     Http::preventStrayRequests();

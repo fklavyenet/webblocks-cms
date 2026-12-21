@@ -2,8 +2,10 @@
 
 namespace WebBlocks\Cms\Support\System;
 
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
 use RuntimeException;
+use WebBlocks\Cms\Support\Installation\ProtectedIdentitySqlGuard;
 use ZipArchive;
 
 class SqlDumpContentValidator
@@ -46,6 +48,7 @@ class SqlDumpContentValidator
 
   private function assertValidStream($stream, string $label): void
   {
+    $identityGuard = new ProtectedIdentitySqlGuard(in_array(DB::getDriverName(), ['mysql', 'mariadb'], true));
     $lineNumber = 0;
     $sawContent = false;
     $sawSqlStatement = false;
@@ -53,6 +56,7 @@ class SqlDumpContentValidator
     $insideSqlStatement = false;
 
     while (($line = fgets($stream)) !== false) {
+      $identityGuard->inspect($line);
       $lineNumber++;
 
       if ($lineNumber === 1) {
@@ -66,6 +70,7 @@ class SqlDumpContentValidator
       $sawSqlStatement = $sawSqlStatement || $result['saw_sql_statement'];
     }
 
+    $identityGuard->finish();
     if (! $sawContent) {
       throw new RuntimeException(__('webblocks-cms::admin-feedback.backup_archive.sql_empty', ['label' => $label]));
     }

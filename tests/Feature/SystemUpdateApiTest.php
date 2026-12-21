@@ -15,6 +15,7 @@ use Illuminate\Support\Str;
 use Mockery;
 use PHPUnit\Framework\Attributes\Test;
 use Symfony\Component\HttpKernel\Exception\HttpException;
+use WebBlocks\Cms\Actions\Installation\AdoptInstallationIdentity;
 use WebBlocks\Cms\Actions\System\RunApiSystemUpdate;
 use WebBlocks\Cms\Http\Controllers\InternalContentApi\InternalApiDiscoveryController;
 use WebBlocks\Cms\Http\Requests\Admin\CmsApiTokenRequest;
@@ -57,8 +58,9 @@ class SystemUpdateApiTest extends TestCase
       'webblocks-updates.installer.workspace_root' => $workspace,
       'webblocks-plugins.install.root' => $root,
     ]);
+    app(AdoptInstallationIdentity::class)->execute();
     Http::fake(fn ($request) => $request->method() === 'POST'
-      ? Http::response(['status' => 'ok', 'data' => ['schema_version' => 1, 'result' => 'accepted',
+      ? Http::response(['status' => 'ok', 'data' => ['schema_version' => 3, 'result' => 'accepted',
         'sequence' => $request['sequence'], 'accepted_at' => '2026-12-06T14:00:00Z',
         'installation_id' => 'must-not-be-exposed', 'plugins' => ['private-example']]])
       : Http::response(['status' => 'ok', 'data' => ['product' => 'webblocks-cms', 'channel' => 'stable',

@@ -40,6 +40,7 @@ use WebBlocks\Cms\Console\DoctorNativeLocalCommand;
 use WebBlocks\Cms\Console\FinalizeSystemUpdateCommand;
 use WebBlocks\Cms\Console\GenerateUpdateSigningKeyCommand;
 use WebBlocks\Cms\Console\ImportDemoMedia;
+use WebBlocks\Cms\Console\InstallationCommand;
 use WebBlocks\Cms\Console\InstallWebBlocksCmsCommand;
 use WebBlocks\Cms\Console\MaintenanceCleanupCommand;
 use WebBlocks\Cms\Console\MediaVariantsCommand;
@@ -946,6 +947,7 @@ class WebBlocksCmsServiceProvider extends ServiceProvider
     PluginMigrateCommand::class,
     PluginProbeCommand::class,
     PackageStatusCommand::class,
+    InstallationCommand::class,
     PublishUpdateCommand::class,
     PairPublisherTestCommand::class,
     PrunePromotedStagedUpdatesCommand::class,

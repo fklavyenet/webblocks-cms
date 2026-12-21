@@ -6,7 +6,9 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Crypt;
+use Illuminate\Support\Facades\DB;
 use WebBlocks\Cms\Policies\Plugins\PrivateCatalogPolicy;
+use WebBlocks\Cms\Support\Installation\InstallationIdentityRepository;
 use WebBlocks\Cms\Support\Plugins\Catalog\PrivateCatalogConnection;
 use WebBlocks\Cms\Support\Plugins\Catalog\PrivateCatalogException;
 use WebBlocks\Cms\Support\Plugins\Catalog\PrivateCatalogHttp;
@@ -42,7 +44,12 @@ final class ManagePrivateCatalog
     if (! preg_match('/^wbpair_[a-f0-9]{64}$/D', $code)) {
       throw new PrivateCatalogException('pairing_invalid');
     }
-    $id = $this->connection->installationId();
+    $identity = app(InstallationIdentityRepository::class);
+    $quarantined = $identity->record() !== null && DB::table('wbcms_installation_connections')->where('service', 'private-catalog')->value('state') === 'quarantined';
+    $id = $quarantined ? $identity->id() : $this->connection->installationId();
+    if ($id === null) {
+    throw new PrivateCatalogException('installation_mismatch');
+    }
     $data = $this->http->request('POST', 'pair', ['code' => $code, 'installation_id' => $id, 'installation_url' => PrivateCatalogHttp::installationUrl()]);
     $token = $data['token'] ?? null;
     $expiry = $data['expires_at'] ?? null;
@@ -59,10 +66,13 @@ final class ManagePrivateCatalog
       throw new PrivateCatalogException;
     }
     $this->connection->write([
-      'credential' => Crypt::encryptString($token), 'expires_at' => $expires->toIso8601String(),
+      'installation_id' => $id, 'credential' => Crypt::encryptString($token), 'expires_at' => $expires->toIso8601String(),
       'name' => mb_substr($data['name'], 0, 255), 'status' => 'connected', 'checked_at' => now()->toIso8601String(),
       'remote_disconnect_confirmed' => null,
     ]);
+    if ($identity->record() !== null) {
+      DB::table('wbcms_installation_connections')->updateOrInsert(['service' => 'private-catalog'], ['remote_id' => $id, 'state' => 'active']);
+    }
   }
 
   private function check(): void

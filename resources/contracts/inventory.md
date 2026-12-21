@@ -30,6 +30,61 @@ This contract describes the supported authoring surface of the reviewed package 
 
 Legacy renderer compatibility does not make an unpublished handle available for new authoring. Use the current catalog and field contracts rather than historical counts or implementation milestones.
 
+## Installation identity and lifecycle
+
+**System updates → Installation** shows the CMS-owned canonical UUID, environment
+role, identity state, adoption date, service registration references and
+acknowledged delivery state. Service references grant no access by themselves. All sites
+in one CMS share this identity. Reading the screen, API, or CLI never creates an
+identity. Telemetry preferences and service credentials are independent.
+
+A successful fresh installation creates one UUID in relational storage. An
+upgrade adopts the valid historical `telemetry.installation_id` UUID first,
+then the old `installation-id` file when no SQL UUID exists. An existing canonical
+record always wins. Missing sources permit a new UUID; invalid or unreadable
+sources require review and never silently generate a replacement. A saved
+production pseudonym is a historical alias, not a second canonical identity.
+`APP_KEY`, domains, runtime versions and hosting providers do not define the UUID.
+
+`GET /webadmin/api/installation` requires explicit `installation.read`.
+Adoption, relocation/fork resolution, private history preview/completion and
+legacy-source retirement require `installation.manage`. Both permissions need
+an installation-wide system token owned by an active Super admin. Personal,
+site-scoped and default content tokens cannot manage installation identity.
+Resolution requires the expected current UUID and an idempotent operation UUID.
+
+Local machine/persistent-storage signals detect environment changes without
+sending raw host identifiers or paths. A normal release sharing the same stable
+storage root keeps its identity. Ambiguous raw copies pause identity-bearing
+reports and copied service access; public content and public update discovery
+remain available. Operator-confirmed relocation retains the UUID. An independent
+copy receives a new UUID and quarantines copied service connections without
+revoking the source's credentials. Identical images and shared-database
+multi-node deployments cannot be distinguished reliably by these signals; this
+feature does not establish supported multi-node deployment.
+
+Backup restore accepts `identity_mode` values `recover`, `replace-content`, and
+`clone`. They recover the source installation, retain the destination identity,
+or create an independent identity respectively. Local relational recovery
+controls survive portable SQL import; unresolved restores keep reports paused
+even when ordinary identity rows are missing. Older backups can recover the
+restored SQL UUID without importing the destination’s file/key aliases. Unknown
+source identity stops recovery. The latest recovery safety archive is protected
+while pending and for seven days after completion; explicit cleanup prunes
+completed recovery copies after that interval.
+The official dump excludes these operation controls, and import rejects SQL
+that targets them or changes database scope. Source identity, service references
+and unrelated content are not silently discarded during retries.
+
+Canonical installation and complete plugin observations use a separate HTTPS
+POST and an acknowledged sequence. An omitted inventory means unobserved, never
+an empty installation. Update discovery carries no persistent identity. Both
+telemetry opt-outs remain effective. Publisher history linking needs separate
+operator approval; a public report cannot claim historical ownership. Legacy
+source cleanup removes only exact acknowledged values, preserving unmatched
+sources and unrelated files. See the documentation workspace's installation
+identity and update guides for operator commands and the migration workflow.
+
 ## Language Packs
 
 **Webadmin → Extensions → Language packs** allows a Super admin to install

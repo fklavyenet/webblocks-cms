@@ -8,6 +8,7 @@ use Illuminate\Support\Facades\File;
 use RuntimeException;
 use Symfony\Component\Process\ExecutableFinder;
 use Symfony\Component\Process\Process;
+use WebBlocks\Cms\Support\Installation\InstallationSchema;
 
 class DatabaseDumpWriter
 {
@@ -49,6 +50,9 @@ class DatabaseDumpWriter
 
     foreach ($tables as $table) {
       $tableName = $table->name;
+      if (in_array($tableName, InstallationSchema::protectedTables(), true)) {
+      continue;
+      }
       $quotedTable = $this->quoteIdentifier($tableName);
       $lines[] = 'DROP TABLE IF EXISTS '.$quotedTable.';';
       $lines[] = rtrim((string) $table->sql, ';').';';
@@ -70,6 +74,9 @@ class DatabaseDumpWriter
     }
 
     foreach ($secondaryObjects as $object) {
+      if (in_array($object->tbl_name, InstallationSchema::protectedTables(), true)) {
+      continue;
+      }
       $dropStatement = match ($object->type) {
         'view' => 'DROP VIEW IF EXISTS '.$this->quoteIdentifier($object->name).';',
         'index' => 'DROP INDEX IF EXISTS '.$this->quoteIdentifier($object->name).';',
@@ -155,6 +162,10 @@ class DatabaseDumpWriter
       '--result-file='.$destinationPath,
       (string) $config['database'],
     ];
+
+    foreach (InstallationSchema::protectedTables() as $table) {
+      $command[] = '--ignore-table='.$config['database'].'.'.$table;
+    }
 
     if (! empty($config['unix_socket'])) {
       $command[] = '--socket='.$config['unix_socket'];

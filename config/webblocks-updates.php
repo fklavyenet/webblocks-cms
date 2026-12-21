@@ -4,6 +4,10 @@ use WebBlocks\Cms\Support\Updates\ReleaseDefaults;
 use WebBlocks\Cms\Support\WebBlocks;
 
 return [
+    'identity' => [
+        'environment' => env('WEBBLOCKS_ENVIRONMENT'),
+        'persistent_root' => env('WEBBLOCKS_IDENTITY_ROOT', storage_path()),
+    ],
     'chains' => ['enabled' => true],
     'enabled' => env('WEBBLOCKS_UPDATES_ENABLED', true),
     'server_url' => env('WEBBLOCKS_UPDATE_SERVER_URL', ReleaseDefaults::SERVER_URL),

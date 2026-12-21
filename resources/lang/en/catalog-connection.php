@@ -16,7 +16,7 @@ return [
   'description' => 'Access private plugins assigned to this CMS installation.',
   'back' => 'Back to plugins',
   'identity' => 'Installation',
-  'installation_id' => 'Installation ID',
+  'installation_id' => 'Service registration ID',
   'installation_url' => 'CMS address',
   'instructions' => 'Register this installation ID and URL in Extensions, assign private plugins, then enter its single-use pairing code here. No plugin needs to be installed first.',
   'pairing' => 'Pair installation',
