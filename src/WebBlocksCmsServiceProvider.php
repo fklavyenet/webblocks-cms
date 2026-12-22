@@ -162,6 +162,7 @@ use WebBlocks\Cms\Support\Relational\RelationalDocuments;
 use WebBlocks\Cms\Support\Relational\RestoredSettingWrites;
 use WebBlocks\Cms\Support\Relational\StructuredSettings;
 use WebBlocks\Cms\Support\Relational\TokenRelations;
+use WebBlocks\Cms\Support\Revisions\BlockMutationBatch;
 use WebBlocks\Cms\Support\Revisions\RestoredBlockReads;
 use WebBlocks\Cms\Support\Revisions\RestoredIndexTargets;
 use WebBlocks\Cms\Support\Revisions\RestoreLookups;
@@ -1060,6 +1061,7 @@ class WebBlocksCmsServiceProvider extends ServiceProvider
     $this->app->scoped(BlockCopyCatalog::class);
     $this->app->scoped(BlockIndexTargets::class);
     $this->app->scoped(ContentVersionUpdates::class);
+    $this->app->scoped(BlockMutationBatch::class);
     $this->app->scoped(RestoredBlockReads::class);
     $this->app->scoped(RestoredIndexTargets::class);
     $this->app->scoped(RestoreLookups::class);

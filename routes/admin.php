@@ -276,6 +276,7 @@ Route::middleware(['web', 'install.required', 'throttle:internal-content-api', '
     // only present when the plugin is enabled.
     Route::get('/pages', [InternalContentResourceController::class, 'pages'])->name('pages.index');
     Route::get('/pages/{page}', [InternalContentResourceController::class, 'page'])->name('pages.show');
+    Route::patch('/pages/{page}/blocks', [InternalContentResourceController::class, 'updateBlocks'])->middleware('internal-api.capability:content.apply')->name('pages.blocks.update');
     Route::post('/pages/{page}/sync-layout-slots', [InternalSiteController::class, 'syncPageLayoutSlots'])->middleware('internal-api.capability:content.apply')->name('pages.layout-slots.sync');
     Route::post('/pages/{page}/publish', [InternalPagePublishController::class, 'publish'])->middleware('internal-api.capability:content.publish')->name('pages.publish');
     Route::post('/pages/{page}/publish-page-owned-blocks', [InternalPagePublishController::class, 'publishPageOwnedBlocks'])->middleware('internal-api.capability:content.publish')->name('pages.publish-page-owned-blocks');

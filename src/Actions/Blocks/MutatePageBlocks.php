@@ -9,6 +9,7 @@ use WebBlocks\Cms\Models\Page;
 use WebBlocks\Cms\Models\SharedSlot;
 use WebBlocks\Cms\Support\Audit\CurrentActorResolver;
 use WebBlocks\Cms\Support\Pages\PageRevisionManager;
+use WebBlocks\Cms\Support\Revisions\BlockMutationBatch;
 use WebBlocks\Cms\Support\SharedSlots\SharedSlotRevisionManager;
 use WebBlocks\Cms\Support\SharedSlots\SharedSlotSourcePageManager;
 
@@ -43,6 +44,9 @@ final class MutatePageBlocks
 
   private function capture(Page $page, ?SharedSlot $shared, ?User $actor, string $source, string $event, ?string $label = null, ?string $reason = null): void
   {
+    if (app(BlockMutationBatch::class)->active($page)) {
+      return;
+    }
     $label ??= match ($event) {
       'block_created' => 'Block created',
       'block_deleted' => 'Block deleted',

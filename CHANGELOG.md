@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.168.6
+
+- Add atomic batches for existing block fields and translations at `PATCH /webadmin/api/pages/{page}/blocks`. Apply up to 500 patches with complete pre-change and final owner checkpoints instead of a full-page revision per block/language update.
+- Preserve single-block validation, delegated site/field permissions, Shared Slot ownership and full rollback on failure. Advertise the batch workflow through API discovery, OpenAPI and the AI authoring contract; independent single-block HTTP requests retain their existing behavior. No database migration or historical revision deletion is required.
+
 ## 1.168.5
 
 - Prepare dependency compatibility before the update backup. Verify the signed package, resolve required dependencies and download their archives before update-owned maintenance or any application change.

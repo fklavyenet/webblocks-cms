@@ -1,5 +1,24 @@
 # Upgrading and Installation Topologies
 
+## 1.168.6: atomic block and translation batches
+
+Clients updating many existing blocks or languages on one page should use
+`PATCH /webadmin/api/pages/{page}/blocks` with 1–500 `{block_id, patch}` entries.
+Each patch retains the existing single-block field validation and permissions.
+The batch saves complete pre-change and final owner checkpoints in one
+transaction instead of a full-page revision per block/language patch. A failed
+patch or final capture rolls back the batch. Shared Slot sources retain Shared
+Slot ownership, permissions and revision history.
+
+Existing single-block requests remain independent operations; clients must
+adopt the batch endpoint to group changes. Existing historical revisions and
+installation-specific retention/automation settings remain unchanged. The
+package update does not prune history or enable automatic cleanup.
+
+No schema migration, public asset publication or WebBlocks UI pin change is
+required for this fix. Run the normal package finalization steps; the standard
+updater handles them. Review and publication remain separate from content edits.
+
 ## 1.168.5: dependency compatibility before backup
 
 System Updates verifies the signed candidate and prepares its required dependency

@@ -5,6 +5,7 @@ namespace WebBlocks\Cms\Http\Controllers\InternalContentApi;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controller;
+use WebBlocks\Cms\Http\Requests\InternalContentApi\BatchUpdateBlockContentRequest;
 use WebBlocks\Cms\Http\Requests\NoteRequest;
 use WebBlocks\Cms\Models\CmsApiToken;
 use WebBlocks\Cms\Models\CommentEntry;
@@ -51,6 +52,7 @@ class InternalApiDiscoveryController extends Controller
       'recommended_next_steps' => [
         'Read GET /webadmin/api/inventory first. It is the per-block design and authoring contract: what each shipped block can look like, which fields stay CMS-editable, and which visual results need a capability-gap report instead of raw HTML.',
         'Read the OpenAPI schema, AI guide, content contract, and examples.',
+        'For a translation pass or many existing-block field changes, use PATCH /webadmin/api/pages/{page}/blocks with updates: [{block_id, patch}] (at most 500 entries). This atomic batch keeps complete pre-change and final owner versions without a full-page revision per patch. Single-block PATCH requests remain independent operations.',
         'Validate content plans with POST /webadmin/api/content/validate before apply.',
         'Content plans accept top-level mobile_media_id on blocks that support a mobile image. For cookie-settings, use variant on the block or settings.variant. If a page-owned block in a plan sends both, settings.variant takes precedence.',
         'Apply only after explicit user approval.',
@@ -132,6 +134,7 @@ class InternalApiDiscoveryController extends Controller
         "Send every request with:\n\n```http\nAuthorization: Bearer <token>\nAccept: application/json\nContent-Type: application/json\n```",
         'Do not use browser automation or admin UI clicks for content API work. Follow discovery, then OpenAPI/content-contract/examples, then validate, then apply after explicit user approval.',
         'Content writes use JSON-only API responses. Missing, invalid, or insufficient tokens return JSON `401` or `403`; invalid payloads return JSON `422` with discovery and documentation links.',
+        'For many existing-block or multilingual edits on one page, prefer PATCH /webadmin/api/pages/{page}/blocks with updates: [{block_id, patch}]. Each patch has the same safe fields and locale rules as PATCH /blocks/{block}. Send at most 500 patches per request; the same block can appear in several languages. The batch is atomic and captures only complete pre-change and final owner states, never one full-page revision per patch. Shared Slot source pages also require shared-slots.write. Independent HTTP requests remain separate operations; use content validate/apply for creating or replacing block trees.',
         'Content plans reject fields the API does not understand. A plan carrying an unsupported key fails with `422` and code `unsupported_plan_fields`, and the error path names each one. The accepted key set is scoped to the plan `mode`, so a key that belongs to one mode is still rejected in another. Do not send extra fields alongside a valid plan: a rejected plan writes nothing at all.',
         "Page identity and page-level SEO live on the page translation row, not in the content plan. `POST /webadmin/api/content/apply` writes one translation for one locale when it creates the page and never touches it again; everything after that goes through `/webadmin/api/pages/{page}/translations` with `content.apply`:\n\n- `GET /webadmin/api/pages/{page}/translations` lists every translation with `name`, `slug`, `path`, `seo_title`, `seo_description`, `seo_keywords`, `list_excerpt`, `og_title`, `og_description`, and `og_image_media_id`.\n- `POST /webadmin/api/pages/{page}/translations/{locale}` adds a locale (code or ID) that the site already has enabled. Only `name` is required; omit `slug` and `path` to derive both from it.\n- `PATCH /webadmin/api/pages/{page}/translations/{translation}` writes only the fields it carries, so set `seo_description` without resending page identity. Send `null` to clear an optional field.\n\nSlug and path always move together: sending `path` re-derives the slug from its last segment, and sending `slug` alone moves the page to `/{slug}`. Renaming the default-locale translation renames the page itself. Do not try to set SEO through `page.seo_title` in a content plan; that key is rejected.",
         'Render a page before reporting it finished. `GET /webadmin/api/pages/{page}/render` requires `content.read` and renders it the way the browser admin preview does: draft blocks included, noindex, never through the public route. Add `?format=html` for the markup itself and `?locale=de` to render a specific translation; without it you get the site default locale. `GET /webadmin/pages/{page}/preview` accepts the same Bearer token and supports a locale code for an enabled site language with a page translation; omitting it retains the default translation. Content apply reports what was stored, which is not the same as what renders.',
@@ -262,6 +265,7 @@ class InternalApiDiscoveryController extends Controller
       'locale_create' => '/webadmin/api/locales',
       'locale_update' => '/webadmin/api/locales/{locale}',
       'page' => '/webadmin/api/pages/{page}',
+      'page_block_batch' => '/webadmin/api/pages/{page}/blocks',
       'page_seo_check' => '/webadmin/api/pages/{page}/seo-check',
       'site_seo_audits' => '/webadmin/api/sites/{site}/seo-audits',
       'page_render' => '/webadmin/api/pages/{page}/render',
@@ -686,6 +690,27 @@ class InternalApiDiscoveryController extends Controller
         'get' => ['summary' => 'Read page', 'parameters' => [['name' => 'page', 'in' => 'path', 'required' => true, 'schema' => ['type' => 'integer']]], 'responses' => ['200' => ['description' => 'Page JSON', 'content' => $json]]],
         'delete' => ['summary' => 'Delete page', 'x-required-capability' => 'pages.delete', 'responses' => ['200' => ['description' => 'Deleted page JSON', 'content' => $json], '403' => ['description' => 'Requires pages.delete capability', 'content' => $json]]],
       ],
+      '/pages/{page}/blocks' => ['patch' => [
+        'summary' => 'Atomically update existing blocks and translations with owner-level revision checkpoints',
+        'x-required-capability' => 'content.apply; shared-slots.write also required for Shared Slot source blocks',
+        'parameters' => [['name' => 'page', 'in' => 'path', 'required' => true, 'schema' => ['type' => 'integer']]],
+        'requestBody' => ['required' => true, 'content' => ['application/json' => ['schema' => [
+          'type' => 'object', 'required' => ['updates'], 'properties' => ['updates' => [
+            'type' => 'array', 'minItems' => 1, 'maxItems' => BatchUpdateBlockContentRequest::MAX_UPDATES,
+            'items' => ['type' => 'object', 'required' => ['block_id', 'patch'], 'additionalProperties' => false, 'properties' => [
+              'block_id' => ['type' => 'integer', 'minimum' => 1],
+              'patch' => ['type' => 'object', 'minProperties' => 1, 'description' => 'Same safe fields and locale semantics as PATCH /blocks/{block}; no topology or publication fields.'],
+            ]],
+          ]],
+        ]]]],
+        'x-note' => 'All blocks must belong to the bound page. Patches run in input order and may address the same block in different locales. The existing per-block validators, type restrictions and permissions apply. Failure rolls back all content, versions and capture events; patch errors include a zero-based failed_update index. At most two complete owner snapshots are created, with unchanged snapshots eligible for normal reuse. Shared Slot sources capture Shared Slot history. No automatic grouping across requests, publication, topology changes or history deletion.',
+        'responses' => [
+          '200' => ['description' => 'page_id, updates_applied and unique updated_block_ids', 'content' => $json],
+          '403' => ['description' => 'Capability or resource authority denied', 'content' => $json],
+          '404' => ['description' => 'Page or a block in that page was not found', 'content' => $json],
+          '422' => ['description' => 'Invalid batch or patch; no updates committed', 'content' => $json],
+        ],
+      ]],
       '/pages/{page}/publish' => ['post' => ['summary' => 'Publish page', 'x-required-capability' => 'content.publish', 'x-defaults' => ['include_page_owned_blocks' => false], 'responses' => ['200' => ['description' => 'Published page JSON', 'content' => $json], '403' => ['description' => 'Requires content.publish capability', 'content' => $json], '422' => ['description' => 'Validation JSON', 'content' => $json]]]],
       '/pages/{page}/publish-page-owned-blocks' => ['post' => ['summary' => 'Publish page-owned blocks without changing page status', 'x-required-capability' => 'content.publish', 'responses' => ['200' => ['description' => 'Published blocks JSON', 'content' => $json], '403' => ['description' => 'Requires content.publish capability', 'content' => $json], '422' => ['description' => 'Validation JSON', 'content' => $json]]]],
       '/pages/{page}/restore-draft' => ['post' => ['summary' => 'Restore a page to draft without deleting content', 'x-required-capability' => 'content.publish', 'parameters' => [['name' => 'page', 'in' => 'path', 'required' => true, 'schema' => ['type' => 'integer']], ['name' => 'X-WebBlocks-Confirm', 'in' => 'header', 'required' => true, 'schema' => ['type' => 'string', 'const' => '1']]], 'x-note' => 'Published, archived and in-review pages become draft. Native unpublish or return-to-draft permission applies to delegated users. Content, block states and existing HTML remain intact; publication and review timestamps are cleared. An already-draft page returns changed=false with no new revision. Shared Slot sources, restore candidates and staged updates are refused.', 'responses' => ['200' => ['description' => 'Draft page, from_status, changed and nullable revision_id', 'content' => $json], '403' => ['description' => 'Capability, site or native workflow policy denied'], '404' => ['description' => 'Unsupported or missing page'], '409' => ['description' => 'Staged update cannot use ordinary workflow'], '422' => ['description' => 'Confirmation or native transition validation failed']]]],
@@ -926,6 +951,15 @@ class InternalApiDiscoveryController extends Controller
       && $this->capabilities->has($token, CmsApiTokenCapabilities::CONTENT_PUBLISH);
 
     return [
+      'existing_block_batch' => [
+        'description' => 'Update many existing blocks or locales on one page atomically with complete pre-change and final owner versions.',
+        'endpoint' => 'PATCH /webadmin/api/pages/{page}/blocks',
+        'payload' => ['updates' => [['block_id' => 'Existing block ID in this page', 'patch' => 'Same safe fields as PATCH /blocks/{block}']]],
+        'max_updates' => BatchUpdateBlockContentRequest::MAX_UPDATES,
+        'required_capabilities' => [CmsApiTokenCapabilities::CONTENT_APPLY],
+        'shared_slot_capability' => CmsApiTokenCapabilities::SHARED_SLOTS_WRITE,
+        'available' => $this->capabilities->has($token, CmsApiTokenCapabilities::CONTENT_APPLY),
+      ],
       'published_page_staged_update' => [
         'description' => 'Safely edit a published page through a staged draft, then promote it onto the source page after approval.',
         'steps' => [

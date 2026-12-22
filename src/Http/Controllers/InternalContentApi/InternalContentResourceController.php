@@ -12,6 +12,7 @@ use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
+use WebBlocks\Cms\Actions\Blocks\BatchUpdateBlockContent;
 use WebBlocks\Cms\Actions\Blocks\MutatePageBlocks;
 use WebBlocks\Cms\Actions\Blocks\PatchGalleryItems;
 use WebBlocks\Cms\Actions\Blocks\SetBlockMobileMedia;
@@ -20,6 +21,7 @@ use WebBlocks\Cms\Actions\Locales\SaveLocale;
 use WebBlocks\Cms\Actions\Media\CreateMediaFolder;
 use WebBlocks\Cms\Actions\Pages\SavePageSettings;
 use WebBlocks\Cms\Http\Requests\Admin\PrepareBrandMediaRequest;
+use WebBlocks\Cms\Http\Requests\InternalContentApi\BatchUpdateBlockContentRequest;
 use WebBlocks\Cms\Http\Requests\InternalContentApi\BlockMobileMediaRequest;
 use WebBlocks\Cms\Models\Block;
 use WebBlocks\Cms\Models\BlockType;
@@ -1414,6 +1416,24 @@ class InternalContentResourceController extends Controller
         'handle' => $sharedSlotBlock->sharedSlot->handle,
       ] : null,
     ]);
+  }
+
+  public function updateBlocks(BatchUpdateBlockContentRequest $request, Page $page): JsonResponse
+  {
+    $result = app(BatchUpdateBlockContent::class)->execute(
+      $page,
+      $request->validated('updates'),
+      function (Block $block, array $payload) use ($request): JsonResponse {
+        $patch = Request::create($request->url(), 'PATCH', $payload);
+        $patch->attributes->add($request->attributes->all());
+        $patch->setUserResolver($request->getUserResolver());
+
+        return $this->updateBlock($patch, $block);
+      },
+      $request->attributes->get('cms_api_user'),
+    );
+
+    return $this->ok(['page_id' => $page->id, ...$result]);
   }
 
   public function storeSlotBlock(Request $request, Page $page, string $slot): JsonResponse
