@@ -24,6 +24,7 @@ return [
         'cancelled' => 'Update abgebrochen.',
     ],
     'phases' => [
+        'preflight' => 'Abhängigkeitskompatibilität wird geprüft',
         'check' => 'Release prüfen',
         'filesystem_backup' => 'Dateien sichern',
         'download' => 'Paket herunterladen',

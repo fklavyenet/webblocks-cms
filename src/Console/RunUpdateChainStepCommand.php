@@ -32,11 +32,12 @@ class RunUpdateChainStepCommand extends Command
     $operation = AdminUpdateOperation::find($id);
     if (! $operation || $operation->chain_protocol !== 1 || $operation->status !== 'running'
       || $operation->recovery_required || ! $operation->heartbeat_at || $operation->heartbeat_at->lt(now()->subSeconds(90))
-      || ! $operation->worker_pid || ! CmsUpdateMaintenance::active()) {
+      || ! $operation->worker_pid) {
       return self::FAILURE;
     }
     $step = UpdateChainStep::where('operation_id', $id)->where('position', (int) $this->argument('position'))->first();
-    if (! $step || $step->from_version !== $operation->last_verified_version || $step->status !== 'queued') {
+    if (! $step || $step->from_version !== $operation->last_verified_version || $step->status !== 'queued'
+      || ($step->position > 1 && ! CmsUpdateMaintenance::active())) {
       return self::FAILURE;
     }
     if (! UpdateChainStep::whereKey($step->id)->where('status', 'queued')->update(['status' => 'running', 'worker_pid' => getmypid(), 'started_at' => now()])) {

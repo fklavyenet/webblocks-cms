@@ -24,6 +24,7 @@ return [
         'cancelled' => 'The update was cancelled.',
     ],
     'phases' => [
+        'preflight' => 'Checking dependency compatibility',
         'check' => 'Checking release',
         'filesystem_backup' => 'Backing up files',
         'download' => 'Downloading package',

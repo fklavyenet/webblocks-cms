@@ -22,6 +22,8 @@ final class CmsPublisherArtifact
 
   public bool $applicationChanged = false;
 
+  public ?CmsPublisherComposerPlan $preparedPlan = null;
+
   public function start(string $url): void
   {
     $this->url = $url;
@@ -30,5 +32,6 @@ final class CmsPublisherArtifact
     $this->releaseId = null;
     $this->transactional = config('publisher-client.channel') === 'test';
     $this->applicationChanged = false;
+    $this->preparedPlan = null;
   }
 }

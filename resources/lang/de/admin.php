@@ -2210,6 +2210,7 @@ $translations = [
     'duration' => 'Dauer',
     'elapsed' => 'Verstrichen',
     'phases' => [
+      'preflight' => 'Abhängigkeitskompatibilität wird geprüft',
       'check' => 'Verfügbares Update wird geprüft',
       'filesystem_backup' => 'Aktuelle Dateien werden gesichert',
       'verify' => 'Heruntergeladenes Paket wird geprüft',

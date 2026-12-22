@@ -97,6 +97,10 @@ return [
     'apply' => [
         'strategy' => env('PUBLISHER_CLIENT_APPLY_STRATEGY', 'package'),
 
+        // Opt-in transactional preparation before backup. Existing products keep
+        // their original order until their backup/maintenance adapters opt in.
+        'prepare_before_backup' => false,
+
         // Per-run workspace (download + extract scratch) under storage_path().
         'workspace_root' => 'app/publisher-client',
 

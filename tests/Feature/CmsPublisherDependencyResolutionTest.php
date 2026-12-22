@@ -58,9 +58,9 @@ final class CmsPublisherDependencyResolutionTest extends TestCase
   }
 
   #[DataProvider('outsideScope')]
-  public function test_resolution_refuses_changes_outside_the_framework_graph(string $change): void
+  public function test_resolution_refuses_changes_outside_the_candidate_scope(string $change): void
   {
-    $cms = (object) ['name' => 'fklavyenet/webblocks-cms', 'version' => '1.0.1'];
+    $cms = (object) ['name' => 'fklavyenet/webblocks-cms', 'version' => '1.0.1', 'require' => (object) ['laravel/framework' => '^13']];
     $before = (object) ['packages' => [$cms,
       (object) ['name' => 'laravel/framework', 'version' => '13.11.2', 'require' => (object) ['guzzlehttp/guzzle' => '^8']],
       (object) ['name' => 'guzzlehttp/guzzle', 'version' => '8.1.0'],
@@ -75,17 +75,32 @@ final class CmsPublisherDependencyResolutionTest extends TestCase
       $after->{'platform-overrides'} = (object) ['php' => '99.0.0'];
     } elseif ($change === 'unrelated-package') {
       $after->packages[] = (object) ['name' => 'other/new-package', 'version' => '1.0.0'];
+    } elseif ($change === 'framework-major') {
+      $after->packages[1]->version = '14.0.0';
     } else {
-      $host->require->{'guzzlehttp/guzzle'} = '^8';
       $after->packages[2]->version = '8.7.0';
+      $after->packages[2]->type = 'composer-plugin';
     }
     $this->expectException(UpdateException::class);
     CmsPublisherDependencyResolution::retainUnchangedPackages($before, $after);
     CmsPublisherDependencyResolution::assertScope($before, $after, $host, $cms);
   }
 
+  public function test_candidate_virtual_conflict_allows_its_provider_but_preserves_unrelated_packages(): void
+  {
+    $cms = (object) ['name' => 'fklavyenet/webblocks-cms', 'version' => '1.0.1',
+      'conflict' => (object) ['virtual/parser' => '<2']];
+    $before = (object) ['packages' => [$cms,
+      (object) ['name' => 'other/parser', 'version' => '1.0.0', 'provide' => (object) ['virtual/parser' => 'self.version']],
+      (object) ['name' => 'other/peer', 'version' => '1.0.0']]];
+    $after = unserialize(serialize($before));
+    $after->packages[1]->version = '2.0.0';
+    CmsPublisherDependencyResolution::assertScope($before, $after, (object) [], $cms);
+    $this->assertSame('1.0.0', $after->packages[2]->version);
+  }
+
   public static function outsideScope(): array
   {
-    return [['peer'], ['platform'], ['unrelated-package'], ['another-root-requirement']];
+    return [['peer'], ['platform'], ['unrelated-package'], ['framework-major'], ['installer-type']];
   }
 }

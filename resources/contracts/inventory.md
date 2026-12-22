@@ -2051,6 +2051,26 @@ check. Stable is the default channel. Installations enrolled through Console
 can opt into the private test channel, verify signed packages and report the
 installation result to Publisher after runtime verification.
 
+From CMS 1.168.5, the transactional CMS adapter opts into Client 1.5.4 preparation
+before backup. It authenticates and extracts the candidate, validates the complete
+Composer graph and caches required archives before update-owned maintenance or
+database backup. Compatible locks remain fixed. Incompatible locks use targeted
+CMS/conflict resolution with minimal dependency changes, preserving host ranges,
+unrelated package identities, platform and stability settings. Compatible shared
+root dependencies may advance; framework major changes and unsupported installer
+types are refused. No CommonMark-specific resolution exception is used.
+
+The prepared artifact/source and Composer documents are checked again before
+backup/application. Installation uses the prepared lock and cache offline; any
+dependency changes select full-vendor recovery. Initial chain maintenance starts
+only after preparation; later steps retain the existing chain maintenance and
+fresh-process checkpoints. A proved pre-apply failure records not-applied failure
+without inventing a backup restore. Incomplete recovery retains maintenance.
+Panel, API and CLI share these gates. No content/revision schema or editing API
+changes. Older installed engines still control their first transition to the fix;
+an incompatible old CommonMark lock can need a one-time managed Composer deployment
+and finalization. The security floor and production verification remain enforced.
+
 `webblocks:updates:run` uses the same CMS-configured Publisher engine as the panel.
 After a separately managed Composer deployment, `webblocks:updates:finalize`
 checks lock/runtime agreement and runs discovery, package update migrations,

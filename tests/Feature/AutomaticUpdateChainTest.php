@@ -9,6 +9,7 @@ use Illuminate\Support\Facades\Schema;
 use Mockery;
 use WebBlocks\Cms\Actions\System\StartCmsUpdateChain;
 use WebBlocks\Cms\Models\AdminUpdateOperation;
+use WebBlocks\Cms\Models\SystemBackup;
 use WebBlocks\Cms\Models\SystemUpdateRun;
 use WebBlocks\Cms\Models\UpdateChainStep;
 use WebBlocks\Cms\Support\System\Updates\CmsChainAdmission;
@@ -256,7 +257,7 @@ class AutomaticUpdateChainTest extends TestCase
       'stage' => 'backup', 'state' => 'failed', 'started_at' => $run->started_at, 'finished_at' => $run->finished_at]);
     $step->update(['status' => 'failed', 'system_update_run_id' => $run->id, 'worker_pid' => 99999,
       'started_at' => $run->started_at, 'finished_at' => $run->finished_at]);
-    $operation->update(['system_update_run_id' => $run->id]);
+    $operation->update(['system_update_run_id' => $run->id, 'maintenance_owned' => true]);
   }
 
   public function test_backup_timeout_stops_the_chain_and_leaves_maintenance_only_after_fresh_checkpoint_verification(): void
@@ -278,9 +279,9 @@ class AutomaticUpdateChainTest extends TestCase
     $this->assertSame('failed', $operation->fresh()->status);
     $this->assertFalse($operation->fresh()->recovery_required);
     $this->assertFalse($operation->fresh()->maintenance_owned);
-    $this->assertStringContainsString('webblocks:updates:chain-verify '.$operation->id.' 1 --checkpoint', $commands[1]);
-    $this->assertStringEndsWith(' up', $commands[2]);
-    $this->assertCount(3, $commands);
+    $this->assertStringContainsString('webblocks:updates:chain-verify '.$operation->id.' 1 --checkpoint', $commands[0]);
+    $this->assertStringEndsWith(' up', $commands[1]);
+    $this->assertCount(2, $commands);
     $this->assertSame('queued', UpdateChainStep::where('operation_id', $operation->id)->where('position', 2)->value('status'));
     $this->assertFalse(app(CmsChainAdmission::class)->blocked());
     $this->assertSame(600, config('cms.backup.dump_timeout_seconds'));
@@ -310,6 +311,38 @@ class AutomaticUpdateChainTest extends TestCase
     $this->assertTrue($operation->fresh()->recovery_required);
     $this->assertTrue(app(CmsChainAdmission::class)->blocked());
     $this->assertStringNotContainsString(' up', implode("\n", $commands));
+  }
+
+  public function test_failed_dependency_preflight_stops_without_entering_maintenance_or_restoring_a_backup(): void
+  {
+    $operation = $this->admit(withBridge: false);
+    $this->mock(UpdateWorkerProcess::class)->makePartial()->shouldReceive('state')->andReturn('dead');
+    $commands = [];
+    $runner = $this->mock(UpdateCommandRunner::class)->makePartial();
+    $runner->shouldReceive('run')->andReturnUsing(function (array $command) use (&$commands): void {
+      $commands[] = implode(' ', $command);
+    });
+    $executor = Mockery::mock(CmsChainStepExecutor::class);
+    $executor->expects('execute')->once()->andReturnUsing(function () use ($operation): void {
+      $this->recordFailedBackup($operation);
+      $operation->update(['maintenance_owned' => false]);
+      DB::table('wbcms_system_update_run_steps')->delete();
+      foreach (['download', 'verify', 'extract', 'preflight'] as $stage) {
+        DB::table('wbcms_system_update_run_steps')->insert(['system_update_run_id' => $operation->system_update_run_id,
+          'stage' => $stage, 'state' => $stage === 'preflight' ? 'failed' : 'complete',
+          'started_at' => now(), 'finished_at' => now()]);
+      }
+      throw new UpdateException('Synthetic incompatible dependency.');
+    });
+    $this->app->bind(CmsChainStepExecutor::class, fn () => $executor);
+    $this->assertFalse(app(RunCmsUpdateChain::class)->run($operation));
+    $this->assertSame('failed', $operation->fresh()->status);
+    $this->assertFalse($operation->fresh()->recovery_required);
+    $this->assertFalse($operation->fresh()->maintenance_owned);
+    $this->assertCount(1, $commands);
+    $this->assertStringContainsString('webblocks:updates:chain-verify', $commands[0]);
+    $this->assertSame(0, SystemBackup::count());
+    $this->assertFalse(app(CmsChainAdmission::class)->blocked());
   }
 
   public function test_checkpoint_command_checks_canonical_files_and_refuses_a_later_journal_stage(): void

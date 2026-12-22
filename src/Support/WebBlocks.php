@@ -10,7 +10,7 @@ final class WebBlocks
 
   public const HANDLE = 'webblocks-cms';
 
-  public const VERSION = '1.168.4';
+  public const VERSION = '1.168.5';
 
   public const UI_VERSION = 'v2.49.0';
 

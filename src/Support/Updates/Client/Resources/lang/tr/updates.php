@@ -24,6 +24,7 @@ return [
         'cancelled' => 'Güncelleme iptal edildi.',
     ],
     'phases' => [
+        'preflight' => 'Bağımlılık uyumluluğu kontrol ediliyor',
         'check' => 'Sürüm kontrolü',
         'filesystem_backup' => 'Dosya yedeği',
         'download' => 'Paket indiriliyor',

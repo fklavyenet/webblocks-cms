@@ -72,7 +72,9 @@ final class CmsPublisherPackageApplyStrategy extends ComposerPackageApplyStrateg
       File::replace($preflight.'/composer.json', $plan->manifest);
       File::replace($preflight.'/composer.lock', $plan->localLock);
       $this->composer(['validate', '--no-check-publish', '--no-plugins'], $preflight, $output);
-      if ($plan->frameworkUpdateRequired) {
+      try {
+        $this->composer($plan->installArguments(dryRun: true), $preflight, $output);
+      } catch (\Throwable) {
         $this->dependencyCache = dirname($this->artifact->archive).'/composer-cache';
         File::ensureDirectoryExists($this->dependencyCache, 0700);
         if (File::isFile($root.'/auth.json')) {
@@ -81,15 +83,26 @@ final class CmsPublisherPackageApplyStrategy extends ComposerPackageApplyStrateg
           }
           chmod($preflight.'/auth.json', 0600);
         }
+        File::replace($preflight.'/composer.json', $plan->resolutionManifest());
         $this->commands->runComposerPlan($this->commands->composerCommand($plan->resolutionArguments()), $preflight, $output, $this->dependencyCache, false);
         $plan = new CmsPublisherComposerPlan($root, $stagedRoot, $version, $this->artifact, File::get($preflight.'/composer.lock'));
-        $this->assertWritable($root, $plan->changedPackages());
+        File::replace($preflight.'/composer.json', $plan->manifest);
         File::replace($preflight.'/composer.lock', $plan->localLock);
-        File::ensureDirectoryExists($preflight.'/vendor/composer', 0700);
-        File::copy($root.'/vendor/composer/installed.json', $preflight.'/vendor/composer/installed.json');
-        $this->commands->runComposerPlan($this->commands->composerCommand([...$plan->installArguments(), '--download-only']), $preflight, $output, $this->dependencyCache, false);
       }
       $this->assertWritable($root, $plan->changedPackages());
+      // Cache every required artifact before the database backup or maintenance.
+      // Live installation later uses exactly this cache and prepared lock offline.
+      $this->dependencyCache ??= dirname($this->artifact->archive).'/composer-cache';
+      File::ensureDirectoryExists($this->dependencyCache, 0700);
+      if (File::isFile($root.'/auth.json') && ! File::exists($preflight.'/auth.json')) {
+        if (is_link($root.'/auth.json') || ! File::copy($root.'/auth.json', $preflight.'/auth.json')) {
+          throw $plan->incompatible('Composer authentication must be a regular readable host file.');
+        }
+        chmod($preflight.'/auth.json', 0600);
+      }
+      File::ensureDirectoryExists($preflight.'/vendor/composer', 0700);
+      File::copy($root.'/vendor/composer/installed.json', $preflight.'/vendor/composer/installed.json');
+      $this->commands->runComposerPlan($this->commands->composerCommand([...$plan->installArguments(), '--download-only']), $preflight, $output, $this->dependencyCache, false);
       $this->composer($plan->installArguments(dryRun: true), $preflight, $output);
       $this->composer(['check-platform-reqs', '--lock', '--no-interaction', '--no-plugins', ...($plan->dev ? [] : ['--no-dev'])], $preflight, $output);
     } catch (\Throwable $failure) {
@@ -101,6 +114,7 @@ final class CmsPublisherPackageApplyStrategy extends ComposerPackageApplyStrateg
       File::deleteDirectory($preflight);
     }
     $this->plan = $plan;
+    $this->artifact->preparedPlan = $plan;
   }
 
   public function apply(string $stagedRoot): array
@@ -110,19 +124,13 @@ final class CmsPublisherPackageApplyStrategy extends ComposerPackageApplyStrateg
       return parent::apply($stagedRoot);
     }
     $output = [];
-    foreach ($plan->original as $path => $contents) {
-      if (File::get($plan->root.'/'.$path) !== $contents) {
-        throw $plan->incompatible('Composer files changed after preliminary validation. Check for updates again.');
-      }
-    }
-    if (hash_file('sha256', $this->artifact->archive) !== $this->artifact->checksum) {
-      throw new UpdateException(__('webblocks-cms::admin.update_cli.failed'), 'The verified CMS artifact changed during preflight.');
-    }
+    $plan->assertCurrent($this->artifact);
+    app(CmsChainMaintenance::class)->enter();
     $this->assertWritable($plan->root, $plan->changedPackages());
 
     app(CmsUpdateProgress::class)->stage('apply');
     $this->snapshot($plan->root);
-    if (! $plan->updatesFramework) {
+    if (! $plan->updatesDependencies) {
       $this->packageRollback->capture($this->targetRoot());
     }
     $this->artifact->applicationChanged = true;
@@ -154,7 +162,7 @@ final class CmsPublisherPackageApplyStrategy extends ComposerPackageApplyStrateg
     }
     if ($this->artifact->applicationChanged) {
       $root = $this->plan->root;
-      if (! $this->plan->updatesFramework) {
+      if (! $this->plan->updatesDependencies) {
         $this->packageRollback->restore();
       }
       foreach ($this->snapshotDirectories() as $path) {
@@ -174,7 +182,7 @@ final class CmsPublisherPackageApplyStrategy extends ComposerPackageApplyStrateg
           touch($file->getPathname());
         }
       }
-      if ($this->plan->updatesFramework) {
+      if ($this->plan->updatesDependencies) {
         foreach (new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator($root.'/vendor', \FilesystemIterator::SKIP_DOTS)) as $file) {
           if (! $file->isLink() && $file->isFile() && $file->getExtension() === 'php') {
             touch($file->getPathname());
@@ -193,6 +201,7 @@ final class CmsPublisherPackageApplyStrategy extends ComposerPackageApplyStrateg
       $this->recovery = null;
     }
     $this->plan = null;
+    $this->artifact->preparedPlan = null;
     $this->dependencyCache = null;
     parent::commit();
   }
@@ -231,7 +240,7 @@ final class CmsPublisherPackageApplyStrategy extends ComposerPackageApplyStrateg
 
   private function snapshotDirectories(): array
   {
-    return $this->plan?->updatesFramework ? ['vendor', 'bootstrap/cache', 'public/cms'] : self::DIRECTORIES;
+    return $this->plan?->updatesDependencies ? ['vendor', 'bootstrap/cache', 'public/cms'] : self::DIRECTORIES;
   }
 
   private function assertWritable(string $root, array $packages): void

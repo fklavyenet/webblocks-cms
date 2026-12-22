@@ -43,10 +43,6 @@ class RunCmsUpdateChain
       }
       $runner = app(UpdateCommandRunner::class);
       $output = [];
-      if (! CmsUpdateMaintenance::active()) {
-        $operation->update(['maintenance_owned' => true]);
-        $runner->run($runner->artisanCommand(CmsUpdateMaintenance::arguments()), base_path(), $output);
-      }
       app(ChainCoordinator::class)->run($plan, app()->makeWith(CmsChainStepExecutor::class, ['operation' => $operation]));
       $operation->refresh();
       $this->leaveMaintenance($operation);

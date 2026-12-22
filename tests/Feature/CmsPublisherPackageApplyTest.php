@@ -6,13 +6,17 @@ use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Symfony\Component\Process\Process;
+use WebBlocks\Cms\Models\SystemBackup;
+use WebBlocks\Cms\Models\SystemUpdateRun;
 use WebBlocks\Cms\Support\System\Updates\CmsPackageRollback;
 use WebBlocks\Cms\Support\System\Updates\CmsPublisherArtifact;
 use WebBlocks\Cms\Support\System\Updates\CmsPublisherComposerPlan;
 use WebBlocks\Cms\Support\System\Updates\CmsUpdateExtractor;
 use WebBlocks\Cms\Support\System\Updates\UpdateCommandRunner;
 use WebBlocks\Cms\Support\Updates\Client\Contracts\ApplyStrategy;
+use WebBlocks\Cms\Support\Updates\Client\Contracts\BackupManager;
 use WebBlocks\Cms\Support\Updates\Client\Contracts\PostApplyRunner;
 use WebBlocks\Cms\Support\Updates\Client\Updates\SystemUpdater;
 use WebBlocks\Cms\Support\Updates\Client\Updates\UpdateException;
@@ -122,6 +126,48 @@ final class CmsPublisherPackageApplyTest extends TestCase
     $this->assertSame($before, $this->hostFiles());
   }
 
+  public function test_unsatisfiable_candidate_stops_before_backup_or_maintenance(): void
+  {
+    $before = $this->hostFiles();
+    $archive = $this->zip(self::PACKAGE, '1.0.1', ['other/peer' => '^2'], $this->commit);
+    $this->offer($archive, false);
+    config(['publisher-client.apply.prepare_before_backup' => true, 'publisher-client.apply.maintenance_mode' => true]);
+    $this->mock(BackupManager::class, function ($mock): void {
+      $mock->shouldNotReceive('create');
+      $mock->shouldNotReceive('restore');
+    });
+    $this->mock(PostApplyRunner::class)->shouldNotReceive('run');
+    try {
+      app(SystemUpdater::class)->run();
+      $this->fail('An unsatisfiable update reached application.');
+    } catch (UpdateException) {
+      $this->assertSame($before, $this->hostFiles());
+    }
+    $run = SystemUpdateRun::latest('id')->firstOrFail();
+    $this->assertSame('failed', $run->status);
+    $this->assertStringContainsString('other/peer', $run->output);
+    $this->assertStringNotContainsString('backup restored', $run->output);
+    $this->assertFalse(File::exists($this->host.'/storage/framework/maintenance.php'));
+  }
+
+  public function test_stale_prepared_lock_is_refused_before_backup(): void
+  {
+    [$staged] = $this->stage(['other/peer' => '^1']);
+    $output = [];
+    app(ApplyStrategy::class)->prepare($staged, $output);
+    File::append($this->host.'/composer.lock', "\n");
+    $before = $this->hostFiles();
+    $count = SystemBackup::count();
+    try {
+      app(BackupManager::class)->create('Stale plan fixture');
+      $this->fail('A stale plan created a database backup.');
+    } catch (UpdateException $exception) {
+      $this->assertStringContainsString('Composer files changed', $exception->getMessage());
+    }
+    $this->assertSame($count, SystemBackup::count());
+    $this->assertSame($before, $this->hostFiles());
+  }
+
   public function test_stable_lock_uses_public_distribution_for_the_immutable_source_commit(): void
   {
     config(['publisher-client.channel' => 'stable']);
@@ -194,7 +240,7 @@ final class CmsPublisherPackageApplyTest extends TestCase
     $probe = $this->temporary.'/resolution-probe';
     File::ensureDirectoryExists($probe);
     $plan = new CmsPublisherComposerPlan(realpath($this->host), $staged, '1.0.1', app(CmsPublisherArtifact::class));
-    File::put($probe.'/composer.json', $plan->manifest);
+    File::put($probe.'/composer.json', $plan->resolutionManifest());
     File::put($probe.'/composer.lock', $plan->localLock);
     $this->composer($probe, $plan->resolutionArguments());
     $resolved = json_decode(File::get($probe.'/composer.lock'), true);
@@ -338,21 +384,80 @@ final class CmsPublisherPackageApplyTest extends TestCase
     return $reported;
   }
 
-  private function stage(array $requirements): array
+  #[DataProvider('dependencyChanges')]
+  public function test_generic_resolution_updates_required_shared_dependencies_without_a_framework_change(string $name, string $old, string $new, string $mode): void
   {
-    $archive = $this->zip(self::PACKAGE, '1.0.1', $requirements, $this->commit);
+    $this->installFrameworkFixture();
+    $root = json_decode(File::get($this->host.'/composer.json'));
+    $packages = [];
+    foreach ([$old, $new] as $version) {
+      $archive = $this->zip($name, $version, []);
+      $packages[] = $this->package($name, $version, [], 'file://'.$archive);
+    }
+    if ($mode === 'transitive') {
+      $archive = $this->zip('other/bridge', '1.0.0', [$name => '>='.$new]);
+      $packages[] = $this->package('other/bridge', '1.0.0', [$name => '>='.$new], 'file://'.$archive);
+    }
+    // This package is also a direct host requirement. Its range must survive.
+    $root->require->{$name} = '^'.explode('.', $old)[0];
+    $root->repositories[] = ['type' => 'package', 'package' => $packages];
+    $this->writeJsonFile($this->host.'/composer.json', (array) $root);
+    $this->composer($this->host, ['update', '--with='.$name.':'.$old, '--with-dependencies', '--no-audit']);
+    $framework = collect($this->lock()['packages'])->firstWhere('name', 'laravel/framework');
+    $peer = collect($this->lock()['packages'])->firstWhere('name', 'other/peer');
+    $requirements = ['other/peer' => '^1', 'laravel/framework' => '^13'];
+    if ($mode === 'require') {
+    $requirements[$name] = '>='.$new;
+    }
+    if ($mode === 'transitive') {
+    $requirements['other/bridge'] = '^1';
+    }
+    [$staged] = $this->stage($requirements, $mode === 'conflict' ? [$name => '<'.$new] : []);
+    $before = $this->hostFiles();
+    $strategy = app(ApplyStrategy::class);
+    $output = [];
+    $strategy->prepare($staged, $output);
+    $this->assertSame($before, $this->hostFiles());
+    $strategy->apply($staged);
+    $strategy->commit();
+    $lock = collect($this->lock()['packages']);
+    $this->assertSame($new, $lock->firstWhere('name', $name)['version']);
+    $this->assertSame($framework, $lock->firstWhere('name', 'laravel/framework'));
+    $this->assertSame($peer, $lock->firstWhere('name', 'other/peer'));
+    $afterRoot = json_decode(File::get($this->host.'/composer.json'), true);
+    $expectedRoot = json_decode(json_encode($root), true);
+    $expectedRoot['require'][self::PACKAGE] = '1.0.1';
+    $this->assertSame($expectedRoot, $afterRoot);
+  }
+
+  public static function dependencyChanges(): array
+  {
+    return [
+      'CommonMark security conflict' => ['league/commonmark', '2.10.12', '2.11.1', 'conflict'],
+      'generic direct dependency' => ['other/parser', '1.0.0', '1.1.0', 'require'],
+      'generic transitive dependency' => ['other/parser', '1.0.0', '1.1.0', 'transitive'],
+    ];
+  }
+
+  private function stage(array $requirements, array $conflicts = []): array
+  {
+    $archive = $this->zip(self::PACKAGE, '1.0.1', $requirements, $this->commit, $conflicts);
     app(CmsPublisherArtifact::class)->start('https://publisher.example.test/test-downloads/123');
     $staged = app(CmsUpdateExtractor::class)->extract($archive, $this->temporary.'/extracted');
 
     return [$staged, $archive];
   }
 
-  private function zip(string $name, string $version, array $requirements, ?string $commit = null): string
+  private function zip(string $name, string $version, array $requirements, ?string $commit = null, array $conflicts = []): string
   {
     $path = $this->temporary.'/'.str_replace('/', '-', $name).'-'.$version.'.zip';
     $archive = new ZipArchive;
     $this->assertTrue($archive->open($path, ZipArchive::CREATE));
-    $archive->addFromString('composer.json', json_encode($this->package($name, $version, $requirements), JSON_THROW_ON_ERROR));
+    $manifest = $this->package($name, $version, $requirements);
+    if ($conflicts !== []) {
+    $manifest['conflict'] = (object) $conflicts;
+    }
+    $archive->addFromString('composer.json', json_encode($manifest, JSON_THROW_ON_ERROR));
     $archive->addFromString('LICENSE', 'MIT');
     $archive->addFromString('src/Support/WebBlocks.php', "<?php namespace WebBlocks\\Cms\\Support; class WebBlocks { public const VERSION = '$version'; }");
     if ($commit !== null) {

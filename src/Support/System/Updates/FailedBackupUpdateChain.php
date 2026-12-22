@@ -53,9 +53,13 @@ class FailedBackupUpdateChain
         || app(UpdateWorkerProcess::class)->state($run->worker_pid, $run->worker_host) !== 'dead') {
         return null;
       }
-      $stages = DB::table('wbcms_system_update_run_steps')->where('system_update_run_id', $run->id)->get();
-      if ($stages->count() !== 1 || $stages->first()->stage !== 'backup'
-        || $stages->first()->state !== 'failed' || ! $stages->first()->finished_at) {
+      $stages = DB::table('wbcms_system_update_run_steps')->where('system_update_run_id', $run->id)->orderBy('id')->get();
+      $sequence = ['download', 'verify', 'extract', 'preflight', 'backup'];
+      $legacyBackup = $stages->count() === 1 && $stages->first()->stage === 'backup';
+      if ($stages->isEmpty() || (! $legacyBackup && $stages->pluck('stage')->all() !== array_slice($sequence, 0, $stages->count()))
+        || $stages->last()->state !== 'failed'
+        || $stages->contains(fn ($stage) => ! $stage->finished_at)
+        || $stages->slice(0, -1)->contains(fn ($stage) => $stage->state !== 'complete')) {
         return null;
       }
       $failed = $step;

@@ -1,5 +1,28 @@
 # Upgrading and Installation Topologies
 
+## 1.168.5: dependency compatibility before backup
+
+System Updates verifies the signed candidate and prepares its required dependency
+changes before backup. The prepared lock, artifact and original Composer state
+are checked again before backup/application. Required shared dependencies may
+advance within the host's unchanged constraints; unrelated packages and host
+platform/stability settings remain unchanged. Exact incompatible pins, unsupported
+installers and framework major transitions are refused. A refused preflight does
+not create or restore a database backup or enter update-owned maintenance.
+
+The installed updater controls the first transition to this fix. If an older
+installation stops because its lock retains `league/commonmark <2.11.1`, use the
+documented operator-managed Composer deployment after preparing a restorable
+database/files backup. Perform a write-free Composer dry-run first and preserve
+the host's constraints. Then run the normal CMS finalization procedure. A manual
+Composer deployment does not inherit panel rollback. Do not remove the CommonMark
+security constraint or edit vendor code to make this transition pass.
+
+This fix requires no schema migration or WebBlocks UI pin change. Standard
+post-update discovery, cache, catalog, assets and installed-version verification
+still run. See the canonical Updates documentation for the complete procedure.
+
+
 ## 1.168.4: compact block status switches
 
 Republish `webblocks-cms-assets` and clear compiled views after a manual package

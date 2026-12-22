@@ -41,6 +41,7 @@ final class CmsPublisherClientConfigurator
     $config->set('publisher-client.apply.target_path', $runtimeRoot);
     $config->set('publisher-client.apply.enforce_active_runtime_target', true);
     $config->set('publisher-client.apply.composer_install', false);
+    $config->set('publisher-client.apply.prepare_before_backup', true);
     $config->set('publisher-client.apply.sync_composer_metadata', false);
     $config->set('publisher-client.signature.required', true);
     $config->set('publisher-client.checksum_required', true);

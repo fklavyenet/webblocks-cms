@@ -121,7 +121,9 @@ class SystemUpdater
       $this->heartbeat->beat();
       $output[] = 'Starting update from '.$fromVersion.' to '.$toVersion.'.';
 
-      if ((bool) config('publisher-client.backup.enabled', true)) {
+      $prepareBeforeBackup = (bool) config('publisher-client.apply.prepare_before_backup', false)
+        && $this->applyStrategy instanceof TransactionalApplyStrategy;
+      if (! $prepareBeforeBackup && (bool) config('publisher-client.backup.enabled', true)) {
         $label = sprintf('Pre-update backup before %s -> %s', $fromVersion, $toVersion);
         $this->reporter()->phase('filesystem_backup');
         $backupHandle = $this->backupManager->create($label, $userId);
@@ -149,7 +151,17 @@ class SystemUpdater
       $this->heartbeat->beat();
 
       if ($this->applyStrategy instanceof TransactionalApplyStrategy) {
+        if ($prepareBeforeBackup) {
+          $this->reporter()->phase('preflight');
+        }
         $this->applyStrategy->prepare($stagedRoot, $output);
+      }
+
+      if ($prepareBeforeBackup && (bool) config('publisher-client.backup.enabled', true)) {
+        $this->reporter()->phase('filesystem_backup');
+        $backupHandle = $this->backupManager->create(sprintf('Pre-update backup before %s -> %s', $fromVersion, $toVersion), $userId);
+        $output[] = $backupHandle !== null ? 'Pre-update backup created.' : 'Pre-update backup produced no snapshot (nothing to back up).';
+        $this->heartbeat->beat();
       }
 
       $commandDir = base_path();

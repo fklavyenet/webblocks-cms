@@ -12,7 +12,7 @@ use WebBlocks\Cms\Support\Updates\Client\Contracts\ProgressReporter;
 /** Private, cache-independent journal for hosts without a relational adapter. */
 final class UpdateProgress implements ProgressReporter
 {
-    public const PHASES = ['check', 'filesystem_backup', 'download', 'verify', 'extract', 'maintenance_down', 'apply', 'dependencies', 'migrations', 'cache', 'post_apply', 'verify_version', 'maintenance_up', 'rollback'];
+    public const PHASES = ['check', 'filesystem_backup', 'download', 'verify', 'extract', 'preflight', 'maintenance_down', 'apply', 'dependencies', 'migrations', 'cache', 'post_apply', 'verify_version', 'maintenance_up', 'rollback'];
     private ?string $id = null;
     private float $lastBeat = 0;
 

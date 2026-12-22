@@ -4,7 +4,7 @@ namespace WebBlocks\Cms\Support\System\Updates;
 
 use WebBlocks\Cms\Support\Updates\Client\Updates\UpdateException;
 
-/** Limits an isolated Composer resolution to the required framework dependency graph. */
+/** Limits Composer resolution to the candidate's dependency and conflict graph. */
 final class CmsPublisherDependencyResolution
 {
   public static function retainUnchangedPackages(object $before, object $after): void
@@ -37,29 +37,43 @@ final class CmsPublisherDependencyResolution
       self::require(($before->{$key} ?? null) == ($after->{$key} ?? null));
     }
     $allowed = [];
-    $pending = ['laravel/framework'];
+    $pending = [CmsPublisherComposerPlan::PACKAGE, ...array_keys((array) ($candidate->conflict ?? []))];
     while (($name = array_pop($pending)) !== null) {
       if (isset($allowed[$name])) {
         continue;
       }
       $allowed[$name] = true;
+      // A conflict may name a virtual package supplied by an installed provider.
+      foreach ([...$left, ...$right] as $provider) {
+        if (isset($provider->provide->{$name}) || isset($provider->replace->{$name})) {
+          $pending[] = $provider->name;
+        }
+      }
       foreach ([$left[$name] ?? null, $right[$name] ?? null] as $entry) {
         foreach (array_keys((array) ($entry->require ?? [])) as $dependency) {
           if (str_contains($dependency, '/')) {
             $pending[] = $dependency;
+            foreach ([...$left, ...$right] as $provider) {
+              if (isset($provider->provide->{$dependency}) || isset($provider->replace->{$dependency})) {
+                $pending[] = $provider->name;
+              }
+            }
           }
         }
       }
     }
-    // Root requirements other than Laravel retain their exact locked package metadata.
-    foreach (array_keys((array) ($host->require ?? []) + (array) ($host->{'require-dev'} ?? [])) as $name) {
-      if ($name !== 'laravel/framework') {
-        unset($allowed[$name]);
-      }
+    // Composer must satisfy host root ranges unchanged, including shared dependencies.
+    $oldFramework = $left['laravel/framework']->version ?? null;
+    $newFramework = $right['laravel/framework']->version ?? null;
+    if ($oldFramework !== null && $newFramework !== null) {
+      self::require((int) ltrim($oldFramework, 'v') === (int) ltrim($newFramework, 'v'));
     }
     foreach (array_unique([...array_keys($left), ...array_keys($right)]) as $name) {
       if ($name !== CmsPublisherComposerPlan::PACKAGE && ! isset($allowed[$name])) {
         self::require(($left[$name] ?? null) == ($right[$name] ?? null));
+      }
+      if (($left[$name] ?? null) != ($right[$name] ?? null) && isset($right[$name])) {
+        self::require(in_array($right[$name]->type ?? 'library', ['library', 'metapackage'], true));
       }
     }
   }
@@ -68,7 +82,7 @@ final class CmsPublisherDependencyResolution
   {
     if (! $valid) {
       throw new UpdateException(__('webblocks-cms::admin.update_cli.publisher_composer_incompatible'),
-        'The framework resolution changed packages or platform settings outside the permitted CMS dependency scope.');
+        'Dependency resolution requires changes outside the permitted CMS scope or an unsupported framework/installer transition.');
     }
   }
 }

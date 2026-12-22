@@ -24,6 +24,7 @@ return [
         'cancelled' => 'Mise à jour annulée.',
     ],
     'phases' => [
+        'preflight' => 'Vérification de la compatibilité des dépendances',
         'check' => 'Vérifier la version',
         'filesystem_backup' => 'Sauvegarder les fichiers',
         'download' => 'Télécharger le paquet',

@@ -2209,6 +2209,7 @@ $translations = [
     'duration' => 'Süre',
     'elapsed' => 'Geçen süre',
     'phases' => [
+      'preflight' => 'Bağımlılık uyumluluğu kontrol ediliyor',
       'check' => 'Kullanılabilir güncelleme kontrol ediliyor',
       'filesystem_backup' => 'Mevcut dosyalar yedekleniyor',
       'verify' => 'İndirilen paket doğrulanıyor',

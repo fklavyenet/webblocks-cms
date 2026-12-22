@@ -32,7 +32,11 @@ class VerifyUpdateChainCommand extends Command
       $step = UpdateChainStep::where('operation_id', $this->argument('operation'))->where('position', (int) $this->argument('position'))->first();
       $expected = $this->option('checkpoint') ? $step?->from_version : $step?->version;
       if (! $operation || ! $step || $operation->chain_protocol !== 1 || $operation->status !== 'running'
-        || ! CmsUpdateMaintenance::active() || WebBlocks::version() !== $expected) {
+        || WebBlocks::version() !== $expected) {
+        return self::FAILURE;
+      }
+      if (! CmsUpdateMaintenance::active() && ! ($this->option('checkpoint') && ! $operation->maintenance_owned
+        && app(FailedBackupUpdateChain::class)->step($operation)?->id === $step->id)) {
         return self::FAILURE;
       }
       app(CmsComposerState::class)->assertCurrent();

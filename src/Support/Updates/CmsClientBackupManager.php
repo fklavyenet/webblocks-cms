@@ -6,6 +6,7 @@ use Illuminate\Support\Facades\Schema;
 use WebBlocks\Cms\Models\SystemBackup;
 use WebBlocks\Cms\Support\System\SystemBackupManager;
 use WebBlocks\Cms\Support\System\SystemBackupRestoreManager;
+use WebBlocks\Cms\Support\System\Updates\CmsChainMaintenance;
 use WebBlocks\Cms\Support\System\Updates\CmsPackageRollback;
 use WebBlocks\Cms\Support\System\Updates\CmsPublisherArtifact;
 use WebBlocks\Cms\Support\System\Updates\CmsUpdateProgress;
@@ -23,6 +24,9 @@ final class CmsClientBackupManager implements BackupManager
 
   public function create(string $label, ?int $userId = null): ?string
   {
+    $artifact = app(CmsPublisherArtifact::class);
+    $artifact->preparedPlan?->assertCurrent($artifact);
+    app(CmsChainMaintenance::class)->enter();
     app(CmsUpdateProgress::class)->stage('backup');
     $this->tablesBeforeUpdate = Schema::getTableListing();
 

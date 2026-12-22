@@ -2208,6 +2208,7 @@ $translations = [
     'duration' => 'Durata',
     'elapsed' => 'Tempo trascorso',
     'phases' => [
+      'preflight' => 'Verifica della compatibilità delle dipendenze',
       'check' => 'Verifica dell’aggiornamento disponibile',
       'filesystem_backup' => 'Backup dei file attuali',
       'verify' => 'Verifica del pacchetto scaricato',

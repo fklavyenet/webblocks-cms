@@ -2418,6 +2418,7 @@ return [
     'duration' => 'Duration',
     'elapsed' => 'Elapsed',
     'phases' => [
+      'preflight' => 'Checking dependency compatibility',
       'check' => 'Checking the available update',
       'filesystem_backup' => 'Backing up the current files',
       'verify' => 'Checking the downloaded package',

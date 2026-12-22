@@ -28,12 +28,13 @@ final class CmsPublisherComposerPlan
 
   private readonly array $peers;
 
-  public readonly bool $frameworkUpdateRequired;
+  private readonly array $artifactIdentity;
 
-  public readonly bool $updatesFramework;
+  public readonly bool $updatesDependencies;
 
   public function __construct(public readonly string $root, string $staged, string $version, CmsPublisherArtifact $artifact, ?string $resolvedLock = null)
   {
+    $this->artifactIdentity = [$artifact->archive, $artifact->checksum, $artifact->commit];
     $this->original = [
       'composer.json' => File::get($root.'/composer.json'),
       'composer.lock' => File::get($root.'/composer.lock'),
@@ -69,11 +70,10 @@ final class CmsPublisherComposerPlan
       ? $this->advancePin($host, $version)
       : $this->original['composer.json'];
     $lock->{'content-hash'} = $this->contentHash($this->manifest);
-    $framework = collect($lock->packages)->firstWhere('name', 'laravel/framework');
-    $requirement = $candidate->require->{'laravel/framework'} ?? null;
-    $this->frameworkUpdateRequired = is_string($requirement)
-      && (! $framework || ! Semver::satisfies($framework->version, $requirement));
-    $this->updatesFramework = $resolvedLock !== null;
+    if (preg_match('/\Av?\d+\.\d+\.\d+\z/', $current) !== 1 && ! Semver::satisfies($version, $current)) {
+      throw $this->incompatible('The selected CMS release does not satisfy the host requirement.');
+    }
+    $this->updatesDependencies = $resolvedLock !== null;
     $package = (object) array_intersect_key((array) $candidate, array_flip([
       'name', 'require', 'require-dev', 'conflict', 'provide', 'replace', 'suggest', 'type', 'extra',
       'autoload', 'autoload-dev', 'include-path', 'license', 'authors', 'description', 'homepage', 'keywords', 'support', 'funding',
@@ -105,9 +105,6 @@ final class CmsPublisherComposerPlan
       'shasum' => sha1_file($artifact->archive),
     ];
     if ($resolvedLock !== null) {
-      if (! $this->frameworkUpdateRequired) {
-        throw $this->incompatible('A dependency resolution was supplied without a framework requirement change.');
-      }
       $resolved = $this->decode($resolvedLock);
       CmsPublisherDependencyResolution::retainUnchangedPackages($lock, $resolved);
       CmsPublisherDependencyResolution::assertScope($lock, $resolved, $host, $package);
@@ -120,6 +117,7 @@ final class CmsPublisherComposerPlan
       }
       unset($record);
     }
+    $lock->{'content-hash'} = $this->contentHash($this->manifest);
     $this->peers = $this->peers($this->dev ? [...$lock->packages, ...($lock->{'packages-dev'} ?? [])] : $lock->packages);
     $this->localLock = $this->encode($lock);
     $package->source = $source;
@@ -128,17 +126,62 @@ final class CmsPublisherComposerPlan
     $this->lock = $this->encode($lock);
   }
 
+  public function resolutionManifest(): string
+  {
+    $manifest = $this->decode($this->manifest);
+    $package = collect($this->decode($this->localLock)->packages)->firstWhere('name', self::PACKAGE);
+    $repositories = [];
+    foreach ((array) ($manifest->repositories ?? []) as $name => $repository) {
+      $repositories[] = $repository === false ? (object) [$name => false] : $repository;
+    }
+    $manifest->repositories = [
+      (object) ['type' => 'package', 'canonical' => true, 'package' => $package],
+      ...$repositories,
+    ];
+
+    return $this->encode($manifest);
+  }
+
   public function resolutionArguments(): array
   {
-    return ['update', 'laravel/framework', '--with-dependencies', '--minimal-changes', '--no-install',
+    $package = collect($this->decode($this->localLock)->packages)->firstWhere('name', self::PACKAGE);
+    $original = $this->decode($this->original['composer.lock']);
+    $installed = [...$original->packages, ...($original->{'packages-dev'} ?? [])];
+    $conflicts = [];
+    foreach (array_keys((array) ($package->conflict ?? [])) as $name) {
+      foreach ($installed as $entry) {
+        if ($entry->name === $name || isset($entry->provide->{$name}) || isset($entry->replace->{$name})) {
+          $conflicts[] = $entry->name;
+        }
+      }
+    }
+    $conflicts = array_values(array_unique($conflicts));
+
+    return ['update', self::PACKAGE, ...$conflicts, '--with-all-dependencies', '--minimal-changes', '--no-install',
       '--prefer-dist', '--no-interaction', '--no-progress', '--no-scripts', '--no-plugins',
       ...($this->dev ? [] : ['--no-dev'])];
   }
 
+  public function assertCurrent(CmsPublisherArtifact $artifact): void
+  {
+    foreach ($this->original as $path => $contents) {
+      if (File::get($this->root.'/'.$path) !== $contents) {
+        throw $this->incompatible('Composer files changed after preliminary validation. Check for updates again.');
+      }
+    }
+    if ([$artifact->archive, $artifact->checksum, $artifact->commit] !== $this->artifactIdentity
+      || ! is_string($artifact->archive) || ! is_string($artifact->checksum)
+      || hash_file('sha256', $artifact->archive) !== $artifact->checksum) {
+      throw $this->incompatible('The verified CMS artifact changed after preliminary validation.');
+    }
+  }
+
   public function changedPackages(): array
   {
-    $before = array_column($this->decode($this->original['composer.lock'])->packages, null, 'name');
-    $after = array_column($this->decode($this->lock)->packages, null, 'name');
+    $original = $this->decode($this->original['composer.lock']);
+    $resolved = $this->decode($this->lock);
+    $before = array_column([...$original->packages, ...($original->{'packages-dev'} ?? [])], null, 'name');
+    $after = array_column([...$resolved->packages, ...($resolved->{'packages-dev'} ?? [])], null, 'name');
 
     return array_values(array_filter(array_unique([...array_keys($before), ...array_keys($after)]),
       static fn (string $name): bool => ($before[$name] ?? null) != ($after[$name] ?? null)));

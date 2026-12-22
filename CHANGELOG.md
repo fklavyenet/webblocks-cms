@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.168.5
+
+- Prepare dependency compatibility before the update backup. Verify the signed package, resolve required dependencies and download their archives before update-owned maintenance or any application change.
+- Resolve the CMS candidate's complete dependency and conflict graph, including compatible shared host requirements, rather than only detecting Laravel requirement changes. Preserve host constraints and unrelated packages; refuse unsatisfiable pins, unsupported installers and framework major transitions before backup.
+- Apply the exact prepared lock offline, reject changed host/package inputs, and preserve the complete affected dependency tree for rollback. Keep UUID, content, full revision history and maintenance after incomplete recovery.
+- Use embedded Publisher Client 1.5.4 with opt-in preparation-before-backup. Existing other-product defaults are unchanged. No database migration or WebBlocks UI version change is required.
+- Older installed updaters execute their own first transition. An old lock blocked by the CommonMark security floor can require a one-time operator-managed Composer upgrade; publishing this fix does not retrofit an already-running old updater. Keep the CommonMark 2.11.1 security floor.
+
 ## 1.168.4
 
 - Restore compact status switches in page and Shared Slot block lists: green for published, off for draft. Keep native confirmation, permissions, locale and return context; canceling leaves the saved status unchanged.
