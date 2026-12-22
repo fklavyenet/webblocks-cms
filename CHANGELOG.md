@@ -8,6 +8,8 @@
 - Keep the same UUID for reporting and already linked Publisher history. Replace local delivery tracking with disposable cache and bounded sequence reconciliation; unresolved legacy history associations require Publisher operator review. Independent copies require private catalog pairing again and removal of configured Publisher test credentials before cloning.
 - Run package update migrations and clear caches/compiled views during manual upgrades; the standard updater handles both. Resolve unfinished legacy identity restores and conflicting UUID sources before upgrading. No public asset publication or WebBlocks UI pin change is required.
 
+- Require the patched league/commonmark 2.11.1 or newer to address the upstream Markdown memory-exhaustion advisory. Composer updates must allow that compatible dependency update.
+
 ## 1.168.2
 
 - Bound image transformations by actual source dimensions and available memory. Keep the original public URL when a conversion exceeds its budget or another worker is processing the same source; retain reusable cached derivatives.
