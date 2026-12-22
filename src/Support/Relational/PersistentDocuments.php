@@ -17,6 +17,7 @@ use WebBlocks\Cms\Models\CmsModel;
 use WebBlocks\Cms\Models\Page;
 use WebBlocks\Cms\Support\Revisions\RestoredBlockReads;
 use WebBlocks\Cms\Support\Revisions\RestoredIndexTargets;
+use WebBlocks\Cms\Support\Revisions\RevisionGraphStore;
 use WebBlocks\Cms\Support\Seo\SeoSourceVersion;
 
 class PersistentDocuments
@@ -238,6 +239,7 @@ class PersistentDocuments
   {
     $this->available = null;
     $this->retired = [];
+    app(RevisionGraphStore::class)->clear();
   }
 
   public function retired(CmsModel $model, string $attribute): bool
@@ -287,6 +289,13 @@ class PersistentDocuments
     if (! $model->exists || ! $this->available() || PersistentFields::definition($model) === null) {
       return [false, null];
     }
+    $graph = app(RevisionGraphStore::class);
+    if ($graph->supports($model, $attribute)) {
+      [$found, $value] = $graph->read($model);
+      if ($found) {
+        return [true, $value];
+      }
+    }
     $owner = PersistentFields::definition($model)[0];
     if (array_key_exists($model->getKey(), $this->cloneMetadata[$owner] ?? [])) {
       $this->flushBlockClone($owner);
@@ -301,6 +310,7 @@ class PersistentDocuments
 
   public function prime(Collection $models): void
   {
+    app(RevisionGraphStore::class)->prime($models);
     $models = $models->filter(fn (CmsModel $model) => $model->getKey() !== null && ! $model->persistentDocumentsPrimed() && (! in_array(class_basename($model), ['PageRevision', 'SharedSlotRevision'], true) || array_key_exists('site_id', $model->getAttributes())));
     if ($models->isEmpty() || ! $this->available()) {
       return;
@@ -434,6 +444,12 @@ class PersistentDocuments
 
   public function write(CmsModel $model, string $attribute, mixed $value, bool $newOwner = false): void
   {
+    $graph = app(RevisionGraphStore::class);
+    if ($graph->supports($model, $attribute)) {
+      $graph->write($model, $value);
+
+      return;
+    }
     $definition = PersistentFields::definition($model);
     if ($definition === null || ! isset($definition[2][$attribute])) {
       throw new \InvalidArgumentException('Unknown persistent attribute.');

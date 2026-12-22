@@ -66,7 +66,7 @@ return [
     'panel' => ['access' => 'Panele giriş yapma'],
     'pages' => ['read' => 'Sayfaları okuma', 'create' => 'Taslak oluşturma', 'update-draft' => 'Taslakları düzenleme', 'update-live' => 'Taslak dışındaki durumlarda içeriği düzenleme', 'submit-review' => 'İncelemeye gönderme', 'return-to-draft' => 'İncelemedeki veya arşivlenmiş içeriği taslağa döndürme', 'publish' => 'Sayfaları ve sayfaya ait blokları yayınlama', 'unpublish' => 'Yayındaki sayfaları taslağa döndürme', 'archive' => 'Sayfaları arşivleme', 'delete' => 'Sayfaları silme', 'delete-published' => 'Yayındaki sayfaları silme'],
     'translations' => ['update' => 'Tüm site dillerinde çevirileri düzenleme'], 'seo' => ['update' => 'SEO alanlarını düzenleme'],
-    'revisions' => ['read' => 'Sürümleri okuma', 'prepare' => 'Geri yükleme adaylarını hazırlama veya iptal etme', 'apply' => 'Geri yükleme adaylarını uygulama'],
+    'revisions' => ['read' => 'Sürümleri okuma', 'prepare' => 'Geri yükleme adaylarını hazırlama veya iptal etme', 'apply' => 'Geri yükleme adaylarını uygulama', 'delete' => 'Revizyon geçmişini silme'],
     'media' => ['read' => 'Erişilebilir medyayı okuma', 'upload' => 'Medya yükleme', 'update' => 'Medya ve klasörleri düzenleme', 'replace' => 'Dosyaları değiştirme', 'move' => 'Medyayı taşıma', 'delete' => 'Medyayı silme'],
     'navigation' => ['read' => 'Navigasyonu okuma', 'update' => 'Yayındaki navigasyonu düzenleme', 'delete' => 'Navigasyon öğelerini silme'],
     'shared-slots' => ['read' => 'Paylaşılan Slotları okuma', 'update-content' => 'Paylaşılan içeriği düzenleme', 'manage' => 'Paylaşılan Slot tanımlarını oluşturma, değiştirme veya silme', 'restore' => 'Paylaşılan içeriği geri yükleme'],

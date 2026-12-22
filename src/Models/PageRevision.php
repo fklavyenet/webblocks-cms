@@ -25,6 +25,7 @@ class PageRevision extends CmsModel
     'snapshot',
     'snapshot_hash',
     'snapshot_bytes',
+    'revision_sequence',
     'restored_from_page_revision_id',
   ];
 

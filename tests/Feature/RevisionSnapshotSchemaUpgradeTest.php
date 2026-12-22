@@ -33,7 +33,8 @@ class RevisionSnapshotSchemaUpgradeTest extends TestCase
 
   protected function defineDatabaseMigrations(): void
   {
-    $this->loadMigrationsFrom(dirname(__DIR__, 2).'/database/migrations/fresh');
+    $paths = array_values(array_filter(glob(dirname(__DIR__, 2).'/database/migrations/fresh/*.php'), fn ($path) => ! str_ends_with($path, '_create_revision_components.php')));
+    $this->loadMigrationsFrom(['--path' => $paths]);
   }
 
   private function fixture(): Page

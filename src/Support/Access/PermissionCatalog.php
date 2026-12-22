@@ -12,7 +12,7 @@ final class PermissionCatalog
     'panel' => ['access'],
     'pages' => ['read', 'create', 'update-draft', 'update-live', 'submit-review', 'return-to-draft', 'publish', 'unpublish', 'archive', 'delete', 'delete-published'],
     'translations' => ['update'], 'seo' => ['update'],
-    'revisions' => ['read', 'prepare', 'apply'],
+    'revisions' => ['read', 'prepare', 'apply', 'delete'],
     'media' => ['read', 'upload', 'update', 'replace', 'move', 'delete'],
     'navigation' => ['read', 'update', 'delete'],
     'shared-slots' => ['read', 'update-content', 'manage', 'restore'],
@@ -89,7 +89,7 @@ final class PermissionCatalog
     if ($role === 'editor') {
       $all = array_values(array_diff($all, [
         'cms.pages.update-live', 'cms.pages.publish', 'cms.pages.archive',
-        'cms.revisions.prepare', 'cms.revisions.apply', 'cms.shared-slots.manage', 'cms.shared-slots.restore',
+        'cms.revisions.prepare', 'cms.revisions.apply', 'cms.revisions.delete', 'cms.shared-slots.manage', 'cms.shared-slots.restore',
         'cms.messages.read', 'cms.messages.update-status', 'cms.messages.delete',
         'cms.engagement.read', 'cms.engagement.moderate', 'cms.engagement.delete',
         'cms.reports.read', 'cms.consent.update', 'cms.site-settings.update', 'cms.automatic-pages.activate',
@@ -109,6 +109,7 @@ final class PermissionCatalog
     return match ($capability) {
       'content.read', 'content.validate' => 'cms.pages.read',
       'content.apply', 'content.blocks.delete' => 'cms.pages.update-draft',
+      'content.history.delete' => 'cms.revisions.delete',
       'content.publish' => 'cms.pages.publish', 'pages.delete' => 'cms.pages.delete',
       'navigation.write' => 'cms.navigation.update', 'navigation.delete' => 'cms.navigation.delete',
       'shared-slots.write' => 'cms.shared-slots.update-content', 'shared-slots.delete' => 'cms.shared-slots.manage',

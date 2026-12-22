@@ -216,7 +216,8 @@ class SiteDeleteService
     if ($pageIds->isNotEmpty()) {
       PageSlot::query()->whereIn('page_id', $pageIds)->delete();
       PageTranslation::query()->whereIn('page_id', $pageIds)->delete();
-      Page::query()->whereIn('id', $pageIds)->delete();
+      // Revision components must be collected before owner cascades.
+      Page::query()->whereIn('id', $pageIds)->orderBy('id')->chunkById(100, fn ($pages) => $pages->each->delete());
     }
 
     NavigationItem::query()->where('site_id', $site->id)->delete();

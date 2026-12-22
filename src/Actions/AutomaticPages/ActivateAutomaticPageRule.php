@@ -36,6 +36,7 @@ final class ActivateAutomaticPageRule
         AutomaticPageAdoption::query()->updateOrCreate(['automatic_page_rule_id' => $rule->id, 'record_key' => $row['key']], ['slug' => $row['slug'],
           'page_id' => $page->id, 'page_revision_id' => $revision->id, 'original_status' => $originalStatus,
           'retained_hash' => app(AutomaticPageTransition::class)->hash($page->fresh())]);
+        app(PageRevisionManager::class)->capture($page->fresh(), $actor, event: 'automatic_page_adopted', source: 'admin');
       }
       $rule->status = 'active';
       $rule->revision++;

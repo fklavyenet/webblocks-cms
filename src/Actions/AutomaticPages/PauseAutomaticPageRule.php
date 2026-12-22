@@ -10,6 +10,7 @@ use WebBlocks\Cms\Models\AutomaticPageRule;
 use WebBlocks\Cms\Models\Page;
 use WebBlocks\Cms\Models\Site;
 use WebBlocks\Cms\Support\ContentSources\AutomaticPageTransition;
+use WebBlocks\Cms\Support\Pages\PageRevisionManager;
 use WebBlocks\Cms\Support\Sitemap\SitemapCache;
 
 final class PauseAutomaticPageRule
@@ -17,7 +18,7 @@ final class PauseAutomaticPageRule
   public function handle(AutomaticPageRule $rule, User $actor, int $revision): void
   {
     Gate::forUser($actor)->authorize('activate', $rule);
-    DB::transaction(function () use ($rule, $revision): void {
+    DB::transaction(function () use ($rule, $revision, $actor): void {
       Site::query()->lockForUpdate()->findOrFail($rule->site_id);
       $rule = AutomaticPageRule::query()->lockForUpdate()->findOrFail($rule->id);
       abort_unless($rule->status === 'active' && $rule->revision === $revision, 409);
@@ -28,8 +29,10 @@ final class PauseAutomaticPageRule
       }
       foreach ($adoptions as $adoption) {
         $page = Page::query()->findOrFail($adoption->page_id);
+        app(PageRevisionManager::class)->capture($page, $actor, event: 'automatic_page_paused', source: 'admin');
         $page->status = $adoption->original_status;
         $page->save();
+        app(PageRevisionManager::class)->capture($page->fresh(), $actor, event: 'automatic_page_paused', source: 'admin');
       }
       $rule->status = 'paused';
       $rule->revision++;

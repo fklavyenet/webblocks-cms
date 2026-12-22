@@ -66,7 +66,7 @@ return [
     'panel' => ['access' => 'Acceder al panel'],
     'pages' => ['read' => 'Leer páginas', 'create' => 'Crear borradores', 'update-draft' => 'Editar borradores', 'update-live' => 'Editar contenido fuera del estado de borrador', 'submit-review' => 'Enviar a revisión', 'return-to-draft' => 'Devolver a borrador contenido en revisión o archivado', 'publish' => 'Publicar páginas y bloques propios de las páginas', 'unpublish' => 'Devolver páginas publicadas a borrador', 'archive' => 'Archivar páginas', 'delete' => 'Eliminar páginas', 'delete-published' => 'Eliminar páginas publicadas'],
     'translations' => ['update' => 'Editar traducciones en todos los idiomas del sitio'], 'seo' => ['update' => 'Editar campos SEO'],
-    'revisions' => ['read' => 'Leer versiones', 'prepare' => 'Preparar o descartar versiones candidatas para restauración', 'apply' => 'Aplicar versiones candidatas para restauración'],
+    'revisions' => ['read' => 'Leer versiones', 'prepare' => 'Preparar o descartar versiones candidatas para restauración', 'apply' => 'Aplicar versiones candidatas para restauración', 'delete' => 'Eliminar el historial de versiones'],
     'media' => ['read' => 'Leer medios accesibles', 'upload' => 'Subir medios', 'update' => 'Editar medios y carpetas', 'replace' => 'Reemplazar archivos', 'move' => 'Mover medios', 'delete' => 'Eliminar medios'],
     'navigation' => ['read' => 'Leer navegación', 'update' => 'Editar navegación publicada', 'delete' => 'Eliminar elementos de navegación'],
     'shared-slots' => ['read' => 'Leer slots compartidos', 'update-content' => 'Editar contenido compartido', 'manage' => 'Crear, cambiar o eliminar definiciones de slots compartidos', 'restore' => 'Restaurar contenido compartido'],

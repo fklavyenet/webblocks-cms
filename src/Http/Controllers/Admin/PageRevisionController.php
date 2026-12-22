@@ -11,6 +11,7 @@ use WebBlocks\Cms\Http\Requests\Admin\PageRevisionScopeRequest;
 use WebBlocks\Cms\Models\Page;
 use WebBlocks\Cms\Models\PageRevision;
 use WebBlocks\Cms\Models\PageRevisionCandidate;
+use WebBlocks\Cms\Policies\RevisionMaintenancePolicy;
 use WebBlocks\Cms\Support\Admin\AdminPagination;
 use WebBlocks\Cms\Support\Pages\PageLocaleRestoreException;
 use WebBlocks\Cms\Support\Pages\PageLocaleRestorePlanner;
@@ -53,6 +54,7 @@ class PageRevisionController extends Controller
       'page' => $page->loadMissing('site'),
       'revisions' => $revisions,
       'canRestoreRevisions' => $this->revisionManager->canRestore(request()->user(), $page),
+      'canDeleteHistory' => app(RevisionMaintenancePolicy::class)->scope(request(), 'owner', (int) $page->site_id),
     ]);
   }
 
@@ -126,6 +128,10 @@ class PageRevisionController extends Controller
     try {
       $page = $this->candidateManager->apply($candidate, $request->user(), $request->confirmedTranslationRemovalLocaleIds(), $request->boolean('confirm_locale_restore'));
     } catch (RuntimeException $exception) {
+      if ($candidate->fresh()?->page_revision_id === null) {
+        return redirect()->route('admin.pages.revisions.index', $page)->withErrors(['candidate' => $exception->getMessage()]);
+      }
+
       return redirect()
         ->route('admin.pages.revisions.show', [$page, $candidate->page_revision_id, 'restore_scope' => $candidate->restore_scope, 'locale_id' => $candidate->restore_locale_id])
         ->withErrors(['candidate' => $exception->getMessage()]);

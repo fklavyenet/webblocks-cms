@@ -166,6 +166,7 @@ use WebBlocks\Cms\Support\Revisions\BlockMutationBatch;
 use WebBlocks\Cms\Support\Revisions\RestoredBlockReads;
 use WebBlocks\Cms\Support\Revisions\RestoredIndexTargets;
 use WebBlocks\Cms\Support\Revisions\RestoreLookups;
+use WebBlocks\Cms\Support\Revisions\RevisionGraphStore;
 use WebBlocks\Cms\Support\Search\BlockIndexTargets;
 use WebBlocks\Cms\Support\Search\PublicSearchResolver;
 use WebBlocks\Cms\Support\Seo\SeoSourceVersion;
@@ -1186,6 +1187,7 @@ class WebBlocksCmsServiceProvider extends ServiceProvider
     $this->app->bind(UpdatePackageDownloader::class, CmsUpdateDownloader::class);
     $this->app->bind(UpdatePackageExtractor::class, CmsUpdateExtractor::class);
     $this->app->singleton(PersistentDocuments::class);
+    $this->app->scoped(RevisionGraphStore::class);
     $this->app->singleton(StructuredSettings::class);
     $this->app->singleton(RestoredSettingWrites::class);
     $this->app->singleton(RelationalDocuments::class);

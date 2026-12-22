@@ -102,12 +102,14 @@
     @if ($system && $ready)
         @foreach ($definitions as $definition)
             @continue($definition->key === 'probe')
+            @if ($definition->cron)
             @component('webblocks-cms::admin.partials.destructive-confirmation-modal', ['id' => 'job-schedule-'.$loop->index, 'title' => $label($definition), 'description' => $j('toggle'), 'action' => route('admin.jobs.automation', 'schedule'), 'method' => 'POST', 'submitLabel' => $j('confirm')])
                 <input type="hidden" name="confirmed" value="1"><input type="hidden" name="job_key" value="{{ $definition->key }}"><input type="hidden" name="automatic" value="{{ app(\WebBlocks\Cms\Support\Jobs\JobRegistry::class)->automatic($definition) ? '0' : '1' }}">
                 <p>{{ $j(app(\WebBlocks\Cms\Support\Jobs\JobRegistry::class)->automatic($definition) ? 'not_enabled' : 'enabled') }}</p>
                 @if ($definition->effects)<p>{{ $j('effects') }}</p>@endif
             @endcomponent
-            @if ($definition->effects && $definition->web)
+            @endif
+            @if ($definition->effects && $definition->web && $definition->key !== 'revision-maintenance')
                 @component('webblocks-cms::admin.partials.destructive-confirmation-modal', ['id' => 'job-request-'.$loop->index, 'title' => $label($definition), 'description' => $j('effects'), 'action' => route('admin.jobs.store'), 'method' => 'POST', 'formAttributes' => ['data-wb-action-label' => __('webblocks-cms::modal-submit.starting')], 'submitLabel' => $j('confirm')])
                     <input type="hidden" name="job_key" value="{{ $definition->key }}"><input type="hidden" name="confirmed" value="1">
                     <p>{{ $label($definition) }}</p><p>{{ $j('installation_scope') }}</p>

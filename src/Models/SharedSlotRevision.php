@@ -26,6 +26,7 @@ class SharedSlotRevision extends CmsModel
     'snapshot',
     'snapshot_hash',
     'snapshot_bytes',
+    'revision_sequence',
     'restored_from_shared_slot_revision_id',
   ];
 

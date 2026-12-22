@@ -43,6 +43,8 @@
                             <div class="wb-action-group">
                                 @if ($definition->key === 'seo')
                                     <a class="wb-btn wb-btn--outline wb-btn--neutral wb-btn-sm" href="{{ route('admin.jobs.seo') }}">{{ $j('open_feature') }}</a>
+                                @elseif ($definition->key === 'revision-maintenance')
+                                    <a class="wb-btn wb-btn--outline wb-btn--neutral wb-btn-sm" href="{{ route('admin.revision-maintenance.index') }}">{{ $j('open_feature') }}</a>
                                 @elseif ($definition->web)
                                     @if ($definition->effects)
                                         <button type="button" class="wb-btn wb-btn--outline wb-btn--neutral wb-btn-sm" data-wb-toggle="modal" data-wb-target="#job-request-{{ $loop->index }}">{{ $j('run') }}</button>

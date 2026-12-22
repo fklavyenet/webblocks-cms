@@ -320,7 +320,7 @@
                         <thead><tr><th scope="col">{{ $tableText('category') }}</th><th scope="col">{{ $tableText('retention') }}</th><th scope="col">{{ $tableText('minimum') }}</th></tr></thead>
                         <tbody>
                             @foreach ($policyGroups as $category => $fields)
-                                @continue($category === 'backups')
+                                @continue(in_array($category, ['backups', 'page-revisions', 'shared-slot-revisions'], true))
                                 @php($fieldNames = array_keys($fields))
                                 <tr id="cleanup-{{ $category }}-policy" tabindex="-1" aria-describedby="cleanup-retention-help">
                                     <th scope="row" id="cleanup-{{ $category }}-title">{{ $text(str_replace('-', '_', $category)) }}</th>
@@ -331,6 +331,18 @@
                         </tbody>
                     </table>
                 </div>
+                <p id="revision-policy-help">{{ $translator->get('revision-storage.mode_help', $adminLocale) }}</p>
+                <div class="wb-table-wrap"><table class="wb-table wb-table-striped" aria-describedby="revision-policy-help"><thead><tr><th scope="col">{{ $tableText('category') }}</th><th scope="col">{{ $translator->get('revision-storage.mode', $adminLocale) }}</th><th scope="col">{{ $translator->get('revision-storage.limit_column', $adminLocale) }}</th><th scope="col">{{ $tableText('retention') }}</th></tr></thead><tbody>
+                    @foreach (['page' => ['page-revisions', 'page_revision_mode', 'page_revision_days', 'keep_latest_page_revisions'], 'shared_slot' => ['shared-slot-revisions', 'shared_slot_revision_mode', 'shared_slot_revision_days', 'keep_latest_shared_slot_revisions']] as $kind => [$category, $modeField, $daysField, $limitField])
+                        @php($countMode = $settings[$modeField] === \WebBlocks\Cms\Support\Revisions\RevisionRetention::COUNT)
+                        <tr><th scope="row">{{ $text(str_replace('-', '_', $category)) }}</th>
+                            <td><label class="wb-sr-only" for="cleanup_{{ $modeField }}">{{ $translator->get('revision-storage.mode', $adminLocale) }}: {{ $text(str_replace('-', '_', $category)) }}</label><select class="wb-select" id="cleanup_{{ $modeField }}" name="{{ $modeField }}">@unless ($countMode)<option value="legacy_age_and_floor" @selected(old($modeField, $settings[$modeField]) === 'legacy_age_and_floor')>{{ $translator->get('revision-storage.mode_legacy', $adminLocale) }}</option>@endunless<option value="count_limit" @selected(old($modeField, $settings[$modeField]) === 'count_limit')>{{ $translator->get('revision-storage.mode_count', $adminLocale) }}</option></select></td>
+                            <td>@include('webblocks-cms::admin.partials.cleanup-policy-input', ['field' => [$limitField, $translator->get('revision-storage.'.($kind === 'page' ? 'page_limit' : 'shared_limit'), $adminLocale), $settings[$limitField], 1000]])</td>
+                            <td>@if ($countMode)<input type="hidden" name="{{ $daysField }}" value="{{ $settings[$daysField] }}">—@else @include('webblocks-cms::admin.partials.cleanup-policy-input', ['field' => [$daysField, $text($daysField), $settings[$daysField], 3650]]) {{ $tableText('days') }}@endif</td>
+                        </tr>
+                    @endforeach
+                </tbody></table></div>
+                <p><a class="wb-link" href="{{ route('admin.revision-maintenance.index') }}">{{ $translator->get('revision-storage.manage', $adminLocale) }}</a></p>
             </section>
         </div>
         <div class="wb-card-footer"><button class="wb-btn wb-btn--solid wb-btn--primary" type="submit" data-wb-action-label="{{ __('webblocks-cms::modal-submit.saving') }}">{{ $text('save') }}</button></div>
@@ -342,6 +354,7 @@
         <div class="wb-card-header"><h2 id="cleanup-actions-title" class="wb-card-title">{{ $actionsText('title') }}</h2></div>
         <div class="wb-card-body wb-stack wb-gap-3">
             <p class="wb-text-muted">{{ $actionsText('remaining_help') }}</p>
+            <p><a class="wb-link" href="{{ route('admin.revision-maintenance.index') }}">{{ $translator->get('revision-storage.manage', $adminLocale) }}</a></p>
             @if (! $allPreviewsAvailable)
                 <div class="wb-alert wb-alert--soft wb-alert-warning" role="status"><div>{{ $translator->get(! $overview ? 'maintenance_reports.cleanup_actions_unavailable' : (! $previewAvailable ? 'maintenance_reports.cleanup_preview_stale' : 'storage.preview_unavailable'), $adminLocale) }}</div></div>
                 @include('webblocks-cms::admin.partials.maintenance-refresh-form', ['refreshCleanupTab' => 'actions'])

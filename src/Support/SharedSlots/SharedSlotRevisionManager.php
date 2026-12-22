@@ -104,6 +104,7 @@ class SharedSlotRevisionManager
     app(RevisionContentUpdates::class)->during(function () use ($sharedSlot, $revision, $actor): void {
       $lockedSharedSlot = SharedSlot::query()->lockForUpdate()->findOrFail($sharedSlot->id);
       $lockedRevision = SharedSlotRevision::query()->findOrFail($revision->id);
+      $restoreSnapshot = $lockedRevision->snapshot ?? [];
 
       $this->capture(
         $lockedSharedSlot,
@@ -115,7 +116,7 @@ class SharedSlotRevisionManager
         source: 'restore',
       );
 
-      $this->applySnapshot($lockedSharedSlot, $lockedRevision->snapshot ?? []);
+      $this->applySnapshot($lockedSharedSlot, $restoreSnapshot);
       if ($lockedSharedSlot->fresh()->is_active) {
         app(ContactConsentRequirements::class)->assertSharedSlot($lockedSharedSlot->fresh());
       }

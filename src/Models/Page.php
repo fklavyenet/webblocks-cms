@@ -17,6 +17,7 @@ use WebBlocks\Cms\Support\Pages\PageLayoutManager;
 use WebBlocks\Cms\Support\Pages\PageRouteResolver;
 use WebBlocks\Cms\Support\PublicRendering\RequestMemo;
 use WebBlocks\Cms\Support\Relational\PersistentDocuments;
+use WebBlocks\Cms\Support\Revisions\RevisionMaintenance;
 use WebBlocks\Cms\Support\Search\PublicSearchIndexer;
 use WebBlocks\Cms\Support\Search\ReindexesPublicSearch;
 use WebBlocks\Cms\Support\Sitemap\SitemapCache;
@@ -48,6 +49,7 @@ class Page extends CmsModel
 
   protected static function booted(): void
   {
+    static::updating(fn (self $page) => app(RevisionMaintenance::class)->admitPage($page));
     static::creating(function (self $page): void {
       if (! $page->page_type) {
         $page->page_type = self::TYPE_DEFAULT;
@@ -64,6 +66,7 @@ class Page extends CmsModel
       if ($page->status === self::STATUS_PUBLISHED && ! $page->published_at) {
         $page->published_at = now();
       }
+      app(RevisionMaintenance::class)->admitPage($page);
     });
 
     static::saved(function (self $page): void {

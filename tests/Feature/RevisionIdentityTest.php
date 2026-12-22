@@ -33,6 +33,7 @@ use WebBlocks\Cms\Support\Sites\ExportImport\ImportDataMapper;
 use WebBlocks\Cms\Support\Sites\ExportImport\SiteExportDataBuilder;
 use WebBlocks\Cms\Support\Sites\SiteCloneOptions;
 use WebBlocks\Cms\Support\Sites\SiteCloneService;
+use WebBlocks\Cms\Support\System\SystemSettings;
 use WebBlocks\Cms\Tests\CmsSqlTestUser;
 use WebBlocks\Cms\Tests\TestCase;
 
@@ -105,6 +106,8 @@ class RevisionIdentityTest extends TestCase
   #[Test]
   public function restore_preview_and_repeated_full_restore_keep_lineage_across_new_database_ids(): void
   {
+    // This lineage scenario intentionally reuses the same historical source repeatedly.
+    app(SystemSettings::class)->save([SystemSettings::CLEANUP_KEEP_LATEST_PAGE_REVISIONS => 20]);
     [$page, $root, $gallery, $first] = $this->fixture();
     $actor = $this->actor();
     $revision = $this->capture($page);
@@ -220,6 +223,7 @@ class RevisionIdentityTest extends TestCase
   #[Test]
   public function legacy_full_restore_remains_supported_without_fabricating_matching_history(): void
   {
+    app(SystemSettings::class)->save([SystemSettings::CLEANUP_KEEP_LATEST_PAGE_REVISIONS => 10]);
     [$page, $root, $gallery] = $this->fixture();
     $legacy = $this->legacy($this->capture($page));
     $before = $legacy->fresh()->snapshot;

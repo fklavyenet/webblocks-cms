@@ -88,6 +88,20 @@ class JobRunner
     } finally {
       unset(self::$executing[$run->job_key]);
     }
+    $this->finishClaimed($run, $token, $result);
+    if ($recovery !== null) {
+      ReportRefreshRecovery::forget($recovery);
+    }
+
+    return $run->refresh();
+  }
+
+  /** Domain finalization may join its policy/content commit to the existing lease ledger. */
+  public function finishClaimed(JobRun $run, string $token, array $result): void
+  {
+    if ($token === '' || ! in_array($result['state'] ?? null, ['running', 'complete', 'failed', 'paused'], true)) {
+      throw new \LogicException('Invalid claimed job outcome.');
+    }
     DB::transaction(function () use ($run, $token, $result): void {
       $current = JobRun::query()->lockForUpdate()->find($run->id);
       if (! $current || $current->lease_token !== $token) {
@@ -108,11 +122,6 @@ class JobRunner
         'active_key' => $terminal ? null : $current->active_key, 'completed_at' => $terminal ? now() : null]);
       DB::table('wbcms_job_attempts')->where('run_id', $run->id)->where('token', $token)->update(['state' => $result['state'], 'reason' => $result['reason'] ?? null, 'completed_at' => now()]);
     });
-    if ($recovery !== null) {
-      ReportRefreshRecovery::forget($recovery);
-    }
-
-    return $run->refresh();
   }
 
   private function interruptReport(int $id, string $token): void

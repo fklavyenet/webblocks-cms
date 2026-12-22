@@ -16,6 +16,7 @@ class RevisionCaptureRecorder
     return DB::transaction(function () use ($owner, $revisionModel, $ownerKey, $snapshot, $metadata, $force): CmsModel {
       // Serialize capture/deduplication with editing and restore-candidate preparation.
       $owner = $owner->newQuery()->lockForUpdate()->findOrFail($owner->getKey());
+      app(RevisionMaintenance::class)->admit($owner);
       $payload = $snapshot($owner);
       $table = (new $revisionModel)->getTable();
       $ready = Schema::hasColumn($table, 'snapshot_hash') && Schema::hasColumn($table, 'snapshot_bytes') && Schema::hasTable('wbcms_revision_capture_events');
@@ -23,22 +24,29 @@ class RevisionCaptureRecorder
       $revision = null;
 
       if ($ready && ! $force) {
-        $latest = $revisionModel::query()->where($ownerKey, $owner->getKey())->latest('id')->first(['id', 'snapshot_hash']);
+        $latest = $revisionModel::query()->where($ownerKey, $owner->getKey())->latest('id')->lockForUpdate()->first(['id', 'snapshot_hash']);
         if ($latest) {
           if ($latest->snapshot_hash === null) {
-            $latest = $revisionModel::query()->findOrFail($latest->id);
+            $latest = (new $revisionModel)->newFromBuilder((array) DB::table($table)->where('id', $latest->id)->lockForUpdate()->first());
             $this->measure($latest, SnapshotContent::hash($latest->snapshot ?? []));
           }
           if (hash_equals($hash, $latest->snapshot_hash)) {
-            $revision = $revisionModel::query()->findOrFail($latest->id);
+            $revision = (new $revisionModel)->newFromBuilder((array) DB::table($table)->where('id', $latest->id)->lockForUpdate()->first());
           }
         }
       }
 
       $created = $revision === null;
       if ($created) {
+        $sequence = app(RevisionGraphStore::class)->available() ? app(RevisionRetention::class)->nextSequence($owner) : null;
+        foreach (['restored_from_page_revision_id', 'restored_from_shared_slot_revision_id'] as $reference) {
+          if (($metadata[$reference] ?? null) !== null && ! $revisionModel::query()->whereKey($metadata[$reference])->sharedLock()->first(['id'])) {
+            $metadata[$reference] = null;
+          }
+        }
         $revision = $revisionModel::query()->create([
           ...$metadata,
+          ...($sequence === null ? [] : ['revision_sequence' => $sequence]),
           $ownerKey => $owner->getKey(),
           'site_id' => $owner->site_id,
           'snapshot' => $payload,
@@ -59,6 +67,14 @@ class RevisionCaptureRecorder
           'reason' => $metadata['reason'] ?? $metadata['summary'] ?? null,
           'snapshot_created' => $created,
         ]);
+        $eventKey = $revision instanceof PageRevision ? 'page_revision_id' : 'shared_slot_revision_id';
+        $boundary = RevisionCaptureEvent::query()->where($eventKey, $revision->id)->latest('id')->skip(199)->lockForUpdate()->value('id');
+        if ($boundary !== null) {
+          RevisionCaptureEvent::query()->where($eventKey, $revision->id)->where('id', '<', $boundary)->delete();
+        }
+      }
+      if (app(RevisionGraphStore::class)->available()) {
+        app(RevisionRetention::class)->enforce($owner);
       }
 
       return $revision;

@@ -72,6 +72,12 @@ class StorageBackupRestoreTest extends TestCase
   protected function defineDatabaseMigrations(): void
   {
     $this->loadMigrationsFrom(dirname(__DIR__, 2).'/database/migrations/fresh');
+    if (getenv('WEBBLOCKS_STORAGE_TEST_SOCKET')) {
+      // The disposable native database is dropped by its integration launcher.
+      // Do not replay unrelated historical down migrations after restore.
+      array_shift($this->cachedTestMigratorProcessors);
+      $this->beforeApplicationDestroyed(fn () => DB::disconnect());
+    }
   }
 
   protected function setUp(): void
@@ -130,7 +136,7 @@ class StorageBackupRestoreTest extends TestCase
     $expectedShared = $snapshots(SharedSlotRevision::class);
     $counts = function (): array {
       $documents = DB::table('wbcms_persistent_documents')->where(fn ($query) => $query->whereNotNull('page_revision_id')->orWhereNotNull('shared_slot_revision_id'));
-      $result = ['persistent_documents' => $documents->count(), 'revision_capture_events' => DB::table('wbcms_revision_capture_events')->count()];
+      $result = ['components' => DB::table('wbcms_revision_components')->count(), 'manifests' => DB::table('wbcms_revision_manifests')->count(), 'translation_records' => DB::table('wbcms_rev_text_translations')->count(), 'persistent_documents' => $documents->count(), 'revision_capture_events' => DB::table('wbcms_revision_capture_events')->count()];
       foreach (['persistent_nodes', 'snapshot_text_translations'] as $table) {
         $result[$table] = DB::table('wbcms_'.$table)->whereIn('document_id', (clone $documents)->select('id'))->count();
       }
@@ -138,7 +144,9 @@ class StorageBackupRestoreTest extends TestCase
       return $result;
     };
     $expectedCounts = $counts();
-    $this->assertSame(12, $expectedCounts['snapshot_text_translations']);
+    $this->assertSame(0, $expectedCounts['snapshot_text_translations']);
+    $this->assertSame(6, $expectedCounts['translation_records'], 'Unchanged locale content is shared between the two revisions.');
+    $this->assertSame(3, $expectedCounts['manifests']);
     $backup = app(SystemBackupManager::class)->createManualBackup(label: 'All revisions');
     $this->assertTrue($backup->isSuccessful());
 

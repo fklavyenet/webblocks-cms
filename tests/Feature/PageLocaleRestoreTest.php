@@ -38,6 +38,7 @@ use WebBlocks\Cms\Support\Pages\PageRevisionManager;
 use WebBlocks\Cms\Support\Pages\PublicPagePresenter;
 use WebBlocks\Cms\Support\Revisions\SnapshotContent;
 use WebBlocks\Cms\Support\SharedSlots\SharedSlotSourcePageManager;
+use WebBlocks\Cms\Support\System\SystemSettings;
 use WebBlocks\Cms\Support\Translations\CmsTranslator;
 use WebBlocks\Cms\Support\Users\AdminAuthorization;
 use WebBlocks\Cms\Tests\CmsSqlTestUser;
@@ -80,6 +81,21 @@ class PageLocaleRestoreTest extends TestCase
     parent::setUp();
     view()->share('errors', new ViewErrorBag);
     $this->mock(AdminAuthorization::class)->shouldReceive('abortUnlessSiteAccess')->andReturnNull();
+  }
+
+  #[Test]
+  public function a_language_restore_finishes_when_n_one_prunes_the_candidate_source(): void
+  {
+    $f = $this->fixture();
+    $candidate = $this->candidate($f);
+    app(SystemSettings::class)->save([SystemSettings::CLEANUP_KEEP_LATEST_PAGE_REVISIONS => 1]);
+    app(PageRevisionCandidateManager::class)->apply($candidate, $f['actor'], [], true);
+    $this->assertSame(1, $f['page']->revisions()->count());
+    $this->assertSame('Old English', $f['page']->fresh()->title);
+    $this->assertSame(PageRevisionCandidate::STATUS_APPLIED, $candidate->fresh()->status);
+    $this->assertNull($candidate->fresh()->discarded_at);
+    $this->assertNull($candidate->fresh()->page_revision_id);
+    $this->assertNull($candidate->fresh()->candidate_page_id);
   }
 
   #[Test]

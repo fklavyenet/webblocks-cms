@@ -38,6 +38,8 @@ class CmsApiTokenCapabilities
 
   public const CONTENT_BLOCKS_DELETE = 'content.blocks.delete';
 
+  public const CONTENT_HISTORY_DELETE = 'content.history.delete';
+
   public const BACKUPS_CREATE = 'backups.create';
 
   public const BACKUPS_READ = 'backups.read';
@@ -266,6 +268,7 @@ class CmsApiTokenCapabilities
     self::CONTENT_PUBLISH,
     self::PAGES_DELETE,
     self::CONTENT_BLOCKS_DELETE,
+    self::CONTENT_HISTORY_DELETE,
     self::BACKUPS_CREATE,
     self::BACKUPS_READ,
     self::BACKUPS_SETTINGS_WRITE,
@@ -298,6 +301,7 @@ class CmsApiTokenCapabilities
     self::CONTENT_PUBLISH,
     self::PAGES_DELETE,
     self::CONTENT_BLOCKS_DELETE,
+    self::CONTENT_HISTORY_DELETE,
     self::APPLICATIONS_DELETE,
     self::BACKUPS_DELETE,
     self::MAINTENANCE_DELETE,
@@ -333,6 +337,7 @@ class CmsApiTokenCapabilities
     self::CONTENT_PUBLISH,
     self::PAGES_DELETE,
     self::CONTENT_BLOCKS_DELETE,
+    self::CONTENT_HISTORY_DELETE,
     self::BACKUPS_CREATE,
     self::BACKUPS_READ,
     self::BACKUPS_SETTINGS_WRITE,
@@ -399,6 +404,7 @@ class CmsApiTokenCapabilities
     self::CONTENT_PUBLISH => 'Publish content',
     self::PAGES_DELETE => 'Delete pages',
     self::CONTENT_BLOCKS_DELETE => 'Delete page-owned blocks',
+    self::CONTENT_HISTORY_DELETE => 'Delete revision history',
     self::BACKUPS_CREATE => 'Create system backup restore points',
     self::BACKUPS_READ => 'Read backup metadata, cleanup policy and previews',
     self::BACKUPS_SETTINGS_WRITE => 'Change the automatic backup cleanup policy',
@@ -445,7 +451,7 @@ class CmsApiTokenCapabilities
       $management[$capability] = $translator->get('management-api.'.str_replace(['.', '-'], '_', $capability), $locale);
     }
 
-    return [...self::LABELS, ...$management, ...$this->pluginCapabilities->labels()];
+    return [...self::LABELS, ...$management, self::CONTENT_HISTORY_DELETE => $translator->get('revision-storage.capability', $locale), ...$this->pluginCapabilities->labels()];
   }
 
   public function capabilitiesFor(?CmsApiToken $token): array
@@ -539,6 +545,7 @@ class CmsApiTokenCapabilities
         'restore_page_to_draft' => $this->has($token, self::CONTENT_PUBLISH),
         'render_admin_snapshots' => $this->has($token, self::ADMIN_RENDER),
         'delete_page' => $this->has($token, self::PAGES_DELETE),
+        'delete_revision_history' => $this->has($token, self::CONTENT_HISTORY_DELETE),
         'write_navigation_items' => $this->has($token, self::NAVIGATION_WRITE),
         'delete_navigation_items' => $this->has($token, self::NAVIGATION_DELETE),
         'write_shared_slots' => $this->has($token, self::SHARED_SLOTS_WRITE),

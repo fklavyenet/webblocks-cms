@@ -47,6 +47,7 @@ use WebBlocks\Cms\Support\Plugins\PluginRegistry;
 use WebBlocks\Cms\Support\Revisions\RevisionCleanupQuery;
 use WebBlocks\Cms\Support\Search\PublicSearchQuery;
 use WebBlocks\Cms\Support\Sitemap\SitemapGenerator;
+use WebBlocks\Cms\Support\System\SystemSettings;
 use WebBlocks\Cms\Tests\TestCase;
 
 class AutomaticPageRoutingTest extends TestCase
@@ -247,10 +248,13 @@ class AutomaticPageRoutingTest extends TestCase
   #[Test]
   public function restoring_previous_publication_retains_content_and_can_be_reviewed_again(): void
   {
+    app(SystemSettings::class)->save([SystemSettings::CLEANUP_KEEP_LATEST_PAGE_REVISIONS => 1]);
     [$site, $page, $rule] = $this->prepared();
     $translations = PageTranslation::all()->map(fn ($translation) => $translation->makeHidden(['created_at', 'updated_at'])->toArray())->all();
     $this->activate($rule);
     $rule = $rule->fresh();
+    $this->assertSame(1, $page->revisions()->count());
+    $this->assertNull(AutomaticPageAdoption::firstOrFail()->page_revision_id);
     app(PauseAutomaticPageRule::class)->handle($rule, $this->actor(), $rule->revision);
     $this->assertSame('paused', $rule->fresh()->status);
     $this->assertSame('published', $page->fresh()->status);

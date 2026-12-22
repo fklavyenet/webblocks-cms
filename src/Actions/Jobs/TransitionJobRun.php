@@ -6,6 +6,7 @@ use Illuminate\Support\Facades\DB;
 use WebBlocks\Cms\Actions\Seo\ManageSeoAudit;
 use WebBlocks\Cms\Models\JobRun;
 use WebBlocks\Cms\Models\SeoAudit;
+use WebBlocks\Cms\Support\Revisions\RevisionMaintenance;
 
 final class TransitionJobRun
 {
@@ -13,6 +14,12 @@ final class TransitionJobRun
   {
     DB::transaction(function () use ($run, $action): void {
       $run = JobRun::query()->lockForUpdate()->findOrFail($run->id);
+      if ($run->job_key === RevisionMaintenance::JOB) {
+        abort_if($action === 'resume', 409, __('webblocks-cms::revision-storage.resume_preview'));
+        if (! $run->lease_until?->isFuture()) {
+          app(RevisionMaintenance::class)->release($run);
+        }
+      }
       abort_unless(in_array($run->state, match ($action) {
         'pause' => ['queued', 'running'], 'resume' => ['paused'], 'cancel' => ['queued', 'running', 'paused'], default => [],
       }, true), 409);

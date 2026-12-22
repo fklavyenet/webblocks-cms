@@ -235,7 +235,8 @@ class SiteCloneService
   private function clearTargetContent(Site $targetSite): void
   {
     NavigationItem::query()->where('site_id', $targetSite->id)->delete();
-    Page::query()->where('site_id', $targetSite->id)->delete();
+    // Preserve the revision deletion lifecycle before replacing owners.
+    Page::query()->where('site_id', $targetSite->id)->orderBy('id')->chunkById(100, fn ($pages) => $pages->each->delete());
     $targetSite->siteVariables()->delete();
   }
 

@@ -6,7 +6,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Routing\Controller;
 use Illuminate\View\View;
 use WebBlocks\Cms\Actions\Jobs\RunMaintenanceCleanup;
-use WebBlocks\Cms\Actions\Jobs\UpdateAutomationSettings;
+use WebBlocks\Cms\Actions\Jobs\UpdateRevisionRetentionSettings;
 use WebBlocks\Cms\Http\Requests\Admin\MaintenanceCleanupSettingsRequest;
 use WebBlocks\Cms\Support\Jobs\JobAutomation;
 use WebBlocks\Cms\Support\Jobs\JobRegistry;
@@ -52,7 +52,10 @@ class MaintenanceCleanupController extends Controller
 
   public function update(MaintenanceCleanupSettingsRequest $request): RedirectResponse
   {
-    app(UpdateAutomationSettings::class)->maintenance($request->settingsPayload());
+    $preview = app(UpdateRevisionRetentionSettings::class)->execute($request->settingsPayload());
+    if ($preview !== null) {
+      return redirect()->route('admin.revision-maintenance.index', $preview);
+    }
 
     return redirect()->route('admin.system.cleanup.index', ['tab' => 'settings'])->with('status', __('webblocks-cms::storage.settings_saved'));
   }

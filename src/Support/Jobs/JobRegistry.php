@@ -8,6 +8,7 @@ use WebBlocks\Cms\Actions\Jobs\UpdateAutomationSettings;
 use WebBlocks\Cms\Models\JobRun;
 use WebBlocks\Cms\Models\SeoAudit;
 use WebBlocks\Cms\Support\Plugins\PluginRegistry;
+use WebBlocks\Cms\Support\Revisions\RevisionMaintenance;
 use WebBlocks\Cms\Support\Seo\SiteSeoAuditWorker;
 use WebBlocks\Cms\Support\SiteNotifications\SchedulerHealth;
 use WebBlocks\Cms\Support\System\MaintenanceCleanup;
@@ -36,6 +37,7 @@ class JobRegistry
   public function all(): array
   {
     $jobs = [
+      new JobDefinition(RevisionMaintenance::JOB, 'webblocks-cms::revision-storage.job', fn (JobRun $run, int $seconds): array => app(RevisionMaintenance::class)->step($run, $seconds), web: true, effects: true, destination: 'admin.revision-maintenance.index'),
       new JobDefinition('probe', 'webblocks-cms::jobs.probe', fn () => ['state' => 'complete', 'processed' => 1, 'total' => 1], '* * * * *', web: true, automatic: true),
       new JobDefinition('seo', 'webblocks-cms::jobs.seo', fn (JobRun $run, int $seconds): array => $this->seoStep($run, $seconds), '* * * * *', web: true, scopes: fn () => SeoAudit::query()->whereIn('state', ['queued', 'running'])->orderBy('updated_at')->limit(20)->get()->map(fn ($a) => [$a->site_id, $a->id])->all(), automatic: false, help: 'webblocks-cms::jobs.seo_help'),
       $this->command('notifications', 'webblocks-cms::jobs.notifications', 'webblocks:notifications:dispatch', '* * * * *', effects: true, automatic: app(SchedulerHealth::class)->requiredForInstallation()),

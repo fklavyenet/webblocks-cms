@@ -16,11 +16,11 @@
                 </tbody></table></div>
                 @unless ($definition->web)<p>{{ $j('cli_only') }}</p>@endunless
                 @if ($definition->effects)<p>{{ $j('effects') }}</p>@endif
-                <p class="wb-text-sm wb-text-muted">{{ $m('schedule_help') }}</p>
+                @if ($definition->cron)<p class="wb-text-sm wb-text-muted">{{ $m('schedule_help') }}</p>@endif
             @endif
         </div>
         <div class="wb-modal-footer wb-action-group">
-            @if ($system)<button type="button" class="wb-btn wb-btn--outline wb-btn--neutral" data-wb-toggle="modal" data-wb-target="#job-schedule-{{ $definitionIndex }}">{{ $j('toggle') }}</button>@endif
+            @if ($system && $definition->cron)<button type="button" class="wb-btn wb-btn--outline wb-btn--neutral" data-wb-toggle="modal" data-wb-target="#job-schedule-{{ $definitionIndex }}">{{ $j('toggle') }}</button>@endif
             @if ($definition->destination)<a class="wb-btn wb-btn--outline wb-btn--neutral" href="{{ route($definition->destination) }}">{{ $j('open_feature') }}</a>@endif
             <a class="wb-btn wb-btn--outline wb-btn--neutral" href="{{ route('admin.jobs.index', ['tab' => 'history', 'job' => $definition->key]) }}">{{ $j('history') }}</a>
             <button type="button" class="wb-btn wb-btn--ghost wb-btn--neutral" data-wb-dismiss="modal">{{ $j('close') }}</button>

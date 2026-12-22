@@ -19,6 +19,8 @@
     ])
 
     @include('webblocks-cms::admin.partials.flash')
+    @if ($canDeleteHistory ?? false)<p><a class="wb-link" href="{{ route('admin.revision-maintenance.index', ['scope_type' => 'owner', 'site_id' => $sharedSlot->site_id, 'owner_kind' => 'shared_slot', 'owner_id' => $sharedSlot->id]) }}">{{ $adminTranslator->get('revision-storage.manage', $adminLocale) }}</a></p>@endif
+
 
     <div class="wb-card wb-card-muted">
         <div class="wb-card-body wb-stack wb-gap-1 wb-text-sm wb-text-muted">

@@ -2,6 +2,9 @@
 
 namespace WebBlocks\Cms\Support\System;
 
+use Illuminate\Validation\Rule;
+use WebBlocks\Cms\Support\Revisions\RevisionRetention;
+
 final class CleanupSettingsFields
 {
   private const MAINTENANCE = [
@@ -25,6 +28,8 @@ final class CleanupSettingsFields
   public static function maintenanceRules(): array
   {
     return [
+      'page_revision_mode' => ['sometimes', 'required', Rule::in([RevisionRetention::COUNT, RevisionRetention::LEGACY])],
+      'shared_slot_revision_mode' => ['sometimes', 'required', Rule::in([RevisionRetention::COUNT, RevisionRetention::LEGACY])],
       'automatic' => ['sometimes', 'array:'.implode(',', array_keys(SystemSettings::CLEANUP_AUTOMATIC_KEYS))],
       'automatic.*' => ['required', 'boolean'],
       ...self::rules(self::MAINTENANCE),
@@ -39,6 +44,11 @@ final class CleanupSettingsFields
   public static function maintenancePayload(array $input): array
   {
     $values = self::payload(self::MAINTENANCE, $input);
+    foreach (['page' => 'page_revision_mode', 'shared_slot' => 'shared_slot_revision_mode'] as $kind => $field) {
+      if (array_key_exists($field, $input)) {
+        $values[RevisionRetention::MODE_KEYS[$kind]] = $input[$field];
+      }
+    }
     foreach ($input['automatic'] ?? [] as $category => $enabled) {
       $values[SystemSettings::CLEANUP_AUTOMATIC_KEYS[$category]] = $enabled;
     }

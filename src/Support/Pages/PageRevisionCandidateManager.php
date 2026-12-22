@@ -112,9 +112,9 @@ class PageRevisionCandidateManager
   public function apply(PageRevisionCandidate $candidate, User $actor, array $confirmedTranslationRemovalLocaleIds = [], bool $confirmLocaleRestore = false): Page
   {
     return app(RevisionContentUpdates::class)->during(function () use ($candidate, $actor, $confirmedTranslationRemovalLocaleIds, $confirmLocaleRestore): Page {
+      $page = Page::query()->lockForUpdate()->findOrFail($candidate->page_id);
       $candidate = PageRevisionCandidate::query()->lockForUpdate()->findOrFail($candidate->id);
       $this->assertReady($candidate);
-      $page = Page::query()->lockForUpdate()->findOrFail($candidate->page_id);
       $revision = PageRevision::query()->where('page_id', $page->id)->lockForUpdate()->findOrFail($candidate->page_revision_id);
 
       if (! $candidate->source_updated_at || ! $page->updated_at || ! $candidate->source_updated_at->equalTo($page->updated_at)) {
@@ -130,8 +130,10 @@ class PageRevisionCandidateManager
         $page = app(PageLocaleRestoreManager::class)->apply($candidate, $page, $revision, $actor, $confirmLocaleRestore);
       }
       $candidatePage = $candidate->candidatePage;
-      $candidate->forceFill([
+      // Pruning may have expired this candidate and cleared its source within this transaction.
+      $candidate->refresh()->forceFill([
         'status' => PageRevisionCandidate::STATUS_APPLIED,
+        'discarded_at' => null,
         'applied_at' => now(),
         'candidate_page_id' => null,
       ])->save();
@@ -144,6 +146,7 @@ class PageRevisionCandidateManager
   public function discard(PageRevisionCandidate $candidate): void
   {
     DB::transaction(function () use ($candidate): void {
+      Page::query()->lockForUpdate()->findOrFail($candidate->page_id);
       $candidate = PageRevisionCandidate::query()->lockForUpdate()->findOrFail($candidate->id);
       $this->assertReady($candidate);
       $this->discardRecord($candidate);
@@ -163,6 +166,7 @@ class PageRevisionCandidateManager
 
   private function assertReady(PageRevisionCandidate $candidate): void
   {
+    abort_if($candidate->status === PageRevisionCandidate::STATUS_EXPIRED, 409, __('webblocks-cms::revision-storage.preview_expired'));
     if ($candidate->status !== PageRevisionCandidate::STATUS_READY || ! $candidate->candidate_page_id) {
       throw new RuntimeException('This restore candidate is no longer active.');
     }

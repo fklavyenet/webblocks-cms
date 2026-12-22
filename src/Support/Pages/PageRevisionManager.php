@@ -146,6 +146,7 @@ class PageRevisionManager
 
     app(RevisionContentUpdates::class)->during(function () use ($page, $revision, $actor, $confirmedTranslationRemovalLocaleIds): void {
       $page = Page::query()->lockForUpdate()->findOrFail($page->id);
+      $restoreSnapshot = $revision->snapshot ?? [];
       $removals = $this->translationRemovals($page, $revision);
       $requiredLocaleIds = array_column($removals, 'locale_id');
       $confirmedLocaleIds = array_values(array_unique(array_map('intval', $confirmedTranslationRemovalLocaleIds)));
@@ -167,7 +168,7 @@ class PageRevisionManager
 
       $hadMain = PageSlot::hasEnabledMain($page);
       $wasPublished = $page->isPublished();
-      $this->applySnapshot($page->fresh(), $revision->snapshot ?? []);
+      $this->applySnapshot($page->fresh(), $restoreSnapshot);
       $restored = $page->fresh();
       if ($hadMain || (! $wasPublished && $restored->isPublished())) {
         PageSlot::assertMainForPublication($restored);

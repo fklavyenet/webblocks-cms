@@ -5,7 +5,7 @@ namespace WebBlocks\Cms\Http\Controllers\InternalContentApi;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Routing\Controller;
 use WebBlocks\Cms\Actions\Jobs\RunMaintenanceCleanup;
-use WebBlocks\Cms\Actions\Jobs\UpdateAutomationSettings;
+use WebBlocks\Cms\Actions\Jobs\UpdateRevisionRetentionSettings;
 use WebBlocks\Cms\Http\Requests\InternalContentApi\MaintenanceCleanupSettingsRequest;
 use WebBlocks\Cms\Support\Jobs\JobRegistry;
 use WebBlocks\Cms\Support\System\CleanupSettingsFields;
@@ -46,7 +46,13 @@ class InternalMaintenanceCleanupController extends Controller
 
   public function update(MaintenanceCleanupSettingsRequest $request): JsonResponse
   {
-    app(UpdateAutomationSettings::class)->maintenance(CleanupSettingsFields::maintenancePayload($request->validated()));
+    $preview = app(UpdateRevisionRetentionSettings::class)->execute(CleanupSettingsFields::maintenancePayload($request->validated()));
+    if ($preview !== null) {
+      return response()->json(['ok' => false, 'code' => 'revision_policy_preview_required',
+        'message' => __('webblocks-cms::revision-storage.policy_preview_required'),
+        'preview_url' => route('internal-content-api.revision-maintenance.index', $preview),
+        'start_url' => route('internal-content-api.revision-maintenance.store')], 409);
+    }
 
     return $this->show();
   }

@@ -10,6 +10,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use WebBlocks\Cms\Support\Database\CmsTable;
 use WebBlocks\Cms\Support\Pages\PageLayoutManager;
+use WebBlocks\Cms\Support\Revisions\RevisionMaintenance;
 use WebBlocks\Cms\Support\Search\ReindexesPublicSearch;
 use WebBlocks\Cms\Support\SharedSlots\SharedSlotSchema;
 
@@ -23,6 +24,7 @@ class SharedSlot extends CmsModel
   protected static function booted(): void
   {
     static::saving(function (self $sharedSlot): void {
+      app(RevisionMaintenance::class)->admit($sharedSlot);
       $sharedSlot->handle = str((string) $sharedSlot->handle)->slug()->toString();
       $sharedSlot->slot_name = str((string) $sharedSlot->slot_name)->slug()->toString();
     });

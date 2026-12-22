@@ -10,6 +10,7 @@ use WebBlocks\Cms\Models\Site;
 use WebBlocks\Cms\Models\SystemSetting;
 use WebBlocks\Cms\Support\Mcp\McpConfiguration;
 use WebBlocks\Cms\Support\PublicRendering\RequestMemo;
+use WebBlocks\Cms\Support\Revisions\RevisionRetention;
 use WebBlocks\Cms\Support\WebBlocks;
 
 class SystemSettings
@@ -133,6 +134,7 @@ class SystemSettings
     self::MCP_ENABLED,
     ...self::MCP_SCOPE_KEYS,
     ...self::CLEANUP_AUTOMATIC_KEYS,
+    ...RevisionRetention::MODE_KEYS,
     ...self::BACKUP_LIFECYCLE_KEYS,
     self::PROJECT_NAME,
     self::PROJECT_TAGLINE,
@@ -174,6 +176,7 @@ class SystemSettings
     self::MCP_ENABLED,
     ...self::MCP_SCOPE_KEYS,
     ...self::CLEANUP_AUTOMATIC_KEYS,
+    ...RevisionRetention::MODE_KEYS,
     ...self::BACKUP_LIFECYCLE_KEYS,
     self::PROJECT_NAME,
     self::PROJECT_TAGLINE,
@@ -397,6 +400,8 @@ class SystemSettings
   public function maintenanceCleanupSettings(): array
   {
     return [
+      'page_revision_mode' => app(RevisionRetention::class)->mode('page'),
+      'shared_slot_revision_mode' => app(RevisionRetention::class)->mode('shared_slot'),
       'asset_revision_days' => $this->boundedInt(self::CLEANUP_ASSET_REVISION_DAYS, 90, 1, 3650),
       'keep_latest_asset_revisions' => $this->boundedInt(self::CLEANUP_KEEP_LATEST_ASSET_REVISIONS, 20, 1, 1000),
       'temporary_workspace_hours' => $this->boundedInt(self::CLEANUP_TEMPORARY_WORKSPACE_HOURS, 24, 1, 8760),

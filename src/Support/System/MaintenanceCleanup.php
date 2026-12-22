@@ -21,6 +21,7 @@ use WebBlocks\Cms\Models\SiteImport;
 use WebBlocks\Cms\Support\Media\MediaTransformService;
 use WebBlocks\Cms\Support\Revisions\RevisionCleanupQuery;
 use WebBlocks\Cms\Support\Revisions\RevisionPayloadSizes;
+use WebBlocks\Cms\Support\Revisions\RevisionRetention;
 use WebBlocks\Cms\Support\SiteNotifications\SchedulerHealth;
 
 class MaintenanceCleanup
@@ -234,8 +235,8 @@ class MaintenanceCleanup
     $policy = $this->settings->maintenanceCleanupSettings();
 
     return $category === self::PAGE_REVISIONS
-      ? [PageRevision::class, 'page_id', $policy['page_revision_days'], $policy['keep_latest_page_revisions'], Page::class]
-      : [SharedSlotRevision::class, 'shared_slot_id', $policy['shared_slot_revision_days'], $policy['keep_latest_shared_slot_revisions'], SharedSlot::class];
+      ? [PageRevision::class, 'page_id', ($policy['page_revision_mode'] ?? null) === RevisionRetention::COUNT ? 0 : $policy['page_revision_days'], $policy['keep_latest_page_revisions'], Page::class]
+      : [SharedSlotRevision::class, 'shared_slot_id', ($policy['shared_slot_revision_mode'] ?? null) === RevisionRetention::COUNT ? 0 : $policy['shared_slot_revision_days'], $policy['keep_latest_shared_slot_revisions'], SharedSlot::class];
   }
 
   private function revisionPreview(string $category): MaintenanceCleanupResult
@@ -272,17 +273,20 @@ class MaintenanceCleanup
           $protected = $model::query()->where($ownerKey, $ownerId)->orderByDesc('created_at')->orderByDesc('id')->limit($keep)->pluck('id');
           $eligible = $eligible->except($protected->all());
         }
-        if ($category === self::PAGE_REVISIONS) {
+        if ($category === self::PAGE_REVISIONS && $days > 0) {
           $eligible = $eligible->except($queries->protectedIds($eligible->keys()->all()));
         }
         if ($eligible->isEmpty()) {
           return [0, 0];
         }
         $ids = $model::query()->whereIn('id', $eligible->keys()->all())
-          ->where(fn ($old) => $old->where('created_at', '<', now()->subDays($days))->orWhereNull('created_at'))
+          ->when($days > 0, fn ($query) => $query->where(fn ($old) => $old->where('created_at', '<', now()->subDays($days))->orWhereNull('created_at')))
           ->lockForUpdate()->pluck('id');
         $freed = $eligible->only($ids->all())->sum('bytes');
-        $removed = $model::query()->whereIn('id', $ids->all())->delete();
+        $removed = 0;
+        foreach ($ownerModel::query()->whereIn('id', $owners)->get() as $revisionOwner) {
+          $removed += app(RevisionRetention::class)->delete($revisionOwner, $ids->all());
+        }
 
         return [$removed, $removed === $ids->count() ? $freed : 0];
       });

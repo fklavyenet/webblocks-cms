@@ -66,7 +66,7 @@ return [
     'panel' => ['access' => 'Enter the panel'],
     'pages' => ['read' => 'Read pages', 'create' => 'Create drafts', 'update-draft' => 'Edit drafts', 'update-live' => 'Edit content outside draft state', 'submit-review' => 'Submit for review', 'return-to-draft' => 'Return review or archived content to draft', 'publish' => 'Publish pages and page-owned blocks', 'unpublish' => 'Move published pages back to draft', 'archive' => 'Archive pages', 'delete' => 'Delete pages', 'delete-published' => 'Delete published pages'],
     'translations' => ['update' => 'Edit translations in all site languages'], 'seo' => ['update' => 'Edit SEO fields'],
-    'revisions' => ['read' => 'Read versions', 'prepare' => 'Prepare or discard restoration candidates', 'apply' => 'Apply restoration candidates'],
+    'revisions' => ['read' => 'Read versions', 'prepare' => 'Prepare or discard restoration candidates', 'apply' => 'Apply restoration candidates', 'delete' => 'Delete revision history'],
     'media' => ['read' => 'Read accessible media', 'upload' => 'Upload media', 'update' => 'Edit media and folders', 'replace' => 'Replace files', 'move' => 'Move media', 'delete' => 'Delete media'],
     'navigation' => ['read' => 'Read navigation', 'update' => 'Edit live navigation', 'delete' => 'Delete navigation items'],
     'shared-slots' => ['read' => 'Read Shared Slots', 'update-content' => 'Edit shared content', 'manage' => 'Create, change or delete Shared Slot definitions', 'restore' => 'Restore shared content'],

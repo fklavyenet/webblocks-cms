@@ -97,7 +97,7 @@ class LargeRevisionRestoreTest extends TestCase
       }
     }
     if (! getenv('CMS_PROFILE_OWNER_BASELINE')) {
-      $this->assertSame(2, $ownerReads, 'Snapshot ownership is read once initially and once after its final metadata update.');
+      $this->assertSame(0, $ownerReads, 'Component snapshots do not read legacy document ownership.');
     }
     if (! getenv('CMS_PROFILE_RESTORE_BASELINE')) {
       foreach (self::VERSIONS as $table) {

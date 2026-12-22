@@ -6,6 +6,7 @@ use Illuminate\Http\Request;
 use WebBlocks\Cms\Models\JobRun;
 use WebBlocks\Cms\Models\Site;
 use WebBlocks\Cms\Support\Access\CmsAuthorization;
+use WebBlocks\Cms\Support\Revisions\RevisionMaintenance;
 
 final class JobPolicy
 {
@@ -25,6 +26,10 @@ final class JobPolicy
 
   public function run(Request $request, JobRun $run): bool
   {
+    if ($run->job_key === RevisionMaintenance::JOB) {
+      return app(RevisionMaintenancePolicy::class)->run($request, $run);
+    }
+
     return $this->system($request->user()) || ($run->job_key === 'seo' && in_array($run->site_id, $this->sites($request), true));
   }
 }

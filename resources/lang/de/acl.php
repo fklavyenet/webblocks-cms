@@ -66,7 +66,7 @@ return [
     'panel' => ['access' => 'Verwaltungsbereich betreten'],
     'pages' => ['read' => 'Seiten lesen', 'create' => 'Entwürfe erstellen', 'update-draft' => 'Entwürfe bearbeiten', 'update-live' => 'Inhalte außerhalb des Entwurfsstatus bearbeiten', 'submit-review' => 'Zur Prüfung einreichen', 'return-to-draft' => 'Inhalte in Prüfung oder im Archiv auf Entwurf zurücksetzen', 'publish' => 'Seiten und seiteneigene Blöcke veröffentlichen', 'unpublish' => 'Veröffentlichte Seiten auf Entwurf zurücksetzen', 'archive' => 'Seiten archivieren', 'delete' => 'Seiten löschen', 'delete-published' => 'Veröffentlichte Seiten löschen'],
     'translations' => ['update' => 'Übersetzungen in allen Website-Sprachen bearbeiten'], 'seo' => ['update' => 'SEO-Felder bearbeiten'],
-    'revisions' => ['read' => 'Versionen lesen', 'prepare' => 'Wiederherstellungskandidaten vorbereiten oder verwerfen', 'apply' => 'Wiederherstellungskandidaten anwenden'],
+    'revisions' => ['read' => 'Versionen lesen', 'prepare' => 'Wiederherstellungskandidaten vorbereiten oder verwerfen', 'apply' => 'Wiederherstellungskandidaten anwenden', 'delete' => 'Versionsverlauf löschen'],
     'media' => ['read' => 'Zugängliche Medien lesen', 'upload' => 'Medien hochladen', 'update' => 'Medien und Ordner bearbeiten', 'replace' => 'Dateien ersetzen', 'move' => 'Medien verschieben', 'delete' => 'Medien löschen'],
     'navigation' => ['read' => 'Navigation lesen', 'update' => 'Live-Navigation bearbeiten', 'delete' => 'Navigationseinträge löschen'],
     'shared-slots' => ['read' => 'Geteilte Slots lesen', 'update-content' => 'Geteilte Inhalte bearbeiten', 'manage' => 'Definitionen geteilter Slots erstellen, ändern oder löschen', 'restore' => 'Geteilte Inhalte wiederherstellen'],

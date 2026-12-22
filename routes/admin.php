@@ -52,6 +52,7 @@ use WebBlocks\Cms\Http\Controllers\Admin\PluginCatalogController;
 use WebBlocks\Cms\Http\Controllers\Admin\PrivateCatalogController;
 use WebBlocks\Cms\Http\Controllers\Admin\ProfileController;
 use WebBlocks\Cms\Http\Controllers\Admin\RequestSecuritySettingsController;
+use WebBlocks\Cms\Http\Controllers\Admin\RevisionMaintenanceController;
 use WebBlocks\Cms\Http\Controllers\Admin\SharedSlotController;
 use WebBlocks\Cms\Http\Controllers\Admin\SharedSlotRevisionController;
 use WebBlocks\Cms\Http\Controllers\Admin\SiteAssetController;
@@ -212,6 +213,11 @@ Route::middleware(['web', 'install.required', 'throttle:internal-content-api', '
       Route::post('/installation/'.$operation, [InstallationController::class, 'update'])->defaults('operation', $operation)->middleware(['internal-api.capability:installation.manage', 'throttle:6,1'])->name('installation.'.$operation);
     }
     Route::get('/system/health', [InternalSystemHealthController::class, 'show'])->middleware('internal-api.capability:system-health.read')->name('system.health.show');
+    Route::get('/revisions/maintenance/preview', [RevisionMaintenanceController::class, 'index'])->middleware('internal-api.capability:content.history.delete')->name('revision-maintenance.index');
+    Route::post('/revisions/maintenance', [RevisionMaintenanceController::class, 'store'])->middleware('internal-api.capability:content.history.delete')->name('revision-maintenance.store');
+    Route::get('/revisions/maintenance/{jobRun}/progress', [RevisionMaintenanceController::class, 'progress'])->middleware('internal-api.capability:content.history.delete')->name('revision-maintenance.progress');
+    Route::post('/revisions/maintenance/{jobRun}/step', [RevisionMaintenanceController::class, 'step'])->middleware('internal-api.capability:content.history.delete')->name('revision-maintenance.step');
+    Route::post('/revisions/maintenance/{jobRun}/transition', [RevisionMaintenanceController::class, 'transition'])->middleware('internal-api.capability:content.history.delete')->name('revision-maintenance.transition');
     Route::get('/system/cleanup', [InternalMaintenanceCleanupController::class, 'show'])->middleware('internal-api.capability:maintenance.read')->name('system.cleanup.show');
     Route::put('/system/cleanup', [InternalMaintenanceCleanupController::class, 'update'])->middleware('internal-api.capability:maintenance.settings.write')->name('system.cleanup.update');
     Route::post('/system/cleanup/{category}/run', [InternalMaintenanceCleanupController::class, 'run'])->middleware('internal-api.capability:maintenance.delete')->name('system.cleanup.run');
@@ -571,6 +577,9 @@ Route::middleware(['web', 'install.required', UseCmsAuthenticationRedirect::clas
     Route::patch('/blocks/{block}/status', [BlockController::class, 'updateStatus'])->name('blocks.status.update');
     Route::get('/blocks', [BlockController::class, 'index'])->name('blocks.index')->middleware('can:access-system');
     Route::resource('blocks', BlockController::class)->except(['show', 'index']);
+    Route::get('revision-maintenance', [RevisionMaintenanceController::class, 'index'])->name('revision-maintenance.index');
+    Route::post('revision-maintenance', [RevisionMaintenanceController::class, 'store'])->name('revision-maintenance.store');
+    Route::get('revision-maintenance/{jobRun}', [RevisionMaintenanceController::class, 'show'])->name('revision-maintenance.show');
     Route::get('jobs', [JobController::class, 'index'])->name('jobs.index');
     Route::get('seo-audits', [JobController::class, 'seo'])->name('jobs.seo');
     Route::post('jobs', [JobController::class, 'store'])->middleware('throttle:12,1')->name('jobs.store');

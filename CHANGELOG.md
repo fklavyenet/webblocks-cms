@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.169.0
+
+- Store complete revision manifests using owner-scoped immutable SQL components. Reuse unchanged block content, translations and settings; block placement is versioned separately. Retained revisions remain independently restorable without a chain of older revisions.
+- Add separate configurable maximum counts for pages and Shared Slots (1–1,000; fresh default 3). Enforce each limit in the content transaction, including safety, publication and restoration checkpoints. Existing installations retain their age/minimum-count policy until an explicitly confirmed conversion finishes.
+- Add previewed manual history maintenance for one page/Shared Slot, a site or the installation: keep the latest n once, activate an automatic limit, or delete all revisions while preserving current content. Run bounded steps through the panel, API or CLI without requiring cron or a queue daemon. Pause/expiry releases editing; continuing requires a fresh confirmed preview.
+- Expire restore previews whose source is pruned and release automatic-page recovery references without changing their status-restoration contract. Add explicit history-deletion permissions and token capability `content.history.delete`; existing tokens receive no new grant.
+- Ship repeatable additive fresh/update migrations with legacy snapshot reads and bounded conversion. Preserve revision IDs, hashes, timestamps and existing API snapshot payloads. Update published assets and clear compiled views during manual upgrades; the standard updater handles both. No WebBlocks UI pin change is required. Logical cleanup does not shrink MySQL files automatically.
+
 ## 1.168.6
 
 - Add atomic batches for existing block fields and translations at `PATCH /webadmin/api/pages/{page}/blocks`. Apply up to 500 patches with complete pre-change and final owner checkpoints instead of a full-page revision per block/language update.

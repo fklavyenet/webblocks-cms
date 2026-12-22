@@ -17,7 +17,7 @@ class RevisionCleanupQuery
       return;
     }
     $hasBytes = Schema::hasColumn($table, 'snapshot_bytes');
-    $hasCandidates = $protectRestoreSources && (Schema::hasTable('wbcms_page_revision_candidates') || Schema::hasTable('wbcms_automatic_page_adoptions'));
+    $hasCandidates = $protectRestoreSources && $days > 0 && (Schema::hasTable('wbcms_page_revision_candidates') || Schema::hasTable('wbcms_automatic_page_adoptions'));
     $cutoff = now()->subDays($days);
     $highWater = (int) DB::table($table)->max('id');
     $cursor = null;
@@ -52,7 +52,7 @@ class RevisionCleanupQuery
           $position = 0;
         }
         $position++;
-        if ($position <= $keep || ($row->created_at !== null && Carbon::parse($row->created_at)->gte($cutoff))) {
+        if ($position <= $keep || ($days > 0 && $row->created_at !== null && Carbon::parse($row->created_at)->gte($cutoff))) {
           continue;
         }
         $eligible[(int) $row->id] = ['id' => (int) $row->id, 'owner_id' => $currentOwner, 'bytes' => $row->snapshot_bytes === null ? null : (int) $row->snapshot_bytes];

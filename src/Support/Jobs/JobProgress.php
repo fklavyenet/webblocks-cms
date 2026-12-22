@@ -2,8 +2,10 @@
 
 namespace WebBlocks\Cms\Support\Jobs;
 
+use Illuminate\Support\Facades\DB;
 use WebBlocks\Cms\Models\JobRun;
 use WebBlocks\Cms\Support\InternalContentApi\NativeManagementResponse;
+use WebBlocks\Cms\Support\Revisions\RevisionMaintenance;
 use WebBlocks\Cms\Support\Translations\AdminLocaleResolver;
 
 /** Read-only presentation of one authorized run; never advances work. */
@@ -13,15 +15,30 @@ final class JobProgress
   {
     $locale = app(AdminLocaleResolver::class)->locale();
 
-    return ['run_id' => $run->id, 'subject_id' => $run->subject_id, 'state' => $run->state, 'processed' => $run->processed, 'total' => $run->total,
+    $extra = [];
+    $message = self::stateLabel($run, $locale);
+    if ($run->job_key === RevisionMaintenance::JOB && ($scope = DB::table('wbcms_revision_maintenance')->where('run_id', $run->id)->first())) {
+      $extra = ['phase_label' => trans('webblocks-cms::revision-storage.working', ['count' => $scope->deleted_revisions, 'converted' => $scope->converted_revisions], $locale),
+        'deleted_revisions' => (int) $scope->deleted_revisions, 'converted_revisions' => (int) $scope->converted_revisions];
+      if ($run->state === 'complete') {
+        $message = trans('webblocks-cms::revision-storage.completed', ['count' => $scope->deleted_revisions, 'converted' => $scope->converted_revisions], $locale);
+      }
+    }
+
+    return [...$extra, 'run_id' => $run->id, 'subject_id' => $run->subject_id, 'state' => $run->state, 'processed' => $run->processed, 'total' => $run->total,
       'requested_state' => $run->requested_state,
-      'message' => self::stateLabel($run, $locale),
+      'message' => $message,
       'notice' => self::notice($run, $locale),
       'pause_url' => route((NativeManagementResponse::active() ? 'internal-content-api.' : 'admin.').'jobs.transition', $run), 'progress_url' => route((NativeManagementResponse::active() ? 'internal-content-api.' : 'admin.').'jobs.progress', $run)];
   }
 
   public static function notice(JobRun $run, string $locale): ?string
   {
+    if ($run->job_key === RevisionMaintenance::JOB) {
+      if ($run->reason === 'revision_preview_expired') {
+        return trans('webblocks-cms::revision-storage.resume_preview', [], $locale);
+      }
+    }
     $key = match ($run->reason) {
       'partial' => 'seo_workspace.incomplete', 'stale' => 'seo.stale_report',
       'policy_changed' => 'jobs.policy_changed', 'manual_limit' => 'jobs.manual_limit',

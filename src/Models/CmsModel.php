@@ -12,6 +12,8 @@ use WebBlocks\Cms\Support\Relational\RelationalDocuments;
 use WebBlocks\Cms\Support\Relational\SettingDefinitions;
 use WebBlocks\Cms\Support\Relational\StructuredSettings;
 use WebBlocks\Cms\Support\Relational\TokenRelations;
+use WebBlocks\Cms\Support\Revisions\RevisionGraphStore;
+use WebBlocks\Cms\Support\Revisions\RevisionRetention;
 
 abstract class CmsModel extends Model
 {
@@ -171,6 +173,16 @@ abstract class CmsModel extends Model
 
     return $joiningCreation
       ? $persist() : $this->getConnection()->transaction($persist);
+  }
+
+  public function delete()
+  {
+    if ($this->exists && ($this instanceof Page || $this instanceof SharedSlot || $this instanceof Site)
+      && app(RevisionGraphStore::class)->available()) {
+      return app(RevisionRetention::class)->deleteOwner($this, fn () => parent::delete());
+    }
+
+    return parent::delete();
   }
 
   protected function finishSave(array $options)

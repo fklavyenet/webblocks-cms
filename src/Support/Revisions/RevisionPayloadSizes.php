@@ -17,6 +17,11 @@ final class RevisionPayloadSizes
     }
     $owner = $table === 'wbcms_page_revisions' ? PersistentFields::MODELS['PageRevision'][0] : PersistentFields::MODELS['SharedSlotRevision'][0];
 
-    return DB::table('wbcms_persistent_documents')->whereIn($owner, $ids)->where('attribute', 'snapshot')->pluck('payload_bytes', $owner)->all();
+    $bytes = DB::table('wbcms_persistent_documents')->whereIn($owner, $ids)->where('attribute', 'snapshot')->pluck('payload_bytes', $owner)->all();
+    if (Schema::hasTable('wbcms_revision_manifests')) {
+      $bytes = DB::table('wbcms_revision_manifests')->whereIn($owner, $ids)->pluck('payload_bytes', $owner)->all() + $bytes;
+    }
+
+    return $bytes;
   }
 }

@@ -13,6 +13,8 @@ class PageRevisionCandidate extends CmsModel
 
   public const STATUS_DISCARDED = 'discarded';
 
+  public const STATUS_EXPIRED = 'expired_revision';
+
   protected $fillable = [
     'page_id',
     'restore_scope',

@@ -12,6 +12,7 @@ use WebBlocks\Cms\Models\PageRevisionCandidate;
 use WebBlocks\Cms\Models\SharedSlot;
 use WebBlocks\Cms\Models\SharedSlotRevision;
 use WebBlocks\Cms\Models\Site;
+use WebBlocks\Cms\Support\Revisions\RevisionRetention;
 use WebBlocks\Cms\Support\System\MaintenanceCleanup;
 use WebBlocks\Cms\Support\System\SystemSettings;
 use WebBlocks\Cms\Tests\TestCase;
@@ -63,6 +64,8 @@ class MaintenanceCleanupRevisionQueryTest extends TestCase
       $revisionModel::query()->create(['site_id' => $site->id, $ownerKey => $otherOwner->id, 'snapshot' => ['recent' => $index]]);
     }
     app(SystemSettings::class)->save([
+      RevisionRetention::MODE_KEYS['page'] => RevisionRetention::LEGACY,
+      RevisionRetention::MODE_KEYS['shared_slot'] => RevisionRetention::LEGACY,
       SystemSettings::CLEANUP_PAGE_REVISION_DAYS => 90,
       SystemSettings::CLEANUP_KEEP_LATEST_PAGE_REVISIONS => 2,
       SystemSettings::CLEANUP_SHARED_SLOT_REVISION_DAYS => 90,
