@@ -469,6 +469,65 @@ use WebBlocks\Cms\Tests\TestCase;
 
     #[Test]
     #[DataProvider('imageSummaryEditors')]
+    public function block_status_switch_reflects_saved_state_and_confirms_with_editor_context(bool $shared): void
+    {
+      if ($shared) {
+        [$sharedSlot, $page, $slot, $block] = $this->seedSharedSlotBlockContext();
+        $routeName = 'admin.shared-slots.blocks.edit';
+        $parameters = ['shared_slot' => $sharedSlot];
+      } else {
+        [$page, $slot, $block] = $this->seedPageBlockContext();
+        $routeName = 'admin.pages.slots.blocks';
+        $parameters = ['page' => $page, 'slot' => $slot];
+      }
+
+      $german = Locale::query()->create(['code' => 'de', 'name' => 'German', 'is_default' => false, 'is_enabled' => true]);
+      $page->site->locales()->syncWithoutDetaching([$german->id => ['is_enabled' => true]]);
+      $returnUrl = route('admin.pages.index', ['site' => $page->site_id]);
+      $parameters += ['locale' => 'de', 'return_url' => $returnUrl];
+
+      foreach (['published', 'draft'] as $status) {
+        $block->update(['status' => $status]);
+        $response = $this->get(route($routeName, $parameters))->assertOk();
+        $xpath = $this->formXPath($response);
+        $cell = '//tr[@id="slot-block-row-'.$block->id.'"]/td[contains(@class, "wb-admin-slot-block-status-cell")]';
+        $toggle = $xpath->query($cell.'/label[contains(@class, "wb-switch")]/input[@type="checkbox" and @role="switch"]')->item(0);
+        $this->assertInstanceOf(DOMElement::class, $toggle);
+        $this->assertSame($status === 'published', $toggle->hasAttribute('checked'));
+        $this->assertSame('modal', $toggle->getAttribute('data-wb-toggle'));
+        $this->assertStringContainsString($status === 'published' ? 'Disable block' : 'Enable block', $toggle->getAttribute('aria-label'));
+        $this->assertFalse($toggle->hasAttribute('data-wb-block-status-toggle'));
+        $this->assertSame(0, $xpath->query($cell.'//button | '.$cell.'//span[contains(@class, "wb-badge")]')->length);
+        $dialog = '//*[@id="'.ltrim($toggle->getAttribute('data-wb-target'), '#').'" and self::dialog]';
+        $form = $xpath->query($dialog.'//form')->item(0);
+        $this->assertInstanceOf(DOMElement::class, $form);
+        $this->assertSame(route('admin.blocks.status.update', $block), $form->getAttribute('action'));
+        foreach (['_method' => 'PATCH', 'status' => $status === 'published' ? 'draft' : 'published', 'locale' => 'de', 'return_url' => $returnUrl] as $name => $value) {
+          $input = $xpath->query($dialog.'//input[@name="'.$name.'"]')->item(0);
+          $this->assertInstanceOf(DOMElement::class, $input);
+          $this->assertSame($value, $input->getAttribute('value'));
+        }
+        $this->assertSame(1, $xpath->query($dialog.'//input[@name="_token"]')->length);
+        if ($shared) {
+          $this->assertSame((string) $sharedSlot->id, $xpath->query($dialog.'//input[@name="shared_slot_id"]')->item(0)->getAttribute('value'));
+        }
+        $this->assertSame($status, $block->fresh()->status);
+        if ($fixtureRoot = getenv('WEBBLOCKS_SLOT_LAYOUT_FIXTURE')) {
+          file_put_contents($fixtureRoot.'/'.($shared ? 'shared' : 'page').'-'.$status.'.html', $response->getContent());
+        }
+        $nextStatus = $status === 'published' ? 'draft' : 'published';
+        $this->patch(route('admin.blocks.status.update', $block), [
+          'status' => $nextStatus,
+          'locale' => 'de',
+          'return_url' => $returnUrl,
+          ...($shared ? ['shared_slot_id' => $sharedSlot->id] : []),
+        ])->assertRedirect(route($routeName, $parameters))->assertSessionHas('status');
+        $this->assertSame($nextStatus, $block->fresh()->status);
+      }
+    }
+
+    #[Test]
+    #[DataProvider('imageSummaryEditors')]
     public function slot_block_rows_show_distinct_searchable_role_badges(bool $shared): void
     {
       if ($shared) {

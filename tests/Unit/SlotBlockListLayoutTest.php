@@ -22,15 +22,15 @@ class SlotBlockListLayoutTest extends TestCase
   }
 
   #[Test]
-  public function status_has_a_visible_badge_and_explicit_native_confirmation(): void
+  public function status_uses_a_compact_switch_with_native_confirmation(): void
   {
     $row = (string) file_get_contents(dirname(__DIR__, 2).'/resources/views/admin/pages/partials/slot-block-row.blade.php');
 
-    $this->assertStringContainsString('data-wb-block-status-label', $row);
-    $this->assertStringContainsString("'wb-badge'", $row);
+    $this->assertStringContainsString('class="wb-switch wb-admin-block-status-switch"', $row);
+    $this->assertStringContainsString('class="wb-sr-only" data-wb-block-status-label', $row);
     $this->assertStringContainsString('data-wb-target="#block-status-', $row);
     $this->assertStringContainsString("'nativeDialog' => true", $row);
-    $this->assertStringNotContainsString('wb-switch', $row);
+    $this->assertStringNotContainsString('data-wb-block-status-toggle', $row);
     $this->assertStringNotContainsString('wb-status-pill {{ $block->status', $row);
   }
 

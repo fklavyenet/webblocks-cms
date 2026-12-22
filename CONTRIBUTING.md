@@ -420,8 +420,10 @@ Never combine these with flat legacy variants. Primary actions use primary solid
 secondary and cancel actions use neutral outline. Reversible interruption uses
 warning, deletion uses danger. Keep native controls, localized names, CSRF,
 submitter payloads, typed confirmations and shared pending ownership. Plugin
-state changes and block visibility use explicit buttons with native modal
-confirmation; saved states use badges. Block status uses the existing native
+state changes use explicit buttons with native modal confirmation and saved-state
+badges. Block visibility uses compact native switches reflecting the saved status;
+activation opens the existing native confirmation without changing the switch.
+Only confirming submits the status change. Block status uses the existing native
 POST/redirect feedback, preserving locale, return context and expanded rows.
 Detailed update/recovery progress remains owned by its existing controller.
 Embedded Publisher Client templates retain their own compatible legacy classes.

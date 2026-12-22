@@ -1171,6 +1171,10 @@ input.wb-admin-table-grid-input:focus {
     cursor: grabbing;
 }
 
+.wb-admin-block-status-switch {
+  position: relative;
+}
+
 .wb-admin-block-status-switch input:checked + .wb-switch-track {
   background: var(--wb-success);
 }

@@ -1,5 +1,18 @@
 # Upgrading and Installation Topologies
 
+## 1.168.4: compact block status switches
+
+Republish `webblocks-cms-assets` and clear compiled views after a manual package
+update (`php artisan vendor:publish --tag=webblocks-cms-assets --force`, then
+`php artisan view:clear`). The standard updater handles both. No database
+migration or WebBlocks UI pin change is required.
+
+Page and Shared Slot block lists show compact switches again: green for published,
+off for draft. Activating a switch opens the existing native confirmation; canceling
+keeps the saved state. Confirmation retains permissions, locale, return context,
+expanded rows and persistent results. Focus returns without scrolling the whole
+page horizontally on narrow screens.
+
 ## 1.168.0: preserved installation identity
 
 Run the package update migrations before using the Installation screen. The

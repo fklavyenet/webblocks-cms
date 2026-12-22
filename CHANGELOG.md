@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.168.4
+
+- Restore compact status switches in page and Shared Slot block lists: green for published, off for draft. Keep native confirmation, permissions, locale and return context; canceling leaves the saved status unchanged.
+- Keep keyboard focus within the switch after closing confirmation, preventing horizontal page scrolling on narrow screens.
+- Republish CMS public assets and clear compiled views during manual upgrades; the standard updater handles both. No database migration or WebBlocks UI pin change is required.
+
 ## 1.168.3
 
 - Preserve the current installation UUID in the existing system setting and retire the six identity tracking and eight recovery tables. Keep content, complete page and Shared Slot revision history, and existing private catalog credentials.

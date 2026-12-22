@@ -88,10 +88,11 @@
             <a href="{{ $slotBlockRoute(['edit' => $block->id]) }}" data-wb-slot-block-link data-base-url="{{ $slotBlockBaseRoute(['edit' => $block->id]) }}" aria-haspopup="dialog"><strong class="wb-cms-block-row-title">{{ $rowSummary ?? $block->adminTypeName() }}</strong></a>
         </td>
         <td class="wb-admin-slot-block-status-cell">
-            <div class="wb-stack wb-stack-1">
-                <span @class(['wb-badge', 'wb-badge-success' => $block->status === 'published']) data-wb-block-status-label>{{ $block->status === 'published' ? $inlineBlocksText('published') : $inlineBlocksText('draft') }}</span>
-                <button type="button" class="wb-btn wb-btn--outline wb-btn--{{ $block->status === 'published' ? 'warning' : 'primary' }} wb-btn-sm" data-wb-toggle="modal" data-wb-target="#block-status-{{ $block->id }}" aria-haspopup="dialog">{{ __('webblocks-cms::feedback-controls.'.($block->status === 'published' ? 'disable_block' : 'enable_block')) }}</button>
-            </div>
+            <label class="wb-switch wb-admin-block-status-switch">
+                <input type="checkbox" role="switch" @checked($block->status === 'published') data-wb-toggle="modal" data-wb-target="#block-status-{{ $block->id }}" aria-haspopup="dialog" aria-label="{{ __('webblocks-cms::feedback-controls.'.($block->status === 'published' ? 'disable_block' : 'enable_block')) }}: {{ $rowSummary ?? $block->adminTypeName() }}">
+                <span class="wb-switch-track" aria-hidden="true"></span>
+                <span class="wb-sr-only" data-wb-block-status-label>{{ $block->status === 'published' ? $inlineBlocksText('published') : $inlineBlocksText('draft') }}</span>
+            </label>
             @push('overlays')
                 @component('webblocks-cms::admin.partials.destructive-confirmation-modal', [
                     'id' => 'block-status-'.$block->id,

@@ -1674,8 +1674,8 @@ shared repeat-activation protection while suppressing generated progress bars,
 including inside modals. The invoked action declares its localized pending
 meaning (saving, publishing, deleting, uploading and other operations); form
 payload values, validation and external submitter associations are preserved.
-Legacy block-status clients can show a compact spinner and saving label beside the
-control, while reorder operations place compact feedback in the list header.
+Legacy asynchronous block-status clients can show a compact spinner and saving
+label beside the control, while reorder operations place compact feedback in the list header.
 Detailed system update, manual job, SEO and site-import progress remains owned
 by its existing planned modal body, with real counts, elapsed time and recovery.
 
@@ -4666,8 +4666,11 @@ modal contracts intact. The legacy feedback adapter excludes soft alerts while
 retaining field-error and semantic-text contrast support. Embedded Publisher
 Client views retain their compatible legacy classes and detailed progress.
 
-Block visibility is displayed as a badge with an explicit Enable/Disable button.
-A named native modal submits the existing status endpoint with CSRF, locale and
+Block visibility in page and Shared Slot block lists uses a compact native switch,
+green when published and off when draft. Its localized accessible name identifies
+the action and block. Activation opens a named native confirmation through the
+shared modal trigger; the switch retains the saved state on opening or cancellation.
+Only confirming submits the existing status endpoint with CSRF, locale and
 return context; the redirect retains expanded rows and persistent results.
 Plugin enable/disable buttons also require the native confirmation. Reversible
 interruption uses warning; deletion keeps danger and existing typed confirmation.
