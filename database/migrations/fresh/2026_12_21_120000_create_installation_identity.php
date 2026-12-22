@@ -1,17 +1,13 @@
 <?php
 
 use Illuminate\Database\Migrations\Migration;
-use WebBlocks\Cms\Support\Installation\InstallationSchema;
 
 return new class extends Migration
 {
   public function up(): void
   {
-    InstallationSchema::ensure();
+    // Superseded by the scalar-setting migration; no identity tables on new installs.
   }
 
-  public function down(): void
-  {
-    InstallationSchema::rollbackUnused();
-  }
+  public function down(): void {}
 };

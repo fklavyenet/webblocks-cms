@@ -109,8 +109,18 @@ class SystemBackupRestoreManager
       $resolvedArchivePath = $disk->path($archivePath);
       $inspection = $this->archiveInspector->inspect($resolvedArchivePath);
       $output[] = 'Archive validation passed.';
+      $sourceChecksum = hash_file('sha256', $resolvedArchivePath);
+      if (! is_string($sourceChecksum)) {
+        throw new RuntimeException(__('webblocks-cms::admin-feedback.backup_archive.archive_changed'));
+      }
+      if ($sourceBackup && Schema::hasTable(BackupArchiveValidation::TABLE)) {
+        $expectedChecksum = app(BackupArchiveValidation::class)->records([$sourceBackup->id])->get($sourceBackup->id)?->sha256;
+        if (is_string($expectedChecksum) && ! hash_equals($expectedChecksum, $sourceChecksum)) {
+          throw new RuntimeException(__('webblocks-cms::admin-feedback.backup_archive.archive_changed'));
+        }
+      }
       $identityRecovery = app(InstallationRestoreContext::class);
-      $identityContext = $identityRecovery->prepare($target['identity_mode'] ?? 'recover', hash_file('sha256', $resolvedArchivePath), $inspection->manifest['installation_id'] ?? null);
+      $identityContext = $identityRecovery->prepare($target['identity_mode'] ?? 'recover', $sourceChecksum, $inspection->manifest['installation_id'] ?? null);
 
       // Restores consume the existing listed archive directly. The only new archive
       // expected in this flow is the mandatory pre-restore safety backup.
@@ -124,6 +134,10 @@ class SystemBackupRestoreManager
       $this->archiveExtractor->extractTo($resolvedArchivePath, $extractedDirectory);
       $output[] = 'Archive extracted to temporary restore workspace.';
 
+      $currentChecksum = hash_file('sha256', $resolvedArchivePath);
+      if (! is_string($currentChecksum) || ! hash_equals($identityContext->source_checksum, $currentChecksum)) {
+        throw new RuntimeException(__('webblocks-cms::admin-feedback.backup_archive.archive_changed'));
+      }
       $identityRecovery->importing($identityContext, (string) $safetyBackup->archive_path);
       $this->databaseRestoreRunner->restoreFrom($extractedDirectory.DIRECTORY_SEPARATOR.$inspection->databaseSqlPath, $output);
       $sourceBackup = $this->completeRestoredSourceRecord($inspection, $archivePath, $sourceBackup);
@@ -152,6 +166,7 @@ class SystemBackupRestoreManager
 
       $this->maintenanceRunner->run($output);
       $identityRecovery->finish($identityContext);
+      $safetyBackup = $this->preserveSafetyBackupRecord($safetyBackup, false);
 
       $restoreRecord = $this->recordRestoreOutcome(
         status: SystemBackupRestore::STATUS_COMPLETED,
@@ -166,6 +181,8 @@ class SystemBackupRestoreManager
         triggeredByUserId: $triggeredByUserId,
       );
 
+      $identityRecovery->completed($identityContext);
+
       return new BackupRestoreResult(
         sourceBackup: $sourceBackup,
         sourceArchivePath: $archivePath,
@@ -176,6 +193,13 @@ class SystemBackupRestoreManager
         restoreRecord: $restoreRecord,
       );
     } catch (Throwable $throwable) {
+      if (isset($safetyBackup)) {
+        try {
+          $safetyBackup = $this->preserveSafetyBackupRecord($safetyBackup, true);
+        } catch (Throwable) {
+          // The full safety archive remains on disk even if the damaged SQL cannot record it.
+        }
+      }
       $sanitizedFailureDetail = $this->sanitizeFailureDetail($throwable->getMessage());
       $output[] = 'Restore failed: '.$sanitizedFailureDetail;
 
@@ -197,6 +221,25 @@ class SystemBackupRestoreManager
     } finally {
       File::deleteDirectory($temporaryDirectory);
     }
+  }
+
+  private function preserveSafetyBackupRecord(SystemBackup $backup, bool $protected): SystemBackup
+  {
+    if (! Schema::hasTable('wbcms_system_backups')) {
+      return $backup;
+    }
+    BackupRetentionSchema::migrate();
+    $current = SystemBackup::query()->where('archive_disk', $backup->archive_disk)->where('archive_path', $backup->archive_path)->first();
+    if ($current === null) {
+      $attributes = $backup->only($backup->getFillable());
+      $attributes['triggered_by_user_id'] = null;
+      $attributes['is_protected'] = $protected;
+      $current = SystemBackup::query()->create($attributes);
+    } else {
+      $current->update(['is_protected' => $protected]);
+    }
+
+    return $current;
   }
 
   private function resolveRestoreSource(string $reference): array
@@ -413,7 +456,7 @@ class SystemBackupRestoreManager
       return null;
     }
 
-    return SystemBackup::query()->whereKey($backup->getKey())->exists()
+    return SystemBackup::query()->whereKey($backup->getKey())->where('archive_path', $backup->archive_path)->exists()
       ? $backup->getKey()
       : null;
   }

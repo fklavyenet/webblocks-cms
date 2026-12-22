@@ -7,7 +7,6 @@ use Illuminate\Support\Facades\Schema;
 use Throwable;
 use WebBlocks\Cms\Models\SystemBackup;
 use WebBlocks\Cms\Models\SystemUpdateRun;
-use WebBlocks\Cms\Support\Installation\InstallationRestoreContext;
 
 /** One read-only decision engine for the panel, API, CLI and scheduled cleanup. */
 final class BackupRetentionPlan
@@ -67,7 +66,6 @@ final class BackupRetentionPlan
       }
     }
     $failedUpdateIds = $this->failedUpdateBackupIds();
-    $identitySafetyArchive = app(InstallationRestoreContext::class)->protectedArchive();
     $items = [];
     foreach ($rows as $backup) {
       $mode = $backup->retention_mode ?? 'policy';
@@ -75,7 +73,7 @@ final class BackupRetentionPlan
       $reason = null;
       if (! $ready) {
         $reason = 'schema_missing';
-      } elseif ($backup->is_protected || ($identitySafetyArchive !== null && $backup->archive_path === $identitySafetyArchive)) {
+      } elseif ($backup->is_protected) {
         $reason = 'protected';
       } elseif ($backup->isRunning()) {
         $reason = 'running';

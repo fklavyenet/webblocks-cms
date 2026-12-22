@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.168.3
+
+- Preserve the current installation UUID in the existing system setting and retire the six identity tracking and eight recovery tables. Keep content, complete page and Shared Slot revision history, and existing private catalog credentials.
+- Remove whole-dump PHP SQL scans. Use native MySQL export/import with a bounded 64 KiB format preflight while retaining archive SHA-256, manifest/path checks and the backup operation lease. Restore only trusted, authorized archives.
+- Keep recover, replace-content and clone restore modes. Create a full safety backup and require file-based Laravel maintenance mode; failed or interrupted restores stay in maintenance for recovery from that archive instead of resuming identity checkpoints.
+- Keep the same UUID for reporting and already linked Publisher history. Replace local delivery tracking with disposable cache and bounded sequence reconciliation; unresolved legacy history associations require Publisher operator review. Independent copies require private catalog pairing again and removal of configured Publisher test credentials before cloning.
+- Run package update migrations and clear caches/compiled views during manual upgrades; the standard updater handles both. Resolve unfinished legacy identity restores and conflicting UUID sources before upgrading. No public asset publication or WebBlocks UI pin change is required.
+
 ## 1.168.2
 
 - Bound image transformations by actual source dimensions and available memory. Keep the original public URL when a conversion exceeds its budget or another worker is processing the same source; retain reusable cached derivatives.

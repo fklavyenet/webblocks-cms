@@ -7,15 +7,16 @@ use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\Factory;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Str;
 use Mockery;
 use RuntimeException;
 use WebBlocks\Cms\Actions\Installation\AdoptInstallationIdentity;
+use WebBlocks\Cms\Actions\Installation\ReportInstallation;
 use WebBlocks\Cms\Models\PluginLifecycle;
 use WebBlocks\Cms\Models\Site;
+use WebBlocks\Cms\Support\Installation\InstallationIdentityRepository;
 use WebBlocks\Cms\Support\Plugins\InstalledPluginRepository;
 use WebBlocks\Cms\Support\System\InstalledVersionStore;
 use WebBlocks\Cms\Support\System\Updates\InventoryReportingUpdateClient;
@@ -184,7 +185,7 @@ class PluginInventoryTelemetryTest extends TestCase
     $this->assertSame([], $this->bodies());
     $this->assertNull($this->counter());
     $lock->release();
-    DB::table('wbcms_installation_deliveries')->insert(['stream' => 'installation-v3', 'sequence' => -1]);
+    Cache::put($this->reportKey(), ['sequence' => -1], now()->addDay());
     $this->check();
     $this->assertSame([], $this->bodies());
     $this->assertSame('-1', $this->counter());
@@ -199,18 +200,18 @@ class PluginInventoryTelemetryTest extends TestCase
     $this->assertNull($this->counter());
   }
 
-  public function test_stale_sequence_only_raises_floor_and_next_check_reads_new_content(): void
+  public function test_stale_sequence_retries_once_and_next_check_reads_new_content(): void
   {
     $this->fake(fn () => Http::response(['data' => ['code' => 'sequence_conflict', 'current_sequence' => 80, 'next_sequence' => 81]], 409));
     $this->plugin('example-plugin', '1.0.0', false);
     $this->check();
-    $this->assertCount(1, $this->bodies());
-    $this->assertSame('80', $this->counter());
+    $this->assertCount(2, $this->bodies());
+    $this->assertSame('81', $this->counter());
     File::deleteDirectory($this->root.'/plugins/example-plugin');
     $this->check();
     $bodies = $this->bodies();
-    $this->assertSame([1, 81], array_column($bodies, 'sequence'));
-    $this->assertSame([], $bodies[1]['plugins']);
+    $this->assertSame([1, 81, 82], array_column($bodies, 'sequence'));
+    $this->assertSame([], $bodies[2]['plugins']);
   }
 
   public function test_exhaustion_stops_future_posts_without_resetting_identity(): void
@@ -296,7 +297,7 @@ class PluginInventoryTelemetryTest extends TestCase
   {
     $this->fake(fn () => throw new ConnectionException('Synthetic outage'));
     $this->assertSame('up_to_date', $this->check()->state);
-    $this->assertSame('unconfirmed', DB::table('wbcms_installation_deliveries')->where('stream', 'installation-v3')->value('state'));
+    $this->assertSame('unconfirmed', app(ReportInstallation::class)->afterCheck($this->check())['state']);
   }
 
   public function test_successful_report_is_daily_but_version_change_reports_immediately(): void
@@ -364,9 +365,14 @@ class PluginInventoryTelemetryTest extends TestCase
     return Http::recorded(fn ($request) => $request->method() === 'POST')->map(fn ($pair) => $pair[0]->data())->values()->all();
   }
 
+  private function reportKey(): string
+  {
+    return 'webblocks-cms:installation-report:'.app(InstallationIdentityRepository::class)->id();
+  }
+
   private function counter(): ?string
   {
-    $value = DB::table('wbcms_installation_deliveries')->where('stream', 'installation-v3')->value('sequence');
+    $value = Cache::get($this->reportKey(), [])['sequence'] ?? null;
 
     return $value === null ? null : (string) $value;
   }

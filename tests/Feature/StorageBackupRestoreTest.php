@@ -10,24 +10,34 @@ use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Storage;
 use PHPUnit\Framework\Attributes\Test;
+use WebBlocks\Cms\Actions\Installation\AdoptInstallationIdentity;
 use WebBlocks\Cms\Actions\SystemBackups\CreateManagedBackup;
 use WebBlocks\Cms\Actions\SystemBackups\StartAdminBackup;
 use WebBlocks\Cms\Http\Controllers\Admin\SystemBackupController;
 use WebBlocks\Cms\Models\Block;
 use WebBlocks\Cms\Models\BlockType;
 use WebBlocks\Cms\Models\CmsApiToken;
+use WebBlocks\Cms\Models\Locale;
 use WebBlocks\Cms\Models\Media;
 use WebBlocks\Cms\Models\Page;
+use WebBlocks\Cms\Models\PageRevision;
+use WebBlocks\Cms\Models\SharedSlot;
+use WebBlocks\Cms\Models\SharedSlotRevision;
 use WebBlocks\Cms\Models\Site;
+use WebBlocks\Cms\Models\SlotType;
 use WebBlocks\Cms\Models\SystemBackup;
 use WebBlocks\Cms\Models\SystemBackupRestore;
+use WebBlocks\Cms\Support\Installation\InstallationIdentityRepository;
 use WebBlocks\Cms\Support\InternalApiTokens\CmsApiTokenAuthenticator;
 use WebBlocks\Cms\Support\Media\MediaTransformService;
+use WebBlocks\Cms\Support\Pages\PageRevisionManager;
+use WebBlocks\Cms\Support\SharedSlots\SharedSlotRevisionManager;
 use WebBlocks\Cms\Support\System\AdminBackupLauncher;
 use WebBlocks\Cms\Support\System\BackupArchiveValidation;
 use WebBlocks\Cms\Support\System\BackupOperations;
 use WebBlocks\Cms\Support\System\BackupRestoreArchiveInspector;
 use WebBlocks\Cms\Support\System\BackupRetentionSchema;
+use WebBlocks\Cms\Support\System\DatabaseRestoreRunner;
 use WebBlocks\Cms\Support\System\MaintenanceCleanupState;
 use WebBlocks\Cms\Support\System\SystemBackupArchiveResolver;
 use WebBlocks\Cms\Support\System\SystemBackupManager;
@@ -53,7 +63,7 @@ class StorageBackupRestoreTest extends TestCase
       $app['config']->set('database.default', 'mysql');
       $app['config']->set('database.connections.mysql', [
         'driver' => 'mysql', 'unix_socket' => $socket,
-        'database' => 'wbcms_storage_restore_test', 'username' => 'root', 'password' => '',
+        'database' => getenv('WEBBLOCKS_STORAGE_TEST_DATABASE') ?: 'wbcms_storage_restore_test', 'username' => 'root', 'password' => '',
         'charset' => 'utf8mb4', 'collation' => 'utf8mb4_unicode_ci', 'prefix' => '', 'strict' => true,
       ]);
     }
@@ -82,6 +92,7 @@ class StorageBackupRestoreTest extends TestCase
   protected function tearDown(): void
   {
     $this->travelBack();
+    app()->maintenanceMode()->deactivate();
     // Testbench rolls the entire fresh schema back in teardown. The isolated
     // native fixture drops cross-referenced tables rather than restoring data.
     if (getenv('WEBBLOCKS_STORAGE_TEST_SOCKET')) {
@@ -89,6 +100,114 @@ class StorageBackupRestoreTest extends TestCase
     }
     File::deleteDirectory($this->root);
     parent::tearDown();
+  }
+
+  #[Test]
+  public function a_full_backup_preserves_every_revision_translation_and_structural_row(): void
+  {
+    $site = Site::create(['name' => 'Revision archive', 'handle' => 'revision-archive', 'is_primary' => true]);
+    $main = SlotType::create(['name' => 'Main', 'slug' => 'main', 'status' => 'published']);
+    $header = SlotType::create(['name' => 'Header', 'slug' => 'header', 'status' => 'published']);
+    $page = Page::create(['site_id' => $site->id, 'title' => 'Version one', 'status' => 'draft']);
+    $type = BlockType::create(['name' => 'Text', 'slug' => 'text', 'status' => 'published']);
+    $block = Block::create(['page_id' => $page->id, 'block_type_id' => $type->id, 'slot_type_id' => $main->id,
+      'type' => 'text', 'content' => 'Current content', 'meta' => '{"nested":{"exact":null,"enabled":true,"items":[1,"1",false]}}']);
+    foreach (['en', 'tr', 'de', 'fr', 'es', 'it'] as $code) {
+      $locale = Locale::create(['code' => $code, 'name' => strtoupper($code), 'is_default' => $code === 'en', 'is_enabled' => true]);
+      $site->locales()->syncWithoutDetaching([$locale->id => ['is_enabled' => true]]);
+      $block->textTranslations()->create(['locale_id' => $locale->id, 'title' => $code.' title',
+        'content' => str_repeat($code." immutable İ😀 \\ ' quoted\n", 200)]);
+    }
+    $manager = app(PageRevisionManager::class);
+    $manager->capture($page, source: 'system', event: 'first');
+    $page->update(['title' => 'Version two']);
+    $manager->capture($page->fresh(), source: 'system', event: 'second');
+    $shared = SharedSlot::create(['site_id' => $site->id, 'name' => 'Shared header', 'handle' => 'shared-header', 'slot_name' => 'header', 'slot_type_id' => $header->id, 'is_active' => true]);
+    app(SharedSlotRevisionManager::class)->capture($shared, source: 'system');
+
+    $snapshots = fn (string $model) => $model::query()->orderBy('id')->get()->map(fn ($row) => [$row->id, $row->snapshot_hash, $row->snapshot])->all();
+    $expectedPages = $snapshots(PageRevision::class);
+    $expectedShared = $snapshots(SharedSlotRevision::class);
+    $counts = function (): array {
+      $documents = DB::table('wbcms_persistent_documents')->where(fn ($query) => $query->whereNotNull('page_revision_id')->orWhereNotNull('shared_slot_revision_id'));
+      $result = ['persistent_documents' => $documents->count(), 'revision_capture_events' => DB::table('wbcms_revision_capture_events')->count()];
+      foreach (['persistent_nodes', 'snapshot_text_translations'] as $table) {
+        $result[$table] = DB::table('wbcms_'.$table)->whereIn('document_id', (clone $documents)->select('id'))->count();
+      }
+
+      return $result;
+    };
+    $expectedCounts = $counts();
+    $this->assertSame(12, $expectedCounts['snapshot_text_translations']);
+    $backup = app(SystemBackupManager::class)->createManualBackup(label: 'All revisions');
+    $this->assertTrue($backup->isSuccessful());
+
+    // Simulate content and history loss only in this disposable database.
+    PageRevision::query()->delete();
+    SharedSlotRevision::query()->delete();
+    $block->update(['content' => 'After backup']);
+    app(SystemBackupRestoreManager::class)->restoreFromBackup($backup);
+
+    $this->assertSame('Current content', $block->fresh()->content);
+    $this->assertSame($expectedPages, $snapshots(PageRevision::class));
+    $this->assertSame($expectedShared, $snapshots(SharedSlotRevision::class));
+    $this->assertSame($expectedCounts, $counts(), 'All revision storage rows and capture events must remain complete.');
+  }
+
+  #[Test]
+  public function a_changed_archive_checksum_is_rejected_before_backup_or_database_mutation(): void
+  {
+    $site = Site::create(['name' => 'Current content', 'handle' => 'checksum-preservation']);
+    $backup = app(SystemBackupManager::class)->createManualBackup();
+    $archive = Storage::disk('backups')->path($backup->archive_path);
+    $zip = new ZipArchive;
+    $this->assertTrue($zip->open($archive));
+    $zip->setArchiveComment('Synthetic change to an otherwise valid ZIP');
+    $zip->close();
+    $before = SystemBackup::count();
+    try {
+      app(SystemBackupRestoreManager::class)->restoreFromBackup($backup);
+      $this->fail('Changed archive was imported.');
+    } catch (\RuntimeException) {
+      $this->assertSame('Current content', $site->fresh()->name);
+      $this->assertSame($before, SystemBackup::count());
+      $this->assertFalse(app()->isDownForMaintenance());
+    }
+  }
+
+  #[Test]
+  public function a_partial_sql_failure_stays_in_maintenance_and_recovers_from_the_protected_safety_archive(): void
+  {
+    $uuid = app(AdoptInstallationIdentity::class)->execute();
+    $site = Site::create(['name' => 'Source backup content', 'handle' => 'partial-sql-recovery']);
+    $backup = app(SystemBackupManager::class)->createManualBackup();
+    $site->update(['name' => 'Destination before restore']);
+    $this->mock(DatabaseRestoreRunner::class)->shouldReceive('restoreFrom')->once()
+      ->andReturnUsing(function () use ($site): void {
+        DB::table('wbcms_sites')->where('id', $site->id)->update(['name' => 'Partially imported']);
+        throw new \RuntimeException('Synthetic partial SQL failure');
+      });
+    try {
+      app(SystemBackupRestoreManager::class)->restoreFromBackup($backup);
+      $this->fail('Partial import reported success.');
+    } catch (\RuntimeException $exception) {
+      $this->assertStringContainsString('Synthetic partial SQL failure', $exception->getMessage());
+    }
+    $this->assertTrue(app()->isDownForMaintenance());
+    $this->assertFileExists(storage_path('framework/down'));
+    $identity = app(InstallationIdentityRepository::class);
+    $this->assertFalse($identity->mayReport());
+    $this->assertFalse($identity->mayUseConnection('private-catalog'));
+    $safety = SystemBackup::where('type', SystemBackup::TYPE_RESTORE_SAFETY)->latest('id')->firstOrFail();
+    $this->assertTrue($safety->is_protected);
+    $this->assertFileExists(Storage::disk('backups')->path($safety->archive_path));
+    $this->app->forgetInstance(DatabaseRestoreRunner::class);
+    $this->app->forgetInstance(SystemBackupRestoreManager::class);
+    app(SystemBackupRestoreManager::class)->restoreReference($safety->archive_path);
+    $this->assertSame('Destination before restore', $site->fresh()->name);
+    $this->assertSame($uuid, $identity->id());
+    // Recovery does not release maintenance mode entered by a failed prior process.
+    $this->assertTrue(app()->isDownForMaintenance());
   }
 
   #[Test]
@@ -374,6 +493,8 @@ class StorageBackupRestoreTest extends TestCase
     $zip->addFromString('manifest.json', json_encode($manifest));
     $zip->addFromString('uploads/public/media/transforms/1/old/content.jpg', 'legacy cached variant');
     $zip->close();
+    // A genuinely old artifact has no checksum recorded by the current validator.
+    DB::table(BackupArchiveValidation::TABLE)->where('backup_id', $backup->id)->delete();
     Storage::disk('public')->delete('media/images/old.jpg');
     $result = app(SystemBackupRestoreManager::class)->restoreFromBackup($backup);
     $this->assertSame('legacy original', Storage::disk('public')->get('media/images/old.jpg'));

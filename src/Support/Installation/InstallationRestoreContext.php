@@ -3,171 +3,97 @@
 namespace WebBlocks\Cms\Support\Installation;
 
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Facades\File;
 use Illuminate\Support\Str;
 use RuntimeException;
-use WebBlocks\Cms\Actions\Installation\AdoptInstallationIdentity;
-use WebBlocks\Cms\Actions\Installation\ResolveInstallationEnvironment;
 
-/** Local SQL control plane: excluded from portable dumps and protected on import. */
+/** In-process restore state; interrupted imports are recovered from the full safety archive. */
 final class InstallationRestoreContext
 {
   public const CREDENTIAL_KEYS = ['installation_id', 'credential', 'expires_at', 'name', 'status', 'checked_at', 'remote_disconnect_confirmed'];
 
-  public function protectedArchive(): ?string
+  public function prepare(string $mode, string $checksum, ?string $sourceUuid = null): object
   {
-    if (! Schema::hasTable(InstallationSchema::RECOVERY)) {
-    return null;
+    if (! in_array($mode, ['recover', 'replace-content', 'clone'], true)
+      || ! preg_match('/\A[a-f0-9]{64}\z/', $checksum)
+      || ($sourceUuid !== null && ! Str::isUuid($sourceUuid))) {
+      throw new RuntimeException(__('webblocks-cms::installation.conflict'));
     }
-    $row = DB::table(InstallationSchema::RECOVERY)->find(1);
+    if (config('app.maintenance.driver', 'file') !== 'file') {
+      throw new RuntimeException(__('webblocks-cms::installation.restore_requires_file_maintenance'));
+    }
+    InstallationSchema::migrate();
+    $id = app(InstallationIdentityRepository::class)->id();
+    if (($mode === 'replace-content' && $id === null)
+      || ($mode !== 'recover' && app()->isDownForMaintenance())
+      || ($mode === 'clone' && config('webblocks-updates.test.installation_key'))) {
+      throw new RuntimeException(__('webblocks-cms::installation.conflict'));
+    }
 
-    return $row && ($row->completed_at === null || $row->completed_at >= now('UTC')->subDays(7)->toDateTimeString()) ? $row->safety_archive : null;
+    return (object) [
+      'mode' => $mode, 'source_checksum' => $checksum, 'destination_uuid' => $id,
+      'selected_uuid' => match ($mode) {
+        'clone' => (string) Str::uuid(), 'recover' => $sourceUuid, default => $id,
+      },
+      'credentials' => $mode === 'replace-content'
+        ? DB::table('wbcms_system_settings')->whereIn('key', array_map(fn ($key) => 'private_catalog.'.$key, self::CREDENTIAL_KEYS))->pluck('value', 'key')->all() : [],
+      'owns_maintenance' => false, 'completed' => false,
+    ];
   }
 
-  public function pruneCompleted(): void
+  public function importing(object $context, string $safetyArchive): void
   {
-    DB::transaction(function (): void {
-      $row = DB::table(InstallationSchema::RECOVERY)->where('id', 1)->lockForUpdate()->first();
-      if (! $row || $row->completed_at === null || $row->completed_at >= now('UTC')->subDays(7)->toDateTimeString()) {
+    if (! app()->isDownForMaintenance()) {
+      File::ensureDirectoryExists(storage_path('framework'));
+      app()->maintenanceMode()->activate(['time' => time(), 'retry' => 60, 'status' => 503]);
+      $context->owns_maintenance = true;
+    }
+    // Missing identity data in a legacy archive must not inherit the destination UUID.
+    DB::table('wbcms_system_settings')->where('key', InstallationIdentityRepository::KEY)->delete();
+  }
+
+  public function finish(object $context): void
+  {
+    if ($context->completed) {
       return;
-      }
-      foreach (InstallationSchema::protectedTables() as $table) {
-      DB::table($table)->delete();
-      }
-    }, 3);
-  }
-
-  public function prepare(string $mode, string $checksum, ?string $sourceUuid = null): ?object
-  {
-    if (! Schema::hasTable(InstallationSchema::RECOVERY)) {
-    return null;
     }
-    if (! in_array($mode, ['recover', 'replace-content', 'clone'], true)) {
+    // Old archives may reintroduce the retired tables; adopt their UUID before removing them.
+    InstallationSchema::migrate();
+    $identity = app(InstallationIdentityRepository::class);
+    $source = $identity->id();
+    if ($identity->record() !== null && $source === null) {
       throw new RuntimeException(__('webblocks-cms::installation.conflict'));
     }
-
-    return DB::transaction(function () use ($mode, $checksum, $sourceUuid): ?object {
-      $pending = DB::table(InstallationSchema::RECOVERY)->where('id', 1)->lockForUpdate()->first();
-      if ($pending && $pending->completed_at === null) {
-        if ($pending->source_checksum !== $checksum || $pending->mode !== $mode) {
-          throw new RuntimeException(__('webblocks-cms::installation.restore_pending'));
-        }
-
-        return $pending;
-      }
-      $identity = app(InstallationIdentityRepository::class);
-      if ($identity->record() === null) {
-      return null;
-      }
-      if ($identity->id() === null) {
-      throw new RuntimeException(__('webblocks-cms::installation.conflict'));
-      }
-      foreach (InstallationSchema::TABLES as $name) {
-        $copy = InstallationSchema::recoveryTable($name);
-        DB::table($copy)->delete();
-        DB::table(InstallationSchema::table($name))->orderBy('id')->chunk(250, function ($rows) use ($copy): void {
-          if ($rows->isNotEmpty()) {
-            DB::table($copy)->insert($rows->map(fn ($r) => (array) $r)->all());
-          }
-        });
-      }
-      DB::table('wbcms_ir_credentials')->delete();
-      $keys = array_map(fn ($k) => 'private_catalog.'.$k, self::CREDENTIAL_KEYS);
-      foreach (DB::table('wbcms_system_settings')->whereIn('key', $keys)->get(['key', 'value']) as $row) {
-        DB::table('wbcms_ir_credentials')->insert((array) $row);
-      }
-      $uuid = match ($mode) {
-        'clone' => (string) Str::uuid(),
-        'recover' => is_string($sourceUuid) && Str::isUuid($sourceUuid) ? $sourceUuid : null,
-        default => $identity->id(),
-      };
-      DB::table(InstallationSchema::RECOVERY)->updateOrInsert(['id' => 1], ['operation_id' => (string) Str::uuid(),
-        'mode' => $mode, 'source_checksum' => $checksum, 'selected_uuid' => $uuid, 'stage' => 'prepared',
-        'prepared_at' => now('UTC'), 'completed_at' => null, 'safety_archive' => null]);
-
-      return DB::table(InstallationSchema::RECOVERY)->find(1);
-    }, 3);
-  }
-
-  public function importing(?object $context, string $safetyArchive): void
-  {
-    if ($context) {
-      DB::transaction(function () use ($context, $safetyArchive): void {
-        $control = DB::table(InstallationSchema::RECOVERY)->where('operation_id', $context->operation_id)->lockForUpdate()->first();
-        if (! $control || $control->completed_at !== null) {
+    if ($context->mode === 'recover') {
+      if ($source !== null && $context->selected_uuid !== null && $source !== $context->selected_uuid) {
         throw new RuntimeException(__('webblocks-cms::installation.conflict'));
-        }
-        DB::table(InstallationSchema::RECOVERY)->where('operation_id', $context->operation_id)->update([
-          'stage' => 'importing', 'safety_archive' => $control->safety_archive ?? $safetyArchive,
-        ]);
-        // Missing tables in an old dump must never masquerade as the destination identity.
-        if (in_array($context->mode, ['recover', 'clone'], true)) {
-          foreach (InstallationSchema::TABLES as $name) {
-            $table = InstallationSchema::table($name);
-            if (Schema::hasTable($table)) {
-            DB::table($table)->delete();
-            }
-          }
-        }
-      });
-    }
-  }
-
-  public function finish(?object $context): void
-  {
-    if ($context === null) {
-      return;
-    }
-    // Schema restoration may have removed newer ordinary tables, never the control plane.
-    InstallationSchema::ensure();
-    DB::transaction(function () use ($context): void {
-      $control = DB::table(InstallationSchema::RECOVERY)->where('id', 1)->lockForUpdate()->first();
-      if (! $control || $control->operation_id !== $context->operation_id) {
-        throw new RuntimeException(__('webblocks-cms::installation.restore_pending'));
       }
-      if ($control->completed_at !== null) {
-        return;
+      $context->selected_uuid ??= $source;
+      if ($context->selected_uuid === null && $context->destination_uuid !== null) {
+        throw new RuntimeException(__('webblocks-cms::installation.conflict'));
+      }
+    }
+    DB::transaction(function () use ($context): void {
+      if ($context->selected_uuid !== null) {
+        DB::table('wbcms_system_settings')->updateOrInsert(['key' => InstallationIdentityRepository::KEY], ['value' => $context->selected_uuid]);
       }
       if ($context->mode === 'replace-content') {
-        foreach (InstallationSchema::TABLES as $name) {
-          $table = InstallationSchema::table($name);
-          DB::table($table)->delete();
-          DB::table(InstallationSchema::recoveryTable($name))->orderBy('id')->chunk(250, function ($rows) use ($table): void {
-            if ($rows->isNotEmpty()) {
-              DB::table($table)->insert($rows->map(fn ($r) => (array) $r)->all());
-            }
-          });
+        DB::table('wbcms_system_settings')->whereIn('key', array_map(fn ($key) => 'private_catalog.'.$key, self::CREDENTIAL_KEYS))->delete();
+        foreach ($context->credentials as $key => $value) {
+          DB::table('wbcms_system_settings')->insert(['key' => $key, 'value' => $value]);
         }
-        $keys = array_map(fn ($k) => 'private_catalog.'.$k, self::CREDENTIAL_KEYS);
-        DB::table('wbcms_system_settings')->whereIn('key', $keys)->delete();
-        foreach (DB::table('wbcms_ir_credentials')->get() as $row) {
-          DB::table('wbcms_system_settings')->insert((array) $row);
-        }
+      } elseif ($context->mode === 'clone') {
+        // Keep inherited credentials for explicit repair; pairing must occur before reuse.
+        DB::table('wbcms_system_settings')->updateOrInsert(['key' => 'private_catalog.status'], ['value' => 'installation_mismatch']);
       }
-      if (! DB::table('wbcms_installations')->exists() && $context->mode !== 'replace-content') {
-        $legacyUuid = DB::table('wbcms_system_settings')->where('key', 'telemetry.installation_id')->value('value');
-        if ($context->mode === 'recover' && (! is_string($legacyUuid) || ! Str::isUuid($legacyUuid))) {
-          throw new RuntimeException(__('webblocks-cms::installation.conflict'));
-        }
-        app(AdoptInstallationIdentity::class)->execute(restored: true);
-      }
-      $row = DB::table('wbcms_installations')->find(1);
-      if (! $row || ! is_string($row->installation_id) || ! Str::isUuid($row->installation_id)) {
-        throw new RuntimeException(__('webblocks-cms::installation.conflict'));
-      }
-      if ($context->mode === 'recover' && $control->selected_uuid === null) {
-        DB::table(InstallationSchema::RECOVERY)->where('id', 1)->update(['selected_uuid' => $row->installation_id]);
-        $control->selected_uuid = $row->installation_id;
-      }
-      if ($context->mode === 'clone') {
-        app(ResolveInstallationEnvironment::class)->execute('fork', $row->installation_id, $context->operation_id, selected: $context->selected_uuid);
-      } else {
-        if ($row->installation_id !== $control->selected_uuid) {
-          throw new RuntimeException(__('webblocks-cms::installation.conflict'));
-        }
-        app(ResolveInstallationEnvironment::class)->execute('relocate', $row->installation_id, $context->operation_id);
-      }
-      DB::table(InstallationSchema::RECOVERY)->where('id', 1)->update(['stage' => 'completed', 'completed_at' => now('UTC')]);
-    }, 3);
+    });
+    $context->completed = true;
+  }
+
+  public function completed(object $context): void
+  {
+    if ($context->completed && $context->owns_maintenance) {
+      app()->maintenanceMode()->deactivate();
+    }
   }
 }

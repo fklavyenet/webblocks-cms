@@ -5,12 +5,36 @@ namespace WebBlocks\Cms\Support\Installation;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
+use WebBlocks\Cms\Support\Install\InstallState;
 
+/** The UUID has one authority: the existing scalar system setting. Reads never create it. */
 final class InstallationIdentityRepository
 {
+  public const KEY = 'telemetry.installation_id';
+
   public function record(): ?object
   {
-    return Schema::hasTable('wbcms_installations') ? DB::table('wbcms_installations')->find(1) : null;
+    if (! Schema::hasTable('wbcms_system_settings')) {
+      return null;
+    }
+    $setting = DB::table('wbcms_system_settings')->where('key', self::KEY)->first();
+    if ($setting === null) {
+      return null;
+    }
+    $day = DB::table('wbcms_system_settings')->where('key', InstallState::FIRST_INSTALLATION_DAY)->value('value');
+
+    return (object) ['installation_id' => $setting->value, 'installed_at' => null,
+      'installed_on' => self::validDay($day) ? $day : null, 'adopted_at' => null, 'revision' => null];
+  }
+
+  public static function validDay(mixed $day): bool
+  {
+    if (! is_string($day)) {
+      return false;
+    }
+    $date = \DateTimeImmutable::createFromFormat('!Y-m-d', $day, new \DateTimeZone('UTC'));
+
+    return $date !== false && $date->format('Y-m-d') === $day && $day <= now('UTC')->toDateString();
   }
 
   public function id(): ?string
@@ -20,37 +44,16 @@ final class InstallationIdentityRepository
     return is_string($id) && Str::isUuid($id) ? $id : null;
   }
 
-  /** Read-only: missing schema/identity never creates a replacement. */
   public function environmentState(): string
   {
-    if (Schema::hasTable(InstallationSchema::RECOVERY)
-      && DB::table(InstallationSchema::RECOVERY)->whereNull('completed_at')->exists()) {
+    if (app()->isDownForMaintenance()) {
       return 'restore_pending';
     }
-    $record = $this->record();
-    if ($record === null || $this->id() === null) {
-      return $record?->state === 'needs_review' ? 'needs_review' : 'missing';
-    }
-    $bound = DB::table('wbcms_installation_bindings')->find(1);
-    if ($bound === null || (int) $bound->sensor_version !== 1) {
-      return 'insufficient_evidence';
-    }
-    $current = app(InstallationEnvironmentProbe::class)->signals();
-    if ($bound->root_digest === null || $current['root_digest'] === null) {
-    return 'insufficient_evidence';
-    }
-    foreach (['machine_digest', 'root_digest'] as $field) {
-      if ($bound->$field !== null && $current[$field] === null) {
-        return 'insufficient_evidence';
-      }
-    }
-    foreach (['machine_digest', 'root_digest'] as $field) {
-      if ($bound->$field !== null && $current[$field] !== null && ! hash_equals($bound->$field, $current[$field])) {
-        return 'environment_changed';
-      }
+    if ($this->id() !== null) {
+      return 'bound';
     }
 
-    return $record->state === 'bound' ? 'bound' : $record->state;
+    return $this->record() === null ? 'missing' : 'needs_review';
   }
 
   public function mayReport(): bool
@@ -60,15 +63,16 @@ final class InstallationIdentityRepository
 
   public function mayUseConnection(string $service): bool
   {
-    // Pre-identity installations keep their existing explicit access path until adoption.
-    if ($this->record() === null) {
-      return true;
+    if (app()->isDownForMaintenance()) {
+      return false;
     }
-    if (! $this->mayReport()) {
+    if ($service === 'private-catalog' && Schema::hasTable('wbcms_system_settings')
+      && DB::table('wbcms_system_settings')->where('key', 'private_catalog.status')->value('value') === 'installation_mismatch') {
       return false;
     }
 
-    return DB::table('wbcms_installation_connections')->where('service', $service)->value('state') !== 'quarantined';
+    // Existing service credentials keep their own authorization; no environment fingerprinting.
+    return $this->record() === null || $this->mayReport();
   }
 
   public function role(): string
@@ -86,12 +90,11 @@ final class InstallationIdentityRepository
   {
     $record = $this->record();
 
+    // Retain response fields for existing clients; retired tracking has no fabricated values.
     return [
       'installation_id' => $this->id(), 'state' => $this->environmentState(), 'environment' => $this->role(),
-      'installed_at' => $record?->installed_at, 'installed_on' => $record?->installed_on,
-      'adopted_at' => $record?->adopted_at, 'revision' => $record?->revision,
-      'deliveries' => $record ? DB::table('wbcms_installation_deliveries')->get(['stream', 'state', 'accepted_at', 'accepted_sequence'])->toArray() : [],
-      'connections' => $record ? DB::table('wbcms_installation_connections')->get(['service', 'remote_id', 'state'])->toArray() : [],
+      'installed_at' => null, 'installed_on' => $record?->installed_on,
+      'adopted_at' => null, 'revision' => null, 'deliveries' => [], 'connections' => [],
     ];
   }
 }

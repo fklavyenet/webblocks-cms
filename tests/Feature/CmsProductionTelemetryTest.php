@@ -87,7 +87,7 @@ class CmsProductionTelemetryTest extends TestCase
   public function test_fresh_install_day_survives_repair_and_reports_the_same_details_on_both_paths(): void
   {
     $this->travelTo(now('UTC')->setDate(2026, 11, 17));
-    DB::table('wbcms_installations')->delete();
+    DB::table('wbcms_system_settings')->where('key', 'telemetry.installation_id')->delete();
     $state = app(InstallState::class);
     $state->markInstalled(true);
     app(AdoptInstallationIdentity::class)->execute(true);

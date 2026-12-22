@@ -4290,6 +4290,28 @@ receive nested interactive media. API/MCP authoring, revisions and import/export
 use the same core type and typed settings declarations. Layout styling uses the WebBlocks UI card-media frame API and remains owned
 by the shared UI runtime.
 
+## Installation UUID and full recovery
+
+Installation identity uses the existing scalar `telemetry.installation_id` system
+setting. Upgrade preserves the UUID before retiring the six identity tracking
+and eight recovery tables. Fresh installs do not create them. Identity reads do
+not create UUIDs; relocation preserves the value and an explicit fork uses a
+new one. No machine/storage fingerprint is required. Existing management
+response fields stay compatible; retired tracking lists are empty and unknown
+timestamps/counters are null. Private catalog credentials remain separately
+stored and paired. Forks require private catalog pairing again and reject
+configured Publisher test credentials before mutation.
+
+Full backup/restore retains all content and complete page/Shared Slot revision
+snapshots. MySQL uses native dump/import tools. SQL format preflight reads at
+most 64 KiB and is not a SQL sandbox; only trusted, authorized backups may be
+restored. Full-archive SHA-256, path/manifest validation and the process-held
+backup lease remain. Restore requires file-based Laravel maintenance mode,
+creates a full pre-restore safety backup and enters maintenance before import.
+Failure retains maintenance mode and the safety archive; recovery uses that
+archive rather than persistent identity checkpoints. Existing recover,
+replace-content and clone choices keep their UUID selection semantics.
+
 ## Installation private catalog connection
 
 Super admins manage a single official Extensions private catalog connection at

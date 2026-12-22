@@ -2,11 +2,12 @@
 
 namespace WebBlocks\Cms\Support\Installation;
 
-use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Str;
 use RuntimeException;
 
+/** Compatibility migration for the retired 1.168 identity tables. Never creates tables. */
 final class InstallationSchema
 {
   public const TABLES = ['installations', 'installation_aliases', 'installation_bindings', 'installation_events', 'installation_connections', 'installation_deliveries'];
@@ -23,140 +24,52 @@ final class InstallationSchema
     return 'wbcms_ir_'.str_replace('installation_', '', $name);
   }
 
-  public static function protectedTables(): array
+  public static function retiredTables(): array
   {
-    return [self::RECOVERY, 'wbcms_ir_credentials', ...array_map(self::recoveryTable(...), self::TABLES)];
+    return [self::RECOVERY, 'wbcms_ir_credentials', ...array_map(self::recoveryTable(...), self::TABLES), ...array_map(self::table(...), self::TABLES)];
   }
 
-  public static function ensure(): void
+  public static function migrate(): void
   {
-    foreach (self::TABLES as $name) {
-      self::create(self::table($name), $name);
-      self::create(self::recoveryTable($name), $name, true);
+    if (Schema::hasTable(self::RECOVERY) && DB::table(self::RECOVERY)->whereNull('completed_at')->exists()) {
+      throw new RuntimeException(__('webblocks-cms::installation.restore_pending'));
     }
-    if (! Schema::hasTable(self::RECOVERY)) {
-      Schema::create(self::RECOVERY, function (Blueprint $t): void {
-        $t->unsignedTinyInteger('id')->primary();
-        $t->uuid('operation_id');
-        $t->string('mode', 20);
-        $t->char('source_checksum', 64);
-        $t->uuid('selected_uuid')->nullable();
-        $t->string('stage', 24);
-        $t->timestamp('prepared_at');
-        $t->timestamp('completed_at')->nullable();
-        $t->string('safety_archive', 255)->nullable();
-      });
+    if (! Schema::hasTable('wbcms_system_settings')) {
+      throw new RuntimeException(__('webblocks-cms::installation.conflict'));
     }
-    if (! Schema::hasTable('wbcms_ir_credentials')) {
-      Schema::create('wbcms_ir_credentials', function (Blueprint $t): void {
-        $t->string('key', 100)->primary();
-        $t->text('value')->nullable();
-      });
+    $legacy = Schema::hasTable('wbcms_installations') ? DB::table('wbcms_installations')->find(1) : null;
+    $setting = DB::table('wbcms_system_settings')->where('key', InstallationIdentityRepository::KEY)->first();
+    if ($legacy !== null) {
+      if (! is_string($legacy->installation_id) || ! Str::isUuid($legacy->installation_id)
+        || ($setting !== null && $setting->value !== $legacy->installation_id)) {
+        throw new RuntimeException(__('webblocks-cms::installation.conflict'));
+      }
+      DB::table('wbcms_system_settings')->insertOrIgnore(['key' => InstallationIdentityRepository::KEY, 'value' => $legacy->installation_id]);
+      if (app(InstallationIdentityRepository::class)->id() !== $legacy->installation_id) {
+        throw new RuntimeException(__('webblocks-cms::installation.conflict'));
+      }
+      // Preserve the already known day in its pre-existing setting, never infer a date.
+      if (InstallationIdentityRepository::validDay($legacy->installed_on)) {
+        DB::table('wbcms_system_settings')->insertOrIgnore(['key' => 'telemetry.first_installation_day', 'value' => $legacy->installed_on]);
+      }
+    } elseif ($setting !== null && (! is_string($setting->value) || ! Str::isUuid($setting->value))) {
+      throw new RuntimeException(__('webblocks-cms::installation.conflict'));
     }
-    // Retry constraints independently: MySQL can commit CREATE before failing DDL.
-    foreach ([
-      ['installations', ['installation_id'], 'wbi_uuid_uq'],
-      ['installation_aliases', ['kind', 'value'], 'wbi_alias_uq'],
-      ['installation_events', ['operation_id'], 'wbi_operation_uq'],
-      ['installation_connections', ['service'], 'wbi_service_uq'],
-      ['installation_deliveries', ['stream'], 'wbi_stream_uq'],
-    ] as [$name, $columns, $index]) {
-      $table = self::table($name);
-      if (! collect(Schema::getIndexes($table))->contains(fn ($i) => $i['unique'] && $i['columns'] === $columns)) {
-        Schema::table($table, fn (Blueprint $t) => $t->unique($columns, $index));
+    if (Schema::hasTable('wbcms_installation_connections')) {
+      $connections = DB::table('wbcms_installation_connections');
+      if ((clone $connections)->where('service', 'publisher-test')->where('state', 'quarantined')->exists()
+        && config('webblocks-updates.test.installation_key')) {
+        throw new RuntimeException(__('webblocks-cms::installation.conflict'));
+      }
+      if ((clone $connections)->where('service', 'private-catalog')->where('state', 'quarantined')->exists()) {
+        DB::table('wbcms_system_settings')->updateOrInsert(['key' => 'private_catalog.status'], ['value' => 'installation_mismatch']);
       }
     }
-  }
-
-  private static function create(string $table, string $kind, bool $recovery = false): void
-  {
-    if (Schema::hasTable($table)) {
-      return;
-    }
-    Schema::create($table, function (Blueprint $t) use ($kind, $recovery): void {
-      if ($recovery) {
-        $t->unsignedBigInteger('id')->primary();
-      } elseif (in_array($kind, ['installations', 'installation_bindings'], true)) {
-        $t->unsignedTinyInteger('id')->primary();
-      } else {
-        $t->id();
-      }
-      match ($kind) {
-        'installations' => self::identityColumns($t),
-        'installation_aliases' => self::aliasColumns($t),
-        'installation_bindings' => self::bindingColumns($t),
-        'installation_events' => self::eventColumns($t),
-        'installation_connections' => self::connectionColumns($t),
-        'installation_deliveries' => self::deliveryColumns($t),
-      };
-    });
-  }
-
-  private static function identityColumns(Blueprint $t): void
-  {
-    $t->uuid('installation_id')->nullable();
-    $t->timestamp('installed_at')->nullable();
-    $t->date('installed_on')->nullable();
-    $t->timestamp('adopted_at');
-    $t->string('state', 24)->default('initializing');
-    $t->unsignedBigInteger('revision')->default(0);
-  }
-
-  private static function aliasColumns(Blueprint $t): void
-  {
-    $t->string('kind', 24);
-    $t->string('value', 128);
-    $t->string('state', 20)->default('pending');
-  }
-
-  private static function bindingColumns(Blueprint $t): void
-  {
-    $t->unsignedSmallInteger('sensor_version')->default(1);
-    $t->char('machine_digest', 64)->nullable();
-    $t->char('root_digest', 64)->nullable();
-    $t->char('hostname_digest', 64)->nullable();
-    $t->timestamp('bound_at');
-  }
-
-  private static function eventColumns(Blueprint $t): void
-  {
-    $t->uuid('operation_id');
-    $t->string('kind', 24);
-    $t->uuid('previous_uuid')->nullable();
-    $t->uuid('result_uuid')->nullable();
-    $t->unsignedBigInteger('actor_id')->nullable();
-    $t->timestamp('occurred_at');
-  }
-
-  private static function connectionColumns(Blueprint $t): void
-  {
-    $t->string('service', 32);
-    $t->string('remote_id', 128)->nullable();
-    $t->string('state', 20)->default('active');
-  }
-
-  private static function deliveryColumns(Blueprint $t): void
-  {
-    $t->string('stream', 24);
-    $t->unsignedBigInteger('sequence')->default(0);
-    $t->unsignedBigInteger('accepted_sequence')->default(0);
-    $t->timestamp('accepted_at')->nullable();
-    $t->timestamp('attempted_at')->nullable();
-    $t->string('state', 24)->default('never');
-    $t->string('migration_request', 64)->nullable();
-    $t->string('installed_version', 100)->nullable();
-  }
-
-  public static function rollbackUnused(): void
-  {
-    foreach ([...self::TABLES, ...self::protectedTables()] as $name) {
-      $table = str_starts_with($name, 'wbcms_') ? $name : self::table($name);
-      if (Schema::hasTable($table) && DB::table($table)->exists()) {
-        throw new RuntimeException('Installation identity has saved data; restore a verified backup.');
-      }
-    }
-    foreach ([...array_map(self::table(...), self::TABLES), ...self::protectedTables()] as $table) {
+    // MySQL DDL is not transactional. UUID is durable before the first DROP;
+    // keep the canonical legacy table until last so a partial failure is retryable.
+    foreach (array_diff(self::retiredTables(), ['wbcms_installations']) as $table) {
       Schema::dropIfExists($table);
     }
+    Schema::dropIfExists('wbcms_installations');
   }
 }

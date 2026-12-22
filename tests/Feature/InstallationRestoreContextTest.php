@@ -4,6 +4,7 @@ namespace WebBlocks\Cms\Tests\Feature;
 
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
 use RuntimeException;
 use WebBlocks\Cms\Actions\Installation\AdoptInstallationIdentity;
@@ -12,7 +13,7 @@ use WebBlocks\Cms\Support\Installation\InstallationRestoreContext;
 use WebBlocks\Cms\Support\Installation\InstallationSchema;
 use WebBlocks\Cms\Support\System\DatabaseDumpWriter;
 use WebBlocks\Cms\Support\System\DatabaseRestoreRunner;
-use WebBlocks\Cms\Support\System\SqlDumpContentValidator;
+use WebBlocks\Cms\Tests\Support\LegacyInstallationSchema;
 use WebBlocks\Cms\Tests\TestCase;
 
 class InstallationRestoreContextTest extends TestCase
@@ -28,142 +29,134 @@ class InstallationRestoreContextTest extends TestCase
   {
     parent::setUp();
     $this->root = sys_get_temp_dir().'/identity-restore-'.bin2hex(random_bytes(6));
-    File::ensureDirectoryExists($this->root);
-    config(['webblocks-updates.installer.workspace_root' => 'app/missing-identity-test-source']);
+    File::ensureDirectoryExists($this->root.'/storage/framework');
+    $this->app->useStoragePath($this->root.'/storage');
+    config(['webblocks-updates.installer.workspace_root' => 'app/no-legacy-source']);
   }
 
   protected function tearDown(): void
   {
+    config(['app.maintenance.driver' => 'file']);
+    app()->maintenanceMode()->deactivate();
     File::deleteDirectory($this->root);
     parent::tearDown();
   }
 
-  public function test_clone_survives_dump_import_and_resume_without_generating_a_second_uuid(): void
+  public function test_clone_import_keeps_its_selected_uuid_and_requires_private_connection_repair(): void
   {
     $source = app(AdoptInstallationIdentity::class)->execute();
+    DB::table('wbcms_system_settings')->insert(['key' => 'private_catalog.credential', 'value' => 'synthetic-source-credential']);
     $file = $this->root.'/source.sql';
     app(DatabaseDumpWriter::class)->dumpTo($file);
     $context = app(InstallationRestoreContext::class);
     $plan = $context->prepare('clone', hash_file('sha256', $file));
     $context->importing($plan, 'synthetic-safety.zip');
     app(DatabaseRestoreRunner::class)->restoreFrom($file);
+    $this->assertTrue(app()->isDownForMaintenance());
     $this->assertSame('restore_pending', app(InstallationIdentityRepository::class)->environmentState());
-    $retry = $context->prepare('clone', hash_file('sha256', $file));
-    $this->assertSame($plan->selected_uuid, $retry->selected_uuid);
-    $context->finish($retry);
-    $context->finish($retry);
+    $context->finish($plan);
+    $context->finish($plan);
     $this->assertSame($plan->selected_uuid, app(InstallationIdentityRepository::class)->id());
     $this->assertNotSame($source, $plan->selected_uuid);
-    $this->assertFalse(app(InstallationIdentityRepository::class)->mayUseConnection('publisher-test'));
-    $this->assertStringNotContainsString('wbcms_identity_recovery', File::get($file));
-  }
-
-  public function test_replace_content_preserves_destination_identity_and_private_connection_state(): void
-  {
-    $identity = app(AdoptInstallationIdentity::class)->execute();
-    DB::table('wbcms_system_settings')->insert(['key' => 'private_catalog.credential', 'value' => 'synthetic-protected-value']);
-    $context = app(InstallationRestoreContext::class);
-    $plan = $context->prepare('replace-content', str_repeat('a', 64));
-    DB::table('wbcms_installations')->where('id', 1)->update(['installation_id' => (string) Str::uuid()]);
-    DB::table('wbcms_system_settings')->where('key', 'private_catalog.credential')->update(['value' => 'source-credential']);
-    $context->finish($plan);
-    $this->assertSame($identity, app(InstallationIdentityRepository::class)->id());
-    $this->assertSame('synthetic-protected-value', DB::table('wbcms_system_settings')->where('key', 'private_catalog.credential')->value('value'));
-  }
-
-  public function test_changed_resume_source_is_rejected_without_overwriting_recovery(): void
-  {
-    app(AdoptInstallationIdentity::class)->execute();
-    $context = app(InstallationRestoreContext::class);
-    $plan = $context->prepare('clone', str_repeat('a', 64));
-    try {
-    $context->prepare('recover', str_repeat('b', 64));
-    $this->fail('Different source accepted.');
-    } catch (RuntimeException) {
-    $this->assertSame($plan->operation_id, DB::table(InstallationSchema::RECOVERY)->value('operation_id'));
+    $context->completed($plan);
+    $this->assertFalse(app()->isDownForMaintenance());
+    $this->assertFalse(app(InstallationIdentityRepository::class)->mayUseConnection('private-catalog'));
+    $this->assertSame('synthetic-source-credential', DB::table('wbcms_system_settings')->where('key', 'private_catalog.credential')->value('value'));
+    foreach (InstallationSchema::retiredTables() as $table) {
+      $this->assertFalse(Schema::hasTable($table));
     }
   }
 
-  public function test_safety_archive_is_pinned_until_seven_days_after_completion_and_cleanup_is_explicit(): void
+  public function test_replace_content_preserves_destination_uuid_and_existing_private_settings(): void
   {
-    app(AdoptInstallationIdentity::class)->execute();
+    $id = app(AdoptInstallationIdentity::class)->execute();
+    DB::table('wbcms_system_settings')->insert(['key' => 'private_catalog.credential', 'value' => 'synthetic-destination-credential']);
     $context = app(InstallationRestoreContext::class);
     $plan = $context->prepare('replace-content', str_repeat('a', 64));
     $context->importing($plan, 'synthetic-safety.zip');
-    $this->travel(8)->days();
-    $context->pruneCompleted();
-    $this->assertSame('synthetic-safety.zip', $context->protectedArchive());
+    DB::table('wbcms_system_settings')->insert(['key' => InstallationIdentityRepository::KEY, 'value' => (string) Str::uuid()]);
+    DB::table('wbcms_system_settings')->where('key', 'private_catalog.credential')->update(['value' => 'synthetic-source-credential']);
     $context->finish($plan);
-    $this->travel(6)->days();
-    $context->pruneCompleted();
-    $this->assertSame('synthetic-safety.zip', $context->protectedArchive());
-    $this->travel(2)->days();
-    $this->assertNull($context->protectedArchive());
-    $this->assertSame(1, DB::table(InstallationSchema::RECOVERY)->count());
-    $context->pruneCompleted();
-    foreach (InstallationSchema::protectedTables() as $table) {
-    $this->assertSame(0, DB::table($table)->count());
-    }
-    $this->assertNotNull(app(InstallationIdentityRepository::class)->id());
+    $context->completed($plan);
+    $this->assertSame($id, app(InstallationIdentityRepository::class)->id());
+    $this->assertSame('synthetic-destination-credential', DB::table('wbcms_system_settings')->where('key', 'private_catalog.credential')->value('value'));
+    $this->assertFalse(app()->isDownForMaintenance());
   }
 
-  public function test_legacy_recovery_adopts_only_restored_sql_uuid_and_resumes_when_canonical_row_is_missing(): void
+  public function test_recovery_of_an_old_archive_retires_its_tables_and_keeps_source_uuid(): void
   {
-    $target = app(AdoptInstallationIdentity::class)->execute();
     $source = (string) Str::uuid();
+    app(AdoptInstallationIdentity::class)->execute();
     $context = app(InstallationRestoreContext::class);
-    $plan = $context->prepare('recover', str_repeat('b', 64));
-    $context->importing($plan, 'legacy-safety.zip');
-    $this->assertNull(app(InstallationIdentityRepository::class)->id());
-    $this->assertSame('restore_pending', app(InstallationIdentityRepository::class)->environmentState());
-    DB::table('wbcms_system_settings')->updateOrInsert(['key' => 'telemetry.installation_id'], ['value' => $source]);
-    // Update maintenance must not bind target files or derive target-key aliases.
-    $this->assertNull(app(AdoptInstallationIdentity::class)->execute());
-    $retry = $context->prepare('recover', str_repeat('b', 64));
-    $this->assertSame($plan->operation_id, $retry->operation_id);
-    $context->finish($retry);
+    $plan = $context->prepare('recover', str_repeat('b', 64), $source);
+    $context->importing($plan, 'synthetic-safety.zip');
+    LegacyInstallationSchema::ensure();
+    DB::table('wbcms_installations')->insert(['id' => 1, 'installation_id' => $source, 'adopted_at' => now(), 'state' => 'bound']);
+    $context->finish($plan);
+    $context->completed($plan);
     $this->assertSame($source, app(InstallationIdentityRepository::class)->id());
-    $this->assertNotSame($target, $source);
-    $this->assertSame([$source], DB::table('wbcms_installation_aliases')->pluck('value')->all());
-    $this->assertSame($source, DB::table(InstallationSchema::RECOVERY)->value('selected_uuid'));
+    foreach (InstallationSchema::retiredTables() as $table) {
+      $this->assertFalse(Schema::hasTable($table));
+    }
   }
 
-  public function test_legacy_recovery_without_reliable_uuid_fails_without_inventing_identity(): void
+  public function test_missing_source_uuid_never_invents_or_inherits_destination_uuid(): void
   {
     app(AdoptInstallationIdentity::class)->execute();
     $context = app(InstallationRestoreContext::class);
     $plan = $context->prepare('recover', str_repeat('c', 64));
-    $context->importing($plan, 'legacy-safety.zip');
+    $context->importing($plan, 'synthetic-safety.zip');
     try {
       $context->finish($plan);
-      $this->fail('Recovery invented a source UUID.');
+      $this->fail('Recovery invented a UUID.');
     } catch (RuntimeException) {
       $this->assertNull(app(InstallationIdentityRepository::class)->id());
-      $this->assertNull(DB::table(InstallationSchema::RECOVERY)->value('completed_at'));
+      $this->assertTrue(app()->isDownForMaintenance());
+      $this->assertFalse(app(InstallationIdentityRepository::class)->mayReport());
+      $this->assertFalse(app(InstallationIdentityRepository::class)->mayUseConnection('publisher-test'));
+      $this->assertNull(app(AdoptInstallationIdentity::class)->execute());
     }
   }
 
-  public function test_sql_guard_rejects_protected_controls_across_lines_quotes_and_executable_comments(): void
+  public function test_source_manifest_and_restored_uuid_must_agree(): void
   {
-    foreach ([
-      'DROP TABLE wbcms_identity_recovery;',
-      "INSERT INTO\n`wbcms_ir_credentials` VALUES ('x','y');",
-      '/*!40101 DELETE FROM wbcms_identity_recovery */;',
-      'DROP TABLE "WBCMS_IDENTITY_RECOVERY";',
-      'USE another_database;',
-      "INSERT INTO example VALUES ('a\\'); DROP TABLE wbcms_identity_recovery;",
-    ] as $sql) {
-      $file = $this->root.'/unsafe.sql';
-      File::put($file, $sql);
-      try {
-      app(SqlDumpContentValidator::class)->assertValidFile($file);
-      $this->fail('Protected SQL accepted.');
-      } catch (RuntimeException) {
-      $this->assertTrue(true);
-      }
+    $context = app(InstallationRestoreContext::class);
+    $plan = $context->prepare('recover', str_repeat('d', 64), (string) Str::uuid());
+    $context->importing($plan, 'synthetic-safety.zip');
+    DB::table('wbcms_system_settings')->insert(['key' => InstallationIdentityRepository::KEY, 'value' => (string) Str::uuid()]);
+    $this->expectException(RuntimeException::class);
+    $context->finish($plan);
+  }
+
+  public function test_recovery_does_not_release_preexisting_maintenance_mode(): void
+  {
+    $id = app(AdoptInstallationIdentity::class)->execute();
+    app()->maintenanceMode()->activate(['time' => time(), 'status' => 503]);
+    $context = app(InstallationRestoreContext::class);
+    $plan = $context->prepare('recover', str_repeat('e', 64), $id);
+    $context->importing($plan, 'synthetic-safety.zip');
+    $context->finish($plan);
+    $context->completed($plan);
+    $this->assertTrue(app()->isDownForMaintenance());
+    $this->assertSame($id, app(InstallationIdentityRepository::class)->id());
+  }
+
+  public function test_cache_maintenance_driver_is_rejected_before_import(): void
+  {
+    $id = app(AdoptInstallationIdentity::class)->execute();
+    config(['app.maintenance.driver' => 'cache']);
+    try {
+      app(InstallationRestoreContext::class)->prepare('recover', str_repeat('f', 64));
+      $this->fail('Cache maintenance would be overwritten by SQL or cache clearing.');
+    } catch (RuntimeException $exception) {
+      $this->assertStringContainsString('APP_MAINTENANCE_DRIVER=file', $exception->getMessage());
+      $this->assertSame($id, app(InstallationIdentityRepository::class)->id());
     }
-    $safe = $this->root.'/safe.sql';
-    File::put($safe, "INSERT INTO content VALUES ('Mentioning wbcms_identity_recovery is content.');\n");
-    app(SqlDumpContentValidator::class)->assertValidFile($safe);
+  }
+
+  public function test_invalid_mode_or_checksum_fails_before_import(): void
+  {
+    $this->expectException(RuntimeException::class);
+    app(InstallationRestoreContext::class)->prepare('recover', 'not-a-checksum');
   }
 }

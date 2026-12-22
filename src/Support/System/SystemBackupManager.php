@@ -11,7 +11,6 @@ use RuntimeException;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
 use Throwable;
 use WebBlocks\Cms\Models\SystemBackup;
-use WebBlocks\Cms\Support\Installation\InstallationRestoreContext;
 
 class SystemBackupManager
 {
@@ -46,7 +45,7 @@ class SystemBackupManager
 
   public function createRestoreSafetyBackup(?int $triggeredByUserId = null, ?string $label = null): SystemBackup
   {
-    return $this->createBackup(self::TYPE_RESTORE_SAFETY, $triggeredByUserId, $label);
+    return $this->createBackup(self::TYPE_RESTORE_SAFETY, $triggeredByUserId, $label, ['is_protected' => true]);
   }
 
   public function createPreUpdateBackup(?int $triggeredByUserId = null, ?string $label = null): SystemBackup
@@ -303,8 +302,7 @@ class SystemBackupManager
   {
     app(BackupOperations::class)->run(function () use ($backup, $allowRunning): void {
       $backup->refresh();
-      $identitySafetyArchive = app(InstallationRestoreContext::class)->protectedArchive();
-      if ($backup->is_protected || ($identitySafetyArchive !== null && $backup->archive_path === $identitySafetyArchive)) {
+      if ($backup->is_protected) {
         throw new BackupOperationException(__('webblocks-cms::backup-retention.protected_error'));
       }
       $this->deleteBackupUnderLease($backup, $allowRunning);

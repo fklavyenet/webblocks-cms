@@ -6,7 +6,6 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Crypt;
-use Illuminate\Support\Facades\DB;
 use WebBlocks\Cms\Policies\Plugins\PrivateCatalogPolicy;
 use WebBlocks\Cms\Support\Installation\InstallationIdentityRepository;
 use WebBlocks\Cms\Support\Plugins\Catalog\PrivateCatalogConnection;
@@ -45,7 +44,7 @@ final class ManagePrivateCatalog
       throw new PrivateCatalogException('pairing_invalid');
     }
     $identity = app(InstallationIdentityRepository::class);
-    $quarantined = $identity->record() !== null && DB::table('wbcms_installation_connections')->where('service', 'private-catalog')->value('state') === 'quarantined';
+    $quarantined = $this->connection->value('status') === 'installation_mismatch';
     $id = $quarantined ? $identity->id() : $this->connection->installationId();
     if ($id === null) {
     throw new PrivateCatalogException('installation_mismatch');
@@ -70,9 +69,6 @@ final class ManagePrivateCatalog
       'name' => mb_substr($data['name'], 0, 255), 'status' => 'connected', 'checked_at' => now()->toIso8601String(),
       'remote_disconnect_confirmed' => null,
     ]);
-    if ($identity->record() !== null) {
-      DB::table('wbcms_installation_connections')->updateOrInsert(['service' => 'private-catalog'], ['remote_id' => $id, 'state' => 'active']);
-    }
   }
 
   private function check(): void
