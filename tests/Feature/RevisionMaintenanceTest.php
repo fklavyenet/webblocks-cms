@@ -2,7 +2,6 @@
 
 namespace WebBlocks\Cms\Tests\Feature;
 
-use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use PHPUnit\Framework\Attributes\Test;
 use Symfony\Component\HttpKernel\Exception\HttpException;
@@ -20,11 +19,12 @@ use WebBlocks\Cms\Support\Revisions\RevisionRetention;
 use WebBlocks\Cms\Support\SharedSlots\SharedSlotRevisionManager;
 use WebBlocks\Cms\Support\System\SystemSettings;
 use WebBlocks\Cms\Tests\CmsSqlTestUser;
+use WebBlocks\Cms\Tests\Support\RefreshDatabaseFromSnapshot;
 use WebBlocks\Cms\Tests\TestCase;
 
 class RevisionMaintenanceTest extends TestCase
 {
-  use RefreshDatabase;
+  use RefreshDatabaseFromSnapshot;
 
   protected function defineDatabaseMigrations(): void
   {

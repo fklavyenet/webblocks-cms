@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.169.2
+
+- Reuse immutable fresh-schema fixtures in additional maintenance tests while retaining Laravel’s native transactions, rollback and separate connections. Keep migration, restore and custom-schema checks on their native setup paths.
+- Reduce repeated search-index rebuilds during test-fixture preparation and PHP extension startup for synthetic Git commands. Preserve existing scenarios and assertions, with added fixture-equivalence and isolation checks.
+- Use fail-fast CI and pre-push runs with the existing full selection and fatal-issue policy. Check documentation and inventory provenance before the long gate; `composer test` continues collecting all failures.
+- This maintenance release improves development and release verification. No database migration, public asset publication or WebBlocks UI pin change is required.
+
 ## 1.169.1
 
 - Clean abandoned temporary workspaces and obsolete image variants automatically after suitable CMS writes or through the existing scheduler. Use fixed 24-hour safety intervals and resumable SQL job steps; normal editing needs no cron, queue daemon or cleanup settings.

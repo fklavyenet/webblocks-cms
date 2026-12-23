@@ -2,9 +2,7 @@
 
 namespace WebBlocks\Cms\Tests\Feature;
 
-use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Schema;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use RuntimeException;
@@ -20,11 +18,12 @@ use WebBlocks\Cms\Support\Pages\PageRevisionManager;
 use WebBlocks\Cms\Support\Revisions\RevisionCaptureHistory;
 use WebBlocks\Cms\Support\Revisions\SnapshotContent;
 use WebBlocks\Cms\Support\SharedSlots\SharedSlotRevisionManager;
+use WebBlocks\Cms\Tests\Support\RefreshDatabaseFromSnapshot;
 use WebBlocks\Cms\Tests\TestCase;
 
 class RevisionCaptureStorageTest extends TestCase
 {
-  use RefreshDatabase;
+  use RefreshDatabaseFromSnapshot;
 
   protected function defineDatabaseMigrations(): void
   {
@@ -136,34 +135,6 @@ class RevisionCaptureStorageTest extends TestCase
     $this->assertSame(SnapshotContent::hash($one), SnapshotContent::hash($two));
     $two['blocks'] = array_reverse($two['blocks']);
     $this->assertNotSame(SnapshotContent::hash($one), SnapshotContent::hash($two));
-  }
-
-  #[Test]
-  public function update_migration_is_repeatable_and_preserves_historical_snapshots(): void
-  {
-    $owner = $this->owner(false);
-    $revision = $this->capture($owner);
-    $payload = $revision->snapshot;
-    Schema::drop('wbcms_revision_capture_events');
-    foreach (['wbcms_page_revisions', 'wbcms_shared_slot_revisions'] as $table) {
-      Schema::table($table, function ($blueprint) use ($table): void {
-        $blueprint->dropIndex($table.'_cleanup_order');
-        $blueprint->dropIndex($table.'_latest_hash');
-        $blueprint->dropIndex($table.'_site_sizes');
-        $blueprint->dropIndex($table.'_missing_sizes');
-        $blueprint->dropColumn(['snapshot_hash', 'snapshot_bytes']);
-      });
-    }
-    $migration = require dirname(__DIR__, 2).'/database/migrations/updates/2026_10_12_200000_ensure_revision_storage_metadata.php';
-    $migration->up();
-    $migration->up();
-
-    $this->assertSame($payload, $revision->fresh()->snapshot);
-    $this->assertGreaterThan(0, $revision->fresh()->snapshot_bytes);
-    $this->assertNull($revision->fresh()->snapshot_hash);
-    $this->assertTrue(Schema::hasIndex('wbcms_page_revisions', 'wbcms_page_revisions_cleanup_order'));
-    $this->assertTrue(Schema::hasIndex('wbcms_shared_slot_revisions', 'wbcms_shared_slot_revisions_cleanup_order'));
-    $this->assertDatabaseCount('wbcms_page_revisions', 1);
   }
 
   #[Test]

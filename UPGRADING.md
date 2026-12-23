@@ -1,5 +1,16 @@
 # Upgrading and Installation Topologies
 
+## 1.169.2: development and release verification
+
+Use the normal package update and finalization procedure. This maintenance
+release requires no additional database migration, public asset publication or
+WebBlocks UI pin change.
+
+For source contributors, CI and pre-push now stop at the first fatal test issue
+while retaining the complete successful-run selection. `composer test` still
+collects all failures. See CONTRIBUTING.md for the fixture reuse, native migration
+opt-outs and single release-verification boundary.
+
 ## 1.168.6: atomic block and translation batches
 
 Clients updating many existing blocks or languages on one page should use

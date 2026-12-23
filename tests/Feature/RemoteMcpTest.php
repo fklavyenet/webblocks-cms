@@ -15,6 +15,7 @@ use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\Testing\TestResponse;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Group;
 use WebBlocks\Cms\Models\Block;
 use WebBlocks\Cms\Models\BlockType;
 use WebBlocks\Cms\Models\CmsRole;
@@ -27,6 +28,7 @@ use WebBlocks\Cms\Models\SlotType;
 use WebBlocks\Cms\Support\Catalog\CoreLayoutCatalogSyncer;
 use WebBlocks\Cms\Support\InternalApiTokens\CmsApiTokenIssuer;
 use WebBlocks\Cms\Support\InternalContentApi\InternalContentPlanService;
+use WebBlocks\Cms\Support\Search\PublicSearchIndexer;
 use WebBlocks\Cms\Support\System\SystemSettings;
 use WebBlocks\Cms\Support\Translations\AdminLocaleResolver;
 use WebBlocks\Cms\Tests\CmsSqlTestUser;
@@ -1558,22 +1560,37 @@ class RemoteMcpTest extends TestCase
     return $this->cmsActor((new User)->forceFill(['role' => 'super_admin', 'is_active' => true]));
   }
 
+  #[Group('fixture-equivalence')]
+  public function test_fixture_finishes_search_indexing_before_the_scenario(): void
+  {
+    [$page] = $this->pageFixture();
+    $this->assertFalse(PublicSearchIndexer::isCoalescing());
+    $state = fn () => DB::table('wbcms_public_search_index')->where('page_id', $page->id)->orderBy('locale_id')
+      ->get(['site_id', 'page_id', 'locale_id', 'title', 'excerpt', 'url', 'content'])->map(fn ($row) => (array) $row)->all();
+    $prepared = $state();
+    $this->assertCount(2, $prepared);
+    app(PublicSearchIndexer::class)->rebuildPage($page->id);
+    $this->assertSame($prepared, $state());
+  }
+
   private function pageFixture(string $type = 'hero', string $path = '/'): array
   {
-    $site = Site::create(['handle' => 'test', 'name' => 'Test site', 'is_primary' => true]);
-    $english = Locale::create(['code' => 'en', 'name' => 'English', 'is_default' => true, 'is_enabled' => true]);
-    $turkish = Locale::create(['code' => 'tr', 'name' => 'Turkish', 'is_enabled' => true]);
-    $site->locales()->sync([$english->id => ['is_enabled' => true], $turkish->id => ['is_enabled' => true]]);
-    $page = Page::create(['site_id' => $site->id, 'title' => 'Home', 'slug' => 'home', 'status' => Page::STATUS_PUBLISHED]);
-    $page->translations()->where('locale_id', $english->id)->firstOrFail()->update(['path' => $path]);
-    $page->translations()->create(['locale_id' => $turkish->id, 'name' => 'Ana sayfa', 'slug' => 'home', 'path' => $path]);
-    $slot = SlotType::create(['slug' => 'main', 'name' => 'Main', 'status' => 'published', 'sort_order' => 0]);
-    $page->slots()->create(['slot_type_id' => $slot->id, 'source_type' => 'page', 'sort_order' => 0]);
-    $heading = Block::create(['page_id' => $page->id, 'type' => $type, 'variant' => $type === 'header' ? 'h1' : null, 'slot_type_id' => $slot->id, 'status' => 'published', 'sort_order' => 0]);
-    $heading->textTranslations()->create(['locale_id' => $english->id, 'title' => 'English heading']);
-    $heading->textTranslations()->create(['locale_id' => $turkish->id, 'title' => 'Türkçe başlık', 'content' => 'Türkçe metin']);
+    return PublicSearchIndexer::coalescing(function () use ($type, $path): array {
+      $site = Site::create(['handle' => 'test', 'name' => 'Test site', 'is_primary' => true]);
+      $english = Locale::create(['code' => 'en', 'name' => 'English', 'is_default' => true, 'is_enabled' => true]);
+      $turkish = Locale::create(['code' => 'tr', 'name' => 'Turkish', 'is_enabled' => true]);
+      $site->locales()->sync([$english->id => ['is_enabled' => true], $turkish->id => ['is_enabled' => true]]);
+      $page = Page::create(['site_id' => $site->id, 'title' => 'Home', 'slug' => 'home', 'status' => Page::STATUS_PUBLISHED]);
+      $page->translations()->where('locale_id', $english->id)->firstOrFail()->update(['path' => $path]);
+      $page->translations()->create(['locale_id' => $turkish->id, 'name' => 'Ana sayfa', 'slug' => 'home', 'path' => $path]);
+      $slot = SlotType::create(['slug' => 'main', 'name' => 'Main', 'status' => 'published', 'sort_order' => 0]);
+      $page->slots()->create(['slot_type_id' => $slot->id, 'source_type' => 'page', 'sort_order' => 0]);
+      $heading = Block::create(['page_id' => $page->id, 'type' => $type, 'variant' => $type === 'header' ? 'h1' : null, 'slot_type_id' => $slot->id, 'status' => 'published', 'sort_order' => 0]);
+      $heading->textTranslations()->create(['locale_id' => $english->id, 'title' => 'English heading']);
+      $heading->textTranslations()->create(['locale_id' => $turkish->id, 'title' => 'Türkçe başlık', 'content' => 'Türkçe metin']);
 
-    return [$page, $heading];
+      return [$page, $heading];
+    });
   }
 
   private function connect(User $user, int $siteId, string $scope = 'pages:read pages:write-draft', string $draftAccess = 'site'): string

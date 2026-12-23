@@ -2,7 +2,6 @@
 
 namespace WebBlocks\Cms\Tests\Feature;
 
-use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use PHPUnit\Framework\Attributes\Test;
@@ -15,11 +14,12 @@ use WebBlocks\Cms\Models\SlotType;
 use WebBlocks\Cms\Support\Revisions\RevisionGraphStore;
 use WebBlocks\Cms\Support\SharedSlots\SharedSlotRevisionManager;
 use WebBlocks\Cms\Support\Sites\SiteDeleteService;
+use WebBlocks\Cms\Tests\Support\RefreshDatabaseFromSnapshot;
 use WebBlocks\Cms\Tests\TestCase;
 
 class RevisionGraphStoreTest extends TestCase
 {
-  use RefreshDatabase;
+  use RefreshDatabaseFromSnapshot;
 
   protected function defineDatabaseMigrations(): void
   {

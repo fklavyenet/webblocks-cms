@@ -2,18 +2,18 @@
 
 namespace WebBlocks\Cms\Tests\Feature;
 
-use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Storage;
 use PHPUnit\Framework\Attributes\Test;
 use WebBlocks\Cms\Models\SystemBackup;
 use WebBlocks\Cms\Support\System\SystemBackupCleanup;
 use WebBlocks\Cms\Support\System\SystemBackupManager;
 use WebBlocks\Cms\Support\System\SystemSettings;
+use WebBlocks\Cms\Tests\Support\RefreshDatabaseFromSnapshot;
 use WebBlocks\Cms\Tests\TestCase;
 
 class SystemBackupCleanupTest extends TestCase
 {
-  use RefreshDatabase;
+  use RefreshDatabaseFromSnapshot;
 
   protected function defineDatabaseMigrations(): void
   {

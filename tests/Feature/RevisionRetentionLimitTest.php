@@ -3,7 +3,6 @@
 namespace WebBlocks\Cms\Tests\Feature;
 
 use App\Models\User;
-use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
@@ -18,11 +17,12 @@ use WebBlocks\Cms\Support\Revisions\RevisionRetention;
 use WebBlocks\Cms\Support\SharedSlots\SharedSlotRevisionManager;
 use WebBlocks\Cms\Support\System\SystemSettings;
 use WebBlocks\Cms\Tests\CmsSqlTestUser;
+use WebBlocks\Cms\Tests\Support\RefreshDatabaseFromSnapshot;
 use WebBlocks\Cms\Tests\TestCase;
 
 class RevisionRetentionLimitTest extends TestCase
 {
-  use RefreshDatabase;
+  use RefreshDatabaseFromSnapshot;
 
   protected function defineDatabaseMigrations(): void
   {

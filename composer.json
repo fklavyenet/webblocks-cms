@@ -54,6 +54,7 @@
   "scripts": {
     "check:composer": "composer validate --strict",
     "test": "vendor/bin/phpunit -c phpunit.xml.dist",
+    "test:fail-fast": "vendor/bin/phpunit -c phpunit.xml.dist --stop-on-defect --stop-on-deprecation --stop-on-notice",
     "format": "vendor/bin/pint --config pint.json",
     "format:test": "vendor/bin/pint --config pint.json --test",
     "ui:vendor": "scripts/release/vendor-ui.sh",

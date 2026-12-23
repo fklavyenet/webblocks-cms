@@ -154,7 +154,10 @@ switch ($args[0]) {
     break;
 }
 GIT;
-    file_put_contents($directory.'/git', $git);
+    // This synthetic Git executable uses only PHP core/JSON. Keep real release
+    // entrypoints on the normal runtime; avoid loading extensions per fake call.
+    file_put_contents($directory.'/git.php', substr($git, strpos($git, '<?php')));
+    file_put_contents($directory.'/git', "#!/bin/sh\nexec ".escapeshellarg(PHP_BINARY).' -n '.escapeshellarg($directory.'/git.php').' "$@"'."\n");
     chmod($directory.'/git', 0755);
     $log = $directory.'/calls';
     $run = function () use ($directory, $scenario, $transport, $log, $timeout) {
@@ -171,7 +174,7 @@ GIT;
     try {
       $assertions($run, fn () => is_file($log) ? array_map(fn ($line) => json_decode($line, true), file($log, FILE_IGNORE_NEW_LINES)) : []);
     } finally {
-      foreach ([$directory.'/git', $directory.'/state', $log] as $path) {
+      foreach ([$directory.'/git', $directory.'/git.php', $directory.'/state', $log] as $path) {
         if (is_file($path)) {
           unlink($path);
         }

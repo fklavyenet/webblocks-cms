@@ -13,6 +13,7 @@ use Illuminate\Support\ViewErrorBag;
 use Illuminate\Validation\ValidationException;
 use LogicException;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Symfony\Component\HttpKernel\Exception\HttpException;
 use WebBlocks\Cms\Http\Controllers\Admin\PageController;
@@ -37,6 +38,7 @@ use WebBlocks\Cms\Support\Pages\PageRevisionCandidateManager;
 use WebBlocks\Cms\Support\Pages\PageRevisionManager;
 use WebBlocks\Cms\Support\Pages\PublicPagePresenter;
 use WebBlocks\Cms\Support\Revisions\SnapshotContent;
+use WebBlocks\Cms\Support\Search\PublicSearchIndexer;
 use WebBlocks\Cms\Support\SharedSlots\SharedSlotSourcePageManager;
 use WebBlocks\Cms\Support\System\SystemSettings;
 use WebBlocks\Cms\Support\Translations\CmsTranslator;
@@ -842,66 +844,82 @@ class PageLocaleRestoreTest extends TestCase
     $this->assertTrue(app(PageLocaleRestorePlanner::class)->plan($page, $revision, 'page_fields', $de->id)['ok']);
   }
 
+  #[Group('fixture-equivalence')]
+  #[Test]
+  public function fixture_finishes_search_indexing_before_the_scenario(): void
+  {
+    $page = $this->fixture()['page'];
+    $this->assertFalse(PublicSearchIndexer::isCoalescing());
+    $state = fn () => DB::table('wbcms_public_search_index')->where('page_id', $page->id)->orderBy('locale_id')
+      ->get(['site_id', 'page_id', 'locale_id', 'title', 'excerpt', 'url', 'content'])->map(fn ($row) => (array) $row)->all();
+    $prepared = $state();
+    $this->assertCount(3, $prepared);
+    app(PublicSearchIndexer::class)->rebuildPage($page->id);
+    $this->assertSame($prepared, $state());
+  }
+
   private function fixture(): array
   {
-    $site = Site::create(['name' => 'Synthetic studio', 'handle' => 'studio', 'is_primary' => true]);
-    $en = Locale::create(['code' => 'en', 'name' => 'English', 'is_default' => true, 'is_enabled' => true]);
-    $de = Locale::create(['code' => 'de', 'name' => 'German', 'is_default' => false, 'is_enabled' => true]);
-    $site->locales()->syncWithoutDetaching([$en->id => ['is_enabled' => true], $de->id => ['is_enabled' => true]]);
-    $slot = SlotType::create(['name' => 'Main', 'slug' => 'main', 'status' => 'published']);
-    $page = Page::create(['site_id' => $site->id, 'title' => 'Old English', 'slug' => 'old-service', 'status' => Page::STATUS_PUBLISHED]);
-    $page->slots()->create(['slot_type_id' => $slot->id, 'sort_order' => 0, 'source_type' => 'page']);
-    $blocks = [];
-    foreach (['text' => 'plain_text', 'button' => 'button', 'image' => 'image', 'contact' => 'contact_form', 'gallery' => 'gallery', 'html' => 'html', 'external' => 'external-content', 'plugin' => 'plugin:sample/card'] as $key => $type) {
-      $blocks[$key] = $page->blocks()->create(['type' => $type, 'slot_type_id' => $slot->id, 'source_type' => 'static', 'sort_order' => count($blocks), 'status' => 'published']);
-      if (in_array($key, ['text', 'button', 'image', 'contact'], true)) {
-        [$relation, $field] = $this->family($key);
-        $blocks[$key]->{$relation}()->create(['locale_id' => $en->id, $field => 'Old '.$key]);
-        $blocks[$key]->{$relation}()->create(['locale_id' => $de->id, $field => 'German '.$key]);
-      } elseif (in_array($key, ['html', 'external'], true)) {
-        $blocks[$key]->textTranslations()->create(['locale_id' => $en->id, 'content' => 'Old '.$key]);
+    return PublicSearchIndexer::coalescing(function (): array {
+      $site = Site::create(['name' => 'Synthetic studio', 'handle' => 'studio', 'is_primary' => true]);
+      $en = Locale::create(['code' => 'en', 'name' => 'English', 'is_default' => true, 'is_enabled' => true]);
+      $de = Locale::create(['code' => 'de', 'name' => 'German', 'is_default' => false, 'is_enabled' => true]);
+      $site->locales()->syncWithoutDetaching([$en->id => ['is_enabled' => true], $de->id => ['is_enabled' => true]]);
+      $slot = SlotType::create(['name' => 'Main', 'slug' => 'main', 'status' => 'published']);
+      $page = Page::create(['site_id' => $site->id, 'title' => 'Old English', 'slug' => 'old-service', 'status' => Page::STATUS_PUBLISHED]);
+      $page->slots()->create(['slot_type_id' => $slot->id, 'sort_order' => 0, 'source_type' => 'page']);
+      $blocks = [];
+      foreach (['text' => 'plain_text', 'button' => 'button', 'image' => 'image', 'contact' => 'contact_form', 'gallery' => 'gallery', 'html' => 'html', 'external' => 'external-content', 'plugin' => 'plugin:sample/card'] as $key => $type) {
+        $blocks[$key] = $page->blocks()->create(['type' => $type, 'slot_type_id' => $slot->id, 'source_type' => 'static', 'sort_order' => count($blocks), 'status' => 'published']);
+        if (in_array($key, ['text', 'button', 'image', 'contact'], true)) {
+          [$relation, $field] = $this->family($key);
+          $blocks[$key]->{$relation}()->create(['locale_id' => $en->id, $field => 'Old '.$key]);
+          $blocks[$key]->{$relation}()->create(['locale_id' => $de->id, $field => 'German '.$key]);
+        } elseif (in_array($key, ['html', 'external'], true)) {
+          $blocks[$key]->textTranslations()->create(['locale_id' => $en->id, 'content' => 'Old '.$key]);
+        }
       }
-    }
-    $blocks['plugin']->pluginTranslations()->create(['locale_id' => $en->id, 'field' => 'heading', 'value' => 'Old plugin']);
-    $media = Media::create(['disk' => 'public', 'path' => 'synthetic/photo.jpg', 'filename' => 'photo.jpg', 'mime_type' => 'image/jpeg', 'kind' => 'image', 'visibility' => 'public']);
-    $items = [];
-    foreach ([0, 1] as $index) {
-      $items[$index] = $blocks['gallery']->blockAssets()->create(['media_id' => $media->id, 'role' => 'gallery_item', 'position' => $index]);
-      foreach ([$en, $de] as $language) {
-        $items[$index]->galleryItemTranslations()->create(['locale_id' => $language->id, 'caption' => ($language->id === $en->id ? 'Old' : 'German').' gallery '.$index]);
+      $blocks['plugin']->pluginTranslations()->create(['locale_id' => $en->id, 'field' => 'heading', 'value' => 'Old plugin']);
+      $media = Media::create(['disk' => 'public', 'path' => 'synthetic/photo.jpg', 'filename' => 'photo.jpg', 'mime_type' => 'image/jpeg', 'kind' => 'image', 'visibility' => 'public']);
+      $items = [];
+      foreach ([0, 1] as $index) {
+        $items[$index] = $blocks['gallery']->blockAssets()->create(['media_id' => $media->id, 'role' => 'gallery_item', 'position' => $index]);
+        foreach ([$en, $de] as $language) {
+          $items[$index]->galleryItemTranslations()->create(['locale_id' => $language->id, 'caption' => ($language->id === $en->id ? 'Old' : 'German').' gallery '.$index]);
+        }
       }
-    }
-    $page->translations()->create(['locale_id' => $de->id, 'name' => 'Old German', 'slug' => 'service', 'path' => '/de/service']);
-    $blocks['gallery']->textTranslations()->create(['locale_id' => $en->id, 'title' => 'Old gallery heading']);
-    $blocks['gallery']->textTranslations()->create(['locale_id' => $de->id, 'title' => 'German gallery heading']);
-    $actor = $this->cmsActor((new User)->forceFill(['role' => 'super_admin', 'is_active' => true]));
-    $revision = app(PageRevisionManager::class)->capture($page->fresh(), $actor);
-    $tr = Locale::create(['code' => 'tr', 'name' => 'Turkish', 'is_default' => false, 'is_enabled' => true]);
-    $site->locales()->syncWithoutDetaching([$tr->id => ['is_enabled' => true]]);
-    $page->translations()->where('locale_id', $en->id)->update(['name' => 'Current English', 'slug' => 'current-service', 'path' => '/current-service', 'seo_title' => 'Current SEO']);
-    $page->translations()->where('locale_id', $de->id)->update(['name' => 'Current German']);
-    $page->translations()->create(['locale_id' => $tr->id, 'name' => 'Turkish page', 'slug' => 'service', 'path' => '/tr/service']);
-    foreach (['text', 'button', 'image', 'contact'] as $family) {
-      [$relation, $field] = $this->family($family);
-      $blocks[$family]->{$relation}()->where('locale_id', $en->id)->update([$field => 'Current '.$family]);
-      $blocks[$family]->{$relation}()->where('locale_id', $de->id)->update([$field => 'Current German '.$family, ...($family === 'contact' ? ['consent_label' => 'German consent'] : [])]);
-      $blocks[$family]->{$relation}()->create(['locale_id' => $tr->id, $field => 'Turkish '.$family, ...($family === 'contact' ? ['consent_label' => 'Turkish consent'] : [])]);
-    }
-    $blocks['contact']->contactFormTranslations()->where('locale_id', $en->id)->update(['consent_label' => 'Current consent']);
-    $blocks['text']->forceFill(['variant' => 'current'])->save();
-    $blocks['html']->textTranslations()->where('locale_id', $en->id)->update(['content' => 'Current HTML']);
-    $blocks['external']->textTranslations()->where('locale_id', $en->id)->update(['content' => 'Current external']);
-    $blocks['plugin']->pluginTranslations()->update(['value' => 'Current plugin']);
-    $blocks['gallery']->textTranslations()->where('locale_id', $en->id)->update(['title' => 'Current gallery heading']);
-    $blocks['gallery']->textTranslations()->create(['locale_id' => $tr->id, 'title' => 'Turkish gallery heading']);
-    foreach ($items as $index => $item) {
-      $item->galleryItemTranslations()->where('locale_id', $en->id)->update(['caption' => 'Current gallery '.$index]);
-      $item->galleryItemTranslations()->where('locale_id', $de->id)->update(['caption' => 'Current German gallery '.$index]);
-      $item->galleryItemTranslations()->create(['locale_id' => $tr->id, 'caption' => 'Turkish gallery '.$index]);
-    }
-    $page = $page->fresh();
+      $page->translations()->create(['locale_id' => $de->id, 'name' => 'Old German', 'slug' => 'service', 'path' => '/de/service']);
+      $blocks['gallery']->textTranslations()->create(['locale_id' => $en->id, 'title' => 'Old gallery heading']);
+      $blocks['gallery']->textTranslations()->create(['locale_id' => $de->id, 'title' => 'German gallery heading']);
+      $actor = $this->cmsActor((new User)->forceFill(['role' => 'super_admin', 'is_active' => true]));
+      $revision = app(PageRevisionManager::class)->capture($page->fresh(), $actor);
+      $tr = Locale::create(['code' => 'tr', 'name' => 'Turkish', 'is_default' => false, 'is_enabled' => true]);
+      $site->locales()->syncWithoutDetaching([$tr->id => ['is_enabled' => true]]);
+      $page->translations()->where('locale_id', $en->id)->update(['name' => 'Current English', 'slug' => 'current-service', 'path' => '/current-service', 'seo_title' => 'Current SEO']);
+      $page->translations()->where('locale_id', $de->id)->update(['name' => 'Current German']);
+      $page->translations()->create(['locale_id' => $tr->id, 'name' => 'Turkish page', 'slug' => 'service', 'path' => '/tr/service']);
+      foreach (['text', 'button', 'image', 'contact'] as $family) {
+        [$relation, $field] = $this->family($family);
+        $blocks[$family]->{$relation}()->where('locale_id', $en->id)->update([$field => 'Current '.$family]);
+        $blocks[$family]->{$relation}()->where('locale_id', $de->id)->update([$field => 'Current German '.$family, ...($family === 'contact' ? ['consent_label' => 'German consent'] : [])]);
+        $blocks[$family]->{$relation}()->create(['locale_id' => $tr->id, $field => 'Turkish '.$family, ...($family === 'contact' ? ['consent_label' => 'Turkish consent'] : [])]);
+      }
+      $blocks['contact']->contactFormTranslations()->where('locale_id', $en->id)->update(['consent_label' => 'Current consent']);
+      $blocks['text']->forceFill(['variant' => 'current'])->save();
+      $blocks['html']->textTranslations()->where('locale_id', $en->id)->update(['content' => 'Current HTML']);
+      $blocks['external']->textTranslations()->where('locale_id', $en->id)->update(['content' => 'Current external']);
+      $blocks['plugin']->pluginTranslations()->update(['value' => 'Current plugin']);
+      $blocks['gallery']->textTranslations()->where('locale_id', $en->id)->update(['title' => 'Current gallery heading']);
+      $blocks['gallery']->textTranslations()->create(['locale_id' => $tr->id, 'title' => 'Turkish gallery heading']);
+      foreach ($items as $index => $item) {
+        $item->galleryItemTranslations()->where('locale_id', $en->id)->update(['caption' => 'Current gallery '.$index]);
+        $item->galleryItemTranslations()->where('locale_id', $de->id)->update(['caption' => 'Current German gallery '.$index]);
+        $item->galleryItemTranslations()->create(['locale_id' => $tr->id, 'caption' => 'Turkish gallery '.$index]);
+      }
+      $page = $page->fresh();
 
-    return compact('page', 'revision', 'en', 'de', 'tr', 'blocks', 'items', 'actor');
+      return compact('page', 'revision', 'en', 'de', 'tr', 'blocks', 'items', 'actor');
+    });
   }
 
   private function family(string $family): array

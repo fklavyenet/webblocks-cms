@@ -36,7 +36,7 @@ jobs:
       - run: composer audit
       - run: composer format:test
       - run: composer test:language-pack
-      - run: composer test
+      - run: composer test:fail-fast
 
   php83-framework-compatibility:
     runs-on: ubuntu-latest
@@ -64,7 +64,7 @@ jobs:
           key: composer-php83-laravel-${{ matrix.major }}-${{ hashFiles('composer.json') }}
       - run: composer update --no-interaction --prefer-dist --no-progress --with="laravel/framework:${{ matrix.laravel }}" --with="orchestra/testbench:${{ matrix.testbench }}"
       - run: composer check-platform-reqs
-      - run: composer test
+      - run: composer test:fail-fast
 
   current-laravel-consumer:
     runs-on: ubuntu-latest

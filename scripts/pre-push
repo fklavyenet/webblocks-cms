@@ -37,16 +37,6 @@ else
     echo "pre-push: pint not installed, skipping"
 fi
 
-if [ -x vendor/bin/pest ]; then
-    echo "pre-push: pest"
-    vendor/bin/pest
-elif [ -x vendor/bin/phpunit ]; then
-    echo "pre-push: phpunit"
-    vendor/bin/phpunit
-else
-    echo "pre-push: no test runner installed, skipping"
-fi
-
 # --- repo-local gate, not part of the shared template ---
 #
 # The header above says this file is copied verbatim from
@@ -74,6 +64,18 @@ if [ -d "${DOCS_ROOT}" ]; then
         exit 1
     fi
     php "${DOCS_ROOT}/tools/inventory-snapshot.php" --check --product-root="$(pwd)"
+fi
+
+# Run metadata and snapshot checks before starting the long test process.
+# Stop on the first defect or issue that the shared XML treats as fatal.
+if [ -x vendor/bin/pest ]; then
+    echo "pre-push: pest"
+    vendor/bin/pest --stop-on-defect --stop-on-deprecation --stop-on-notice
+elif [ -x vendor/bin/phpunit ]; then
+    echo "pre-push: phpunit"
+    vendor/bin/phpunit --stop-on-defect --stop-on-deprecation --stop-on-notice
+else
+    echo "pre-push: no test runner installed, skipping"
 fi
 
 echo "pre-push: all gates passed"
