@@ -12,6 +12,7 @@ use WebBlocks\Cms\Models\Page;
 use WebBlocks\Cms\Models\PageRevisionCandidate;
 use WebBlocks\Cms\Models\Site;
 use WebBlocks\Cms\Support\Media\MediaTransformService;
+use WebBlocks\Cms\Support\Revisions\RevisionRetention;
 use WebBlocks\Cms\Support\Revisions\RevisionStorageSchema;
 use WebBlocks\Cms\Support\System\MaintenanceCleanup;
 use WebBlocks\Cms\Support\System\MaintenanceCleanupResult;
@@ -78,6 +79,7 @@ class CleanupPerformanceTest extends TestCase
   #[Test]
   public function cleanup_rechecks_a_restore_source_protected_after_the_candidate_scan(): void
   {
+    app(SystemSettings::class)->save([RevisionRetention::MODE_KEYS['page'] => RevisionRetention::LEGACY]);
     $page = $this->page();
     foreach (range(1, 5) as $id) {
       DB::table('wbcms_page_revisions')->insert(['id' => $id, 'page_id' => $page->id, 'site_id' => $page->site_id, 'snapshot' => '{}', 'snapshot_bytes' => 2, 'created_at' => now()->subDays(120)->toDateTimeString()]);

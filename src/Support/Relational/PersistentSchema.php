@@ -10,6 +10,7 @@ use WebBlocks\Cms\Models\Block;
 use WebBlocks\Cms\Models\EmbeddedApplication;
 use WebBlocks\Cms\Models\SitePromotionRecord;
 use WebBlocks\Cms\Support\Plugins\InstalledPluginRepository;
+use WebBlocks\Cms\Support\Revisions\RevisionGraphSchema;
 use WebBlocks\Cms\Support\Revisions\SnapshotContent;
 use WebBlocks\Cms\Support\SitePromotion\SitePromotionPlanStore;
 use WebBlocks\Cms\Support\Updates\Client\Updates\RunHeartbeat;
@@ -72,6 +73,9 @@ final class PersistentSchema
         }
         $table->primary(['document_id', 'item_index'], 'persist_pk_'.substr(md5($name), 0, 16));
       });
+    }
+    if (Schema::hasTable('wbcms_revision_manifests')) {
+      RevisionGraphSchema::ensure();
     }
     app(PersistentDocuments::class)->clear();
   }

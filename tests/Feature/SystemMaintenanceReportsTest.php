@@ -698,7 +698,7 @@ class SystemMaintenanceReportsTest extends TestCase
       $model = $page ? Page::class : SharedSlot::class;
       $owner = $model::create(['site_id' => $site->id, 'name' => 'Synthetic', 'handle' => 'synthetic', 'title' => 'Synthetic', 'slug' => 'synthetic']);
       $table = $page ? 'wbcms_page_revisions' : 'wbcms_shared_slot_revisions';
-      foreach (range(1, 51) as $index) {
+      foreach (range(1, 4) as $index) {
         DB::table($table)->insert([$page ? 'page_id' : 'shared_slot_id' => $owner->id, 'site_id' => $site->id,
           'snapshot_bytes' => 10, 'created_at' => now()->subDays(120)->addSeconds($index)]);
       }
@@ -750,8 +750,8 @@ class SystemMaintenanceReportsTest extends TestCase
       $this->assertSame(1, SystemBackup::count());
       Storage::disk('backups')->assertExists(SystemBackup::sole()->archive_path);
       Storage::disk('public')->assertExists('media/original.png');
-      $this->assertDatabaseCount('wbcms_page_revisions', 50);
-      $this->assertDatabaseCount('wbcms_shared_slot_revisions', 50);
+      $this->assertDatabaseCount('wbcms_page_revisions', 3);
+      $this->assertDatabaseCount('wbcms_shared_slot_revisions', 3);
       $this->assertCount(20, File::files(storage_path('app/cms/site-assets/1/revisions/css')));
       $this->assertSame(6, JobRun::where('state', 'complete')->whereIn('job_key', ['backups-cleanup', ...array_map(fn ($category) => 'cleanup-'.$category, MaintenanceCleanup::RUNNABLE)])->count());
       $response = $this->get(route('admin.system.cleanup.index', ['tab' => 'actions']))->assertOk()

@@ -24,7 +24,15 @@ final class RevisionGraphStore
     $this->availability ??= new \WeakMap;
     $connection = DB::connection();
 
-    return $this->availability[$connection] ??= Schema::hasTable('wbcms_revision_manifests');
+    if (isset($this->availability[$connection])) {
+      return true;
+    }
+    if (! Schema::hasTable('wbcms_revision_manifests')) {
+      return false;
+    }
+    $this->availability[$connection] = true;
+
+    return true;
   }
 
   public function clear(): void
@@ -150,8 +158,10 @@ final class RevisionGraphStore
             $family = 'snapshot_placements';
           }
           if (isset($groups[$family][$field])) {
-            $childId = $this->encode($child, $childPath, $childPositions, [...$scope, $key], $owner, $known);
-            $links[] = ['position' => $position, 'child_id' => $childId, 'key_kind' => 'string', 'key_text' => $key, 'key_integer' => null];
+            // Maps such as caption tracks and application values contain several
+            // entries of one declared field; each entry remains a typed record.
+            $childId = $this->record($family, [$field => ['position' => $position, 'key' => $key, 'value' => $child]], [...$scope, 'entry', $key], $owner, $known);
+            $links[] = ['position' => $position, 'child_id' => $childId, 'key_kind' => 'fields', 'key_text' => null, 'key_integer' => null];
           } else {
             $groups[$family][$field] = ['position' => $position, 'key' => $key, 'value' => $child];
           }

@@ -1911,6 +1911,7 @@ $translations = [
         'admin_render' => 'İzin verilen admin ekranı snapshotlarını render et',
         'pages_delete' => 'Sayfaları sil',
         'content_blocks_delete' => 'Sayfaya ait blokları sil',
+        'content_history_delete' => 'Revizyon geçmişini sil',
         'navigation_write' => 'Navigasyon menü öğelerini yaz',
         'navigation_delete' => 'Navigasyon menü öğelerini sil',
         'shared_slots_write' => 'Paylaşılan slotları yaz',

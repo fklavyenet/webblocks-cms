@@ -371,7 +371,7 @@ class RemoteMcpTest extends TestCase
 
     $this->assertSame($order, $page->blocks()->whereNull('parent_id')->orderBy('sort_order')->pluck('id')->all());
     $this->assertSame(Page::STATUS_DRAFT, $page->fresh()->status);
-    $this->assertSame(4, $page->revisions()->count());
+    $this->assertSame(3, $page->revisions()->count(), 'The configured fresh-install maximum applies to MCP edits.');
     $this->get($preview)->assertOk()->assertHeader('X-Robots-Tag', 'noindex, nofollow')->assertSee('MCP paragraph');
   }
 

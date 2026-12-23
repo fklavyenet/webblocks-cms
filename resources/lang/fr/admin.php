@@ -1933,6 +1933,7 @@ $translations = [
         'content_publish' => 'Publier du contenu',
         'pages_delete' => 'Supprimer des pages',
         'content_blocks_delete' => 'Supprimer les blocs appartenant à une page',
+        'content_history_delete' => 'Supprimer l’historique des versions',
       ],
     ],
     'index' => [

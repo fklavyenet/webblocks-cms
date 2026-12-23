@@ -2142,6 +2142,7 @@ return [
         'content_publish' => 'Publish content',
         'pages_delete' => 'Delete pages',
         'content_blocks_delete' => 'Delete page-owned blocks',
+        'content_history_delete' => 'Delete revision history',
       ],
     ],
     'index' => [

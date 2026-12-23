@@ -772,6 +772,15 @@ browser and refuses mutations. `job-progress-fixture.php` exercises the shared
 manual runner with synthetic transport, including synchronized list/detail
 state and counts.
 
+Revision storage keeps complete logical manifests over immutable owner-scoped
+components. New declared revision fields belong in `SnapshotFields` / the typed
+setting definitions. Add their normal fresh/update schema migration using
+`PersistentSchema::ensure()`; it extends both the retained legacy representation
+and installed component tables. Do not write known core fields as generic
+structure nodes. Repeated map fields such as caption tracks and application
+values use typed per-key records. Preserve old payload shapes and hashes and test
+fresh installation, upgrade and partial-DDL retry on native MySQL.
+
 ## Runtime inventory review
 
 `resources/contracts/inventory.md` is the product-owned source of truth for AI authoring. Update it in the same product change as supported block fields, variants, enums, media, children, render behavior, editor behavior, API permissions, or plugin lifecycle changes. The copy in the documentation repository is a generated version snapshot; never fix product behavior by editing that copy first.

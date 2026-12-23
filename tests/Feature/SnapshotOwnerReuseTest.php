@@ -22,7 +22,7 @@ class SnapshotOwnerReuseTest extends TestCase
 
   protected function defineDatabaseMigrations(): void
   {
-    $this->loadMigrationsFrom(dirname(__DIR__, 2).'/database/migrations/fresh');
+    $this->loadLegacyRevisionFixtureMigrations();
   }
 
   protected function setUp(): void

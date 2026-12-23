@@ -252,6 +252,7 @@ class ContactFormPrivacyNoticeTest extends TestCase
     foreach (['wbcms_block_content_settings', 'wbcms_snapshot_block_content_settings'] as $table) {
       Schema::table($table, fn (Blueprint $schema) => $schema->dropColumn(['privacy_notice_url', 'privacy_notice_url_kind', 'privacy_notice_url_text']));
     }
+    Schema::table('wbcms_rev_block_content_settings', fn (Blueprint $schema) => $schema->dropColumn(['privacy_notice_url', 'privacy_notice_url_kind', 'privacy_notice_url_text', 'privacy_notice_url_position', 'privacy_notice_url_key']));
     $migration = require dirname(__DIR__, 2).'/database/migrations/updates/2026_10_26_120000_add_contact_privacy_notice_url.php';
     $migration->up();
     $migration->up();
@@ -260,7 +261,7 @@ class ContactFormPrivacyNoticeTest extends TestCase
     $this->assertSame('/privacy', DB::table('wbcms_block_content_settings')->where('privacy_notice_url', '/privacy')->value('privacy_notice_url'));
     $revision = app(PageRevisionManager::class)->capture($block->page->fresh());
     $this->assertSame('/privacy', json_decode($revision->fresh()->snapshot['blocks'][0]['settings'], true)['privacy_notice_url']);
-    $this->assertSame('/privacy', DB::table('wbcms_snapshot_block_content_settings')->where('privacy_notice_url', '/privacy')->value('privacy_notice_url'));
+    $this->assertSame('/privacy', DB::table('wbcms_rev_block_content_settings')->where('privacy_notice_url', '/privacy')->value('privacy_notice_url'));
     $block->settings = ['privacy_notice_url' => '/new-notice'];
     $block->save();
     $this->assertSame('/privacy', json_decode($revision->fresh()->snapshot['blocks'][0]['settings'], true)['privacy_notice_url']);

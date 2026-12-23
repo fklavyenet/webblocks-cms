@@ -1912,6 +1912,7 @@ $translations = [
         'admin_render' => 'Erlaubte Admin-Screen-Snapshots rendern',
         'pages_delete' => 'Seiten löschen',
         'content_blocks_delete' => 'Seiteneigene Blöcke löschen',
+        'content_history_delete' => 'Versionsverlauf löschen',
         'navigation_write' => 'Navigationsmenüeinträge schreiben',
         'navigation_delete' => 'Navigationsmenüeinträge löschen',
         'shared_slots_write' => 'Geteilte Slots schreiben',

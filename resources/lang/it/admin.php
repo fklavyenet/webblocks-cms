@@ -1932,6 +1932,7 @@ $translations = [
         'content_publish' => 'Pubblicare contenuti',
         'pages_delete' => 'Eliminare pagine',
         'content_blocks_delete' => 'Eliminare blocchi di proprietà delle pagine',
+        'content_history_delete' => 'Eliminare la cronologia delle versioni',
       ],
     ],
     'index' => [

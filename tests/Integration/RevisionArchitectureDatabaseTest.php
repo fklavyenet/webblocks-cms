@@ -3,6 +3,7 @@
 namespace WebBlocks\Cms\Tests\Integration;
 
 use Illuminate\Database\QueryException;
+use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use PHPUnit\Framework\Attributes\Test;
@@ -15,6 +16,7 @@ use WebBlocks\Cms\Support\Jobs\JobRunner;
 use WebBlocks\Cms\Support\Pages\PageRevisionManager;
 use WebBlocks\Cms\Support\PublicRendering\RequestMemo;
 use WebBlocks\Cms\Support\Relational\PersistentDocuments;
+use WebBlocks\Cms\Support\Relational\PersistentSchema;
 use WebBlocks\Cms\Support\Revisions\RevisionCaptureRecorder;
 use WebBlocks\Cms\Support\Revisions\RevisionGraphSchema;
 use WebBlocks\Cms\Support\Revisions\RevisionGraphStore;
@@ -93,6 +95,11 @@ class RevisionArchitectureDatabaseTest extends TestCase
         } else {
           $this->assertSame(3, app(RevisionRetention::class)->limit($page));
           RevisionGraphSchema::ensure(fresh: true);
+          Schema::table('wbcms_rev_block_content_settings', fn (Blueprint $table) => $table->dropColumn(['privacy_notice_url', 'privacy_notice_url_kind', 'privacy_notice_url_text', 'privacy_notice_url_position', 'privacy_notice_url_key']));
+          PersistentSchema::ensure();
+          PersistentSchema::ensure();
+          $this->assertTrue(Schema::hasColumns('wbcms_rev_block_content_settings', ['privacy_notice_url', 'privacy_notice_url_kind', 'privacy_notice_url_text', 'privacy_notice_url_position', 'privacy_notice_url_key']));
+          $this->assertSame($hash, SnapshotContent::hash($saved->fresh()->snapshot));
         }
         for ($i = 1; $i <= 8; $i++) {
           DB::transaction(function () use ($page, $i): void {
@@ -157,6 +164,7 @@ class RevisionArchitectureDatabaseTest extends TestCase
       }
       $payload['blocks'][] = ['snapshot_id' => $block + 1, 'revision_key' => 'synthetic-'.$block, 'type' => 'rich-text', 'slot' => 'main', 'sort_order' => $block, 'status' => 'draft', 'text_translations' => $translations];
     }
+    $payload['blocks'][0]['settings'] = json_encode(['caption_tracks' => ['en' => '/en.vtt', 'tr' => '/tr.vtt'], 'gallery_weights' => [1, 2], 'application_settings' => ['enabled' => true, 'message' => 'Synthetic']], JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR);
     $start = microtime(true);
     for ($i = 1; $i <= 1000; $i++) {
       $payload['captured_at'] = now()->toIso8601String();
@@ -170,6 +178,9 @@ class RevisionArchitectureDatabaseTest extends TestCase
     $this->assertSame(5, $page->revisions()->count());
     $this->assertSame(100, DB::table('wbcms_rev_blocks')->count());
     $this->assertSame(604, DB::table('wbcms_rev_text_translations')->count());
+    foreach (['block_video_caption_tracks', 'block_gallery_weights', 'application_values'] as $family) {
+      $this->assertSame(2, DB::table('wbcms_rev_'.$family)->count(), $family);
+    }
     $latest = $page->revisions()->first();
     $this->assertSame($payload, $latest->snapshot);
     $result = ['blocks' => 100, 'locales' => 6, 'writes' => 1000, 'limit' => 5,

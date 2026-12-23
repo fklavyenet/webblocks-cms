@@ -63,7 +63,7 @@ class BrandMediaUpgradeTest extends TestCase
     $revision = app(PageRevisionManager::class)->capture($block->page, source: 'test', event: 'logo_selected');
     $this->assertSame('logo', $block->fresh()->setting('image_usage'));
     $this->assertStringContainsString('logo', json_encode($revision->fresh()->snapshot));
-    $this->assertGreaterThan(0, DB::table('wbcms_snapshot_block_media_settings')->where('image_usage', 'logo')->count());
+    $this->assertGreaterThan(0, DB::table('wbcms_rev_block_media_settings')->where('image_usage', 'logo')->count());
   }
 
   public function test_upgrade_preserves_existing_values_and_history_and_allows_role_write(): void

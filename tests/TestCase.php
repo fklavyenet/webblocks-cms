@@ -138,11 +138,19 @@ abstract class TestCase extends Orchestra
     return false;
   }
 
+  /** The pre-component revision codec remains supported for stored history and upgrade fixtures. */
+  protected function loadLegacyRevisionFixtureMigrations(): void
+  {
+    $paths = array_values(array_filter(glob(dirname(__DIR__).'/database/migrations/fresh/*.php'),
+      fn ($path) => ! str_ends_with($path, '_create_revision_components.php')));
+    $this->loadMigrationsFrom(['--path' => $paths]);
+  }
+
   /** Legacy-copy/backfill fixtures deliberately exercise the 1.98.7 bridge schema. */
   protected function loadRelationalBridgeFixtureMigrations(): void
   {
     $paths = array_values(array_filter(glob(dirname(__DIR__).'/database/migrations/fresh/*.php'),
-      fn ($path) => ! str_ends_with($path, '_retire_legacy_json_persistence.php')));
+      fn ($path) => ! str_ends_with($path, '_retire_legacy_json_persistence.php') && ! str_ends_with($path, '_create_revision_components.php')));
     $register = static::usesRefreshDatabaseTestingConcern()
       && ! RefreshDatabaseState::$migrated
       && ! RefreshDatabaseState::$lazilyRefreshed;

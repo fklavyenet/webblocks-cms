@@ -4,6 +4,7 @@ namespace WebBlocks\Cms\Tests\Feature;
 
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 use PHPUnit\Framework\Attributes\Test;
 use WebBlocks\Cms\Models\Locale;
 use WebBlocks\Cms\Models\Page;
@@ -128,5 +129,45 @@ class RevisionGraphStoreTest extends TestCase
     $this->assertTrue($result->deleted);
     $this->assertNull($page->fresh());
     $this->assertDatabaseCount('wbcms_revision_components', 0);
+  }
+
+  #[Test]
+  public function repeated_declared_map_values_remain_typed_records(): void
+  {
+    $page = $this->page();
+    $payload = $this->payload();
+    $payload['blocks'][0]['settings'] = json_encode([
+      'caption_tracks' => ['en' => '/en.vtt', 'tr' => '/tr.vtt'],
+      'gallery_weights' => ['first' => 1, 'second' => '2'],
+      'application_settings' => ['enabled' => true, 'message' => 'Synthetic'],
+    ], JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR);
+    $first = $this->save($page, $payload);
+    $this->assertSame($payload, $first->fresh()->snapshot);
+    foreach (['block_video_caption_tracks', 'block_gallery_weights', 'application_values'] as $family) {
+      $this->assertSame(2, DB::table('wbcms_rev_'.$family)->count(), $family);
+    }
+    $settings = json_decode($payload['blocks'][0]['settings'], true);
+    $settings['caption_tracks']['tr'] = '/tr-new.vtt';
+    $payload['blocks'][0]['settings'] = json_encode($settings, JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR);
+    $second = $this->save($page, $payload);
+    $this->assertSame(3, DB::table('wbcms_rev_block_video_caption_tracks')->count());
+    $this->assertSame(2, DB::table('wbcms_rev_block_gallery_weights')->count());
+    $this->assertSame(2, DB::table('wbcms_rev_application_values')->count());
+    $this->assertSame($payload, $second->fresh()->snapshot);
+    $this->assertStringContainsString('/tr.vtt', $first->fresh()->snapshot['blocks'][0]['settings']);
+  }
+
+  #[Test]
+  public function schema_discovery_recovers_when_tables_appear_after_bootstrap(): void
+  {
+    $store = app(RevisionGraphStore::class);
+    Schema::rename('wbcms_revision_manifests', 'wbcms_revision_manifests_pending');
+    $store->clear();
+    try {
+      $this->assertFalse($store->available());
+    } finally {
+      Schema::rename('wbcms_revision_manifests_pending', 'wbcms_revision_manifests');
+    }
+    $this->assertTrue($store->available());
   }
 }

@@ -483,7 +483,7 @@ class BlockPatchSettingsContractTest extends TestCase
     $revision = app(PageRevisionManager::class)->capture($stored->page);
     $snapshotSettings = json_decode($revision->fresh()->snapshot['blocks'][0]['settings'], true);
     $this->assertSame($tracks, $snapshotSettings['caption_tracks']);
-    $this->assertDatabaseCount('wbcms_snapshot_block_video_caption_tracks', 2);
+    $this->assertDatabaseCount('wbcms_rev_block_video_caption_tracks', 2);
 
     $cleared = $this->mergeSettings($stored, ['caption_tracks' => null]);
     $this->assertArrayNotHasKey('caption_tracks', $cleared);

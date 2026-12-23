@@ -17,8 +17,10 @@ use WebBlocks\Cms\Http\Requests\InternalContentApi\MaintenanceCleanupSettingsReq
 use WebBlocks\Cms\Models\Media;
 use WebBlocks\Cms\Models\Page;
 use WebBlocks\Cms\Models\Site;
+use WebBlocks\Cms\Models\SystemSetting;
 use WebBlocks\Cms\Support\Jobs\JobRegistry;
 use WebBlocks\Cms\Support\Media\MediaTransformService;
+use WebBlocks\Cms\Support\Revisions\RevisionRetention;
 use WebBlocks\Cms\Support\System\MaintenanceCleanup;
 use WebBlocks\Cms\Support\System\MaintenanceCleanupResult;
 use WebBlocks\Cms\Support\System\MaintenanceCleanupState;
@@ -86,8 +88,13 @@ class StorageMaintenanceTest extends TestCase
   }
 
   #[Test]
-  public function ninety_day_defaults_preserve_saved_policies_and_the_latest_fifty_revision_floor(): void
+  public function legacy_ninety_day_defaults_preserve_saved_policies_and_the_latest_fifty_revision_floor(): void
   {
+    // An existing installation without saved count keys retains the legacy defaults.
+    SystemSetting::query()->whereIn('key', [
+      ...array_values(RevisionRetention::MODE_KEYS),
+      SystemSettings::CLEANUP_KEEP_LATEST_PAGE_REVISIONS, SystemSettings::CLEANUP_KEEP_LATEST_SHARED_SLOT_REVISIONS,
+    ])->delete();
     $settings = app(SystemSettings::class);
     $policy = $settings->maintenanceCleanupSettings();
     $this->assertSame(90, $policy['page_revision_days']);

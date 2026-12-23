@@ -912,6 +912,7 @@
     "backup_log.site_files_added": ["09d1d8b5e43827d6a78919c676454f809662a6a5ace76607f22fb9f6b13cb177", "Добавлен публичный файл (файлы) сайта :count с публичного/сайта."]
   },
   "webblocks-cms::admin": {
+    "api_tokens.capabilities.labels.content_history_delete": ["4963cef0fc4fe082c7b401f8a865a9881aa694dd5861730d15f287b5c07207aa", "Удалять историю версий"],
     "page_slot_block_picker.block_types.card_media.description": ["0d54e9bdf697475238f609f3726ec7ca7121b8721c1afb532d11c5b11ee4a198", "Необязательное изображение карточки с настройками положения, вписывания, пропорций и точки фокуса."],
     "page_slot_block_picker.block_types.text.description": ["b6de386418e77206a75cabe6862d8397f548f63d9615c44d26051802ab838159", "Устаревший переходный текстовый блок, сохранённый в каталоге как черновик для совместимости."],
     "page_slot_block_picker.block_types.header.description": ["6059264d5491dc598513dd7575e69384f2dcd44d04569456e38923c703b105b1", "Простой переводимый текст заголовка с общим для всех языков уровнем заголовка."],

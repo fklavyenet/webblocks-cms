@@ -37,7 +37,7 @@ class GalleryRenderPerformanceTest extends TestCase
     $this->assertSame(2, DB::table('wbcms_block_gallery_weights')->count());
 
     app(PageRevisionManager::class)->capture($block->page, force: true);
-    $this->assertSame(2, DB::table('wbcms_snapshot_block_gallery_weights')->count());
+    $this->assertSame(2, DB::table('wbcms_rev_block_gallery_weights')->count());
 
     $block->update(['settings' => [...$block->decodedSettings(), 'variant' => 'equal-height', 'columns' => '4']]);
     $html = $this->render($block->fresh());
@@ -75,7 +75,7 @@ class GalleryRenderPerformanceTest extends TestCase
     $revisions = app(PageRevisionManager::class);
     $page = $block->page;
     $revision = $revisions->capture($page, force: true);
-    $this->assertDatabaseHas('wbcms_snapshot_block_media_settings', ['gallery_vertical_alignment' => 'center']);
+    $this->assertDatabaseHas('wbcms_rev_block_media_settings', ['gallery_vertical_alignment' => 'center']);
     $candidate = Page::create(['site_id' => $page->site_id, 'title' => 'Candidate', 'slug' => 'candidate', 'status' => 'draft']);
     $revisions->applySnapshotToCandidate($candidate, $revision->fresh()->snapshot, ['source_page_id' => $page->id, 'revision_id' => $revision->id]);
     $restored = $candidate->blocks()->where('type', 'gallery')->firstOrFail();
