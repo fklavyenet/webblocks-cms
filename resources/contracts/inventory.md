@@ -2923,7 +2923,8 @@ From 1.169.1, temporary workspaces and obsolete media variants are runtime-owned
 not configurable retention jobs. Normal backup, restore and update operations
 still remove their own scratch data on completion or catchable failure. A
 terminating HTTP middleware advances housekeeping after successful CMS panel/API
-writes, excluding job controls, cleanup, health and report operations. GET/HEAD,
+writes through explicitly recognized mutation actions, excluding job controls,
+cleanup, health/report operations and read-only POST previews or inspections. GET/HEAD,
 failed responses and host-owned routes never trigger it. No cron, daemon, Redis
 or enabled HTTP automation token is needed for this path. Without application
 execution, abandoned files wait for the next eligible write or existing scheduler.

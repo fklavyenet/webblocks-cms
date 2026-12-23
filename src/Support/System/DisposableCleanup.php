@@ -17,12 +17,18 @@ final class DisposableCleanup
 {
   public const VARIANT_GRACE_SECONDS = 86400;
 
+  private const WRITE_ACTIONS = ['store', 'update', 'destroy', 'create', 'save', 'replace', 'upload', 'fetch',
+    'move', 'copy', 'duplicate', 'publish', 'unpublish', 'archive', 'restore', 'apply', 'install',
+    'uninstall', 'enable', 'disable', 'reorder', 'sync', 'import', 'export'];
+
   public function afterResponse(Request $request, Response $response): void
   {
     $name = $request->route()?->getName() ?? '';
+    $action = substr(strrchr($name, '.') ?: '', 1);
     if ($request->isMethodSafe() || $response->getStatusCode() >= 400
       || (! str_starts_with($name, 'admin.') && ! str_starts_with($name, 'internal-content-api.'))
-      || preg_match('/(?:^|\.)(?:jobs|(?:backup-)?cleanup|health|reports)(?:\.|$)/', $name)) {
+      || ! in_array($action, self::WRITE_ACTIONS, true)
+      || preg_match('/(?:^|\.)(?:jobs|(?:backup-)?cleanup|health|reports|preview|inspect|sample|probe)(?:\.|$)/', $name)) {
       return;
     }
     $this->advance();

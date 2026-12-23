@@ -108,7 +108,7 @@ class AutomaticDisposableCleanupTest extends TestCase
   {
     $path = $this->scratch();
     $service = app(DisposableCleanup::class);
-    foreach ([['GET', 'admin.synthetic', 200], ['POST', 'host.synthetic', 200], ['POST', 'admin.synthetic', 422]] as [$method, $name, $status]) {
+    foreach ([['GET', 'admin.synthetic.update', 200], ['POST', 'host.synthetic.update', 200], ['POST', 'admin.synthetic.update', 422], ['POST', 'admin.pages.editor.preview', 200], ['POST', 'internal-content-api.media.inspect', 200], ['POST', 'admin.synthetic.unknown', 200]] as [$method, $name, $status]) {
       $request = Request::create('/synthetic', $method);
       $route = (new \Illuminate\Routing\Route([$method], '/synthetic', fn () => null))->name($name);
       $request->setRouteResolver(fn () => $route);
@@ -119,7 +119,7 @@ class AutomaticDisposableCleanupTest extends TestCase
     $this->assertDatabaseCount('wbcms_job_runs', 0);
 
     // Exercise the actual provider event registration and kernel termination.
-    Route::post('/disposable-test', fn () => response()->noContent())->name('internal-content-api.synthetic');
+    Route::post('/disposable-test', fn () => response()->noContent())->name('internal-content-api.synthetic.update');
     $this->post('/disposable-test')->assertNoContent();
     $this->assertDirectoryDoesNotExist($path);
     $this->assertDatabaseHas('wbcms_job_runs', ['job_key' => 'cleanup-temporary-workspaces', 'source' => 'system']);
