@@ -10,11 +10,14 @@ use WebBlocks\Cms\Actions\Jobs\TransitionJobRun;
 use WebBlocks\Cms\Actions\Jobs\UpdateRevisionRetentionSettings;
 use WebBlocks\Cms\Models\Locale;
 use WebBlocks\Cms\Models\Page;
+use WebBlocks\Cms\Models\SharedSlot;
 use WebBlocks\Cms\Models\Site;
+use WebBlocks\Cms\Models\SlotType;
 use WebBlocks\Cms\Support\Jobs\JobRunner;
 use WebBlocks\Cms\Support\Pages\PageRevisionManager;
 use WebBlocks\Cms\Support\Revisions\RevisionMaintenance;
 use WebBlocks\Cms\Support\Revisions\RevisionRetention;
+use WebBlocks\Cms\Support\SharedSlots\SharedSlotRevisionManager;
 use WebBlocks\Cms\Support\System\SystemSettings;
 use WebBlocks\Cms\Tests\CmsSqlTestUser;
 use WebBlocks\Cms\Tests\TestCase;
@@ -58,6 +61,51 @@ class RevisionMaintenanceTest extends TestCase
     $this->assertSame('complete', $run->state, $run->reason ?? '');
 
     return $run;
+  }
+
+  #[Test]
+  public function active_site_admission_blocks_moving_pages_and_shared_slots_out_of_scope(): void
+  {
+    [$actor, $page] = $this->fixture();
+    $slot = SharedSlot::create(['site_id' => $page->site_id, 'name' => 'Shared', 'handle' => 'shared', 'slot_name' => 'main', 'is_active' => true]);
+    $other = Site::create(['name' => 'Other', 'handle' => 'other']);
+    $scope = [...$this->scope($page), 'scope_type' => 'site', 'owner_kind' => 'both', 'owner_id' => null, 'shared_keep' => 0];
+    $service = app(RevisionMaintenance::class);
+    $service->start($scope, $service->preview($scope)['preview_hash'], $actor->id);
+    foreach ([$page, $slot] as $owner) {
+      try {
+        $owner->site_id = $other->id;
+        $owner->save();
+        $this->fail('Moving out must respect the original site admission.');
+      } catch (HttpException $exception) {
+        $this->assertSame(409, $exception->getStatusCode());
+        $this->assertSame($scope['site_id'], $owner->fresh()->site_id);
+      }
+    }
+  }
+
+  #[Test]
+  public function a_stored_target_cannot_delete_history_after_its_owner_moves_to_another_site(): void
+  {
+    [$actor, $page] = $this->fixture();
+    SlotType::create(['name' => 'Main', 'slug' => 'main', 'status' => 'published']);
+    $slot = SharedSlot::create(['site_id' => $page->site_id, 'name' => 'Shared', 'handle' => 'shared', 'slot_name' => 'main', 'is_active' => true]);
+    app(SharedSlotRevisionManager::class)->capture($slot);
+    $other = Site::create(['name' => 'Other', 'handle' => 'other']);
+    $scope = [...$this->scope($page), 'scope_type' => 'site', 'owner_kind' => 'both', 'owner_id' => null, 'shared_keep' => 0];
+    $service = app(RevisionMaintenance::class);
+    $run = $service->start($scope, $service->preview($scope)['preview_hash'], $actor->id);
+    DB::table('wbcms_revision_maintenance')->where('run_id', $run->id)->update(['admitted_until' => now()->subSecond()]);
+    // Use a translation-free synthetic page so its composite locale FK does not block the move itself.
+    $page->translations()->delete();
+    $page->update(['site_id' => $other->id]);
+    $slot->update(['site_id' => $other->id]);
+    // Even an old worker with renewed admission must recheck the stored site scope.
+    DB::table('wbcms_revision_maintenance')->where('run_id', $run->id)->update(['admitted_until' => now()->addMinute()]);
+    $this->finish($run);
+    $this->assertSame(8, $page->revisions()->count());
+    $this->assertSame(1, $slot->revisions()->count());
+    $this->assertSame(0, (int) DB::table('wbcms_revision_maintenance')->where('run_id', $run->id)->value('deleted_revisions'));
   }
 
   #[Test]

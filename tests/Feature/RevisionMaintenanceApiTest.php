@@ -14,6 +14,7 @@ use WebBlocks\Cms\Policies\RevisionMaintenancePolicy;
 use WebBlocks\Cms\Support\InternalApiTokens\CmsApiTokenIssuer;
 use WebBlocks\Cms\Support\Pages\PageRevisionManager;
 use WebBlocks\Cms\Support\Revisions\RevisionMaintenance;
+use WebBlocks\Cms\Support\Sites\SiteDeleteService;
 use WebBlocks\Cms\Tests\CmsSqlTestUser;
 use WebBlocks\Cms\Tests\TestCase;
 
@@ -50,6 +51,30 @@ class RevisionMaintenanceApiTest extends TestCase
     $this->withToken(app(CmsApiTokenIssuer::class)->issue('Synthetic history maintenance', creator: $actor, capabilities: $capabilities, tokenType: 'system', allowedSiteIds: $sites)->plainToken);
 
     return [$actor, $page];
+  }
+
+  #[Test]
+  public function only_installation_authority_can_close_a_run_whose_site_was_deleted(): void
+  {
+    [$actor, $page] = $this->fixture();
+    $scope = ['scope_type' => 'site', 'site_id' => $page->site_id, 'owner_kind' => 'page', 'action' => 'purge'];
+    $preview = $this->getJson('/webadmin/api/revisions/maintenance/preview?'.http_build_query($scope))->assertOk()->json('preview');
+    $run = $this->postJson('/webadmin/api/revisions/maintenance', [...$scope, 'preview_hash' => $preview['preview_hash'], 'confirmed' => true])->assertStatus(202)->json('run');
+    $this->postJson($run['pause_url'], ['action' => 'pause'])->assertOk()->assertJsonPath('state', 'paused');
+    $site = Site::findOrFail($page->site_id);
+    Site::create(['name' => 'Other', 'handle' => 'other', 'is_primary' => true]);
+    $site->update(['is_primary' => false]);
+    $this->assertTrue(app(SiteDeleteService::class)->delete($site)->deleted);
+    $this->withToken(app(CmsApiTokenIssuer::class)->issue('Narrow history token', creator: $actor, capabilities: ['content.history.delete'], tokenType: 'system', allowedSiteIds: [$site->id])->plainToken);
+    $this->getJson($run['progress_url'])->assertForbidden();
+    $this->postJson($run['pause_url'], ['action' => 'cancel'])->assertForbidden();
+    $this->withToken(app(CmsApiTokenIssuer::class)->issue('Installation history token', creator: $actor, capabilities: ['content.history.delete'], tokenType: 'system')->plainToken);
+    $this->getJson($run['progress_url'])->assertOk()->assertJsonPath('state', 'paused');
+    $this->postJson($run['pause_url'], ['action' => 'cancel'])->assertOk()->assertJsonPath('state', 'cancelled');
+    $this->getJson('/webadmin/api/revisions/maintenance/preview?'.http_build_query($scope))->assertForbidden();
+    $scope = ['scope_type' => 'installation', 'owner_kind' => 'both', 'action' => 'purge'];
+    $preview = $this->getJson('/webadmin/api/revisions/maintenance/preview?'.http_build_query($scope))->assertOk()->json('preview');
+    $this->postJson('/webadmin/api/revisions/maintenance', [...$scope, 'preview_hash' => $preview['preview_hash'], 'confirmed' => true])->assertStatus(202);
   }
 
   #[Test]

@@ -39,6 +39,10 @@ final class RevisionMaintenancePolicy
       return false;
     }
     $scope = DB::table('wbcms_revision_maintenance')->where('run_id', $run->id)->first();
+    if ($scope !== null && $scope->scope_type !== 'installation' && ! Site::query()->whereKey($scope->site_id)->exists()) {
+      // Only installation authority may close orphaned work; its stored scope stays unchanged.
+      return $this->scope($request, 'installation', null);
+    }
 
     return $scope !== null && $this->scope($request, $scope->scope_type, $scope->site_id === null ? null : (int) $scope->site_id);
   }

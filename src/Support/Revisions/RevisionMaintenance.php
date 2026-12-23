@@ -137,7 +137,10 @@ final class RevisionMaintenance
             return ['state' => 'finalizing'];
           }
           [$ownerClass, $revisionClass, $ownerKey] = $this->classes($target->owner_kind);
-          $owner = $ownerClass::query()->lockForUpdate()->find($target->owner_id);
+          $owner = $ownerClass::query()
+            ->when($scope->scope_type !== 'installation', fn ($query) => $query->where('site_id', $scope->site_id))
+            ->when($scope->scope_type === 'owner', fn ($query) => $query->whereKey($scope->owner_id))
+            ->lockForUpdate()->find($target->owner_id);
           if ($owner && now()->gte($scope->admitted_until)) {
             return ['state' => 'paused', 'reason' => 'revision_preview_expired', 'processed' => $run->processed];
           }
@@ -249,8 +252,13 @@ final class RevisionMaintenance
 
   private function matches(object $scope, Page|SharedSlot $owner): bool
   {
+    $siteIds = [(int) $owner->site_id];
+    if ($owner->exists && $owner->isDirty('site_id')) {
+      $siteIds[] = (int) $owner->getRawOriginal('site_id');
+    }
+
     return ($scope->owner_kind === 'both' || $scope->owner_kind === RevisionRetention::kind($owner))
-      && ($scope->scope_type === 'installation' || (int) $scope->site_id === (int) $owner->site_id)
+      && ($scope->scope_type === 'installation' || in_array((int) $scope->site_id, $siteIds, true))
       && ($scope->scope_type !== 'owner' || (int) $scope->owner_id === (int) $owner->id);
   }
 
