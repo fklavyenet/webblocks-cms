@@ -20,7 +20,7 @@ class SystemSettingsTabsStructureTest extends TestCase
 
     preg_match_all('/id="system-settings-([a-z-]+)-panel"/', $view, $matches);
 
-    $this->assertSame(['general', 'project', 'assets', 'appearance', 'mail', 'privacy', 'security', 'antispam', 'logging', 'mcp', 'runtime'], $matches[1]);
+    $this->assertSame(['general', 'project', 'appearance', 'mail', 'privacy', 'security', 'antispam', 'logging', 'mcp', 'runtime'], $matches[1]);
     $this->assertStringNotContainsString('system-settings-backup-cleanup-panel', $view);
   }
 
@@ -47,11 +47,11 @@ class SystemSettingsTabsStructureTest extends TestCase
   }
 
   #[Test]
-  public function backups_cleanup_action_stays_with_the_cleanup_status_and_uses_a_modal(): void
+  public function backups_only_links_to_shared_counts_without_an_extra_cleanup_action(): void
   {
     $view = (string) file_get_contents(dirname(__DIR__, 2).'/resources/views/admin/system/backups/index.blade.php');
 
-    $this->assertStringContainsString('data-wb-target="#backups-cleanup-run-modal"', $view);
-    $this->assertStringContainsString("'action' => route('admin.system.backups.cleanup')", $view);
+    $this->assertStringNotContainsString('data-wb-target="#backups-cleanup-run-modal"', $view);
+    $this->assertStringContainsString("route('admin.system.cleanup.index')", $view);
   }
 }

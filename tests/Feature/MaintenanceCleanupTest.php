@@ -46,11 +46,11 @@ class MaintenanceCleanupTest extends TestCase
     $compiled = app('blade.compiler')->compileString($source);
 
     $this->assertStringContainsString('admin.system.cleanup.update', $compiled);
-    $this->assertStringContainsString('admin.system.cleanup.run', $compiled);
+    $this->assertStringNotContainsString('admin.system.cleanup.run', $compiled);
   }
 
   #[Test]
-  public function asset_cleanup_requires_both_age_and_minimum_revision_protection(): void
+  public function asset_cleanup_keeps_the_configured_number(): void
   {
     $directory = $this->assetRoot.'/1/revisions/css';
     File::ensureDirectoryExists($directory);

@@ -45,7 +45,7 @@ class SystemBackupManager
 
   public function createRestoreSafetyBackup(?int $triggeredByUserId = null, ?string $label = null): SystemBackup
   {
-    return $this->createBackup(self::TYPE_RESTORE_SAFETY, $triggeredByUserId, $label, ['is_protected' => true]);
+    return $this->createBackup(self::TYPE_RESTORE_SAFETY, $triggeredByUserId, $label);
   }
 
   public function createPreUpdateBackup(?int $triggeredByUserId = null, ?string $label = null): SystemBackup
@@ -196,6 +196,7 @@ class SystemBackupManager
       'output' => implode(PHP_EOL, $output),
       'error_message' => null,
     ]);
+    app(BackupOperations::class)->retainAfterCompletion($backup);
   }
 
   public function latest(): ?SystemBackup
@@ -302,9 +303,6 @@ class SystemBackupManager
   {
     app(BackupOperations::class)->run(function () use ($backup, $allowRunning): void {
       $backup->refresh();
-      if ($backup->is_protected) {
-        throw new BackupOperationException(__('webblocks-cms::backup-retention.protected_error'));
-      }
       $this->deleteBackupUnderLease($backup, $allowRunning);
     });
   }

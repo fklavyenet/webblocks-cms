@@ -4,6 +4,8 @@ namespace WebBlocks\Cms\Support\System;
 
 use Closure;
 use Illuminate\Support\Facades\File;
+use Illuminate\Support\Facades\Log;
+use WebBlocks\Cms\Models\SystemBackup;
 
 /** A process-held lease survives database restoration and releases on process exit. */
 final class BackupOperations
@@ -11,6 +13,13 @@ final class BackupOperations
   public const LOCK_FILE = '.backup-operations.lock';
 
   private bool $active = false;
+
+  private array $completedPaths = [];
+
+  public function retainAfterCompletion(SystemBackup $backup): void
+  {
+    $this->completedPaths[] = $backup->archive_path;
+  }
 
   /** Probe the process-held lease without creating a disk root or lock file. */
   public function isBusy(): bool
@@ -59,6 +68,15 @@ final class BackupOperations
     try {
       return $operation();
     } finally {
+      if ($this->completedPaths !== []) {
+        $paths = $this->completedPaths;
+        $this->completedPaths = [];
+        try {
+          app(BackupCountRetention::class)->enforce($paths);
+        } catch (\Throwable $exception) {
+          Log::warning('Backup count retention unavailable.', ['exception' => $exception::class]);
+        }
+      }
       $this->active = false;
       flock($handle, LOCK_UN);
       fclose($handle);

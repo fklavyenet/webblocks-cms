@@ -8,7 +8,6 @@ use Illuminate\Support\Str;
 use RuntimeException;
 use Throwable;
 use WebBlocks\Cms\Models\Site;
-use WebBlocks\Cms\Support\System\MaintenanceCleanup;
 use WebBlocks\Cms\Support\System\SystemSettings;
 
 class SiteAssetStore
@@ -97,21 +96,11 @@ class SiteAssetStore
       File::ensureDirectoryExists(dirname($path));
       File::replace($path, $contents);
       $historyPruned = $this->pruneHistory($site, $type);
-      $this->pruneRevisions();
     } catch (Throwable $exception) {
       throw $this->writeException($site, $type, $exception);
     }
 
     return [...$this->read($site, $type), 'history_cleanup_failed' => ! $historyPruned];
-  }
-
-  private function pruneRevisions(): void
-  {
-    try {
-      app(MaintenanceCleanup::class)->run(MaintenanceCleanup::ASSET_REVISIONS);
-    } catch (Throwable $exception) {
-      Log::warning('Site asset revision cleanup did not complete.', ['message' => $exception->getMessage()]);
-    }
   }
 
   public function relativePath(Site $site, string $type): string

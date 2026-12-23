@@ -21,6 +21,7 @@ use WebBlocks\Cms\Support\Jobs\JobProgress;
 use WebBlocks\Cms\Support\Jobs\JobRegistry;
 use WebBlocks\Cms\Support\Jobs\JobRunner;
 use WebBlocks\Cms\Support\SiteNotifications\SchedulerHealth;
+use WebBlocks\Cms\Support\System\CountRetentionSettings;
 use WebBlocks\Cms\Support\System\MaintenanceCleanup;
 use WebBlocks\Cms\Support\System\MaintenanceCleanupResult;
 use WebBlocks\Cms\Support\System\SystemMaintenanceReports;
@@ -58,56 +59,50 @@ class MaintenanceWorkspaceTest extends TestCase
   }
 
   #[Test]
-  public function reading_historical_disagreements_preserves_values_and_keeps_effective_automation_off(): void
+  public function reading_historical_preferences_does_not_restore_retired_retention_jobs(): void
   {
     $settings = app(SystemSettings::class);
     $setting = SystemSettings::CLEANUP_AUTOMATIC_KEYS['asset-revisions'];
     $settings->save([$setting => true]);
-    DB::table('wbcms_job_settings')->updateOrInsert(['job_key' => 'cleanup-asset-revisions'], ['automatic' => false]);
-    $registry = app(JobRegistry::class);
-    $this->assertFalse($registry->automatic($registry->get('cleanup-asset-revisions')));
-    $this->assertTrue($settings->automaticMaintenanceSettings()['asset-revisions']);
-    $settings->save([$setting => false]);
-    DB::table('wbcms_job_settings')->where('job_key', 'cleanup-asset-revisions')->update(['automatic' => true]);
-    $this->assertFalse($registry->automatic($registry->get('cleanup-asset-revisions')));
-    $this->assertSame('policy_disabled', app(JobAutomation::class)->status()['jobs']['cleanup-asset-revisions']['status']);
+    DB::table('wbcms_job_settings')->updateOrInsert(['job_key' => 'cleanup-asset-revisions'], ['automatic' => true]);
+    $this->assertFalse($settings->automaticMaintenanceSettings()['asset-revisions']);
+    $this->assertNull(app(JobRegistry::class)->get('cleanup-asset-revisions'));
+    $this->assertArrayNotHasKey('cleanup-asset-revisions', app(JobAutomation::class)->status()['jobs']);
     $this->assertTrue((bool) DB::table('wbcms_job_settings')->where('job_key', 'cleanup-asset-revisions')->value('automatic'));
   }
 
   #[Test]
-  public function both_explicit_setting_paths_update_one_effective_preference_and_preserve_unmentioned_policy(): void
+  public function legacy_automation_writes_do_not_reenable_revision_scheduling(): void
   {
     $action = app(UpdateAutomationSettings::class);
-    $settings = app(SystemSettings::class);
-    $settings->save([SystemSettings::CLEANUP_PAGE_REVISION_DAYS => 365]);
     $action->job('cleanup-page-revisions', true);
-    $this->assertTrue($settings->automaticMaintenanceSettings()['page-revisions']);
-    $this->assertTrue(app(JobRegistry::class)->automatic(app(JobRegistry::class)->get('cleanup-page-revisions')));
-    $action->maintenance([SystemSettings::CLEANUP_AUTOMATIC_KEYS['page-revisions'] => false]);
-    $this->assertFalse(app(JobRegistry::class)->automatic(app(JobRegistry::class)->get('cleanup-page-revisions')));
-    $this->assertDatabaseHas('wbcms_job_settings', ['job_key' => 'cleanup-page-revisions', 'automatic' => false]);
-    $this->assertSame(365, $settings->maintenanceCleanupSettings()['page_revision_days']);
-    $action->maintenance([SystemSettings::CLEANUP_PAGE_REVISION_DAYS => 366]);
-    $this->assertFalse($settings->automaticMaintenanceSettings()['page-revisions']);
+    $action->maintenance([SystemSettings::CLEANUP_AUTOMATIC_KEYS['page-revisions'] => true]);
+    $this->assertFalse(app(SystemSettings::class)->automaticMaintenanceSettings()['page-revisions']);
+    $this->assertNull(app(JobRegistry::class)->get('cleanup-page-revisions'));
+    $this->assertSame(3, app(CountRetentionSettings::class)->revisions());
   }
 
   #[Test]
-  public function fresh_manual_backup_policy_is_not_implicitly_enabled_until_explicitly_requested(): void
+  public function backup_retention_is_on_creation_and_cannot_be_enabled_as_a_scheduled_job(): void
   {
     $registry = app(JobRegistry::class);
-    $this->assertTrue(app(SystemSettings::class)->backupCleanupEnabled());
-    $this->assertFalse($registry->automatic($registry->get('backups-cleanup')));
-    app(UpdateAutomationSettings::class)->job('backups-cleanup', true);
-    $this->assertTrue($registry->automatic($registry->get('backups-cleanup')));
-    app(UpdateAutomationSettings::class)->job('backups-cleanup', false);
     $this->assertFalse(app(SystemSettings::class)->backupCleanupEnabled());
+    app(UpdateAutomationSettings::class)->job('backups-cleanup', true);
+    $this->assertNull($registry->get('backups-cleanup'));
+    $this->assertSame('creation', app(SystemSettings::class)->backupCleanupSettings()['trigger']);
   }
 
   #[Test]
   public function health_includes_enabled_nonnotification_server_jobs_without_exposing_hosting_commands(): void
   {
     Site::create(['name' => 'Synthetic studio', 'handle' => 'studio']);
-    app(UpdateAutomationSettings::class)->job('cleanup-asset-revisions', true);
+    $this->app->instance(JobRegistry::class, new class extends JobRegistry
+    {
+      public function all(): array
+      {
+        return ['cli-test' => new JobDefinition('cli-test', 'CLI test', fn () => ['state' => 'complete'], '* * * * *', automatic: true)];
+      }
+    });
     $report = app(SystemHealthQuery::class)->report();
     $this->assertSame('unknown', $report['categories']['scheduling']['status']);
     $this->assertTrue($report['automation']['server_required']);
@@ -146,9 +141,7 @@ class MaintenanceWorkspaceTest extends TestCase
   public function skipped_and_busy_commands_preserve_cli_compatibility_and_show_truthful_results(): void
   {
     $this->assertSame(0, Artisan::call('system:cleanup', ['category' => 'asset-revisions', '--scheduled' => true]));
-    $run = JobRun::where('job_key', 'cleanup-asset-revisions')->sole();
-    $this->assertSame('policy_disabled', $run->reason);
-    $this->assertSame('Skipped', JobProgress::stateLabel($run, 'en'));
+    $this->assertSame(0, JobRun::where('job_key', 'cleanup-asset-revisions')->count());
     $this->app->instance(SystemMaintenanceReports::class, Mockery::mock(SystemMaintenanceReports::class)->shouldReceive('refresh')->once()->andReturn(false)->getMock());
     $this->assertSame(0, Artisan::call('system:reports:refresh'));
     $run = JobRun::where('job_key', 'reports')->sole();
@@ -157,27 +150,24 @@ class MaintenanceWorkspaceTest extends TestCase
   }
 
   #[Test]
-  public function scheduled_cli_respects_the_effective_gate_and_busy_cleanup_does_not_claim_a_failed_automatic_job(): void
+  public function retired_scheduled_commands_ignore_historical_enablement_without_deleting(): void
   {
     app(SystemSettings::class)->save([SystemSettings::CLEANUP_AUTOMATIC_KEYS['asset-revisions'] => true]);
-    DB::table('wbcms_job_settings')->insert(['job_key' => 'cleanup-asset-revisions', 'automatic' => false]);
+    DB::table('wbcms_job_settings')->insert(['job_key' => 'cleanup-asset-revisions', 'automatic' => true]);
+    $this->app->instance(MaintenanceCleanup::class, Mockery::mock(MaintenanceCleanup::class)->shouldNotReceive('run')->getMock());
     $this->assertSame(0, Artisan::call('system:cleanup', ['category' => 'asset-revisions', '--scheduled' => true]));
-    $this->assertSame('policy_disabled', JobRun::where('job_key', 'cleanup-asset-revisions')->latest('id')->first()->reason);
-    app(UpdateAutomationSettings::class)->job('cleanup-asset-revisions', true);
-    $this->app->instance(MaintenanceCleanup::class, Mockery::mock(MaintenanceCleanup::class)->shouldReceive('run')->once()->andReturn(new MaintenanceCleanupResult(0, 0, failures: [['code' => 'busy']]))->getMock());
-    $this->assertSame(1, Artisan::call('system:cleanup', ['category' => 'asset-revisions', '--scheduled' => true]));
-    $this->assertSame('busy', JobRun::where('job_key', 'cleanup-asset-revisions')->latest('id')->first()->reason);
-    $this->assertSame('unverified', app(JobAutomation::class)->status()['jobs']['cleanup-asset-revisions']['status']);
+    $this->assertSame(0, Artisan::call('system:backups:cleanup', ['--scheduled' => true, '--force' => true]));
+    $this->assertDatabaseCount('wbcms_job_runs', 0);
   }
 
   #[Test]
-  public function authorized_domain_cleanup_is_in_history_without_making_the_job_web_step_capable(): void
+  public function legacy_manual_cleanup_remains_callable_without_registering_a_scheduled_job(): void
   {
     $this->app->instance(MaintenanceCleanup::class, Mockery::mock(MaintenanceCleanup::class)->shouldReceive('run')->once()->with('asset-revisions', 'manual', true)->andReturn(new MaintenanceCleanupResult(0, 0))->getMock());
     $result = app(RunMaintenanceCleanup::class)->execute('asset-revisions', source: 'api');
     $this->assertSame(0, $result->deletedCount);
-    $this->assertDatabaseHas('wbcms_job_runs', ['job_key' => 'cleanup-asset-revisions', 'source' => 'api', 'reason' => 'nothing_to_do']);
-    $this->assertFalse(app(JobRegistry::class)->get('cleanup-asset-revisions')->web);
+    $this->assertDatabaseCount('wbcms_job_runs', 0);
+    $this->assertNull(app(JobRegistry::class)->get('cleanup-asset-revisions'));
   }
 
   #[Test]

@@ -10,7 +10,7 @@ use WebBlocks\Cms\Models\PageRevisionCandidate;
 use WebBlocks\Cms\Models\SharedSlot;
 use WebBlocks\Cms\Models\SharedSlotRevision;
 use WebBlocks\Cms\Models\Site;
-use WebBlocks\Cms\Support\System\SystemSettings;
+use WebBlocks\Cms\Support\System\CountRetentionSettings;
 
 final class RevisionRetention
 {
@@ -27,23 +27,12 @@ final class RevisionRetention
 
   public function mode(string $kind): string
   {
-    if (! app(RevisionGraphStore::class)->available()) {
-      return app(SystemSettings::class)->get(self::MODE_KEYS[$kind], self::LEGACY) === self::COUNT ? self::COUNT : self::LEGACY;
-    }
-
-    return DB::table('wbcms_system_settings')->where('key', self::MODE_KEYS[$kind])->sharedLock()->value('value') === self::COUNT ? self::COUNT : self::LEGACY;
+    return self::COUNT;
   }
 
   public function limit(Page|SharedSlot $owner): ?int
   {
-    $kind = self::kind($owner);
-    if ($this->mode($kind) !== self::COUNT) {
-      return null;
-    }
-    $key = $kind === 'page' ? SystemSettings::CLEANUP_KEEP_LATEST_PAGE_REVISIONS : SystemSettings::CLEANUP_KEEP_LATEST_SHARED_SLOT_REVISIONS;
-    $value = DB::table('wbcms_system_settings')->where('key', $key)->sharedLock()->value('value');
-
-    return max(1, min(1000, filter_var($value, FILTER_VALIDATE_INT) === false ? 3 : (int) $value));
+    return app(CountRetentionSettings::class)->revisions();
   }
 
   public function nextSequence(Page|SharedSlot $owner): int
@@ -75,7 +64,11 @@ final class RevisionRetention
       throw new \InvalidArgumentException('Invalid revision limit.');
     }
     $class = $owner instanceof Page ? PageRevision::class : SharedSlotRevision::class;
-    $ids = $class::query()->where(RevisionGraphStore::ownerIdentity($owner))->orderByDesc('revision_sequence')->orderByDesc('created_at')->orderByDesc('id')->lockForUpdate()->pluck('id')->slice($keep);
+    $query = $class::query()->where(RevisionGraphStore::ownerIdentity($owner));
+    if (Schema::hasColumn((new $class)->getTable(), 'revision_sequence')) {
+      $query->orderByDesc('revision_sequence');
+    }
+    $ids = $query->orderByDesc('created_at')->orderByDesc('id')->lockForUpdate()->pluck('id')->slice($keep);
 
     return $this->delete($owner, $ids->all());
   }

@@ -17,6 +17,7 @@ use WebBlocks\Cms\Support\Pages\PageRevisionManager;
 use WebBlocks\Cms\Support\Revisions\RevisionMaintenance;
 use WebBlocks\Cms\Support\Revisions\RevisionRetention;
 use WebBlocks\Cms\Support\SharedSlots\SharedSlotRevisionManager;
+use WebBlocks\Cms\Support\System\CountRetentionSettings;
 use WebBlocks\Cms\Support\System\SystemSettings;
 use WebBlocks\Cms\Tests\CmsSqlTestUser;
 use WebBlocks\Cms\Tests\Support\RefreshDatabaseFromSnapshot;
@@ -37,7 +38,7 @@ class RevisionMaintenanceTest extends TestCase
     $site = Site::create(['name' => 'Synthetic', 'handle' => 'synthetic', 'is_primary' => true]);
     Locale::create(['code' => 'en', 'name' => 'English', 'is_default' => true, 'is_enabled' => true]);
     $page = Page::create(['site_id' => $site->id, 'title' => 'Initial', 'status' => 'draft']);
-    app(SystemSettings::class)->save([RevisionRetention::MODE_KEYS['page'] => RevisionRetention::LEGACY]);
+    app(SystemSettings::class)->save([CountRetentionSettings::REVISIONS => 1000]);
     for ($i = 1; $i <= 8; $i++) {
       $page->title = 'State '.$i;
       $page->save();
@@ -134,7 +135,7 @@ class RevisionMaintenanceTest extends TestCase
     $scope = $this->scope($page, 2, true);
     $service = app(RevisionMaintenance::class);
     $run = $service->start($scope, $service->preview($scope)['preview_hash'], $actor->id);
-    $this->assertNull(app(RevisionRetention::class)->limit($page));
+    $this->assertSame(1000, app(RevisionRetention::class)->limit($page));
     $this->finish($run);
     $this->assertSame(2, app(RevisionRetention::class)->limit($page));
     $this->assertSame(2, $page->revisions()->count());
@@ -167,21 +168,19 @@ class RevisionMaintenanceTest extends TestCase
   }
 
   #[Test]
-  public function settings_keep_the_active_policy_until_the_confirmed_job_finishes(): void
+  public function settings_change_the_count_without_a_preview_or_immediate_sweep(): void
   {
     [$actor, $page] = $this->fixture();
-    $settings = app(SystemSettings::class);
-    $query = app(UpdateRevisionRetentionSettings::class)->execute([
+    $result = app(UpdateRevisionRetentionSettings::class)->execute([
       RevisionRetention::MODE_KEYS['page'] => RevisionRetention::COUNT,
       SystemSettings::CLEANUP_KEEP_LATEST_PAGE_REVISIONS => 5]);
-    $this->assertSame('activate', $query['action']);
-    $this->assertNull(app(RevisionRetention::class)->limit($page));
-    $this->assertSame(8, $page->revisions()->count());
-    $scope = $this->scope($page, $query['page_keep'], true);
-    $service = app(RevisionMaintenance::class);
-    $this->finish($service->start($scope, $service->preview($scope)['preview_hash'], $actor->id));
+    $this->assertNull($result);
     $this->assertSame(5, app(RevisionRetention::class)->limit($page));
+    $this->assertSame(8, $page->revisions()->count());
+    $page->update(['title' => 'Next saved state']);
+    app(PageRevisionManager::class)->capture($page);
     $this->assertSame(5, $page->revisions()->count());
+    $this->assertSame('Next saved state', $page->fresh()->title);
   }
 
   #[Test]
@@ -257,7 +256,7 @@ class RevisionMaintenanceTest extends TestCase
     $run = app(JobRunner::class)->advance($run, seconds: 3);
     $this->assertSame('paused', $run->state);
     $this->assertNotNull($new->fresh());
-    $this->assertNull(app(RevisionRetention::class)->limit($page));
+    $this->assertSame(1000, app(RevisionRetention::class)->limit($page));
     $this->assertSame(3, $page->revisions()->count());
     $this->assertSame('New history outside preview', $page->fresh()->title);
   }

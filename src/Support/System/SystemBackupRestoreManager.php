@@ -166,7 +166,7 @@ class SystemBackupRestoreManager
 
       $this->maintenanceRunner->run($output);
       $identityRecovery->finish($identityContext);
-      $safetyBackup = $this->preserveSafetyBackupRecord($safetyBackup, false);
+      $safetyBackup = $this->preserveSafetyBackupRecord($safetyBackup);
 
       $restoreRecord = $this->recordRestoreOutcome(
         status: SystemBackupRestore::STATUS_COMPLETED,
@@ -195,7 +195,7 @@ class SystemBackupRestoreManager
     } catch (Throwable $throwable) {
       if (isset($safetyBackup)) {
         try {
-          $safetyBackup = $this->preserveSafetyBackupRecord($safetyBackup, true);
+          $safetyBackup = $this->preserveSafetyBackupRecord($safetyBackup);
         } catch (Throwable) {
           // The full safety archive remains on disk even if the damaged SQL cannot record it.
         }
@@ -223,7 +223,7 @@ class SystemBackupRestoreManager
     }
   }
 
-  private function preserveSafetyBackupRecord(SystemBackup $backup, bool $protected): SystemBackup
+  private function preserveSafetyBackupRecord(SystemBackup $backup): SystemBackup
   {
     if (! Schema::hasTable('wbcms_system_backups')) {
       return $backup;
@@ -233,10 +233,10 @@ class SystemBackupRestoreManager
     if ($current === null) {
       $attributes = $backup->only($backup->getFillable());
       $attributes['triggered_by_user_id'] = null;
-      $attributes['is_protected'] = $protected;
+      $attributes['is_protected'] = false;
       $current = SystemBackup::query()->create($attributes);
     } else {
-      $current->update(['is_protected' => $protected]);
+      $current->update(['is_protected' => false]);
     }
 
     return $current;

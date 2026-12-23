@@ -25,8 +25,8 @@ use WebBlocks\Cms\Support\System\MaintenanceCleanupState;
 use WebBlocks\Cms\Support\System\SystemBackupBulkDeleter;
 use WebBlocks\Cms\Support\System\SystemBackupCleanup;
 use WebBlocks\Cms\Support\System\SystemBackupManager;
-use WebBlocks\Cms\Support\System\SystemMaintenanceReports;
 use WebBlocks\Cms\Support\System\SystemSettings;
+use WebBlocks\Cms\Tests\Support\MaintenanceTestUser;
 use WebBlocks\Cms\Tests\Support\RefreshDatabaseFromSnapshot;
 use WebBlocks\Cms\Tests\TestCase;
 use ZipArchive;
@@ -44,7 +44,7 @@ class BackupRetentionTest extends TestCase
   {
     parent::setUp();
     if (! class_exists('App\\Models\\User')) {
-      class_alias(User::class, 'App\\Models\\User');
+      class_alias(MaintenanceTestUser::class, 'App\\Models\\User');
     }
     config()->set('webblocks-cms.routes.admin', true);
     Storage::fake('backups');
@@ -75,23 +75,24 @@ class BackupRetentionTest extends TestCase
   }
 
   #[Test]
-  public function defaults_are_safe_and_saved_retention_is_preserved(): void
+  public function defaults_are_count_based_and_legacy_limits_update_the_same_count(): void
   {
     $policy = app(SystemSettings::class)->backupCleanupSettings();
-    $this->assertFalse($policy['manual_enabled']);
-    $this->assertSame(14, $policy['restore_safety_days']);
-    $this->assertSame(3, $policy['keep_latest_manual']);
-    $this->assertSame(2, $policy['keep_latest_restore_safety']);
-    $this->assertSame(0, $policy['budget_gb']);
-    app(SystemSettings::class)->save([SystemSettings::BACKUP_CLEANUP_RESTORE_SAFETY_DAYS => 30]);
-    $this->assertSame(30, app(SystemSettings::class)->backupCleanupSettings()['restore_safety_days']);
+    $this->assertSame(3, $policy['backup_count']);
+    $this->assertFalse($policy['enabled']);
+    $this->assertSame('creation', $policy['trigger']);
+    $this->setPolicy(['keep_latest_restore_safety' => 2]);
+    $policy = app(SystemSettings::class)->backupCleanupSettings();
+    foreach (['keep_latest_manual', 'keep_latest_restore_safety', 'keep_latest_content_apply', 'keep_latest_pre_update'] as $field) {
+      $this->assertSame(2, $policy[$field]);
+    }
     $manual = $this->archive();
     $this->assertSame([], app(SystemBackupCleanup::class)->preview()->candidateIds);
     $this->assertDatabaseHas('wbcms_system_backups', ['id' => $manual->id]);
   }
 
   #[Test]
-  public function only_available_valid_archives_count_toward_the_minimum_and_age_applies_together(): void
+  public function only_usable_archives_occupy_the_count_and_age_does_not_apply(): void
   {
     $this->setPolicy(['manual_enabled' => true]);
     $oldest = $this->archive('manual', 80);
@@ -107,50 +108,47 @@ class BackupRetentionTest extends TestCase
     $this->assertSame('minimum_count', $decisions[$valid[1]->id]['reason']);
     $this->assertSame('minimum_count', $decisions[$valid[2]->id]['reason']);
     $this->assertSame('minimum_count', $decisions[$young->id]['reason']);
-    $this->assertSame('unavailable', $decisions[$missing->id]['reason']);
+    $this->assertSame('eligible', $decisions[$missing->id]['reason']);
     $this->assertSame('eligible', $decisions[$broken->id]['reason']);
     $this->assertNotContains($young->id, app(SystemBackupCleanup::class)->preview()->candidateIds);
   }
 
   #[Test]
-  public function protection_is_enforced_for_automatic_single_and_bulk_deletion_even_with_stale_models(): void
+  public function legacy_protection_cannot_exempt_automatic_single_or_bulk_deletion(): void
   {
-    $this->setPolicy(['manual_enabled' => true, 'keep_latest_manual' => 1]);
+    $this->setPolicy(['keep_latest_manual' => 1]);
     $old = $this->archive('manual', 60);
     $this->archive('manual', 40);
-    $stale = clone $old;
-    app(UpdateBackupRetention::class)->execute($old, ['is_protected' => true, 'retention_mode' => 'policy']);
-    $this->assertSame([], app(SystemBackupCleanup::class)->run(force: true)->deletedIds);
-    $bulk = app(SystemBackupBulkDeleter::class)->deleteSelected([$old->id]);
-    $this->assertSame(0, $bulk->deletedCount());
-    $this->assertStringContainsString(__('webblocks-cms::backup-retention.protected_error'), implode(' ', $bulk->failureMessages()));
-    try {
-      app(SystemBackupManager::class)->deleteBackupRecord($stale, allowRunning: true);
-      $this->fail('Protection was bypassed.');
-    } catch (RuntimeException $exception) {
-      $this->assertSame(__('webblocks-cms::backup-retention.protected_error'), $exception->getMessage());
-    }
-    Storage::disk('backups')->assertExists($old->archive_path);
-    app(UpdateBackupRetention::class)->execute($old, ['is_protected' => false, 'retention_mode' => 'policy']);
+    $old->update(['is_protected' => true, 'retention_mode' => 'never']);
+    $this->assertFalse($old->fresh()->is_protected);
     $this->assertSame([$old->id], app(SystemBackupCleanup::class)->run(force: true)->deletedIds);
+    Storage::disk('backups')->assertMissing($old->archive_path);
+    $single = $this->archive();
+    $single->update(['is_protected' => true]);
+    app(SystemBackupManager::class)->deleteBackupRecord($single);
+    Storage::disk('backups')->assertMissing($single->archive_path);
+    $bulk = $this->archive();
+    $bulk->update(['is_protected' => true]);
+    $this->assertSame(1, app(SystemBackupBulkDeleter::class)->deleteSelected([$bulk->id])->deletedCount());
   }
 
   #[Test]
-  public function explicit_expiration_is_required_for_uploads_and_does_not_override_floors_or_protection(): void
+  public function legacy_retention_updates_cannot_create_exemptions_or_expire_the_latest_backup(): void
   {
+    $this->setPolicy(['keep_latest_manual' => 1]);
     $uploaded = $this->archive('uploaded', 100);
+    app(UpdateBackupRetention::class)->execute($uploaded, ['is_protected' => true, 'retention_mode' => 'never']);
+    $this->assertSame('policy', $uploaded->fresh()->retention_mode);
+    $this->assertFalse($uploaded->fresh()->is_protected);
     $this->assertSame([], app(SystemBackupCleanup::class)->preview()->candidateIds);
-    app(UpdateBackupRetention::class)->execute($uploaded, ['is_protected' => true, 'retention_mode' => 'expires', 'expires_at' => now()->subDay()]);
-    $this->assertSame([], app(SystemBackupCleanup::class)->preview()->candidateIds);
-    app(UpdateBackupRetention::class)->execute($uploaded, ['is_protected' => false, 'retention_mode' => 'expires', 'expires_at' => now()->subDay()]);
-    $this->assertSame([$uploaded->id], app(SystemBackupCleanup::class)->preview()->candidateIds);
-    $manual = $this->archive();
+    $manual = $this->archive('manual', 1);
     app(UpdateBackupRetention::class)->execute($manual, ['is_protected' => false, 'retention_mode' => 'expires', 'expires_at' => now()->subDay()]);
-    $this->assertNotContains($manual->id, app(SystemBackupCleanup::class)->preview()->candidateIds);
+    $this->assertNull($manual->fresh()->expires_at);
+    $this->assertSame([$uploaded->id], app(SystemBackupCleanup::class)->preview()->candidateIds);
   }
 
   #[Test]
-  public function budget_counts_unknown_files_reports_remaining_excess_and_never_weakens_retention(): void
+  public function retired_budget_does_not_change_the_count_or_delete_unregistered_files(): void
   {
     $this->setPolicy(['budget_gb' => 0.01, 'manual_enabled' => true]);
     $backup = $this->archive();
@@ -159,19 +157,21 @@ class BackupRetentionTest extends TestCase
     ftruncate($handle, 12000000);
     fclose($handle);
     $plan = app(BackupRetentionPlan::class)->overview();
-    $this->assertSame('exceeded', $plan['storage']['budget_status']);
+    $this->assertSame('unset', $plan['storage']['budget_status']);
     $this->assertGreaterThan(12000000, $plan['storage']['total_bytes']);
     $this->assertSame(0, $plan['storage']['eligible_bytes']);
-    $this->assertGreaterThan(0, $plan['storage']['remaining_over_budget_bytes']);
+    $this->assertSame(0, $plan['storage']['remaining_over_budget_bytes']);
     $this->assertSame([], app(SystemBackupCleanup::class)->run(force: true)->deletedIds);
     Storage::disk('backups')->assertExists('unregistered.zip');
-    $this->assertSame(filesize(Storage::disk('backups')->path($backup->archive_path)), $plan['storage']['protected_bytes']);
+    $this->assertSame(0, $plan['storage']['protected_bytes']);
   }
 
   #[Test]
   public function deletion_accounts_for_actual_bytes_and_preview_is_read_only(): void
   {
-    $old = $this->archive('uploaded');
+    $this->setPolicy(['keep_latest_manual' => 1]);
+    $old = $this->archive('uploaded', 60);
+    $this->archive('manual', 1);
     $old->update(['retention_mode' => 'expires', 'expires_at' => now()->subDay()]);
     $this->assertFalse(Storage::disk('backups')->exists('.backup-operations.lock'));
     $preview = app(SystemBackupCleanup::class)->preview();
@@ -182,7 +182,7 @@ class BackupRetentionTest extends TestCase
     $this->assertSame($size, $run->deletedBytes);
     $this->assertSame([$old->id], $run->deletedIds);
     Storage::disk('backups')->assertMissing($old->archive_path);
-    $failed = $this->archive('uploaded');
+    $failed = $this->archive('uploaded', 50);
     $failed->update(['retention_mode' => 'expires', 'expires_at' => now()->subDay()]);
     $failedSize = filesize(Storage::disk('backups')->path($failed->archive_path));
     Event::listen('eloquent.deleting: '.SystemBackup::class, fn () => throw new RuntimeException('Synthetic record-delete failure'));
@@ -221,59 +221,72 @@ class BackupRetentionTest extends TestCase
   }
 
   #[Test]
-  public function cleanup_tabs_separate_information_settings_and_actions_and_preserve_deep_links(): void
+  public function cleanup_is_one_form_with_two_limits_and_no_scheduler_or_manual_sweep(): void
   {
-    app(SystemMaintenanceReports::class)->refresh(100);
-    request()->query->set('tab', 'settings');
-    app(SystemMaintenanceReports::class)->refresh(100);
+    request()->query->set('tab', 'settings'); // Old deep links still open the form.
     $html = app(MaintenanceCleanupController::class)->index()->render();
     $dom = new \DOMDocument;
     @$dom->loadHTML($html);
     $xpath = new \DOMXPath($dom);
-    $this->assertSame(0, $xpath->query('//fieldset|//legend')->length);
-    $this->assertSame(3, $xpath->query('//div[@role="tablist"]/button')->length);
-    $this->assertSame(1, $xpath->query('//*[@id="cleanup-settings-panel" and not(@hidden)]//form')->length);
-    $this->assertSame(1, $xpath->query('//*[@id="cleanup-report-panel" and @hidden]')->length);
-    $this->assertSame(0, $xpath->query('//*[@id="cleanup-report-panel"]//button[@data-wb-toggle="modal"]')->length);
-    $this->assertStringContainsString('tab=settings#cleanup-page-revisions-policy', $html);
-    $this->assertStringContainsString('name="_cleanup_tab" value="settings"', $html);
+    $this->assertSame(0, $xpath->query('//fieldset|//legend|//*[@role="tablist"]')->length);
+    $this->assertSame(2, $xpath->query('//input[@type="number"]')->length);
+    foreach (['backup_count', 'revision_count'] as $name) {
+      $this->assertSame(1, $xpath->query('//input[@name="'.$name.'" and @min="1" and @max="1000"]')->length);
+    }
+    foreach (['automatic[', 'days', 'is_protected', 'retention_mode', 'cleanup_result', 'Refresh activity'] as $removed) {
+      $this->assertStringNotContainsString('name="'.$removed, $html);
+    }
+    $this->assertStringNotContainsString('backups-cleanup-run-modal', $html);
   }
 
   #[Test]
-  public function backup_list_and_details_render_real_retention_controls(): void
+  public function backup_list_and_details_keep_creation_and_restore_without_per_record_retention_controls(): void
   {
     $backup = $this->archive();
     $index = app(SystemBackupController::class)->index()->render();
     $this->assertStringContainsString('create-backup-retention-modal', $index);
-    $this->assertStringContainsString('name="is_protected"', $index);
-    $this->assertStringContainsString('name="retention_mode"', $index);
+    $this->assertStringNotContainsString('name="is_protected"', $index);
+    $this->assertStringNotContainsString('name="retention_mode"', $index);
     $show = app(SystemBackupController::class)->show($backup)->render();
-    $this->assertStringContainsString('id="backup-retention"', $show);
-    $this->assertStringContainsString('name="expires_at"', $show);
-    $this->assertStringContainsString(route('admin.system.backups.retention.update', $backup), $show);
+    $this->assertStringNotContainsString('id="backup-retention"', $show);
+    $this->assertStringNotContainsString('name="expires_at"', $show);
+    $this->assertStringNotContainsString(route('admin.system.backups.retention.update', $backup), $show);
   }
 
   #[Test]
-  public function shared_archives_are_not_counted_twice_or_deleted_through_an_unprotected_alias(): void
+  public function shared_archive_aliases_do_not_displace_distinct_backups_or_delete_the_retained_file(): void
   {
+    $this->setPolicy(['keep_latest_manual' => 1]);
     $first = $this->archive('uploaded');
-    $first->update(['retention_mode' => 'expires', 'expires_at' => now()->subDay()]);
     $alias = $first->replicate();
-    $alias->is_protected = true;
     $alias->save();
     $plan = app(BackupRetentionPlan::class)->overview();
-    $this->assertSame('shared_archive', collect($plan['items'])->firstWhere('id', $first->id)['reason']);
+    $this->assertSame('eligible', collect($plan['items'])->firstWhere('id', $first->id)['reason']);
     $this->assertSame(0, $plan['storage']['eligible_bytes']);
-    app(SystemBackupManager::class)->deleteBackupRecord($first);
-    Storage::disk('backups')->assertExists($alias->archive_path);
-    $alias->update(['is_protected' => false]);
-    $second = $alias->replicate();
-    $second->save();
-    $size = filesize(Storage::disk('backups')->path($alias->archive_path));
-    $this->assertSame($size, app(SystemBackupCleanup::class)->preview()->candidateBytes);
     $result = app(SystemBackupCleanup::class)->run(force: true);
-    $this->assertCount(2, $result->deletedIds);
+    $this->assertSame([$first->id], $result->deletedIds);
+    Storage::disk('backups')->assertExists($alias->archive_path);
+    $size = filesize(Storage::disk('backups')->path($alias->archive_path));
+    $this->archive('manual', 1);
+    $result = app(SystemBackupCleanup::class)->run(force: true);
+    $this->assertSame([$alias->id], $result->deletedIds);
     $this->assertSame($size, $result->deletedBytes);
+  }
+
+  #[Test]
+  public function aliases_cannot_displace_distinct_usable_recovery_points(): void
+  {
+    $this->setPolicy(['keep_latest_manual' => 3]);
+    $oldest = $this->archive('manual', 80);
+    $middle = $this->archive('uploaded', 70);
+    $recent = $this->archive('pre_update', 60);
+    $alias = $recent->replicate();
+    $alias->save();
+    $result = app(SystemBackupCleanup::class)->run(force: true);
+    $this->assertSame([$recent->id], $result->deletedIds);
+    $this->assertSame(0, $result->deletedBytes);
+    $this->assertEqualsCanonicalizing([$oldest->id, $middle->id, $alias->id], SystemBackup::pluck('id')->all());
+    Storage::disk('backups')->assertExists($alias->archive_path);
   }
 
   #[Test]
@@ -286,7 +299,7 @@ class BackupRetentionTest extends TestCase
     $plan = app(BackupRetentionPlan::class)->overview();
     $this->assertDirectoryDoesNotExist($missingRoot);
     $this->assertSame('missing', $plan['storage']['status']);
-    $this->assertSame('unavailable', collect($plan['items'])->firstWhere('id', $backup->id)['reason']);
+    $this->assertSame('eligible', collect($plan['items'])->firstWhere('id', $backup->id)['reason']);
   }
 
   #[Test]
@@ -334,7 +347,7 @@ class BackupRetentionTest extends TestCase
   }
 
   #[Test]
-  public function reason_summary_reconciles_records_files_and_bytes_and_renders_in_cleanup(): void
+  public function reason_summary_reconciles_records_files_and_bytes_for_diagnostics(): void
   {
     foreach (range(1, 6) as $days) {
       $this->archive('pre_update', $days);
@@ -354,8 +367,8 @@ class BackupRetentionTest extends TestCase
     $plan = app(BackupRetentionPlan::class)->overview();
     $summary = $plan['reason_summary'];
     $groups = collect($summary['groups'])->keyBy('reason');
-    $expectedCounts = ['minimum_count' => 8, 'retained' => 1, 'manual_disabled' => 1, 'protected' => 1, 'eligible' => 1, 'never' => 1, 'unavailable' => 1, 'running' => 1];
-    $this->assertCount(8, $groups);
+    $expectedCounts = ['minimum_count' => 3, 'eligible' => 11, 'running' => 1];
+    $this->assertCount(3, $groups);
     foreach ($expectedCounts as $reason => $count) {
       $this->assertSame($count, $groups[$reason]['record_count'], $reason);
     }
@@ -365,23 +378,11 @@ class BackupRetentionTest extends TestCase
     $this->assertSame($summary['bytes'], $groups->sum('bytes') + $summary['other_files']['bytes']);
     $this->assertSame($summary['file_count'], $groups->sum('file_count') + $summary['other_files']['file_count']);
     $this->assertSame($plan['storage']['eligible_bytes'], $groups['eligible']['bytes']);
-    $this->assertSame(0, $groups['unavailable']['file_count']);
     $this->assertSame(1, $groups['running']['file_count']);
     $this->assertDatabaseCount('wbcms_maintenance_cleanup_states', 0);
     $this->assertSame($summary, app(InternalBackupCleanupController::class)->show()->getData(true)['preview']['overview']['reason_summary']);
     $this->assertStringNotContainsString(Storage::disk('backups')->path(''), json_encode($summary, JSON_UNESCAPED_SLASHES));
 
-    app(SystemMaintenanceReports::class)->refresh(100);
-    $html = app(MaintenanceCleanupController::class)->index()->render();
-    $dom = new \DOMDocument;
-    @$dom->loadHTML($html);
-    $xpath = new \DOMXPath($dom);
-    $table = '//*[@id="cleanup-report-panel"]//table[@aria-labelledby="backup-retention-reasons"]';
-    $this->assertSame(8, $xpath->query($table.'/tbody/tr[th and td[1] != "—"]')->length);
-    $this->assertSame('15', $xpath->query($table.'/tfoot/tr/td[1]')->item(0)->textContent);
-    $this->assertSame('16', $xpath->query($table.'/tfoot/tr/td[2]')->item(0)->textContent);
-    $this->assertStringContainsString(__('webblocks-cms::backup-retention.summary_rule_help'), $html);
-    $this->assertStringContainsString(__('webblocks-cms::backup-retention.summary_other_help'), $html);
   }
 
   #[Test]
@@ -402,11 +403,9 @@ class BackupRetentionTest extends TestCase
     $this->assertSame(3, $summary['record_count']);
     $this->assertSame(1, $summary['file_count']);
     $this->assertSame($size, $summary['bytes']);
-    $this->assertSame($size, $groups['protected']['bytes']);
-    $this->assertSame(0, $groups['never']['bytes']);
-    $this->assertSame(0, $groups['shared_archive']['bytes']);
+    $this->assertSame($size, $groups['minimum_count']['bytes']);
     $this->assertSame(['file_count' => 0, 'bytes' => 0], $summary['other_files']);
-    $this->assertSame([], app(SystemBackupCleanup::class)->preview()->candidateIds);
+    $this->assertCount(2, app(SystemBackupCleanup::class)->preview()->candidateIds);
   }
 
   #[Test]
@@ -423,7 +422,7 @@ class BackupRetentionTest extends TestCase
     $this->assertSame([], $preview->candidateIds);
     $this->assertSame(1, $summary['file_count']);
     $this->assertGreaterThan(0, $groups['running']['bytes']);
-    $this->assertSame(0, $groups['shared_archive']['bytes']);
+    $this->assertSame(0, $groups['minimum_count']['bytes']);
     $this->assertSame([], app(SystemBackupCleanup::class)->run(force: true)->deletedIds);
     Storage::disk('backups')->assertExists($expired->archive_path);
   }
@@ -458,7 +457,7 @@ class BackupRetentionTest extends TestCase
     Storage::forgetDisk('backups');
     $summary = app(BackupRetentionPlan::class)->overview()['reason_summary'];
     $this->assertSame('missing', $summary['status']);
-    $this->assertSame([['reason' => 'unavailable', 'record_count' => 1, 'file_count' => 0, 'bytes' => 0]], $summary['groups']);
+    $this->assertSame([['reason' => 'eligible', 'record_count' => 1, 'file_count' => 0, 'bytes' => 0]], $summary['groups']);
     $this->assertSame(0, $summary['bytes']);
     $this->assertDirectoryDoesNotExist($root);
     $this->assertDatabaseHas('wbcms_system_backups', ['id' => $backup->id]);

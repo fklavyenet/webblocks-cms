@@ -6,58 +6,30 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Routing\Controller;
 use Illuminate\View\View;
 use WebBlocks\Cms\Actions\Jobs\RunMaintenanceCleanup;
-use WebBlocks\Cms\Actions\Jobs\UpdateRevisionRetentionSettings;
+use WebBlocks\Cms\Actions\Jobs\UpdateCountRetentionSettings;
 use WebBlocks\Cms\Http\Requests\Admin\MaintenanceCleanupSettingsRequest;
-use WebBlocks\Cms\Support\Jobs\JobAutomation;
-use WebBlocks\Cms\Support\Jobs\JobRegistry;
-use WebBlocks\Cms\Support\SiteNotifications\SchedulerHealth;
+use WebBlocks\Cms\Support\System\CountRetentionSettings;
 use WebBlocks\Cms\Support\System\MaintenanceCleanup;
-use WebBlocks\Cms\Support\System\MaintenanceCleanupState;
-use WebBlocks\Cms\Support\System\SystemBackupCleanup;
 use WebBlocks\Cms\Support\System\SystemBackupCleanupResult;
-use WebBlocks\Cms\Support\System\SystemMaintenanceReports;
-use WebBlocks\Cms\Support\System\SystemSettings;
 
 class MaintenanceCleanupController extends Controller
 {
-  public function __construct(
-    private readonly SystemSettings $settings,
-    private readonly SystemBackupCleanup $backupCleanup,
-    private readonly MaintenanceCleanup $cleanup,
-  ) {}
-
   public function index(): View
   {
-    $report = app(SystemMaintenanceReports::class)->read();
-    $registry = app(JobRegistry::class);
-    $effective = [];
-    foreach (array_keys(SystemSettings::CLEANUP_AUTOMATIC_KEYS) as $category) {
-      $effective[$category] = $registry->automatic($registry->get('cleanup-'.$category));
-    }
-    $automation = [
-      'enabled' => $effective,
-      'status' => app(JobAutomation::class)->status(),
-      'scheduler' => app(SchedulerHealth::class)->snapshot(),
-      ...app(MaintenanceCleanupState::class)->overview(),
-    ];
+    $counts = app(CountRetentionSettings::class);
 
     return view('webblocks-cms::admin.system.cleanup', [
-      'settings' => [...$this->settings->backupCleanupSettings(), ...$this->settings->maintenanceCleanupSettings(), 'enabled' => $registry->automatic($registry->get('backups-cleanup'))],
-      'backupPreview' => $report['backup'],
-      'overview' => $report['cleanup'],
-      'maintenanceReport' => $report,
-      'automation' => $automation,
+      'backupCount' => $counts->backups(),
+      'revisionCount' => $counts->revisions(),
     ]);
   }
 
   public function update(MaintenanceCleanupSettingsRequest $request): RedirectResponse
   {
-    $preview = app(UpdateRevisionRetentionSettings::class)->execute($request->settingsPayload());
-    if ($preview !== null) {
-      return redirect()->route('admin.revision-maintenance.index', $preview);
-    }
+    $data = $request->validated();
+    app(UpdateCountRetentionSettings::class)->execute((int) $data['backup_count'], (int) $data['revision_count']);
 
-    return redirect()->route('admin.system.cleanup.index', ['tab' => 'settings'])->with('status', __('webblocks-cms::storage.settings_saved'));
+    return redirect()->route('admin.system.cleanup.index')->with('status', __('webblocks-cms::storage.settings_saved'));
   }
 
   public function run(string $category): RedirectResponse
@@ -81,7 +53,9 @@ class MaintenanceCleanupController extends Controller
       ];
     }, $result->failures);
 
-    return redirect()->route('admin.system.cleanup.index', ['tab' => 'actions'])->with('cleanup_result', [
+    $message = __('webblocks-cms::storage.execution_result', ['count' => $count, 'bytes' => number_format($bytes), 'failures' => count($failures)]);
+
+    return redirect()->route('admin.system.cleanup.index', ['tab' => 'actions'])->with($failures === [] ? 'status' : 'warning', $message)->with('cleanup_result', [
       'count' => $count, 'bytes' => $bytes, 'failures' => $failures,
     ]);
   }

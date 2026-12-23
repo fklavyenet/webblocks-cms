@@ -44,6 +44,9 @@ final class CleanupSettingsFields
 
   public static function maintenancePayload(array $input): array
   {
+    if (array_key_exists('revision_count', $input)) {
+      return [CountRetentionSettings::REVISIONS => $input['revision_count']];
+    }
     $values = self::payload(self::MAINTENANCE, $input);
     foreach (['page' => 'page_revision_mode', 'shared_slot' => 'shared_slot_revision_mode'] as $kind => $field) {
       if (array_key_exists($field, $input)) {
@@ -62,6 +65,10 @@ final class CleanupSettingsFields
 
   public static function backupPayload(array $input, string $prefix = ''): array
   {
+    if (array_key_exists('backup_count', $input)) {
+      return [CountRetentionSettings::BACKUPS => $input['backup_count']];
+    }
+
     return BackupRetentionSettings::payload($input) + self::payload(self::BACKUPS, $input, $prefix);
   }
 

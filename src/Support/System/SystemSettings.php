@@ -130,6 +130,8 @@ class SystemSettings
   ];
 
   private const READABLE_KEYS = [
+    CountRetentionSettings::BACKUPS,
+    CountRetentionSettings::REVISIONS,
     self::LOG_FORMAT,
     self::MCP_ENABLED,
     ...self::MCP_SCOPE_KEYS,
@@ -172,6 +174,8 @@ class SystemSettings
   ];
 
   public const MANAGED_KEYS = [
+    CountRetentionSettings::BACKUPS,
+    CountRetentionSettings::REVISIONS,
     self::LOG_FORMAT,
     self::MCP_ENABLED,
     ...self::MCP_SCOPE_KEYS,
@@ -371,21 +375,23 @@ class SystemSettings
 
   public function backupCleanupEnabled(): bool
   {
-    return filter_var($this->get(self::BACKUP_CLEANUP_ENABLED, true), FILTER_VALIDATE_BOOL, FILTER_NULL_ON_FAILURE) ?? true;
+    return false; // Retention runs when an archive completes, without a schedule.
   }
 
   public function backupCleanupSettings(): array
   {
     return [
+      'backup_count' => app(CountRetentionSettings::class)->backups(),
+      'trigger' => 'creation',
       'manual_enabled' => filter_var($this->get(self::BACKUP_LIFECYCLE_KEYS['manual_enabled'], false), FILTER_VALIDATE_BOOL),
       'manual_days' => $this->boundedInt(self::BACKUP_LIFECYCLE_KEYS['manual_days'], 30, 1, 3650),
-      'keep_latest_manual' => $this->boundedInt(self::BACKUP_LIFECYCLE_KEYS['keep_latest_manual'], 3, 1, 100),
-      'keep_latest_restore_safety' => $this->boundedInt(self::BACKUP_LIFECYCLE_KEYS['keep_latest_restore_safety'], 2, 1, 100),
-      'keep_latest_content_apply' => $this->boundedInt(self::BACKUP_LIFECYCLE_KEYS['keep_latest_content_apply'], 3, 1, 100),
+      'keep_latest_manual' => app(CountRetentionSettings::class)->backups(),
+      'keep_latest_restore_safety' => app(CountRetentionSettings::class)->backups(),
+      'keep_latest_content_apply' => app(CountRetentionSettings::class)->backups(),
       'budget_gb' => max(0, min(10240, (float) $this->get(self::BACKUP_LIFECYCLE_KEYS['budget_gb'], 0))),
       'enabled' => $this->backupCleanupEnabled(),
       'pre_update_days' => $this->boundedInt(self::BACKUP_CLEANUP_PRE_UPDATE_DAYS, 14, 1, 3650),
-      'keep_latest_pre_update' => $this->boundedInt(self::BACKUP_CLEANUP_KEEP_LATEST_PRE_UPDATE, 5, 1, 100),
+      'keep_latest_pre_update' => app(CountRetentionSettings::class)->backups(),
       'restore_safety_days' => $this->boundedInt(self::BACKUP_CLEANUP_RESTORE_SAFETY_DAYS, 14, 1, 3650),
       'content_apply_days' => $this->boundedInt(self::BACKUP_CLEANUP_CONTENT_APPLY_DAYS, 7, 1, 3650),
     ];
@@ -393,23 +399,25 @@ class SystemSettings
 
   public function siteAssetHistoryLimit(): int
   {
-    return $this->boundedInt(self::SITE_ASSET_HISTORY_LIMIT, 5, 1, 1000);
+    return app(CountRetentionSettings::class)->revisions();
   }
 
   /** @return array{asset_revision_days: int, keep_latest_asset_revisions: int, temporary_workspace_hours: int, page_revision_days: int, keep_latest_page_revisions: int, shared_slot_revision_days: int, keep_latest_shared_slot_revisions: int} */
   public function maintenanceCleanupSettings(): array
   {
     return [
+      'revision_count' => app(CountRetentionSettings::class)->revisions(),
+      'trigger' => 'capture',
       'page_revision_mode' => app(RevisionRetention::class)->mode('page'),
       'shared_slot_revision_mode' => app(RevisionRetention::class)->mode('shared_slot'),
       'asset_revision_days' => $this->boundedInt(self::CLEANUP_ASSET_REVISION_DAYS, 90, 1, 3650),
-      'keep_latest_asset_revisions' => $this->boundedInt(self::CLEANUP_KEEP_LATEST_ASSET_REVISIONS, 20, 1, 1000),
+      'keep_latest_asset_revisions' => app(CountRetentionSettings::class)->revisions(),
       // Compatibility response field; scratch lifetime is owned by the runtime.
       'temporary_workspace_hours' => TemporaryWorkspaceCleanup::MINIMUM_AGE_HOURS,
       'page_revision_days' => $this->boundedInt(self::CLEANUP_PAGE_REVISION_DAYS, 90, 1, 3650),
-      'keep_latest_page_revisions' => $this->boundedInt(self::CLEANUP_KEEP_LATEST_PAGE_REVISIONS, 50, 1, 1000),
+      'keep_latest_page_revisions' => app(CountRetentionSettings::class)->revisions(),
       'shared_slot_revision_days' => $this->boundedInt(self::CLEANUP_SHARED_SLOT_REVISION_DAYS, 90, 1, 3650),
-      'keep_latest_shared_slot_revisions' => $this->boundedInt(self::CLEANUP_KEEP_LATEST_SHARED_SLOT_REVISIONS, 50, 1, 1000),
+      'keep_latest_shared_slot_revisions' => app(CountRetentionSettings::class)->revisions(),
     ];
   }
 
@@ -418,8 +426,7 @@ class SystemSettings
   {
     $values = [];
     foreach (self::CLEANUP_AUTOMATIC_KEYS as $category => $key) {
-      $values[$category] = in_array($category, MaintenanceCleanup::DISPOSABLE, true)
-        || (filter_var($this->get($key, false), FILTER_VALIDATE_BOOL, FILTER_NULL_ON_FAILURE) ?? false);
+      $values[$category] = in_array($category, MaintenanceCleanup::DISPOSABLE, true);
     }
 
     return $values;
@@ -427,6 +434,15 @@ class SystemSettings
 
   public function save(array $values): void
   {
+    // Older API clients may still send per-category limits. They now update the
+    // same installation-wide count; age/automation fields cannot change its model.
+    foreach ([CountRetentionSettings::BACKUPS => [self::BACKUP_CLEANUP_KEEP_LATEST_PRE_UPDATE, self::BACKUP_LIFECYCLE_KEYS['keep_latest_manual'], self::BACKUP_LIFECYCLE_KEYS['keep_latest_restore_safety'], self::BACKUP_LIFECYCLE_KEYS['keep_latest_content_apply']],
+      CountRetentionSettings::REVISIONS => [self::CLEANUP_KEEP_LATEST_PAGE_REVISIONS, self::CLEANUP_KEEP_LATEST_SHARED_SLOT_REVISIONS, self::CLEANUP_KEEP_LATEST_ASSET_REVISIONS, self::SITE_ASSET_HISTORY_LIMIT]] as $target => $aliases) {
+      $provided = array_intersect_key($values, array_flip($aliases));
+      if (! array_key_exists($target, $values) && $provided !== []) {
+        $values[$target] = max(array_map('intval', $provided));
+      }
+    }
     if (! $this->settingsTableExists()) {
       throw new \RuntimeException('The system settings table is missing. Run the latest migrations before saving settings.');
     }

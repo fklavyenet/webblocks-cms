@@ -73,9 +73,7 @@ class RevisionCaptureRecorder
           RevisionCaptureEvent::query()->where($eventKey, $revision->id)->where('id', '<', $boundary)->delete();
         }
       }
-      if (app(RevisionGraphStore::class)->available()) {
-        app(RevisionRetention::class)->enforce($owner);
-      }
+      app(RevisionRetention::class)->enforce($owner);
 
       return $revision;
     });

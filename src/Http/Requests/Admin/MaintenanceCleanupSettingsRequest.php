@@ -3,8 +3,6 @@
 namespace WebBlocks\Cms\Http\Requests\Admin;
 
 use Illuminate\Foundation\Http\FormRequest;
-use WebBlocks\Cms\Support\System\BackupRetentionSettings;
-use WebBlocks\Cms\Support\System\CleanupSettingsFields;
 
 class MaintenanceCleanupSettingsRequest extends FormRequest
 {
@@ -13,20 +11,19 @@ class MaintenanceCleanupSettingsRequest extends FormRequest
     return $this->user()?->can('access-system') ?? false;
   }
 
+  public function attributes(): array
+  {
+    return [
+      'backup_count' => __('webblocks-cms::count-retention.backups'),
+      'revision_count' => __('webblocks-cms::count-retention.revisions'),
+    ];
+  }
+
   public function rules(): array
   {
-    return BackupRetentionSettings::rules() + CleanupSettingsFields::backupRules('backup_cleanup_') + CleanupSettingsFields::maintenanceRules();
-  }
-
-  protected function prepareForValidation(): void
-  {
-    $this->merge(['backup_cleanup_enabled' => $this->boolean('backup_cleanup_enabled')]);
-  }
-
-  public function settingsPayload(): array
-  {
-    $data = $this->validated();
-
-    return CleanupSettingsFields::backupPayload($data, 'backup_cleanup_') + CleanupSettingsFields::maintenancePayload($data);
+    return [
+      'backup_count' => ['required', 'integer', 'min:1', 'max:1000'],
+      'revision_count' => ['required', 'integer', 'min:1', 'max:1000'],
+    ];
   }
 }

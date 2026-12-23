@@ -304,7 +304,6 @@ class MaintenanceCleanup
   private function assetRevisionCandidates(): array
   {
     $policy = $this->settings->maintenanceCleanupSettings();
-    $cutoff = now()->subDays($policy['asset_revision_days'])->getTimestamp();
     $keep = $policy['keep_latest_asset_revisions'];
     $groups = [];
 
@@ -319,7 +318,7 @@ class MaintenanceCleanup
           continue;
         }
         $name = $file->getFilename();
-        $original = preg_match('/^\d{14}-[a-f0-9]{64}-(.+)$/', $name, $matches) === 1 ? $matches[1] : pathinfo($name, PATHINFO_EXTENSION);
+        $original = preg_match('/^\d{14}(?:\d{6})?-[a-f0-9]{64}-(.+)$/', $name, $matches) === 1 ? $matches[1] : pathinfo($name, PATHINFO_EXTENSION);
         $groups[$file->getPath().'/'.$original][] = $path;
       }
     }
@@ -328,9 +327,7 @@ class MaintenanceCleanup
     foreach ($groups as $files) {
       usort($files, fn (string $left, string $right) => filemtime($right) <=> filemtime($left));
       foreach (array_slice($files, $keep) as $path) {
-        if (filemtime($path) < $cutoff) {
-          $candidates[] = $path;
-        }
+        $candidates[] = $path;
       }
     }
 

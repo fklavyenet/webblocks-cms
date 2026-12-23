@@ -8,31 +8,21 @@ use PHPUnit\Framework\TestCase;
 class MaintenanceCleanupStructureTest extends TestCase
 {
   #[Test]
-  public function cleanup_screen_uses_one_combined_action_and_preserves_separate_policy_groups(): void
+  public function cleanup_uses_one_native_form_and_two_numeric_limits(): void
   {
     $view = (string) file_get_contents(dirname(__DIR__, 2).'/resources/views/admin/system/cleanup.blade.php');
-
-    foreach (['backups', 'asset-revisions', 'page-revisions', 'shared-slot-revisions'] as $category) {
-      $this->assertStringContainsString("'{$category}'", $view);
+    $this->assertSame(2, substr_count($view, 'type="number"'));
+    $this->assertSame(1, substr_count($view, '<form'));
+    $this->assertStringContainsString("route('admin.system.cleanup.update')", $view);
+    foreach (['role="tablist"', 'type="checkbox"', '<fieldset', '<legend', 'data-wb-toggle="modal"'] as $removed) {
+      $this->assertStringNotContainsString($removed, $view);
     }
-
-    $this->assertStringContainsString('#cleanup-all-modal', $view);
-    $this->assertStringContainsString("route('admin.system.cleanup.run', 'all')", $view);
-
-    $this->assertStringContainsString("route('admin.site-transfers.exports.index')", $view);
-    $this->assertStringContainsString('class="wb-table wb-table-striped"', $view);
-    $this->assertStringNotContainsString('wb-card-body wb-grid wb-grid-3', $view);
-    $this->assertStringNotContainsString('Clean Everything', $view);
   }
 
   #[Test]
-  public function settings_no_longer_owns_backup_cleanup(): void
+  public function system_settings_has_no_duplicate_history_limit(): void
   {
     $view = (string) file_get_contents(dirname(__DIR__, 2).'/resources/views/admin/system/settings.blade.php');
-    $cleanup = (string) file_get_contents(dirname(__DIR__, 2).'/resources/views/admin/system/cleanup.blade.php');
-
-    $this->assertStringNotContainsString("'backup-cleanup' =>", $view);
-    $this->assertStringContainsString('backup_cleanup_pre_update_days', $cleanup);
-    $this->assertStringContainsString('keep_latest_asset_revisions', $cleanup);
+    $this->assertStringNotContainsString('name="site_asset_history_limit"', $view);
   }
 }

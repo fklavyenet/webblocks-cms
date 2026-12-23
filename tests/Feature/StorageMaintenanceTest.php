@@ -2,7 +2,6 @@
 
 namespace WebBlocks\Cms\Tests\Feature;
 
-use Cron\CronExpression;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
@@ -25,7 +24,6 @@ use WebBlocks\Cms\Support\System\MaintenanceCleanup;
 use WebBlocks\Cms\Support\System\MaintenanceCleanupResult;
 use WebBlocks\Cms\Support\System\MaintenanceCleanupState;
 use WebBlocks\Cms\Support\System\StorageUsageReport;
-use WebBlocks\Cms\Support\System\SystemMaintenanceReports;
 use WebBlocks\Cms\Support\System\SystemSettings;
 use WebBlocks\Cms\Tests\TestCase;
 
@@ -88,9 +86,9 @@ class StorageMaintenanceTest extends TestCase
   }
 
   #[Test]
-  public function legacy_ninety_day_defaults_preserve_saved_policies_and_the_latest_fifty_revision_floor(): void
+  public function legacy_age_fields_cannot_override_the_effective_count(): void
   {
-    // An existing installation without saved count keys retains the legacy defaults.
+    // Old age fields remain readable for clients but never delay count pruning.
     SystemSetting::query()->whereIn('key', [
       ...array_values(RevisionRetention::MODE_KEYS),
       SystemSettings::CLEANUP_KEEP_LATEST_PAGE_REVISIONS, SystemSettings::CLEANUP_KEEP_LATEST_SHARED_SLOT_REVISIONS,
@@ -99,8 +97,8 @@ class StorageMaintenanceTest extends TestCase
     $policy = $settings->maintenanceCleanupSettings();
     $this->assertSame(90, $policy['page_revision_days']);
     $this->assertSame(90, $policy['shared_slot_revision_days']);
-    $this->assertSame(50, $policy['keep_latest_page_revisions']);
-    $this->assertSame(50, $policy['keep_latest_shared_slot_revisions']);
+    $this->assertSame(3, $policy['keep_latest_page_revisions']);
+    $this->assertSame(3, $policy['keep_latest_shared_slot_revisions']);
 
     $site = Site::create(['name' => 'Synthetic', 'handle' => 'synthetic', 'is_primary' => true]);
     $page = Page::create(['site_id' => $site->id, 'title' => 'Synthetic', 'status' => 'draft']);
@@ -112,16 +110,16 @@ class StorageMaintenanceTest extends TestCase
     $settings->save([SystemSettings::CLEANUP_PAGE_REVISION_DAYS => 365, SystemSettings::CLEANUP_SHARED_SLOT_REVISION_DAYS => 180]);
     $this->assertSame(365, $settings->maintenanceCleanupSettings()['page_revision_days']);
     $this->assertSame(180, $settings->maintenanceCleanupSettings()['shared_slot_revision_days']);
-    $this->assertSame(0, app(MaintenanceCleanup::class)->previewPageRevisions()->candidateCount);
+    $this->assertSame(49, app(MaintenanceCleanup::class)->previewPageRevisions()->candidateCount);
     $this->assertDatabaseCount('wbcms_page_revisions', 52);
 
     $settings->save([SystemSettings::CLEANUP_PAGE_REVISION_DAYS => 90]);
-    $this->assertSame(2, app(MaintenanceCleanup::class)->previewPageRevisions()->candidateCount);
+    $this->assertSame(49, app(MaintenanceCleanup::class)->previewPageRevisions()->candidateCount);
     $this->assertDatabaseCount('wbcms_page_revisions', 52);
     $result = app(MaintenanceCleanup::class)->run('page-revisions');
-    $this->assertSame(2, $result->deletedCount);
-    $this->assertDatabaseCount('wbcms_page_revisions', 50);
-    $this->assertDatabaseHas('wbcms_page_revisions', ['id' => 3]);
+    $this->assertSame(49, $result->deletedCount);
+    $this->assertDatabaseCount('wbcms_page_revisions', 3);
+    $this->assertDatabaseHas('wbcms_page_revisions', ['id' => 50]);
     $this->assertDatabaseHas('wbcms_page_revisions', ['id' => 52]);
   }
 
@@ -144,17 +142,20 @@ class StorageMaintenanceTest extends TestCase
   }
 
   #[Test]
-  public function scheduler_registers_daily_files_and_weekly_content_history_with_overlap_protection(): void
+  public function scheduler_registers_disposables_without_backup_or_revision_retention_jobs(): void
   {
     $events = collect(app(Schedule::class)->events())->filter(fn ($event) => str_contains((string) $event->command, 'webblocks:jobs:work'));
     $this->assertCount(1, $events);
     $this->assertTrue($events->first()->withoutOverlapping);
     $this->assertStringContainsString('--scheduled', $events->first()->command);
     $jobs = app(JobRegistry::class)->all();
-    foreach (['asset-revisions' => '0 4 * * *', 'media-variants' => '* * * * *', 'temporary-workspaces' => '* * * * *', 'page-revisions' => '30 4 * * 0', 'shared-slot-revisions' => '45 4 * * 0'] as $category => $cron) {
-      $this->assertSame($cron, $jobs['cleanup-'.$category]->cron);
-      $this->assertSame(in_array($category, MaintenanceCleanup::DISPOSABLE, true), $jobs['cleanup-'.$category]->web);
-      $this->assertSame(in_array($category, MaintenanceCleanup::DISPOSABLE, true), $jobs['cleanup-'.$category]->system);
+    foreach (MaintenanceCleanup::DISPOSABLE as $category) {
+      $this->assertSame('* * * * *', $jobs['cleanup-'.$category]->cron);
+      $this->assertTrue($jobs['cleanup-'.$category]->web);
+      $this->assertTrue($jobs['cleanup-'.$category]->system);
+    }
+    foreach (['backups-cleanup', 'cleanup-page-revisions', 'cleanup-shared-slot-revisions', 'cleanup-asset-revisions'] as $key) {
+      $this->assertArrayNotHasKey($key, $jobs);
     }
   }
 
@@ -261,48 +262,17 @@ class StorageMaintenanceTest extends TestCase
   }
 
   #[Test]
-  public function cleanup_panel_renders_measurements_flags_and_the_combined_table_in_both_locales(): void
+  public function cleanup_panel_exposes_only_two_counts_in_both_locales(): void
   {
-    $controller = app(MaintenanceCleanupController::class);
-    $state = app(MaintenanceCleanupState::class);
-    $state->start('media-variants', 'scheduled');
-    $state->finish('media-variants', new MaintenanceCleanupResult(2, 20, 1, 3, [['code' => 'failed']]));
-    app(SystemMaintenanceReports::class)->refresh();
     foreach (['en', 'tr'] as $locale) {
       app()->setLocale($locale);
-      $html = $controller->index()->render();
-      $this->assertStringNotContainsString('name="automatic[media-variants]"', $html);
-      $this->assertStringContainsString('name="automatic[page-revisions]"', $html);
-      $this->assertStringNotContainsString('data-cleanup-category="media-variants"', $html);
-      $this->assertStringNotContainsString('storage.report_title', $html);
+      $html = app(MaintenanceCleanupController::class)->index()->render();
+      $this->assertStringContainsString('name="backup_count"', $html);
+      $this->assertStringContainsString('name="revision_count"', $html);
+      $this->assertStringNotContainsString('name="automatic[', $html);
+      $this->assertStringNotContainsString('name="page_revision_days"', $html);
       $this->assertStringNotContainsString($this->root, $html);
-      $this->assertStringContainsString($locale === 'en' ? 'Storage report' : 'Depolama raporu', $html);
-      $this->assertStringContainsString($locale === 'en' ? 'Reclaimable space' : 'Açılabilecek alan', $html);
-      $dom = new \DOMDocument;
-      @$dom->loadHTML('<?xml encoding="utf-8" ?>'.$html);
-      $xpath = new \DOMXPath($dom);
-      foreach (['page-revisions' => ['page_revision_days', 'keep_latest_page_revisions'], 'shared-slot-revisions' => ['shared_slot_revision_days', 'keep_latest_shared_slot_revisions']] as $category => $fields) {
-        foreach ($fields as $field) {
-          $this->assertSame(1, $xpath->query('//tr[@id="cleanup-'.$category.'-policy"]//input[@name="'.$field.'"]')->length);
-        }
-        $action = $xpath->query('//td[contains(@class,"wb-table-actions")]/div[contains(@class,"wb-action-group")]/a[@href="'.route('admin.system.cleanup.index', ['tab' => 'settings']).'#cleanup-'.$category.'-policy"]')->item(0);
-        $this->assertNotNull($action);
-        $this->assertNotSame('', $action->getAttribute('aria-label'));
-        $this->assertSame($action->getAttribute('aria-label'), $action->getAttribute('data-wb-tooltip'));
-        $this->assertFalse($action->hasAttribute('title'));
-        $this->assertSame(1, $xpath->query('.//i[contains(@class,"wb-icon-settings") and @aria-hidden="true"]', $action)->length);
-        $this->assertSame('', trim($action->textContent));
-      }
-      $transfer = $xpath->query('//td[contains(@class,"wb-table-actions")]/div[contains(@class,"wb-action-group")]/a[@href="'.route('admin.site-transfers.exports.index').'"]')->item(0);
-      $this->assertNotNull($transfer);
-      $this->assertNotSame('', $transfer->getAttribute('aria-label'));
-      $this->assertSame($transfer->getAttribute('aria-label'), $transfer->getAttribute('data-wb-tooltip'));
-      $this->assertFalse($transfer->hasAttribute('title'));
-      $this->assertSame(1, $xpath->query('.//i[contains(@class,"wb-icon-eye")]', $transfer)->length);
-      $this->assertSame(0, $xpath->query('//button[@data-wb-toggle="modal" and starts-with(@data-wb-target,"#cleanup-")]')->length);
-      $this->assertStringContainsString($locale === 'en' ? 'Nothing to clean' : 'Temizlenecek kayıt yok', $html);
-      $this->assertStringContainsString((new CronExpression(app(JobRegistry::class)->get('cleanup-page-revisions')->cron))->getNextRunDate(now(), 0, false, config('app.timezone'))->format('Y-m-d H:i T'), $html);
-
+      $this->assertStringContainsString($locale === 'en' ? 'Number of backups to keep' : 'Saklanacak yedek sayısı', $html);
     }
   }
 

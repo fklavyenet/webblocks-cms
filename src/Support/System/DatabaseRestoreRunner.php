@@ -52,7 +52,15 @@ class DatabaseRestoreRunner
       throw new RuntimeException('Backup SQL file is empty.');
     }
 
-    $connection->unprepared($sql);
+    // SQLite dumps disable foreign keys while replacing tables. In-memory
+    // connections are reused after import, including by count retention, so
+    // restore their enforcement state before deleting any old backup rows.
+    $foreignKeys = (bool) $connection->selectOne('PRAGMA foreign_keys')->foreign_keys;
+    try {
+      $connection->unprepared($sql);
+    } finally {
+      $connection->statement('PRAGMA foreign_keys='.($foreignKeys ? 'ON' : 'OFF'));
+    }
 
     if (! $this->usesInMemorySqliteDatabase($connection)) {
       DB::purge($connection->getName());

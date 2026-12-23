@@ -5,6 +5,7 @@ namespace WebBlocks\Cms\Tests\Feature;
 use App\Models\User;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Schema;
@@ -14,6 +15,7 @@ use WebBlocks\Cms\Actions\Installation\AdoptInstallationIdentity;
 use WebBlocks\Cms\Actions\SystemBackups\CreateManagedBackup;
 use WebBlocks\Cms\Actions\SystemBackups\StartAdminBackup;
 use WebBlocks\Cms\Http\Controllers\Admin\SystemBackupController;
+use WebBlocks\Cms\Http\Requests\Admin\RunSystemBackupRestoreRequest;
 use WebBlocks\Cms\Models\Block;
 use WebBlocks\Cms\Models\BlockType;
 use WebBlocks\Cms\Models\CmsApiToken;
@@ -35,13 +37,17 @@ use WebBlocks\Cms\Support\SharedSlots\SharedSlotRevisionManager;
 use WebBlocks\Cms\Support\System\AdminBackupLauncher;
 use WebBlocks\Cms\Support\System\BackupArchiveValidation;
 use WebBlocks\Cms\Support\System\BackupOperations;
+use WebBlocks\Cms\Support\System\BackupRestoreArchiveExtractor;
 use WebBlocks\Cms\Support\System\BackupRestoreArchiveInspector;
 use WebBlocks\Cms\Support\System\BackupRetentionSchema;
+use WebBlocks\Cms\Support\System\CountRetentionSettings;
 use WebBlocks\Cms\Support\System\DatabaseRestoreRunner;
 use WebBlocks\Cms\Support\System\MaintenanceCleanupState;
 use WebBlocks\Cms\Support\System\SystemBackupArchiveResolver;
 use WebBlocks\Cms\Support\System\SystemBackupManager;
 use WebBlocks\Cms\Support\System\SystemBackupRestoreManager;
+use WebBlocks\Cms\Support\System\SystemSettings;
+use WebBlocks\Cms\Support\System\UploadedSystemBackupManager;
 use WebBlocks\Cms\Tests\Support\MaintenanceTestUser;
 use WebBlocks\Cms\Tests\TestCase;
 use ZipArchive;
@@ -184,7 +190,7 @@ class StorageBackupRestoreTest extends TestCase
   }
 
   #[Test]
-  public function a_partial_sql_failure_stays_in_maintenance_and_recovers_from_the_protected_safety_archive(): void
+  public function a_partial_sql_failure_stays_in_maintenance_and_recovers_from_the_safety_archive(): void
   {
     $uuid = app(AdoptInstallationIdentity::class)->execute();
     $site = Site::create(['name' => 'Source backup content', 'handle' => 'partial-sql-recovery']);
@@ -207,7 +213,7 @@ class StorageBackupRestoreTest extends TestCase
     $this->assertFalse($identity->mayReport());
     $this->assertFalse($identity->mayUseConnection('private-catalog'));
     $safety = SystemBackup::where('type', SystemBackup::TYPE_RESTORE_SAFETY)->latest('id')->firstOrFail();
-    $this->assertTrue($safety->is_protected);
+    $this->assertFalse($safety->is_protected);
     $this->assertFileExists(Storage::disk('backups')->path($safety->archive_path));
     $this->app->forgetInstance(DatabaseRestoreRunner::class);
     $this->app->forgetInstance(SystemBackupRestoreManager::class);
@@ -451,7 +457,7 @@ class StorageBackupRestoreTest extends TestCase
     $controller = app(SystemBackupController::class);
     $this->assertSame('running', $controller->progress($backup)->getData()->state);
     $this->assertNull($backup->fresh()->started_at);
-    $this->assertTrue($backup->is_protected);
+    $this->assertFalse($backup->is_protected);
     $this->assertSame($actorId, $backup->triggered_by_user_id);
 
     $this->artisan('system:backups:work', ['backup' => $backup->id, 'filename' => $backup->archive_filename])->assertSuccessful();
@@ -553,15 +559,131 @@ class StorageBackupRestoreTest extends TestCase
   }
 
   #[Test]
-  public function creation_protection_is_inside_the_database_snapshot_and_survives_restoration(): void
+  public function legacy_creation_fields_cannot_restore_permanent_retention_exemptions(): void
   {
     $backup = app(CreateManagedBackup::class)->execute(['is_protected' => true, 'retention_mode' => 'never']);
-    $this->assertTrue($backup->is_protected);
+    $this->assertFalse($backup->is_protected);
     $backup->update(['is_protected' => false, 'retention_mode' => 'policy']);
     app(SystemBackupRestoreManager::class)->restoreFromBackup($backup);
     $restored = $backup->fresh();
-    $this->assertTrue($restored->is_protected);
-    $this->assertSame('never', $restored->retention_mode);
+    $this->assertFalse($restored->is_protected);
+    $this->assertSame('policy', $restored->retention_mode);
+    $this->assertDatabaseIntegrity();
+  }
+
+  #[Test]
+  public function every_successful_backup_type_prunes_the_same_count_after_completion(): void
+  {
+    $settings = app(SystemSettings::class);
+    $settings->save([CountRetentionSettings::BACKUPS => 2]);
+    $manager = app(SystemBackupManager::class);
+    $previous = [];
+    foreach (['createManualBackup', 'createPreUpdateBackup', 'createContentApplyRestorePoint', 'createRestoreSafetyBackup'] as $method) {
+      $backup = $manager->$method();
+      $previous[] = $backup;
+      $this->assertTrue($backup->fresh()->isSuccessful());
+      $this->assertSame(min(2, count($previous)), SystemBackup::where('status', 'completed')->count());
+      foreach (array_slice($previous, 0, -2) as $old) {
+        $this->assertNull($old->fresh());
+        Storage::disk('backups')->assertMissing($old->archive_path);
+      }
+    }
+    $source = Storage::disk('backups')->path($backup->archive_path);
+    $uploaded = app(UploadedSystemBackupManager::class)->import(new UploadedFile($source, 'synthetic.zip', test: true));
+    $this->assertSame('uploaded', $uploaded->type);
+    $this->assertSame(2, SystemBackup::where('status', 'completed')->count());
+    $this->assertNotNull($backup->fresh());
+    $this->assertDatabaseIntegrity();
+  }
+
+  #[Test]
+  public function failed_new_backup_never_prunes_existing_healthy_archives(): void
+  {
+    $manager = app(SystemBackupManager::class);
+    $old = [$manager->createManualBackup(), $manager->createManualBackup()];
+    app(SystemSettings::class)->save([CountRetentionSettings::BACKUPS => 1]);
+    $this->mock(BackupRestoreArchiveInspector::class)->shouldReceive('inspect')->once()->andThrow(new \RuntimeException('Synthetic inspection failure'));
+    try {
+      $manager->createManualBackup();
+      $this->fail('Invalid archive reported success.');
+    } catch (\RuntimeException) {
+      $this->assertSame(2, SystemBackup::where('status', 'completed')->count());
+      foreach ($old as $backup) {
+        $this->assertNotNull($backup->fresh());
+        Storage::disk('backups')->assertExists($backup->archive_path);
+      }
+    }
+  }
+
+  #[Test]
+  public function n_one_restore_reads_its_source_before_retiring_it_and_keeps_the_safety_archive(): void
+  {
+    app(SystemSettings::class)->save([CountRetentionSettings::BACKUPS => 1]);
+    $site = Site::create(['name' => 'Original', 'handle' => 'n-one']);
+    $source = app(SystemBackupManager::class)->createManualBackup();
+    $site->update(['name' => 'Changed']);
+    $result = app(SystemBackupRestoreManager::class)->restoreFromBackup($source);
+    $this->assertSame('Original', $site->fresh()->name);
+    $this->assertSame(SystemBackupRestore::STATUS_COMPLETED, $result->restoreRecord->status);
+    $this->assertNull($source->fresh());
+    Storage::disk('backups')->assertMissing($source->archive_path);
+    $safety = SystemBackup::sole();
+    $this->assertSame($result->safetyBackup->archive_path, $safety->archive_path);
+    app(BackupRestoreArchiveInspector::class)->inspect(Storage::disk('backups')->path($safety->archive_path));
+    $this->assertDatabaseIntegrity();
+  }
+
+  #[Test]
+  public function cleanup_failure_keeps_the_new_backup_successful_and_records_retryable_health(): void
+  {
+    $old = app(SystemBackupManager::class)->createManualBackup();
+    app(SystemSettings::class)->save([CountRetentionSettings::BACKUPS => 1]);
+    Event::listen('eloquent.deleting: '.SystemBackup::class, fn () => throw new \RuntimeException('Synthetic delete failure'));
+    try {
+      $new = app(SystemBackupManager::class)->createManualBackup();
+      $this->assertTrue($new->fresh()->isSuccessful());
+      Storage::disk('backups')->assertExists($new->archive_path);
+      $this->assertSame(1, app(MaintenanceCleanupState::class)->overview()['categories']['backups']['failure_count']);
+    } finally {
+      Event::forget('eloquent.deleting: '.SystemBackup::class);
+    }
+    $next = app(SystemBackupManager::class)->createManualBackup();
+    $this->assertSame([$next->id], SystemBackup::pluck('id')->all());
+    $this->assertSame(0, app(MaintenanceCleanupState::class)->overview()['categories']['backups']['failure_count']);
+  }
+
+  #[Test]
+  public function a_reserved_older_row_finishing_last_survives_timestamp_ties_at_n_one(): void
+  {
+    $this->travelTo(now()->startOfSecond());
+    app(SystemSettings::class)->save([CountRetentionSettings::BACKUPS => 1]);
+    $actor = DB::table('users')->insertGetId(['name' => 'Synthetic', 'email' => 'reserved@example.test', 'password' => 'unused']);
+    $manager = app(SystemBackupManager::class);
+    $reserved = $manager->reserveManualBackup([], $actor);
+    $first = $manager->createManualBackup();
+    $this->assertTrue($manager->runReservedManualBackup($reserved->id, $reserved->archive_filename));
+    $this->assertSame([$reserved->id], SystemBackup::pluck('id')->all());
+    $this->assertTrue($reserved->fresh()->isSuccessful());
+    $this->assertNull($first->fresh());
+    Storage::disk('backups')->assertExists($reserved->archive_path);
+    Storage::disk('backups')->assertMissing($first->archive_path);
+  }
+
+  #[Test]
+  public function failed_n_one_panel_restore_redirects_to_the_list_when_its_source_was_retired(): void
+  {
+    app(SystemSettings::class)->save([CountRetentionSettings::BACKUPS => 1]);
+    $source = app(SystemBackupManager::class)->createManualBackup();
+    $this->mock(BackupRestoreArchiveExtractor::class)->shouldReceive('extractTo')->once()
+      ->andThrow(new \RuntimeException('Synthetic extraction failure'));
+    $request = \Mockery::mock(RunSystemBackupRestoreRequest::class);
+    $request->shouldReceive('user')->andReturn(null);
+    $request->shouldReceive('validated')->with('identity_mode', 'recover')->andReturn('recover');
+    $response = app(SystemBackupController::class)->restore($source, $request);
+    $this->assertSame(route('admin.system.backups.index'), $response->getTargetUrl());
+    $this->assertTrue(session('errors')->has('system_restore'));
+    $this->assertNull($source->fresh());
+    $this->assertSame(SystemBackup::TYPE_RESTORE_SAFETY, SystemBackup::sole()->type);
     $this->assertDatabaseIntegrity();
   }
 

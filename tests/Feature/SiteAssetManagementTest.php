@@ -15,6 +15,7 @@ use WebBlocks\Cms\Support\InternalApiTokens\CmsApiTokenAuthenticator;
 use WebBlocks\Cms\Support\Sites\SiteAssetStore;
 use WebBlocks\Cms\Support\Sites\SiteFontStore;
 use WebBlocks\Cms\Support\Sites\SitePublicDirectoryManager;
+use WebBlocks\Cms\Support\System\CountRetentionSettings;
 use WebBlocks\Cms\Support\System\SystemSettings;
 use WebBlocks\Cms\Tests\Support\MaintenanceTestUser;
 use WebBlocks\Cms\Tests\TestCase;
@@ -106,6 +107,7 @@ class SiteAssetManagementTest extends TestCase
   #[Test]
   public function newest_five_versions_are_retained_per_file_including_rapid_saves_and_restore(): void
   {
+    app(SystemSettings::class)->save([CountRetentionSettings::REVISIONS => 5]);
     $font = app(SiteFontStore::class)->upload($this->site, $this->font());
     $js = $this->store()->write($this->site, 'js', 'original js', null);
     $this->store()->write($this->site, 'js', 'current js', $js['checksum']);
@@ -189,7 +191,7 @@ class SiteAssetManagementTest extends TestCase
     $url = '/webadmin/system/settings';
     $this->put($url, ['section' => 'assets', 'site_asset_history_limit' => 2])->assertForbidden();
     $this->actingAs($this->actor('super_admin'));
-    $this->get($url.'?tab=assets')->assertOk()->assertSee('settings-history-limit', false)->assertDontSee('admin.common.save_changes');
+    $this->get($url.'?tab=assets')->assertOk()->assertDontSee('settings-history-limit', false)->assertDontSee('admin.common.save_changes');
     foreach ([0, 1001, 'invalid'] as $limit) {
       $this->put($url, ['section' => 'assets', 'site_asset_history_limit' => $limit])->assertSessionHasErrors('site_asset_history_limit');
     }

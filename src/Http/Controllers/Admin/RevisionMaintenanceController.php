@@ -19,6 +19,10 @@ final class RevisionMaintenanceController
 {
   public function index(RevisionMaintenanceRequest $request, RevisionMaintenance $maintenance)
   {
+    if (! $request->routeIs('internal-content-api.*') && $request->validated('action') === 'activate') {
+      return redirect()->route('admin.system.cleanup.index');
+    }
+
     $scope = $request->scopePayload();
     $preview = $maintenance->preview($scope);
     if ($request->routeIs('internal-content-api.*')) {

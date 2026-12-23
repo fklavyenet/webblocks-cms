@@ -9,7 +9,7 @@ use Throwable;
 use WebBlocks\Cms\Models\EmbeddedApplication;
 use WebBlocks\Cms\Models\Site;
 use WebBlocks\Cms\Support\Sites\SiteHandle;
-use WebBlocks\Cms\Support\System\MaintenanceCleanup;
+use WebBlocks\Cms\Support\System\CountRetentionSettings;
 
 class ApplicationAssetStore
 {
@@ -83,7 +83,7 @@ class ApplicationAssetStore
     try {
       File::ensureDirectoryExists(dirname($this->absolutePath($site, $application, $type, $filename)));
       File::put($this->absolutePath($site, $application, $type, $filename), $contents);
-      $this->pruneRevisions();
+      $this->pruneRevisions($site, $application, $type, $filename);
     } catch (Throwable $exception) {
       throw new RuntimeException(__('webblocks-cms::admin-feedback.application_assets.asset_write_failed'), previous: $exception);
     }
@@ -105,7 +105,7 @@ class ApplicationAssetStore
 
     $this->writeRevision($site, $application, $current);
     File::delete($this->absolutePath($site, $application, $type, $filename));
-    $this->pruneRevisions();
+    $this->pruneRevisions($site, $application, $type, $filename);
 
     return $current;
   }
@@ -175,15 +175,26 @@ class ApplicationAssetStore
 
   private function writeRevision(Site $site, EmbeddedApplication $application, array $asset): void
   {
-    $path = storage_path('app/cms/application-assets/'.$site->id.'/'.$application->handle.'/'.$asset['type'].'/'.now()->format('YmdHis').'-'.$asset['checksum'].'-'.$asset['filename']);
+    $path = storage_path('app/cms/application-assets/'.$site->id.'/'.$application->handle.'/'.$asset['type'].'/'.now()->format('YmdHisu').'-'.$asset['checksum'].'-'.$asset['filename']);
     File::ensureDirectoryExists(dirname($path));
     File::put($path, $asset['contents']);
   }
 
-  private function pruneRevisions(): void
+  private function pruneRevisions(Site $site, EmbeddedApplication $application, string $type, string $filename): void
   {
     try {
-      app(MaintenanceCleanup::class)->run(MaintenanceCleanup::ASSET_REVISIONS);
+      $directory = storage_path('app/cms/application-assets/'.$site->id.'/'.$application->handle.'/'.$type);
+      if (is_link($directory)) {
+        return;
+      }
+      $files = array_filter(File::files($directory), fn ($file) => ! is_link($file->getPathname())
+        && preg_match('/^\d{14}(?:\d{6})?-[a-f0-9]{64}-'.preg_quote($filename, '/').'$/D', $file->getFilename()));
+      usort($files, fn ($left, $right) => strcmp($right->getFilename(), $left->getFilename()));
+      foreach (array_slice($files, app(CountRetentionSettings::class)->revisions()) as $file) {
+        if (! File::delete($file->getPathname())) {
+          throw new RuntimeException('Application asset history could not be pruned.');
+        }
+      }
     } catch (Throwable $exception) {
       Log::warning('Application asset revision cleanup did not complete.', ['message' => $exception->getMessage()]);
     }

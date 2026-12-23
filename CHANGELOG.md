@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.169.3
+
+- Simplify Cleanup to two saved counts: system backups and revisions. Remove retention schedules, age fields, category switches and manual cleanup controls; keep storage reports in System Health.
+- After a new backup completes and passes validation, keep the configured number across all completed backup types, including manual, uploaded and restore-safety archives. Failed creation preserves healthy backups; deletion waits until an active restore has finished using its source. Cleanup failures retain the new archive and remain visible in maintenance diagnostics.
+- Apply the common revision count separately to each page, Shared Slot and site/application asset file. Page and Shared Slot pruning shares the content transaction; failed saves roll back both content and history deletion. Retained snapshots remain complete and independently restorable.
+- Retire permanent backup protection, individual expiration and legacy age exceptions. Download archives that must be kept independently. Installation and settings saves perform no sweep; the next successful backup or corresponding history save applies the effective count. Legacy API payloads remain accepted with the documented count-based semantics.
+- Keep temporary workspaces and obsolete image variants under their existing setting-free automatic housekeeping. Clear compiled views and application caches after a manual upgrade; the standard updater handles this. No database migration, public asset publication or WebBlocks UI pin change is required.
+
 ## 1.169.2
 
 - Reuse immutable fresh-schema fixtures in additional maintenance tests while retaining Laravel’s native transactions, rollback and separate connections. Keep migration, restore and custom-schema checks on their native setup paths.

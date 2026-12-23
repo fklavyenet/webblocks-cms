@@ -5,6 +5,7 @@ namespace WebBlocks\Cms\Actions\Jobs;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Log;
 use Throwable;
+use WebBlocks\Cms\Support\Jobs\JobRegistry;
 use WebBlocks\Cms\Support\Jobs\JobRunner;
 use WebBlocks\Cms\Support\Jobs\JobSchema;
 use WebBlocks\Cms\Support\Jobs\MaintenanceJobOutcome;
@@ -55,7 +56,7 @@ final class RunMaintenanceCleanup
   public function execute(string $category, ?int $actor = null, string $source = 'panel', bool $refreshReport = true): MaintenanceCleanupResult|SystemBackupCleanupResult
   {
     $work = fn () => $category === 'backups' ? app(SystemBackupCleanup::class)->run(force: true, refreshReport: $refreshReport) : app(MaintenanceCleanup::class)->run($category, refreshReport: $refreshReport);
-    if (! JobSchema::ready()) {
+    if (! JobSchema::ready() || ! app(JobRegistry::class)->get($category === 'backups' ? 'backups-cleanup' : 'cleanup-'.$category)) {
       return $work();
     }
     $runner = app(JobRunner::class);

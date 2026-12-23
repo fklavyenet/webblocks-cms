@@ -274,16 +274,24 @@ class SystemBackupController extends Controller
       return Native::error('backup_restore_refused', 409);
       }
 
-      return redirect()->route('admin.system.backups.show', $backup)->withErrors(['system_restore' => $exception->getMessage()]);
+      return $this->restoreFailure($backup, $exception->getMessage());
     } catch (Throwable $throwable) {
       if (Native::active()) {
       return Native::error('backup_restore_requires_attention', 409, ['state' => 'requires_attention', 'effects_may_have_committed' => true, 'inspect_url' => '/webadmin/api/system/backups']);
       }
 
-      return redirect()
-        ->route('admin.system.backups.show', $backup)
-        ->withErrors(['system_restore' => $throwable->getMessage()]);
+      return $this->restoreFailure($backup, $throwable->getMessage());
     }
+  }
+
+  private function restoreFailure(SystemBackup $backup, string $message): RedirectResponse
+  {
+    // At n=1, the new safety archive can retire the source after a failed restore.
+    $redirect = Schema::hasTable($backup->getTable()) && SystemBackup::query()->whereKey($backup->id)->exists()
+      ? redirect()->route('admin.system.backups.show', $backup)
+      : redirect()->route('admin.system.backups.index');
+
+    return $redirect->withErrors(['system_restore' => $message]);
   }
 
   public function destroy(Request $request, SystemBackup $backup): RedirectResponse|JsonResponse

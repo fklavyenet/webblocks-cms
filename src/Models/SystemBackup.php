@@ -30,6 +30,22 @@ class SystemBackup extends CmsModel
 
   public const WORKER_START_TIMEOUT_SECONDS = 60;
 
+  // Compatibility columns no longer create permanent retention exceptions.
+  public function getIsProtectedAttribute(mixed $value): bool
+  {
+    return false;
+  }
+
+  public function getRetentionModeAttribute(mixed $value): string
+  {
+    return 'policy';
+  }
+
+  public function getExpiresAtAttribute(mixed $value): mixed
+  {
+    return null;
+  }
+
   protected $fillable = [
     'is_protected',
     'retention_mode',
@@ -154,7 +170,7 @@ class SystemBackup extends CmsModel
 
   public function isDeletable(): bool
   {
-    return ! $this->is_protected && (! $this->isRunning() || $this->isStaleRunning());
+    return ! $this->isRunning() || $this->isStaleRunning();
   }
 
   public function isStaleRunning(): bool

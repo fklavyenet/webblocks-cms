@@ -77,25 +77,25 @@ class NativeManagementApiTest extends TestCase
   }
 
   #[Test]
-  public function maintenance_api_settings_preserve_historical_conflicts_until_an_explicit_automatic_write(): void
+  public function maintenance_api_uses_common_counts_and_cannot_reenable_retired_jobs(): void
   {
     Storage::fake('backups');
     Storage::fake('public');
     $this->token([Caps::MAINTENANCE_READ, Caps::MAINTENANCE_SETTINGS_WRITE, Caps::BACKUPS_READ, Caps::BACKUPS_SETTINGS_WRITE]);
     app(SystemSettings::class)->save([SystemSettings::CLEANUP_AUTOMATIC_KEYS['asset-revisions'] => true]);
-    DB::table('wbcms_job_settings')->insert(['job_key' => 'cleanup-asset-revisions', 'automatic' => false]);
+    DB::table('wbcms_job_settings')->insert(['job_key' => 'cleanup-asset-revisions', 'automatic' => true]);
     $policy = $this->getJson('/webadmin/api/system/cleanup')->assertOk()
-      ->assertJsonPath('policy.automatic.asset-revisions', true)->assertJsonPath('effective_automatic.asset-revisions', false)->json('policy');
-    unset($policy['automatic']);
-    $this->putJson('/webadmin/api/system/cleanup', $policy)->assertOk()->assertJsonPath('effective_automatic.asset-revisions', false);
+      ->assertJsonPath('policy.automatic.asset-revisions', false)->assertJsonPath('effective_automatic.asset-revisions', false)->json('policy');
+    $this->putJson('/webadmin/api/system/cleanup', ['revision_count' => 2])->assertOk()->assertJsonPath('policy.revision_count', 2);
     $policy['automatic'] = ['asset-revisions' => true];
-    $this->putJson('/webadmin/api/system/cleanup', $policy)->assertOk()->assertJsonPath('effective_automatic.asset-revisions', true);
-    $this->assertDatabaseHas('wbcms_job_settings', ['job_key' => 'cleanup-asset-revisions', 'automatic' => true]);
-    $backup = $this->getJson('/webadmin/api/system/backup-cleanup')->assertOk()->assertJsonPath('effective_automatic', false)->json('policy');
-    $backup['enabled'] = true;
-    $backup['budget_gb'] = null;
-    $this->putJson('/webadmin/api/system/backup-cleanup', $backup)->assertOk()->assertJsonPath('effective_automatic', true);
-    $this->assertDatabaseHas('wbcms_job_settings', ['job_key' => 'backups-cleanup', 'automatic' => true]);
+    $this->putJson('/webadmin/api/system/cleanup', $policy)->assertOk()->assertJsonPath('effective_automatic.asset-revisions', false);
+    $this->putJson('/webadmin/api/system/backup-cleanup', ['backup_count' => 1])->assertOk()
+      ->assertJsonPath('effective_automatic', false)->assertJsonPath('policy.backup_count', 1);
+    foreach ([0, 1001, 'invalid'] as $invalid) {
+      $this->putJson('/webadmin/api/system/cleanup', ['revision_count' => $invalid])->assertUnprocessable();
+      $this->putJson('/webadmin/api/system/backup-cleanup', ['backup_count' => $invalid])->assertUnprocessable();
+    }
+    $this->assertDatabaseMissing('wbcms_job_settings', ['job_key' => 'backups-cleanup']);
   }
 
   #[Test]
@@ -211,7 +211,7 @@ class NativeManagementApiTest extends TestCase
     $this->postJson("/webadmin/api/jobs/$id/step")->assertOk()->assertJsonPath('state', 'complete');
     $this->getJson("/webadmin/api/jobs/$id/progress")->assertOk()->assertJsonPath('processed', 1);
     $this->postJson('/webadmin/api/jobs/automation/rotate', ['confirmed' => true])->assertNotFound();
-    $this->postJson('/webadmin/api/jobs', ['job_key' => 'backups-cleanup', 'confirmed' => true])->assertConflict()->assertJsonPath('code', 'job_web_unavailable');
+    $this->postJson('/webadmin/api/jobs', ['job_key' => 'backups-cleanup', 'confirmed' => true])->assertUnprocessable();
   }
 
   #[Test]

@@ -23,7 +23,7 @@
                     <div class="wb-field"><label class="wb-label" for="revision-kind">{{ $r('kind') }}</label><select class="wb-select" id="revision-kind" name="owner_kind">@foreach (['both', 'page', 'shared_slot'] as $kind)<option value="{{ $kind }}" @selected($scope['owner_kind'] === $kind)>{{ $r($kind) }}</option>@endforeach</select></div>
                 </div>
             @endif
-            <div class="wb-field"><label class="wb-label" for="revision-action">{{ $r('operation') }}</label><select class="wb-select" id="revision-action" name="action">@foreach (['purge', 'keep', ...($isSystem && ! $owner ? ['activate'] : [])] as $choice)<option value="{{ $choice }}" @selected($action === $choice)>{{ $r($choice) }}</option>@endforeach</select></div>
+            <div class="wb-field"><label class="wb-label" for="revision-action">{{ $r('operation') }}</label><select class="wb-select" id="revision-action" name="action">@foreach (['purge', 'keep'] as $choice)<option value="{{ $choice }}" @selected($action === $choice)>{{ $r($choice) }}</option>@endforeach</select></div>
             <p class="wb-text-muted" id="revision-limit-help">{{ $r('limit_help') }}</p>
             <div class="wb-grid wb-grid-2 wb-gap-3">
                 <div class="wb-field"><label class="wb-label" for="revision-page-limit">{{ $r('page_limit') }}</label><input class="wb-input" id="revision-page-limit" type="number" name="page_keep" value="{{ $pageKeep }}" min="1" max="1000" required aria-describedby="revision-limit-help"></div>

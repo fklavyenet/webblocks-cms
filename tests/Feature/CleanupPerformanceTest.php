@@ -77,7 +77,7 @@ class CleanupPerformanceTest extends TestCase
   }
 
   #[Test]
-  public function cleanup_rechecks_a_restore_source_protected_after_the_candidate_scan(): void
+  public function count_cleanup_expires_a_restore_candidate_created_after_the_scan(): void
   {
     app(SystemSettings::class)->save([RevisionRetention::MODE_KEYS['page'] => RevisionRetention::LEGACY]);
     $page = $this->page();
@@ -93,10 +93,11 @@ class CleanupPerformanceTest extends TestCase
     });
     $result = app(MaintenanceCleanup::class)->run(MaintenanceCleanup::PAGE_REVISIONS);
     $this->assertTrue($injected);
-    $this->assertSame(2, $result->deletedCount);
-    $this->assertSame(4, $result->deletedBytes);
-    $this->assertDatabaseHas('wbcms_page_revisions', ['id' => 1]);
-    $this->assertDatabaseCount('wbcms_page_revisions', 3);
+    $this->assertSame(3, $result->deletedCount);
+    $this->assertSame(6, $result->deletedBytes);
+    $this->assertDatabaseMissing('wbcms_page_revisions', ['id' => 1]);
+    $this->assertDatabaseMissing('wbcms_page_revision_candidates', ['page_revision_id' => 1, 'status' => PageRevisionCandidate::STATUS_READY]);
+    $this->assertDatabaseCount('wbcms_page_revisions', 2);
   }
 
   #[Test]

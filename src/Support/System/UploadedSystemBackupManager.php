@@ -69,6 +69,8 @@ class UploadedSystemBackupManager
         'output' => implode(PHP_EOL, array_merge($output, $this->manifestSummaryLines($manifest, $inspection))),
       ]);
 
+      app(BackupOperations::class)->retainAfterCompletion($backup);
+
       return $backup;
     } catch (Throwable $throwable) {
       $disk->delete($storedPath);

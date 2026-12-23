@@ -153,10 +153,10 @@ class SystemMaintenanceReportsTest extends TestCase
         ->assertSee(route('admin.system.health.index').'#health-storage', false)
         ->assertSee($seconds ? 'These figures may be out of date.' : 'Last checked:')
         ->assertDontSee('Report not available yet.');
-      $this->get(route('admin.system.backups.index'))->assertOk()->assertSee('data-wb-maintenance-report="'.$state.'"', false);
-      $this->get(route('admin.system.cleanup.index'))->assertOk()->assertSee('data-wb-maintenance-report="'.$state.'"', false)->assertSee('Storage report');
+      $this->get(route('admin.system.backups.index'))->assertOk()->assertDontSee('data-wb-maintenance-report=', false);
+      $this->get(route('admin.system.cleanup.index'))->assertOk()->assertDontSee('data-wb-maintenance-report=', false)->assertSee('name="revision_count"', false);
       $this->get(route('admin.system.cleanup.index', ['tab' => 'actions']))->assertOk()
-        ->assertSee('class="wb-tabs-panel is-active" id="cleanup-actions-panel"', false)
+        ->assertSee('name="backup_count"', false)
         ->assertDontSee(__('webblocks-cms::maintenance_reports.cleanup_actions_unavailable'));
     }
     $this->travelBack();
@@ -182,7 +182,7 @@ class SystemMaintenanceReportsTest extends TestCase
     });
     $response = $this->post(route('admin.system.health.refresh'), ['cleanup_tab' => 'actions']);
     $this->assertFalse($corruptNextWrite);
-    $response->assertRedirect(route('admin.system.cleanup.index', ['tab' => 'actions']))
+    $response->assertRedirect(route('admin.system.health.index'))
       ->assertSessionHasErrors('health')->assertSessionMissing('status');
     $this->assertEquals($previous, $reports->read());
     $this->get($response->headers->get('Location'))->assertOk()
@@ -214,7 +214,7 @@ class SystemMaintenanceReportsTest extends TestCase
     foreach ($invalid as $payload) {
       Cache::put($reports->cacheKey(), $payload, 300);
       $this->assertSame('missing', $reports->read()['status']);
-      $this->get(route('admin.system.cleanup.index'))->assertOk()->assertSee('Report not available yet.');
+      $this->get(route('admin.system.cleanup.index'))->assertOk()->assertSee('name="backup_count"', false)->assertDontSee('Report not available yet.');
     }
   }
 
@@ -272,9 +272,9 @@ class SystemMaintenanceReportsTest extends TestCase
     Cache::flush();
     $this->forbidExpensiveReads();
     $this->get(route('admin.dashboard'))->assertOk()->assertSee('Report not available yet.')->assertDontSee('No attention needed');
-    $this->get(route('admin.system.backups.index'))->assertOk()->assertSee('data-wb-maintenance-report="missing"', false)->assertSee('name="retention_mode"', false)
-      ->assertSee(__('webblocks-cms::storage.preview_unavailable'))->assertDontSee('Schema update required');
-    $this->get(route('admin.system.cleanup.index', ['tab' => 'settings']))->assertOk()->assertSee('data-wb-maintenance-report="missing"', false)->assertSee('name="page_revision_days"', false);
+    $this->get(route('admin.system.backups.index'))->assertOk()->assertDontSee('data-wb-maintenance-report=', false)->assertDontSee('name="retention_mode"', false)
+      ->assertDontSee('backups-cleanup-run-modal')->assertDontSee('Schema update required');
+    $this->get(route('admin.system.cleanup.index', ['tab' => 'settings']))->assertOk()->assertDontSee('data-wb-maintenance-report=', false)->assertSee('name="revision_count"', false);
   }
 
   #[Test]
@@ -282,18 +282,10 @@ class SystemMaintenanceReportsTest extends TestCase
   {
     Cache::flush();
     $this->forbidExpensiveReads();
-    foreach (['report', 'actions'] as $tab) {
-      $response = $this->get(route('admin.system.cleanup.index', ['tab' => $tab]))->assertOk();
-      $document = new \DOMDocument;
-      @$document->loadHTML($response->getContent());
-      $xpath = new \DOMXPath($document);
-      $panel = $xpath->query('//*[@id="cleanup-'.$tab.'-panel"]')->item(0);
-      $this->assertNotNull($panel);
-      $this->assertFalse($panel->hasAttribute('hidden'));
-      $this->assertStringContainsString(__('webblocks-cms::maintenance_reports.cleanup_'.$tab.'_unavailable'), $panel->textContent);
-      $this->assertSame(1, $xpath->query('.//form[@action="'.route('admin.system.health.refresh').'"]//input[@name="cleanup_tab" and @value="'.$tab.'"]', $panel)->length);
-      $this->assertSame(1, $xpath->query('.//button[@data-wb-busy]', $panel)->length);
-      $response->assertDontSee('data-wb-target="#cleanup-', false)->assertSee('name="page_revision_days"', false);
+    foreach (['report', 'actions', 'settings'] as $tab) {
+      $this->get(route('admin.system.cleanup.index', ['tab' => $tab]))->assertOk()
+        ->assertSee('name="backup_count"', false)->assertSee('name="revision_count"', false)
+        ->assertDontSee('role="tablist"', false)->assertDontSee('Report not available yet.');
     }
   }
 
@@ -323,13 +315,13 @@ class SystemMaintenanceReportsTest extends TestCase
     }
     foreach (['report', 'actions'] as $tab) {
       $response = $this->post(route('admin.system.health.refresh'), ['cleanup_tab' => $tab]);
-      $response->assertRedirect(route('admin.system.cleanup.index', ['tab' => $tab]))
+      $response->assertRedirect(route('admin.system.health.index'))
         ->assertSessionHas('status', __('webblocks-cms::maintenance_reports.refresh_completed'));
       $this->get($response->headers->get('Location'))->assertOk()
-        ->assertSee('id="cleanup-'.$tab.'-panel"', false)
-        ->assertSee('data-wb-maintenance-report="fresh"', false)
+        ->assertSee('Storage &amp; cleanup', false)
+        ->assertSee(__('webblocks-cms::maintenance_reports.refresh_completed'))
         ->assertDontSee(__('webblocks-cms::maintenance_reports.cleanup_'.$tab.'_unavailable'))
-        ->assertSee('Storage report');
+        ->assertSee('Storage &amp; cleanup', false);
     }
   }
 
@@ -360,7 +352,7 @@ class SystemMaintenanceReportsTest extends TestCase
   {
     $this->app->instance(SystemMaintenanceReports::class, Mockery::mock(SystemMaintenanceReports::class)->makePartial()->shouldReceive('refresh')->once()->andThrow(new RuntimeException('SENTINEL_PRIVATE'))->getMock());
     $response = $this->post(route('admin.system.health.refresh'), ['cleanup_tab' => 'report']);
-    $response->assertRedirect(route('admin.system.cleanup.index', ['tab' => 'report']))->assertSessionHasErrors('health');
+    $response->assertRedirect(route('admin.system.health.index'))->assertSessionHasErrors('health');
     $this->get($response->headers->get('Location'))->assertOk()
       ->assertSee(__('webblocks-cms::maintenance_reports.refresh_failed'))
       ->assertDontSee('SENTINEL_PRIVATE');
@@ -400,8 +392,8 @@ class SystemMaintenanceReportsTest extends TestCase
       }
       $state = $seconds ? 'stale' : 'fresh';
       $this->get(route('admin.dashboard'))->assertOk()->assertSee('data-wb-system-health-summary', false);
-      $this->get(route('admin.system.backups.index'))->assertOk()->assertSee('data-wb-maintenance-report="'.$state.'"', false);
-      $this->get(route('admin.system.cleanup.index'))->assertOk()->assertSee('data-wb-maintenance-report="'.$state.'"', false)->assertSee('Storage report');
+      $this->get(route('admin.system.backups.index'))->assertOk()->assertDontSee('data-wb-maintenance-report=', false);
+      $this->get(route('admin.system.cleanup.index'))->assertOk()->assertDontSee('data-wb-maintenance-report=', false)->assertSee('name="revision_count"', false);
       $this->assertSame($state, app(SystemHealthQuery::class)->dashboardSummary()['status']);
     }
     $this->travelBack();
@@ -532,8 +524,9 @@ class SystemMaintenanceReportsTest extends TestCase
         $start = hrtime(true);
         $response = $this->get(route($route))->assertOk();
         $observations[$page] = (hrtime(true) - $start) / 1e6;
-        if ($page !== 'dashboard') {
-          $response->assertSee('data-wb-maintenance-report="stale"', false);
+        $this->assertSame('stale', $reports->read()['status']);
+        if ($page === 'cleanup') {
+          $response->assertSee('name="backup_count"', false);
         }
       }
 
@@ -559,7 +552,7 @@ class SystemMaintenanceReportsTest extends TestCase
     Cache::put($reports->cacheKey(), ['checked_at' => now()->timestamp, 'generation' => '', 'backup' => 'invalid', 'cleanup' => []], 300);
     $this->forbidExpensiveReads();
     $this->assertSame('missing', $reports->read()['status']);
-    $this->get(route('admin.system.cleanup.index'))->assertOk()->assertSee('Report not available yet.');
+    $this->get(route('admin.system.cleanup.index'))->assertOk()->assertSee('name="backup_count"', false)->assertDontSee('Report not available yet.');
   }
 
   #[Test]
@@ -610,7 +603,7 @@ class SystemMaintenanceReportsTest extends TestCase
     $this->get(route('admin.system.backups.show', $backup))->assertOk()->assertSee('data-wb-backup-progress', false);
     $this->getJson(route('admin.system.backups.progress', $backup))->assertOk()->assertExactJson(['state' => 'running']);
     $this->assertNull($backup->fresh()->started_at);
-    $this->assertTrue($backup->is_protected);
+    $this->assertFalse($backup->is_protected);
     Storage::disk('backups')->assertMissing($backup->archive_path);
   }
 
@@ -671,10 +664,10 @@ class SystemMaintenanceReportsTest extends TestCase
     foreach (['temporary_workspace_hours', 'automatic[media-variants]', 'automatic[temporary-workspaces]'] as $name) {
       $this->assertSame(0, $xpath->query('//*[@name="'.$name.'"]')->length);
     }
-    foreach (['backup_cleanup_enabled', 'backup_cleanup_pre_update_days', 'keep_latest_page_revisions', 'keep_latest_shared_slot_revisions', 'keep_latest_asset_revisions'] as $name) {
+    foreach (['backup_count', 'revision_count'] as $name) {
       $this->assertGreaterThan(0, $xpath->query('//*[@name="'.$name.'"]')->length);
     }
-    $response->assertSee(__('webblocks-cms::storage.disposable_help'));
+    $response->assertSee(__('webblocks-cms::count-retention.help'));
   }
 
   public static function cleanupCategories(): array
@@ -693,7 +686,7 @@ class SystemMaintenanceReportsTest extends TestCase
     } elseif ($category === 'asset-revisions') {
       $directory = storage_path('app/cms/site-assets/1/revisions/css');
       File::ensureDirectoryExists($directory);
-      foreach (range(1, 21) as $index) {
+      foreach (range(1, 4) as $index) {
         $path = $directory.'/20260101000000-'.str_pad((string) $index, 64, '0', STR_PAD_LEFT).'.css';
         file_put_contents($path, 'synthetic');
         touch($path, now()->subDays(120)->addMinutes($index)->timestamp);
@@ -740,13 +733,8 @@ class SystemMaintenanceReportsTest extends TestCase
       $dom = new \DOMDocument;
       @$dom->loadHTML($response->getContent());
       $xpath = new \DOMXPath($dom);
-      $panel = $xpath->query('//*[@id="cleanup-actions-panel"]')->item(0);
-      $this->assertSame(1, $xpath->query('.//section[contains(@class,"wb-card")]', $panel)->length);
-      $this->assertSame(1, $xpath->query('.//table', $panel)->length);
-      $this->assertSame(4, $xpath->query('.//tbody/tr/th[@scope="row"]', $panel)->length);
-      $this->assertSame(1, $xpath->query('.//button[@data-wb-target="#cleanup-all-modal"]', $panel)->length);
-      $this->assertSame(1, $xpath->query('//*[@id="cleanup-all-modal"]//form[@action="'.route('admin.system.cleanup.run', 'all').'"]')->length);
-      $this->assertStringNotContainsString('Time zone', $panel->textContent);
+      $this->assertSame(2, $xpath->query('//input[@type="number"]')->length);
+      $this->assertSame(0, $xpath->query('//button[@data-wb-target="#cleanup-all-modal"]')->length);
       if ($output = getenv('CMS_CLEANUP_FIXTURE_DIR')) {
         File::ensureDirectoryExists($output);
         file_put_contents($output.'/combined-ready.html', $response->getContent());
@@ -768,15 +756,13 @@ class SystemMaintenanceReportsTest extends TestCase
       Storage::disk('public')->assertExists('media/original.png');
       $this->assertDatabaseCount('wbcms_page_revisions', 3);
       $this->assertDatabaseCount('wbcms_shared_slot_revisions', 3);
-      $this->assertCount(20, File::files(storage_path('app/cms/site-assets/1/revisions/css')));
-      $this->assertSame(4, JobRun::where('state', 'complete')->whereIn('job_key', ['backups-cleanup', ...array_map(fn ($category) => 'cleanup-'.$category, MaintenanceCleanup::RUNNABLE)])->count());
+      $this->assertCount(3, File::files(storage_path('app/cms/site-assets/1/revisions/css')));
+      $this->assertSame(0, JobRun::whereIn('job_key', ['backups-cleanup', ...array_map(fn ($category) => 'cleanup-'.$category, MaintenanceCleanup::MANUAL)])->count());
       $response = $this->get(route('admin.system.cleanup.index', ['tab' => 'actions']))->assertOk()
-        ->assertSee(__('webblocks-cms::storage.nothing_to_clean'))
-        ->assertSee(__('webblocks-cms::cleanup-actions.completed'));
+        ->assertSee('name="backup_count"', false);
       @$dom->loadHTML($response->getContent());
       $xpath = new \DOMXPath($dom);
-      $this->assertSame(4, $xpath->query('//*[@id="cleanup-actions-panel"]//tbody/tr[td[1][normalize-space(.)="0"] and td[2][normalize-space(.)="0 B"]]')->length);
-      $this->assertSame(1, $xpath->query('//*[@id="cleanup-actions-panel"]//button[@disabled]')->length);
+      $this->assertSame(2, $xpath->query('//input[@type="number"]')->length);
       if ($output = getenv('CMS_CLEANUP_FIXTURE_DIR')) {
         File::ensureDirectoryExists($output);
         file_put_contents($output.'/combined-completed.html', $response->getContent());
@@ -805,17 +791,10 @@ class SystemMaintenanceReportsTest extends TestCase
       $this->assertFalse($after['invalidated']);
       $this->assertSame(0, $after['backup']->candidateCount());
       $this->assertSame(1, $after['cleanup']['asset_revisions']->candidateCount);
-      $response = $this->get(route('admin.system.cleanup.index', ['tab' => 'actions']))->assertOk()
-        ->assertSee(__('webblocks-cms::cleanup-actions.incomplete'))
-        ->assertSee(__('webblocks-cms::cleanup-actions.failure_busy'))
-        ->assertSee(__('webblocks-cms::cleanup-actions.remaining_help'))
+      $feedback = session('warning');
+      $this->get(route('admin.system.cleanup.index'))->assertOk()->assertSee('role="alert"', false)
+        ->assertSee($feedback)
         ->assertDontSee('Validation error');
-      $dom = new \DOMDocument;
-      @$dom->loadHTML($response->getContent());
-      $xpath = new \DOMXPath($dom);
-      $this->assertSame('1', trim($xpath->query('//tr[@data-cleanup-category="asset-revisions"]/td[1]')->item(0)->textContent));
-      $this->assertSame('0', trim($xpath->query('//tr[@data-cleanup-category="backups"]/td[1]')->item(0)->textContent));
-      $this->assertSame(1, $xpath->query('//*[@id="cleanup-actions-panel"]//button[@data-wb-target="#cleanup-all-modal"]')->length);
     } finally {
       $lock->release();
       File::deleteDirectory($root);
@@ -840,11 +819,8 @@ class SystemMaintenanceReportsTest extends TestCase
         ['category' => 'temporary-workspaces', 'code' => 'delete_failed'],
         ['category' => 'temporary-workspaces', 'code' => 'failed'],
       ]]);
-    $this->get(route('admin.system.cleanup.index', ['tab' => 'actions']))->assertOk()
-      ->assertSee(__('webblocks-cms::cleanup-actions.incomplete'))
-      ->assertSee(__('webblocks-cms::cleanup-actions.failure_delete_failed'))
-      ->assertSee(__('webblocks-cms::cleanup-actions.failure_failed'))
-      ->assertSee('Temporary workspaces:')->assertSee('9.5 MB')
+    $this->get(route('admin.system.cleanup.index'))->assertOk()
+      ->assertSee('role="alert"', false)->assertSee('9,976,947')
       ->assertDontSee('Validation error')->assertDontSee('sensitive-workspace')
       ->assertDontSee('untrusted-failure-detail')->assertDontSee('Sensitive exception text');
   }
@@ -865,9 +841,8 @@ class SystemMaintenanceReportsTest extends TestCase
       $dom = new \DOMDocument;
       @$dom->loadHTML($response->getContent());
       $xpath = new \DOMXPath($dom);
-      $this->assertSame(4, $xpath->query('//*[@id="cleanup-actions-panel"]//tbody/tr[td[1][normalize-space(.)="Unavailable"]]')->length);
-      $this->assertSame(0, $xpath->query('//*[@id="cleanup-actions-panel"]//button[@data-wb-toggle="modal"]')->length);
-      $this->assertSame(1, $xpath->query('//*[@id="cleanup-actions-panel"]//form[@action="'.route('admin.system.health.refresh').'"]')->length);
+      $this->assertSame(2, $xpath->query('//input[@type="number"]')->length);
+      $this->assertSame(0, $xpath->query('//button[@data-wb-target="#cleanup-all-modal"]')->length);
     } finally {
       $lock->release();
     }
@@ -933,13 +908,8 @@ class SystemMaintenanceReportsTest extends TestCase
       $dom = new \DOMDocument;
       @$dom->loadHTML($response->getContent());
       $xpath = new \DOMXPath($dom);
-      if (in_array($category, MaintenanceCleanup::DISPOSABLE, true)) {
-        $this->assertSame(0, $xpath->query('//tr[@data-cleanup-category="'.$category.'"]')->length);
-      } else {
-      $this->assertSame('0', trim($xpath->query('//tr[@data-cleanup-category="'.$category.'"]/td[1]')->item(0)->textContent));
-      }
-      $this->assertSame(1, $xpath->query('//*[@id="cleanup-actions-panel"]//button[@disabled]')->length);
-      $this->assertStringContainsString(__('webblocks-cms::storage.nothing_to_clean'), $xpath->query('//*[@id="cleanup-actions-panel"]')->item(0)->textContent);
+      $this->assertSame(2, $xpath->query('//input[@type="number"]')->length);
+      $this->assertSame(0, $xpath->query('//tr[@data-cleanup-category]')->length);
       if ($output = getenv('CMS_CLEANUP_FIXTURE_DIR')) {
         File::ensureDirectoryExists($output);
         file_put_contents($output.'/'.$category.'.html', $response->getContent());
@@ -963,21 +933,9 @@ class SystemMaintenanceReportsTest extends TestCase
     Storage::disk('backups')->assertMissing($old->archive_path);
     $this->assertTrue($reports->read()['invalidated']);
     $this->forbidExpensiveReads();
-    $response = $this->get(route('admin.system.cleanup.index', ['tab' => 'actions']))->assertOk()->assertSee(__('webblocks-cms::maintenance_reports.cleanup_preview_stale'));
-    $dom = new \DOMDocument;
-    @$dom->loadHTML($response->getContent());
-    $xpath = new \DOMXPath($dom);
-    $this->assertSame(0, $xpath->query('//*[@id="cleanup-actions-panel"]//button[@data-wb-toggle="modal"]')->length);
-    $this->assertStringNotContainsString('Current cleanup preview', $xpath->query('//*[@id="cleanup-actions-panel"]')->item(0)->textContent);
-    if ($output = getenv('CMS_CLEANUP_FIXTURE_DIR')) {
-      File::ensureDirectoryExists($output);
-      file_put_contents($output.'/invalidated.html', $response->getContent());
-    }
-    $backups = $this->get(route('admin.system.backups.index'))->assertOk()->assertSee(__('webblocks-cms::maintenance_reports.cleanup_preview_stale'));
-    @$dom->loadHTML($backups->getContent());
-    $button = (new \DOMXPath($dom))->query('//button[@data-wb-target="#backups-cleanup-run-modal"]')->item(0);
-    $this->assertNotNull($button);
-    $this->assertTrue($button->hasAttribute('disabled'));
+    $this->get(route('admin.system.cleanup.index'))->assertOk()->assertSee('name="backup_count"', false)
+      ->assertDontSee('data-wb-target="#cleanup-all-modal"', false);
+    $this->get(route('admin.system.backups.index'))->assertOk()->assertDontSee('backups-cleanup-run-modal');
   }
 
   #[Test]

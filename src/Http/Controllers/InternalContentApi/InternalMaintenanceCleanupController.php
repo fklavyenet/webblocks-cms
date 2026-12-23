@@ -29,7 +29,7 @@ class InternalMaintenanceCleanupController extends Controller
     $registry = app(JobRegistry::class);
     $effective = [];
     foreach (array_keys(SystemSettings::CLEANUP_AUTOMATIC_KEYS) as $category) {
-      $effective[$category] = $registry->automatic($registry->get('cleanup-'.$category));
+      $effective[$category] = (($job = $registry->get('cleanup-'.$category)) !== null && $registry->automatic($job));
     }
 
     return response()->json(['ok' => true, 'effective_automatic' => $effective, 'policy' => [...$this->settings->maintenanceCleanupSettings(), 'automatic' => $this->settings->automaticMaintenanceSettings()], 'overview' => $overview]);
@@ -46,13 +46,7 @@ class InternalMaintenanceCleanupController extends Controller
 
   public function update(MaintenanceCleanupSettingsRequest $request): JsonResponse
   {
-    $preview = app(UpdateRevisionRetentionSettings::class)->execute(CleanupSettingsFields::maintenancePayload($request->validated()));
-    if ($preview !== null) {
-      return response()->json(['ok' => false, 'code' => 'revision_policy_preview_required',
-        'message' => __('webblocks-cms::revision-storage.policy_preview_required'),
-        'preview_url' => route('internal-content-api.revision-maintenance.index', $preview),
-        'start_url' => route('internal-content-api.revision-maintenance.store')], 409);
-    }
+    app(UpdateRevisionRetentionSettings::class)->execute(CleanupSettingsFields::maintenancePayload($request->validated()));
 
     return $this->show();
   }

@@ -230,7 +230,7 @@ class SchedulerSetupTest extends TestCase
   }
 
   #[Test]
-  public function retention_table_browser_fixture_keeps_all_field_labels_and_policy_values(): void
+  public function count_form_browser_fixture_keeps_both_labels_values_and_old_input(): void
   {
     if (! class_exists('App\\Models\\User')) {
       class_alias(MaintenanceTestUser::class, 'App\\Models\\User');
@@ -242,17 +242,17 @@ class SchedulerSetupTest extends TestCase
     $dom = new \DOMDocument;
     @$dom->loadHTML('<?xml encoding="utf-8" ?>'.$html);
     $xpath = new \DOMXPath($dom);
-    $this->assertSame(3, $xpath->query('//table[contains(@class,"wb-cms-policy-table")]')->length);
+    $this->assertSame(0, $xpath->query('//table[contains(@class,"wb-cms-policy-table")]')->length);
+    $this->assertSame(2, $xpath->query('//input[@type="number"]')->length);
     $this->assertSame(0, $xpath->query('//fieldset|//legend')->length);
     foreach ($xpath->query('//input[@type="number"]') as $input) {
       $this->assertSame(1, $xpath->query('//label[@for="'.$input->getAttribute('id').'"]')->length);
       $this->assertSame(1, $xpath->query('//input[@name="'.$input->getAttribute('name').'"]')->length);
     }
-    $this->assertSame(5, $xpath->query('//table[contains(@class,"wb-cms-policy-table")]//input[@type="checkbox"]')->length);
-    $this->assertSame('14', $xpath->query('//input[@name="backup_cleanup_pre_update_days"]')->item(0)->getAttribute('value'));
-    $this->assertSame('5', $xpath->query('//input[@name="backup_cleanup_keep_latest_pre_update"]')->item(0)->getAttribute('value'));
+    $this->assertSame(0, $xpath->query('//input[@type="checkbox"]')->length);
+    $this->assertSame('3', $xpath->query('//input[@name="backup_count"]')->item(0)->getAttribute('value'));
+    $this->assertSame('3', $xpath->query('//input[@name="revision_count"]')->item(0)->getAttribute('value'));
     $this->assertSame(0, $xpath->query('//input[@name="temporary_workspace_hours"]')->length);
-    $this->assertSame(1, $xpath->query('//tr[@id="cleanup-page-revisions-policy"]/th[@scope="row"]')->length);
     if ($path = getenv('WEBBLOCKS_RETENTION_FIXTURE')) {
       file_put_contents($path, $html);
     }
@@ -260,12 +260,12 @@ class SchedulerSetupTest extends TestCase
       file_put_contents($path, view('webblocks-cms::admin.system.health', ['health' => app(SystemHealthQuery::class)->report(), 'schedulerSetupUrl' => route('admin.system.scheduler.index')])->render());
     }
     request()->setLaravelSession(session()->driver());
-    session()->flashInput(['backup_cleanup_pre_update_days' => '9', 'backup_cleanup_keep_latest_pre_update' => '4', 'automatic' => ['temporary-workspaces' => '1']]);
+    session()->flashInput(['backup_count' => '9', 'revision_count' => '4']);
     $retry = app(MaintenanceCleanupController::class)->index()->render();
     @$dom->loadHTML('<?xml encoding="utf-8" ?>'.$retry);
     $xpath = new \DOMXPath($dom);
-    $this->assertSame('9', $xpath->query('//input[@name="backup_cleanup_pre_update_days"]')->item(0)->getAttribute('value'));
-    $this->assertSame('4', $xpath->query('//input[@name="backup_cleanup_keep_latest_pre_update"]')->item(0)->getAttribute('value'));
+    $this->assertSame('9', $xpath->query('//input[@name="backup_count"]')->item(0)->getAttribute('value'));
+    $this->assertSame('4', $xpath->query('//input[@name="revision_count"]')->item(0)->getAttribute('value'));
     $this->assertSame(0, $xpath->query('//input[@name="automatic[temporary-workspaces]"]')->length);
     $this->assertSame(0, $xpath->query('//input[@name="automatic[media-variants]"]')->length);
     request()->merge(['tab' => 'automation']);

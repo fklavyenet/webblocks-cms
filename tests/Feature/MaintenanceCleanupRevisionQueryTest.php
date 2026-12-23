@@ -71,7 +71,7 @@ class MaintenanceCleanupRevisionQueryTest extends TestCase
       SystemSettings::CLEANUP_SHARED_SLOT_REVISION_DAYS => 90,
       SystemSettings::CLEANUP_KEEP_LATEST_SHARED_SLOT_REVISIONS => 2,
     ]);
-    $candidateIds = range($category === MaintenanceCleanup::PAGE_REVISIONS ? 2 : 1, 1002);
+    $candidateIds = [...range(1, 1002), 1005];
     $expectedBytes = (int) DB::table($table)->whereIn('id', $candidateIds)->selectRaw('SUM(LENGTH(snapshot)) as bytes')->value('bytes');
     $cleanup = app(MaintenanceCleanup::class);
 
@@ -101,18 +101,20 @@ class MaintenanceCleanupRevisionQueryTest extends TestCase
       $this->assertLessThanOrEqual(500, count($query['bindings']));
       array_push($measuredIds, ...$query['bindings']);
     }
-    $this->assertEqualsCanonicalizing($candidateIds, $measuredIds);
+    $this->assertEqualsCanonicalizing(range(1, 1002), $measuredIds);
+    $this->assertNotNull($revisionModel::findOrFail(1005)->snapshot_bytes);
     $this->assertDatabaseCount($table, 1007);
 
     $result = $cleanup->run($category);
     $this->assertSame(count($candidateIds), $result->deletedCount);
     $this->assertSame($expectedBytes, $result->deletedBytes);
     $this->assertDatabaseCount($table, 1007 - count($candidateIds));
-    foreach ([1003, 1004, 1005, 1006, 1007] as $id) {
+    foreach ([1003, 1004, 1006, 1007] as $id) {
       $this->assertDatabaseHas($table, ['id' => $id]);
     }
     if ($category === MaintenanceCleanup::PAGE_REVISIONS) {
-      $this->assertDatabaseHas($table, ['id' => 1]);
+      $this->assertDatabaseMissing($table, ['id' => 1]);
+      $this->assertDatabaseMissing('wbcms_page_revision_candidates', ['page_revision_id' => 1, 'status' => PageRevisionCandidate::STATUS_READY]);
     }
   }
 }

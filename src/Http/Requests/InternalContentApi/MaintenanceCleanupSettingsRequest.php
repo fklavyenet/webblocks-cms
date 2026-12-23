@@ -14,6 +14,10 @@ class MaintenanceCleanupSettingsRequest extends FormRequest
 
   public function rules(): array
   {
+    if ($this->has('revision_count')) {
+      return ['revision_count' => ['required', 'integer', 'min:1', 'max:1000']];
+    }
+
     return CleanupSettingsFields::maintenanceRules();
   }
 }

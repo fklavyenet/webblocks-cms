@@ -41,9 +41,7 @@ class SystemHealthController extends Controller
 
   public function refresh(SystemHealthRequest $request): RedirectResponse
   {
-    $redirect = $request->filled('cleanup_tab')
-      ? redirect()->route('admin.system.cleanup.index', ['tab' => $request->validated('cleanup_tab')])
-      : redirect()->route('admin.system.health.index', array_filter(['site_id' => $request->siteId()]));
+    $redirect = redirect()->route('admin.system.health.index', array_filter(['site_id' => $request->siteId()]));
 
     try {
       if ($request->validated('scope') === 'checks') {

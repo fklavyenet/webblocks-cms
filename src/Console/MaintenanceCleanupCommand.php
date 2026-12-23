@@ -25,7 +25,12 @@ class MaintenanceCleanupCommand extends Command
     return $this->work($cleanup);
     }
 
-    return JobCommandBridge::run('cleanup-'.(string) $this->argument('category'), fn () => $this->work($cleanup, true));
+    $key = 'cleanup-'.(string) $this->argument('category');
+    if (! app(JobRegistry::class)->get($key)) {
+      return $this->work($cleanup);
+    }
+
+    return JobCommandBridge::run($key, fn () => $this->work($cleanup, true));
   }
 
   private function revisions(): int
@@ -104,7 +109,7 @@ class MaintenanceCleanupCommand extends Command
       return self::INVALID;
     }
 
-    if ($this->option('scheduled') && ! app(JobRegistry::class)->automatic(app(JobRegistry::class)->get('cleanup-'.$category))) {
+    if ($this->option('scheduled') && (! ($job = app(JobRegistry::class)->get('cleanup-'.$category)) || ! app(JobRegistry::class)->automatic($job))) {
       $this->line(__('webblocks-cms::storage.automatic_disabled'));
 
       return $outcome ? MaintenanceJobOutcome::skipped() : self::SUCCESS;

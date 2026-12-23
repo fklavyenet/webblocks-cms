@@ -471,21 +471,21 @@ From CMS 1.103.1, page-version API operations without an authenticated delegated
 user return 403 rather than a server error; system tokens do not acquire additional
 revision permissions.
 
-The page-version detail API includes bounded `inspection.capture_history` with up to 100 recent events and a `has_more` flag; access uses the existing version-read permission. Historical rows retain their original revision metadata when no capture events exist. Snapshot size metadata is measured outside ordered queries. Legacy cleanup preserves age/newest-version protections. In count mode, the newest n versions are retained under the same owner lock and transaction as content capture; safety checkpoints do not create an exception. Current live content is separate from history. A pruned restore source expires its technical preview rather than pinning history, and automatic-page adoptions retain their original-status/hash contract with a nullable historical reference.
+The page-version detail API includes bounded `inspection.capture_history` with up to 100 recent events and a `has_more` flag; access uses the existing version-read permission. Historical rows retain their original revision metadata when no capture events exist. Snapshot size metadata is measured outside ordered queries. Age no longer delays retention. The newest n versions are retained under the same owner lock and transaction as content capture; safety checkpoints do not create an exception. Current live content is separate from history. A pruned restore source expires its technical preview rather than pinning history, and automatic-page adoptions retain their original-status/hash contract with a nullable historical reference.
 
 ### Configurable revision limits and explicit deletion
 
-From 1.169.0, System → Cleanup has separate `page_revision_mode` and `shared_slot_revision_mode` settings (`count_limit` or legacy `legacy_age_and_floor`), with `keep_latest_page_revisions` and `keep_latest_shared_slot_revisions` (1–1000). Fresh installations default to count mode with n=3. Updates preserve the legacy age/floor policy and saved values until explicit activation; count mode never treats age as an additional protection. Every supported successful capture transaction leaves at most n revisions per owner. The newest saved revision may equal current live content. IDs are not reused after purge; a monotonic owner sequence orders later captures.
+Maintenance → Cleanup is a single form with `backup_count` and `revision_count`, each an integer from 1 to 1000. The revision count is shared across Page, Shared Slot, site CSS/JavaScript and Embedded Application asset histories, applied separately to each owner/file. Fresh defaults are 3. Saved legacy Page/Shared Slot counts initialize the common value using the larger saved count; the backup count initially uses its saved pre-update count. Settings are stored as relational scalar values under `system.retained_backup_count` and `system.retained_revision_count`.
 
-Changing/activating a count through settings opens a confirmation preview; the setting is saved only after old history has been reduced and retained legacy snapshots converted. Settings API writes return 409 `revision_policy_preview_required` with preview/start URLs when this confirmation is needed. A count-mode policy cannot be silently changed back to the legacy mode.
+Every successful capture enforces the revision maximum under the same owner lock and transaction, including legacy snapshot storage and safety/publication/restoration captures. Current live content is separate from history. Saving a lower limit performs no sweep; the next capture prunes that owner's excess history. A failed transaction restores both content and deleted history. Revision IDs, complete independent snapshots, timestamps, hashes and API payloads remain intact. No migration or upgrade deletes history. The legacy mode fields remain accepted but cannot restore age-based retention or scheduling.
 
-Manage revision history offers installation, site or one-owner scope, `keep` once, `activate` (installation-wide policy) and `purge` (zero retained history). Purge preserves current pages, blocks, translations, workflow and bindings; it creates no hidden archival/safety snapshot and does not delete independent backups. Read access is separate from deletion: `cms.revisions.delete` is site-delegable, excluded from default Editor permissions; API/MCP transports additionally need the explicit opt-in destructive `content.history.delete` capability. Existing tokens/custom roles are not broadened. Native job/management adapters require the same explicit history-deletion capability; `jobs.run` alone never grants revision deletion. Installation scope requires an unrestricted token owned by an active Super admin or a native Super admin; API activation additionally needs `maintenance.settings.write`.
+Manage revision history offers installation, site or one-owner scope, `keep` once and `purge` (zero retained history). Purge preserves current pages, blocks, translations, workflow and bindings; it creates no hidden archival/safety snapshot and does not delete independent backups. Read access is separate from deletion: `cms.revisions.delete` is site-delegable, excluded from default Editor permissions; API/MCP transports additionally need the explicit opt-in destructive `content.history.delete` capability. Existing tokens/custom roles are not broadened. Native job/management adapters require the same explicit history-deletion capability; `jobs.run` alone never grants revision deletion. Installation scope requires an unrestricted token owned by an active Super admin or a native Super admin; API activation additionally needs `maintenance.settings.write`.
 
 API: GET `/webadmin/api/revisions/maintenance/preview` takes `scope_type=installation|site|owner`, `site_id` for site/owner, `owner_kind=page|shared_slot|both`, `owner_id` for owner, `action=purge|keep|activate`, `page_keep` and `shared_keep` (1–1000, ignored for purge). POST `/revisions/maintenance` repeats the scope with `preview_hash` and `confirmed=true`, returning 202 with saved `run_id`, `progress_url`, `step_url` and `pause_url`. Repeat confirmation is idempotent for that actor/scope/preview; a changed preview returns 409. GET progress never performs work; POST step advances a short bounded pass; POST transition accepts `action=pause|cancel`. Scope authorization is checked on every endpoint. No new MCP deletion tool is granted implicitly.
 
 The existing JobRunner persists typed scope, cursor, lease and counters in SQL. Admission fences edits/captures in the selected scope while the job runs; public reads and unrelated edits remain available. Pause, cancel or a one-minute abandoned admission releases editing. Old lease/epoch workers cannot continue after expiry. Each run also stores per-kind revision-ID boundaries: it cannot delete later writes, and finalization takes admission exclusively and refuses policy activation if new in-scope history appeared. Policy activation and the shared runner’s run/attempt completion ledger commit atomically, so a lost response cannot leave applied policy recorded as unfinished work. Count, sequence, component-reference and pruning reads use current SQL locks so an older MySQL repeatable-read view cannot bypass the bound. Site moves check both the current and original site against active admission; each stored target is rechecked against its saved site before history is touched. If a site is deleted while its job is paused, only installation authority may manage that orphaned run; its stored scope never widens. Continuing requires a fresh preview and confirmation, including intervening edits; generic resume is refused. Retained manifests are verified against the legacy content hash before old storage is removed, with reference-safe collection of unreferenced components. The panel advances work while open and needs no cron, Redis or daemon.
 
-CLI: `php artisan system:cleanup page-revisions --keep-latest=5 --dry-run`; remove `--dry-run` and add `--confirm` after reviewing the scope. `--purge-all` (or `--keep-latest=0`) removes all history. `--site=ID --owner=ID` narrows scope; `shared-slot-revisions` selects Shared Slots. `--activate-limit --keep-latest=N` activates a positive installation-wide maximum after cleanup. Do not combine these explicit operations with `--scheduled`.
+Legacy API/CLI activation requests remain supported and update the same common revision count after their confirmed pass. Older panel links requesting activation redirect to the simple Cleanup form; the manual history screen offers only one-time keep/purge. CLI: `php artisan system:cleanup page-revisions --keep-latest=5 --dry-run`; remove `--dry-run` and add `--confirm` after reviewing the scope. `--purge-all` (or `--keep-latest=0`) removes all history. `--site=ID --owner=ID` narrows scope; `shared-slot-revisions` selects Shared Slots. `--activate-limit --keep-latest=N` activates a positive installation-wide maximum after cleanup. Do not combine these explicit operations with `--scheduled`.
 
 Logical snapshot bytes count shared content in each snapshot; they are neither physical disk usage nor guaranteed reclaimed bytes. SQL row deletion reuses InnoDB space and does not automatically run OPTIMIZE or shrink database files. Whole-system backup/restore includes both legacy snapshots and the new component/manifests/sequence tables.
 
@@ -2835,7 +2835,7 @@ The additive update declares `sort_order`, `show_approved`, `show_author_name`, 
 
 ## Hosting storage and scheduled maintenance
 
-Panel Dashboard, Backups and Cleanup GETs read the last completed maintenance
+Panel Dashboard and Backups GETs read the last completed maintenance
 report without parsing backup SQL or starting background work on a synchronous
 queue. A cold or unavailable cache is explicitly unverified; a report older than
 five minutes or invalidated by CMS mutations is labeled stale with its original
@@ -2867,57 +2867,17 @@ package-update migrations create it idempotently, and restore maintenance repair
 it after restoring an older database. Public uploads and variants are partitioned
 in one filesystem traversal in the physical usage report.
 
-`Maintenance → Cleanup` and `GET /webadmin/api/system/cleanup` expose a read-only
-`storage_report` with `measured_at` and `categories`. Each category has physical
-`files`, `bytes` and `status` (`available`, `missing`, `partial`, `unavailable`).
-Categories cover the backups and site-transfers disks, public uploads excluding
-variants, generated media variants, known temporary workspace roots, asset
-revision roots, site public files and standard application logs. No filenames,
-absolute paths, log contents or credentials are returned. Measurements are not
-hosting quota, allocated database size or a deduplicated cross-disk grand total;
-custom log locations are excluded. Unavailable category previews carry a failure
-rather than claiming a confirmed zero. Existing logical revision byte totals
-remain separate from physical-file measurements.
+`GET /webadmin/api/system/cleanup` retains read-only `storage_report` diagnostics with `measured_at` and physical category `files`, `bytes` and `status` (`available`, `missing`, `partial`, `unavailable`). The panel Cleanup form does not load or display these reports. System Health remains the explicit report-refresh entry point. Measurements exclude paths, log contents and credentials; logical revision bytes are separate from physical storage and hosting quota.
 
-The panel cleanup result is operation feedback, separate from form validation.
-It retains actual removed item/byte totals on partial failure and identifies
-failed categories with localized, allowlisted reasons (busy, missing schema,
-delete failure or generic execution failure). Raw paths and exception messages
-are not displayed. The Cleanup actions table describes the remaining eligible
-items in the latest report; execution rechecks eligibility. Cleanup rules and
-the API result wire format are unchanged.
+Legacy explicit API/CLI cleanup retains its result shape, rechecks eligibility and records actual removed counts/bytes and bounded failure codes. Report refresh submissions targeting retired Cleanup tabs return to System Health. Legacy panel cleanup posts retain a compact success/warning count summary without restoring the removed action controls. It uses the common count policy for backup/revision history. Cleanup's panel no longer has reports, tabs, clocks, automation toggles, age rules or manual cleanup buttons.
 Temporary-workspace cleanup verifies its saved heartbeat and execution-lease
 ownership even when a database-cache upsert reports no changed rows. A repeated
 heartbeat in the same second is not itself a cleanup failure; missing or
 unreadable heartbeats and lost execution leases still prevent deletion.
 
-The optional `automatic` object on maintenance settings writes patches boolean
-selection by `asset-revisions`, `media-variants`, `temporary-workspaces`,
-`page-revisions` and `shared-slot-revisions`. Omitted flags keep their values;
-unknown categories and non-boolean values fail validation. All five new flags
-default to disabled. Existing `maintenance.read`, `maintenance.settings.write`,
-`maintenance.delete` and System panel authorization remain separate.
+Legacy maintenance settings fields remain accepted for older clients. Saved age, backup budget, per-record protection/expiration and automatic retention switches are no longer retention authorities. Legacy count fields update the common count; when several category counts arrive together the largest supplied value becomes the common value. Existing read, settings-write, delete and system-panel permissions remain separate.
 
-Legacy Page and Shared Slot revision retention uses 90 days and a minimum
-50 newest revisions where no value was saved. From 1.169.0, fresh installations
-instead use the configurable count limit described above, defaulting to 3. Explicit saved
-settings, including a 365-day policy, are not rewritten; the new fallback also
-applies wherever no setting was stored. The Cleanup form groups each category's
-age and protected-count fields together and explains the combined condition.
-Retained History uses standard `wb-action-group` icon actions with localized
-accessible labels: revision policy links target the corresponding focusable form
-group, while the transfer action opens its existing management screen. Management
-status is separate from Actions. Empty cleanup categories show a neutral empty
-state instead of a disabled destructive button; eligible categories retain their
-confirmation modal. Per-category daily/weekly schedule labels use shared
-translation placeholders without changing scheduler execution times.
-
-The common job registry schedules asset revisions at 04:00 daily and page and
-Shared Slot revisions on Sunday at 04:30 and 04:45, in the application timezone.
-These retention jobs still require their existing effective opt-ins and a suitable
-scheduler. Backup, visitor and editor-recovery schedules and saved policies are
-unchanged. Legacy revision age/minimum-count and active restore-source protections
-remain; count mode enforces n synchronously.
+The job registry no longer registers `backups-cleanup`, `cleanup-asset-revisions`, `cleanup-page-revisions` or `cleanup-shared-slot-revisions`. Old enabled preferences cannot resurrect these schedules; historical job records remain data. Old `--scheduled` retention invocations do no work, including backup `--force --scheduled`. Visitor, editor-recovery, reporting and other unrelated jobs keep their own policies. Retention needs no cron, HTTP runner, queue daemon or Redis.
 
 From 1.169.1, temporary workspaces and obsolete media variants are runtime-owned housekeeping,
 not configurable retention jobs. Normal backup, restore and update operations
@@ -3029,90 +2989,19 @@ rows whose archives are missing.
 
 ### Backup lifecycle and Cleanup workspace
 
-CMS 1.105.12 adds `is_protected` (boolean), `retention_mode`
-(`policy`, `never`, `expires`) and nullable `expires_at` SQL fields on backup
-records through idempotent fresh/update migrations. No new JSON authority is
-introduced. Missing retention or summary schema blocks automatic cleanup.
-Protection blocks single, forced and bulk deletion until explicitly removed.
-Bulk failures expose localized protection/operation feedback without diagnostics.
-`never` blocks automatic expiration but permits an explicit operator deletion.
-Running backups and recovery archives for recent failed/restored updates remain
-protected. The operation lease serializes creation, upload, restore, retention
-changes and deletion on the backups filesystem, survives SQL restoration, and
-releases on process exit. Restores may create their safety archive under the
-same process lease; shared filesystems must support advisory file locks.
+All completed system backup types share one maximum: manual, uploaded, pre-update, content-apply and restore-safety archives. A successfully validated new archive triggers retention after the outermost backup/restore operation has finished, while holding the existing process-held filesystem lease. Failed creation never prunes old healthy archives. Deferred deletion keeps a restore source available until extraction/import and safety-record preservation finish, even with n=1. Just-completed archive paths take precedence over timestamp/ID ties, including reserved panel jobs and row IDs replaced by restoration. SQLite restoration restores the connection's foreign-key enforcement state before retention deletes source records. A failed panel restore returns to the backup list if its source was retired or its table is unavailable, retaining restore-failure feedback rather than redirecting to a deleted record.
 
-Defaults are pre-update 14 days/latest five valid successful archives; restore
-safety 14 days/latest two; content apply seven days/latest three; manual 30
-days/latest three with manual-policy cleanup disabled. Uploaded archives in
-`policy` mode remain indefinite. Explicit `expires` opts an individual archive
-into cleanup even for manual/uploaded types, without overriding protection or
-successful-count floors. Age and count safeguards apply together. Only readable,
-structurally validated, distinct physical archives count toward each type's
-floor; missing/corrupt snapshots do not displace valid recovery points. Saved
-settings are preserved. Multiple records sharing a physical archive do not
-multiply eligible bytes; a retained reference protects that file, and explicit
-record deletion does not unlink a file still referenced elsewhere.
+Retention keeps up to n newest usable archives. Corrupt/missing archives and duplicate references cannot displace distinct usable recovery points. Existing `is_protected`, `retention_mode` and `expires_at` SQL columns and request fields remain for interoperability; effective values are false, policy and null. They no longer opt an archive out of deletion. Missing retention/summary schema fails closed. Running operations remain ineligible. Creation, upload, restore and deletion share the same operation lease; shared filesystems must support advisory file locks. A retained reference preserves its physical file while excess alias rows may be removed.
 
-The backup budget is unset by default, accepts 0.01–10240 GiB, warns at 80% and
-reports an overrun at 100%. It is a soft reporting budget, never authority to
-shorten age/count protection. Measurements include unregistered files on the
-backups disk but cleanup never automatically selects those files. Reports expose
-total, explicitly protected, eligible and estimated post-cleanup bytes, measurement
-status, current/remaining overrun, per-record decisions and the last bounded SQL
-cleanup outcome. CMS 1.105.13 adds `reason_summary`, which groups the existing
-per-record decisions by `reason`, with `record_count`, distinct attributed
-`file_count` and physical `bytes`. Its total record count is independent of the
-physical file count. Shared archives contribute bytes once, to the first
-applicable group in displayed order: schema missing, explicit protection,
-running, failed-update recovery, minimum count, indefinite, manual disabled,
-within retention, invalid policy, unavailable, shared archive, eligible.
-`other_files` reports measured files not matched to an archive, including lock
-or support files; these remain outside automatic cleanup. Complete scans reconcile
-group bytes plus other bytes with total disk usage. Incomplete or inconsistent
-scans expose a partial/unavailable summary and null total/other-file metrics,
-while still showing measured known archives. Running archives can be measured
-but remain ineligible. Cleanup and Backups render the same summary, and the
-existing backup-cleanup API exposes it under `preview.overview.reason_summary`.
-No new write operation, persistence, policy default or archive format is added.
-Partial/unavailable scans are explicit. Preview reads do not
-create archive directories, acquire an operation lease, delete files or write
-execution history. Runs compute their plan under the lease and credit only bytes
-actually removed. If unlink succeeds but deleting its SQL record fails, freed
-bytes are recorded with a failure and no deleted-record count. Oldest eligible
-records are processed first.
+Unregistered disk files are measured but never selected by count retention. The retired budget cannot cause extra deletion. `reason_summary` retains record/file/byte diagnostics, accounts for physical files once and exposes unknown/partial totals honestly. Preview reads do not create directories, acquire a lease or write execution history. Execution re-evaluates the plan under the lease, credits only bytes actually removed and records partial deletion failure without marking the new archive failed. A later successful backup retries excess records; technical failure remains in maintenance health/logs.
 
-`PUT /webadmin/api/system/backup-cleanup` keeps its original required fields and
-patches optional `manual_enabled`, `manual_days`, `keep_latest_manual`,
-`keep_latest_restore_safety`, `keep_latest_content_apply` and nullable `budget_gb`.
-Omission preserves saved values; null budget clears the budget. Existing read,
-settings-write and delete capabilities remain separate. New GET/PUT
-`/webadmin/api/system/backups/{backup}/retention` use `backups.read` and
-`backups.settings.write`; PUT requires `is_protected`, `retention_mode` and, for
-`expires`, a valid `expires_at` in the application timezone. Admin changes use
-SystemBackupPolicy and FormRequest validation. The policy accepts the configured
-authenticatable user contract and still requires system access. Manual creation stores selected
-retention before the SQL dump, so its own snapshot includes that state. Older
-SQL snapshots receive the additive retention/summary schema during restore
-maintenance. No backup format change or remote-copy automation is introduced.
+`PUT /webadmin/api/system/backup-cleanup` accepts `backup_count` (1–1000). `PUT /webadmin/api/system/cleanup` accepts `revision_count` (1–1000). GET policies expose the effective count and `trigger` (`creation` or `capture`); `effective_automatic` continues to mean scheduled execution and is false for retired retention jobs. The old settings payloads remain accepted. Multiple legacy counts map to their largest provided value. Saving any count waits for the next successful creation/capture. Per-backup GET/PUT retention endpoints retain authorization and validation but cannot restore protection, indefinite retention or individual expiry. Backup/archive formats and read/write/delete capability boundaries remain unchanged.
 
-Cleanup uses native `wb-tabs` for storage/history, retention/automation and
-cleanup actions. Policy links open the settings panel and focus their group;
-validation and save/run redirects preserve the relevant panel. Informational
-cards have no destructive actions. All CMS admin templates use named WebBlocks UI
-groups/cards instead of HTML `fieldset`/`legend`, including shared listing
-controls and translated-page SEO groups; existing SEO edit restrictions remain.
-The contributor contract and a template-wide regression guard enforce the rule.
+Cleanup displays two labeled native number inputs and one Save action, with inline validation, retained old input and persistent success feedback in all six bundled languages. Backups retains creation, upload, download, restore and explicit deletion, with a concise common-count link to Cleanup. The create confirmation has no retention choices; details have no per-record retention form. System Settings no longer duplicates the asset-history count. Named WebBlocks UI cards replace fieldset/legend and the existing UI pin is unchanged.
 
 ### Retention tables and scheduler setup (1.105.25)
 
-Cleanup’s Retention Policy uses three native WebBlocks UI tables: selected
-categories and schedules, backup age/minimum-count protections, and revision or
-temporary-workspace policies. Mobile rows stack with visible column labels;
-each input retains an explicit accessible label and its existing name, limits,
-old input and stored value. Manual-backup inclusion and the GiB budget retain
-their previous semantics. Revision policy links preserve their focusable row
-anchors. No saved policy, opt-in flag, default or execution time changes.
+The former retention tables and schedule controls are superseded by the two-count form above. Independent job setup remains available for features that require a timer.
 
 GET `/webadmin/system/scheduler` retains the existing System Health policy
 (active account with system access) and redirects to `/webadmin/jobs?tab=automation`.

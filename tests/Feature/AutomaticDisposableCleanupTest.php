@@ -96,7 +96,7 @@ class AutomaticDisposableCleanupTest extends TestCase
     $this->assertDirectoryExists($recent);
     $this->assertSame($backupEnabled, app(SystemSettings::class)->backupCleanupEnabled());
     foreach (MaintenanceCleanup::MANUAL as $category) {
-      $this->assertFalse(app(JobRegistry::class)->automatic(app(JobRegistry::class)->get('cleanup-'.$category)));
+      $this->assertNull(app(JobRegistry::class)->get('cleanup-'.$category));
     }
     $this->assertSame(24, app(SystemSettings::class)->maintenanceCleanupSettings()['temporary_workspace_hours']);
     $this->assertFalse(app(JobAutomation::class)->status()['has_automatic']);

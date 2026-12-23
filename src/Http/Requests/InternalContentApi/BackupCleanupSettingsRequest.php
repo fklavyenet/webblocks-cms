@@ -15,6 +15,10 @@ class BackupCleanupSettingsRequest extends FormRequest
 
   public function rules(): array
   {
+    if ($this->has('backup_count')) {
+      return ['backup_count' => ['required', 'integer', 'min:1', 'max:1000']];
+    }
+
     return BackupRetentionSettings::rules() + CleanupSettingsFields::backupRules();
   }
 }

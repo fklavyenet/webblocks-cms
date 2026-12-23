@@ -29,7 +29,7 @@ class SystemBackupCleanupTest extends TestCase
   }
 
   #[Test]
-  public function it_preserves_manual_uploaded_running_and_latest_pre_update_backups(): void
+  public function it_counts_completed_backups_together_and_preserves_running_operations(): void
   {
     $this->app->make(SystemSettings::class)->save([
       SystemSettings::BACKUP_CLEANUP_PRE_UPDATE_DAYS => 14,
@@ -55,10 +55,10 @@ class SystemBackupCleanupTest extends TestCase
 
     $preview = $this->app->make(SystemBackupCleanup::class)->preview();
 
-    $this->assertCount(2, $preview->candidateIds);
-    $this->assertEqualsCanonicalizing($oldPreUpdates->sortByDesc('created_at')->slice(2)->pluck('id')->all(), $preview->candidateIds);
-    $this->assertNotContains($manual->id, $preview->candidateIds);
-    $this->assertNotContains($uploaded->id, $preview->candidateIds);
+    $this->assertCount(4, $preview->candidateIds);
+    $this->assertEqualsCanonicalizing([...$oldPreUpdates->sortByDesc('created_at')->slice(2)->pluck('id')->all(), $manual->id, $uploaded->id], $preview->candidateIds);
+    $this->assertContains($manual->id, $preview->candidateIds);
+    $this->assertContains($uploaded->id, $preview->candidateIds);
     $this->assertNotContains($running->id, $preview->candidateIds);
   }
 
