@@ -248,10 +248,10 @@ class SchedulerSetupTest extends TestCase
       $this->assertSame(1, $xpath->query('//label[@for="'.$input->getAttribute('id').'"]')->length);
       $this->assertSame(1, $xpath->query('//input[@name="'.$input->getAttribute('name').'"]')->length);
     }
-    $this->assertSame(7, $xpath->query('//table[contains(@class,"wb-cms-policy-table")]//input[@type="checkbox"]')->length);
+    $this->assertSame(5, $xpath->query('//table[contains(@class,"wb-cms-policy-table")]//input[@type="checkbox"]')->length);
     $this->assertSame('14', $xpath->query('//input[@name="backup_cleanup_pre_update_days"]')->item(0)->getAttribute('value'));
     $this->assertSame('5', $xpath->query('//input[@name="backup_cleanup_keep_latest_pre_update"]')->item(0)->getAttribute('value'));
-    $this->assertSame('24', $xpath->query('//input[@name="temporary_workspace_hours"]')->item(0)->getAttribute('value'));
+    $this->assertSame(0, $xpath->query('//input[@name="temporary_workspace_hours"]')->length);
     $this->assertSame(1, $xpath->query('//tr[@id="cleanup-page-revisions-policy"]/th[@scope="row"]')->length);
     if ($path = getenv('WEBBLOCKS_RETENTION_FIXTURE')) {
       file_put_contents($path, $html);
@@ -266,10 +266,11 @@ class SchedulerSetupTest extends TestCase
     $xpath = new \DOMXPath($dom);
     $this->assertSame('9', $xpath->query('//input[@name="backup_cleanup_pre_update_days"]')->item(0)->getAttribute('value'));
     $this->assertSame('4', $xpath->query('//input[@name="backup_cleanup_keep_latest_pre_update"]')->item(0)->getAttribute('value'));
-    $this->assertSame(1, $xpath->query('//input[@name="automatic[temporary-workspaces]" and @type="checkbox" and @checked]')->length);
+    $this->assertSame(0, $xpath->query('//input[@name="automatic[temporary-workspaces]"]')->length);
+    $this->assertSame(0, $xpath->query('//input[@name="automatic[media-variants]"]')->length);
     request()->merge(['tab' => 'automation']);
     $registry = app(JobRegistry::class);
-    $scheduler = view('webblocks-cms::admin.system.jobs', ['system' => true, 'ready' => true, 'definitions' => $registry->all(), 'jobSites' => collect(), 'runs' => JobRun::query()->paginate(), 'activeRuns' => collect(), 'automation' => app(JobAutomation::class)->status()])->render();
+    $scheduler = view('webblocks-cms::admin.system.jobs', ['system' => true, 'ready' => true, 'definitions' => array_filter($registry->all(), fn ($job) => ! $job->system), 'jobSites' => collect(), 'runs' => JobRun::query()->paginate(), 'activeRuns' => collect(), 'automation' => app(JobAutomation::class)->status()])->render();
     if ($path = getenv('WEBBLOCKS_SCHEDULER_FIXTURE')) {
       file_put_contents($path, $scheduler);
     }

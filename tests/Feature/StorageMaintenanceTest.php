@@ -126,13 +126,15 @@ class StorageMaintenanceTest extends TestCase
   }
 
   #[Test]
-  public function automatic_categories_are_opt_in_and_preview_never_records_execution(): void
+  public function retention_is_opt_in_disposable_cleanup_is_automatic_and_previews_never_record_execution(): void
   {
     $settings = app(SystemSettings::class);
-    $this->assertSame(array_fill_keys(MaintenanceCleanup::RUNNABLE, false), $settings->automaticMaintenanceSettings());
-    $this->artisan('system:cleanup', ['category' => 'media-variants', '--scheduled' => true])->assertSuccessful();
-    $this->assertDatabaseCount(MaintenanceCleanupState::TABLE, 0);
-    $settings->save([SystemSettings::CLEANUP_AUTOMATIC_KEYS['media-variants'] => true]);
+    $expected = array_fill_keys(MaintenanceCleanup::RUNNABLE, false);
+    foreach (MaintenanceCleanup::DISPOSABLE as $category) {
+      $expected[$category] = true;
+    }
+    $this->assertSame($expected, $settings->automaticMaintenanceSettings());
+    $settings->save([SystemSettings::CLEANUP_AUTOMATIC_KEYS['media-variants'] => false]);
     $this->artisan('system:cleanup', ['category' => 'media-variants', '--scheduled' => true, '--dry-run' => true])->assertSuccessful();
     $this->assertDatabaseCount(MaintenanceCleanupState::TABLE, 0);
     $this->artisan('system:cleanup', ['category' => 'media-variants', '--scheduled' => true])->assertSuccessful();
@@ -149,9 +151,10 @@ class StorageMaintenanceTest extends TestCase
     $this->assertTrue($events->first()->withoutOverlapping);
     $this->assertStringContainsString('--scheduled', $events->first()->command);
     $jobs = app(JobRegistry::class)->all();
-    foreach (['asset-revisions' => '0 4 * * *', 'media-variants' => '10 4 * * *', 'temporary-workspaces' => '20 4 * * *', 'page-revisions' => '30 4 * * 0', 'shared-slot-revisions' => '45 4 * * 0'] as $category => $cron) {
+    foreach (['asset-revisions' => '0 4 * * *', 'media-variants' => '* * * * *', 'temporary-workspaces' => '* * * * *', 'page-revisions' => '30 4 * * 0', 'shared-slot-revisions' => '45 4 * * 0'] as $category => $cron) {
       $this->assertSame($cron, $jobs['cleanup-'.$category]->cron);
-      $this->assertFalse($jobs['cleanup-'.$category]->web);
+      $this->assertSame(in_array($category, MaintenanceCleanup::DISPOSABLE, true), $jobs['cleanup-'.$category]->web);
+      $this->assertSame(in_array($category, MaintenanceCleanup::DISPOSABLE, true), $jobs['cleanup-'.$category]->system);
     }
   }
 
@@ -268,9 +271,9 @@ class StorageMaintenanceTest extends TestCase
     foreach (['en', 'tr'] as $locale) {
       app()->setLocale($locale);
       $html = $controller->index()->render();
-      $this->assertStringContainsString('name="automatic[media-variants]"', $html);
+      $this->assertStringNotContainsString('name="automatic[media-variants]"', $html);
       $this->assertStringContainsString('name="automatic[page-revisions]"', $html);
-      $this->assertStringContainsString('data-cleanup-category="media-variants"', $html);
+      $this->assertStringNotContainsString('data-cleanup-category="media-variants"', $html);
       $this->assertStringNotContainsString('storage.report_title', $html);
       $this->assertStringNotContainsString($this->root, $html);
       $this->assertStringContainsString($locale === 'en' ? 'Storage report' : 'Depolama raporu', $html);
