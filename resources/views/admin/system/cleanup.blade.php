@@ -17,8 +17,6 @@
     $cards = $overview ? [
         'backups' => ['title' => $text('backups'), 'result' => $backupPreview, 'count' => $backupPreview->candidateCount(), 'bytes' => $backupPreview->candidateBytes, 'help' => $retentionText('cleanup_help')],
         'asset-revisions' => ['title' => $text('asset_revisions'), 'result' => $overview['asset_revisions'], 'count' => $overview['asset_revisions']->candidateCount, 'bytes' => $overview['asset_revisions']->candidateBytes, 'help' => $text('asset_revisions_help')],
-        'media-variants' => ['title' => $text('media_variants'), 'result' => $overview['media_variants'], 'count' => $overview['media_variants']->candidateCount, 'bytes' => $overview['media_variants']->candidateBytes, 'help' => $text('media_variants_help')],
-        'temporary-workspaces' => ['title' => $text('temporary_workspaces'), 'result' => $overview['temporary_workspaces'], 'count' => $overview['temporary_workspaces']->candidateCount, 'bytes' => $overview['temporary_workspaces']->candidateBytes, 'help' => $text('temporary_workspaces_help')],
         'page-revisions' => ['title' => $text('page_revisions'), 'result' => $overview['page_revision_cleanup'], 'count' => $overview['page_revision_cleanup']->candidateCount, 'bytes' => $overview['page_revision_cleanup']->candidateBytes, 'help' => $text('page_revisions_help')],
         'shared-slot-revisions' => ['title' => $text('shared_slot_revisions'), 'result' => $overview['shared_slot_revision_cleanup'], 'count' => $overview['shared_slot_revision_cleanup']->candidateCount, 'bytes' => $overview['shared_slot_revision_cleanup']->candidateBytes, 'help' => $text('shared_slot_revisions_help')],
     ] : [];
@@ -40,9 +38,6 @@
         'shared-slot-revisions' => [
             'shared_slot_revision_days' => [$text('shared_slot_revision_days'), $settings['shared_slot_revision_days'], 3650],
             'keep_latest_shared_slot_revisions' => [$text('keep_latest_shared_slot_revisions'), $settings['keep_latest_shared_slot_revisions'], 1000],
-        ],
-        'temporary-workspaces' => [
-            'temporary_workspace_hours' => [$text('temporary_workspace_hours'), $settings['temporary_workspace_hours'], 8760],
         ],
     ];
     $backupPolicyRows = [
@@ -279,6 +274,7 @@
                                 <td><span class="wb-cms-policy-label" aria-hidden="true">{{ $tableText('schedule') }}</span>{{ $scheduleTime('backups-cleanup') }}</td>
                             </tr>
                             @foreach ($automation['enabled'] as $category => $enabled)
+                                @continue(in_array($category, \WebBlocks\Cms\Support\System\MaintenanceCleanup::DISPOSABLE, true))
                                 <tr>
                                     <th scope="row" class="wb-table-key">{{ $text(str_replace('-', '_', $category)) }}</th>
                                     <td><span class="wb-cms-policy-label" aria-hidden="true">{{ $tableText('enabled') }}</span><input type="hidden" name="automatic[{{ $category }}]" value="0"><label class="wb-check"><input name="automatic[{{ $category }}]" type="checkbox" value="1" @checked(old('automatic.'.$category, $enabled)) @disabled(! $automation['ready'])><span class="wb-sr-only">{{ $text(str_replace('-', '_', $category)) }}</span></label></td>
@@ -289,6 +285,7 @@
                     </table>
                 </div>
             </section>
+            <p class="wb-text-sm wb-text-muted">{{ $storageText('disposable_help') }}</p>
             <p class="wb-text-sm wb-text-muted" id="cleanup-retention-help">{{ $storageText('retention_help') }}</p>
             <section class="wb-stack wb-gap-3" role="group" aria-labelledby="cleanup-backups-title" id="cleanup-backups-policy" tabindex="-1" aria-describedby="cleanup-retention-help">
                 <h3 class="wb-m-0 wb-text-base wb-font-semibold" id="cleanup-backups-title">{{ $text('backups') }}</h3>
@@ -324,7 +321,7 @@
                                 @php($fieldNames = array_keys($fields))
                                 <tr id="cleanup-{{ $category }}-policy" tabindex="-1" aria-describedby="cleanup-retention-help">
                                     <th scope="row" id="cleanup-{{ $category }}-title">{{ $text(str_replace('-', '_', $category)) }}</th>
-                                    <td><span class="wb-cms-policy-label" aria-hidden="true">{{ $tableText('retention') }}</span><div class="wb-cms-policy-cell">@include('webblocks-cms::admin.partials.cleanup-policy-input', ['field' => [$fieldNames[0], ...$fields[$fieldNames[0]]]])<span>{{ $tableText($category === 'temporary-workspaces' ? 'hours' : 'days') }}</span></div></td>
+                                    <td><span class="wb-cms-policy-label" aria-hidden="true">{{ $tableText('retention') }}</span><div class="wb-cms-policy-cell">@include('webblocks-cms::admin.partials.cleanup-policy-input', ['field' => [$fieldNames[0], ...$fields[$fieldNames[0]]]])<span>{{ $tableText('days') }}</span></div></td>
                                     <td><span class="wb-cms-policy-label" aria-hidden="true">{{ $tableText('minimum') }}</span>@if (isset($fieldNames[1])) @include('webblocks-cms::admin.partials.cleanup-policy-input', ['field' => [$fieldNames[1], ...$fields[$fieldNames[1]]]]) @else <span>—</span> @endif</td>
                                 </tr>
                             @endforeach

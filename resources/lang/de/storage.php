@@ -1,6 +1,7 @@
 <?php
 
 return [
+  'disposable_help' => 'Temporäre Arbeitsverzeichnisse und veraltete Bildvarianten werden automatisch bereinigt. Eine Konfiguration ist nicht erforderlich.',
   'restore_cancelled' => 'Die Wiederherstellung wurde abgebrochen. Es wurden keine Änderungen gespeichert.',
   'snapshot_limit_parameters' => 'Ein Revisionseintrag überschreitet das Parameterlimit der Datenbankverbindung. Bitten Sie die Hosting-Administration, die Datenbanklimits zu prüfen.',
   'snapshot_limit_packet' => 'Ein Revisionseintrag überschreitet das Paketbudget der Datenbankverbindung. Bitten Sie die Hosting-Administration, das Paketlimit der Datenbank zu prüfen.',

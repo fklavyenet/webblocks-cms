@@ -68,6 +68,7 @@ return [
     'review' => 'Vérifier le résultat',
   ],
   'messages' => [
+    'disposable_cleanup_failed' => 'Le nettoyage automatique des fichiers temporaires ou des variantes d’images échoue de façon répétée. Vérifiez l’historique des tâches et les autorisations de stockage.',
     'automation_delayed' => 'Des vérifications automatiques ont été enregistrées auparavant, mais l’exécution récente est en retard. Vérifiez la connexion nécessaire et les tâches en attente.',
     'automation_not_enabled' => 'Aucune fonctionnalité ne nécessite ni ne demande actuellement une exécution automatique. La connexion à l’hébergement est facultative.',
     'automation_verified' => 'Les sources d’exécution nécessaires présentent des vérifications automatiques récentes et terminées. Consultez séparément les résultats de chaque tâche.',

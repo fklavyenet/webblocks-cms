@@ -21,6 +21,7 @@ final class JobDefinition
     public readonly ?string $destination = null,
     public readonly ?string $help = null,
     public readonly ?Closure $guard = null,
+    public readonly bool $system = false,
   ) {
     if (! preg_match('/^[a-z0-9][a-z0-9.:-]{0,119}$/D', $key)) {
       throw new \InvalidArgumentException('Invalid job key.');

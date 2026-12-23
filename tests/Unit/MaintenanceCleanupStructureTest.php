@@ -12,7 +12,7 @@ class MaintenanceCleanupStructureTest extends TestCase
   {
     $view = (string) file_get_contents(dirname(__DIR__, 2).'/resources/views/admin/system/cleanup.blade.php');
 
-    foreach (['backups', 'asset-revisions', 'media-variants', 'temporary-workspaces'] as $category) {
+    foreach (['backups', 'asset-revisions', 'page-revisions', 'shared-slot-revisions'] as $category) {
       $this->assertStringContainsString("'{$category}'", $view);
     }
 

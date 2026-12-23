@@ -68,6 +68,7 @@ return [
     'review' => 'Sonucu inceleyin',
   ],
   'messages' => [
+    'disposable_cleanup_failed' => 'Geçici dosyaların veya görsel türevlerinin otomatik temizliği sürekli başarısız oluyor. İş geçmişini ve depolama izinlerini kontrol edin.',
     'automation_delayed' => 'Önceden otomatik kontroller kaydedilmiş ancak son çalışma gecikmiş. Gerekli bağlantıyı ve bekleyen işleri inceleyin.',
     'automation_not_enabled' => 'Şu anda hiçbir özellik otomatik çalışma gerektirmiyor veya istemiyor. Hosting bağlantısı isteğe bağlıdır.',
     'automation_verified' => 'Gerekli yürütme kaynaklarında yakın zamanda tamamlanmış otomatik kontroller var. Her işin sonucunu ayrıca inceleyin.',

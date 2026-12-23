@@ -8,7 +8,7 @@ return [
   'total' => 'Gesamt',
   'protection_help' => 'Aufbewahrungs- und Schutzregeln gelten für alle Kategorien. Originalmediendateien bleiben erhalten.',
   'confirm_title' => 'Alle Kategorien bereinigen?',
-  'confirm_help' => 'Bereinigbare Elemente gemäß der aktuellen Aufbewahrungsrichtlinie dauerhaft aus allen sechs Kategorien entfernen.',
+  'confirm_help' => 'Entfernen Sie geeignete Sicherungen und Revisionen gemäß der aktuellen Aufbewahrungsrichtlinie dauerhaft.',
   'completed' => 'Bereinigung abgeschlossen',
   'incomplete' => 'Bereinigung nicht abgeschlossen',
   'failure_busy' => 'Die Bereinigung konnte nicht ausgeführt werden, da ein anderer Vorgang die Ausführungssperre hält. Prüfen Sie vor einem erneuten Versuch „Aufgaben und Automatisierung“.',

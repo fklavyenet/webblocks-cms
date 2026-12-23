@@ -1,6 +1,7 @@
 <?php
 
 return [
+  'system' => 'Nettoyage automatique du système',
   'installation_scope_value' => 'Tous les sites de cette installation, selon la politique enregistrée',
   'job' => 'Tâche',
   'catalog_help' => 'Consultez les tâches disponibles, leurs derniers résultats et leur exécution automatique.',

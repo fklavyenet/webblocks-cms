@@ -2912,15 +2912,49 @@ state instead of a disabled destructive button; eligible categories retain their
 confirmation modal. Per-category daily/weekly schedule labels use shared
 translation placeholders without changing scheduler execution times.
 
-The common job registry schedules assets at 04:00, obsolete media variants at 04:10 and
-temporary workspaces at 04:20 daily; page and Shared Slot revisions run on Sunday
-at 04:30 and 04:45, in the application's scheduling timezone. The worker invokes the existing cleanup domain service, checks the effective
-automatic preference, and shares SQL run admission and leases plus the domain
-maintenance execution lock. Existing `system:cleanup <category> --scheduled`
-commands remain compatible and record skipped policies explicitly. Age/minimum-count and active restore-source protections apply in legacy mode; count mode enforces n synchronously and cannot pin additional historical sources. Existing asset-write cleanup and backup,
-visitor and editor-recovery schedules are unchanged. A host scheduler and
-shared atomic-lock cache are required; reads show actual scheduler evidence
-without creating a heartbeat.
+The common job registry schedules asset revisions at 04:00 daily and page and
+Shared Slot revisions on Sunday at 04:30 and 04:45, in the application timezone.
+These retention jobs still require their existing effective opt-ins and a suitable
+scheduler. Backup, visitor and editor-recovery schedules and saved policies are
+unchanged. Legacy revision age/minimum-count and active restore-source protections
+remain; count mode enforces n synchronously.
+
+From 1.169.1, temporary workspaces and obsolete media variants are runtime-owned housekeeping,
+not configurable retention jobs. Normal backup, restore and update operations
+still remove their own scratch data on completion or catchable failure. A
+terminating HTTP middleware advances housekeeping after successful CMS panel/API
+writes, excluding job controls, cleanup, health and report operations. GET/HEAD,
+failed responses and host-owned routes never trigger it. No cron, daemon, Redis
+or enabled HTTP automation token is needed for this path. Without application
+execution, abandoned files wait for the next eligible write or existing scheduler.
+The minutely common worker can advance the same two web-compatible system jobs.
+They use existing SQL job admissions, step leases, cursors and attempts; they are
+excluded from configurable job catalogues and scheduler-readiness requirements.
+Plugin job registrations cannot claim runtime-owned system status.
+Legacy saved off switches cannot disable them. No new persistence schema, plugin,
+UI pin or process launcher is introduced.
+
+HTTP housekeeping is throttled to one step per category per minute. A step
+examines at most 25 top-level scratch entries and processes at most one known
+workspace, or processes at most 25 media owners. SQL cursors resume subsequent
+steps; native traversal/deletion within one workspace or media owner remains an
+indivisible filesystem operation and may exceed the inter-owner time budget.
+Completed system runs are pruned to a bounded recent history on this path.
+Workspaces use a fixed 24-hour minimum age for every nested entry. Obsolete
+variants also have a fixed 24-hour grace period, share the renderer's generation
+lock, re-read the current media owner and preserve current fingerprints and
+originals. Local symlinked variant namespaces are refused. Three consecutive
+failed system runs produce a System Health warning linked to read-only job
+history; successful routine housekeeping needs no panel action. Busy owners
+retain their cursor for a later step.
+
+The compatibility cleanup API still reads `temporary_workspace_hours` as 24 and
+reports both runtime-owned categories as effectively automatic. PUT accepts but
+ignores the old temporary age and those two automatic flags; the age is no longer
+required. OpenAPI lists configurable and runtime-owned categories separately.
+Existing category-specific panel/API/CLI operations remain available; scheduled
+variant cleanup also observes the automatic grace period. Manual combined cleanup
+covers only backups and asset/page/Shared Slot revision history.
 
 Latest execution summaries are bounded to one SQL row per maintenance category,
 with manual/scheduled source, timestamps, candidate/deleted counts and bytes,
@@ -2937,7 +2971,11 @@ entry. Installation identity, unknown run names, updater recovery-backup folders
 symlinked trees/ancestors and roots overlapping backup or public-upload storage
 are retained. Stale running/pending update history alone does not block cleanup;
 fresh admission/heartbeat evidence, queued operator jobs, held update locks and
-process-held backup/restore leases remain protective. Cleanup holds a live update
+process-held backup/restore leases remain protective. Old running/pending backup
+or restore metadata alone is not a permanent scratch-file hold: records older
+than the fixed safety interval are ignored only while real operation leases are
+held by cleanup. Backup/restore records and archives are never changed by this
+recovery. Recent or undated records remain protective. Cleanup holds a live update
 lease and the process-held backup lease while rechecking tree identity and age
 before deletion, without changing update history or manufacturing progress.
 An unverified heartbeat cache write stops cleanup; integer and numeric-string
@@ -3379,8 +3417,9 @@ installation-wide enabled maintenance jobs remain included. The API adds safe
 `scheduler` object remains notification-scoped for compatibility.
 
 Explicit panel/API maintenance automation writes update the job switch and
-mapped domain flag in one SQL transaction. Reads never migrate conflicting old
-values or enable work: both gates must permit execution. Retention and protected
+mapped domain flag in one SQL transaction for configurable retention jobs. Reads
+never migrate conflicting old values: both gates must permit those jobs.
+The two runtime-owned disposable categories always run independently of old flags. Retention and protected
 counts are independent. Cleanup forms show effective choices; cleanup API reads
 keep `policy` values and add `effective_automatic` (category map, or backup boolean).
 Omitted category flags remain unchanged. Fresh backup policy defaults do not
@@ -3411,8 +3450,8 @@ termination still relies on lease expiry and explicit retry. A blocked refresh
 reports unconfirmed completion and links to job history, without asserting a
 second live process. Passive GET requests never retry or perform maintenance.
 
-From 1.159.3, Cleanup actions uses one native card and semantic table for all
-six categories, with row headings, eligible item counts, reclaimable bytes and
+Cleanup actions uses one native card and semantic table for backups and the
+three asset/page/Shared Slot revision categories, with row headings, eligible item counts, reclaimable bytes and
 a total. This date-free summary has no time-zone label. One destructive modal
 confirms the combined panel POST at `system/cleanup/all`; the existing
 system-maintenance authorization applies. The action invokes each existing
@@ -3424,7 +3463,8 @@ without archive-validation backfill. Completed deletion survives reporting
 failure; invalidated or failed measurements are unavailable rather than zero,
 and the combined action is disabled until all category previews are available.
 An empty preview disables the same button. Category-specific panel, API, CLI
-and scheduled operations retain their existing behavior and automatic opt-ins.
+and scheduled retention operations retain their existing behavior and opt-ins.
+Runtime-owned disposable categories have no Cleanup controls.
 Retention floors, protected records and original media safeguards are unchanged.
 
 System Health exposes two explicit refresh operations. `scope=checks` refreshes

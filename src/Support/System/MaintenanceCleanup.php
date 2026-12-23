@@ -40,6 +40,10 @@ class MaintenanceCleanup
 
   public const RUNNABLE = [self::ASSET_REVISIONS, self::MEDIA_VARIANTS, self::TEMPORARY_WORKSPACES, self::PAGE_REVISIONS, self::SHARED_SLOT_REVISIONS];
 
+  public const DISPOSABLE = [self::MEDIA_VARIANTS, self::TEMPORARY_WORKSPACES];
+
+  public const MANUAL = [self::ASSET_REVISIONS, self::PAGE_REVISIONS, self::SHARED_SLOT_REVISIONS];
+
   public function __construct(
     private readonly SystemSettings $settings,
     private readonly MediaTransformService $mediaTransforms,
@@ -112,7 +116,7 @@ class MaintenanceCleanup
     try {
       $state->start($category, $source === 'scheduled' ? 'scheduled' : 'manual');
       try {
-        $result = $this->execute($category);
+        $result = $this->execute($category, $source);
       } catch (\Throwable $exception) {
         $result = new MaintenanceCleanupResult(0, 0, failures: [['code' => 'failed']]);
         Log::warning('Maintenance cleanup failed.', ['category' => $category, 'exception' => $exception::class]);
@@ -129,11 +133,11 @@ class MaintenanceCleanup
     }
   }
 
-  private function execute(string $category): MaintenanceCleanupResult
+  private function execute(string $category, string $source): MaintenanceCleanupResult
   {
     return match ($category) {
       self::ASSET_REVISIONS => $this->cleanAssetRevisions(),
-      self::MEDIA_VARIANTS => $this->cleanMediaVariants(),
+      self::MEDIA_VARIANTS => $this->cleanMediaVariants($source === 'scheduled' ? DisposableCleanup::VARIANT_GRACE_SECONDS : 0),
       self::TEMPORARY_WORKSPACES => $this->cleanTemporaryWorkspaces(),
       self::PAGE_REVISIONS => $this->cleanPageRevisions(),
       self::SHARED_SLOT_REVISIONS => $this->cleanSharedSlotRevisions(),
@@ -197,7 +201,7 @@ class MaintenanceCleanup
     return app(TemporaryWorkspaceCleanup::class)->run();
   }
 
-  private function cleanMediaVariants(): MaintenanceCleanupResult
+  private function cleanMediaVariants(int $minimumAgeSeconds = 0): MaintenanceCleanupResult
   {
     $preview = $this->previewMediaVariants();
     $deleted = 0;
@@ -206,7 +210,7 @@ class MaintenanceCleanup
     $deletedBytes = 0;
     foreach ($this->imageMedia() as $media) {
       try {
-        $result = $this->mediaTransforms->pruneWithResult($media);
+        $result = $this->mediaTransforms->pruneWithResult($media, $minimumAgeSeconds);
         $deleted += $result['deleted'];
         $deletedBytes += $result['bytes'];
         foreach ($result['failures'] as $failure) {

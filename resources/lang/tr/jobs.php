@@ -1,6 +1,7 @@
 <?php
 
 return [
+  'system' => 'Otomatik sistem temizliği',
   'installation_scope_value' => 'Kayıtlı politikaya bağlı olarak bu kurulumdaki tüm siteler',
   'job' => 'İş',
   'catalog_help' => 'Kullanılabilir işleri, son sonuçlarını ve otomatik çalışma durumlarını inceleyin.',

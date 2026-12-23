@@ -1,6 +1,7 @@
 <?php
 
 return [
+  'system' => 'Automatic housekeeping',
   'installation_scope_value' => 'All sites in this installation, subject to the saved policy',
   'job' => 'Job',
   'catalog_help' => 'Review available jobs, their latest results and automatic execution.',

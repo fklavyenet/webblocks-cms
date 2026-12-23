@@ -68,6 +68,7 @@ return [
     'review' => 'Ergebnis prüfen',
   ],
   'messages' => [
+    'disposable_cleanup_failed' => 'Die automatische Bereinigung temporärer Dateien oder Bildvarianten schlägt wiederholt fehl. Prüfen Sie den Aufgabenverlauf und die Speicherberechtigungen.',
     'automation_delayed' => 'Frühere automatische Prüfungen wurden aufgezeichnet, aber die aktuelle Ausführung ist verzögert. Prüfen Sie die erforderliche Verbindung und wartende Aufgaben.',
     'automation_not_enabled' => 'Derzeit erfordert oder verlangt keine Funktion eine automatische Ausführung. Eine Hosting-Verbindung ist optional.',
     'automation_verified' => 'Für die erforderlichen Ausführungsquellen liegen kürzlich abgeschlossene automatische Prüfungen vor. Prüfen Sie die Ergebnisse einzelner Aufgaben gesondert.',

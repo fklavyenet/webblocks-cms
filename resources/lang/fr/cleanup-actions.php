@@ -8,7 +8,7 @@ return [
   'total' => 'Total',
   'protection_help' => 'Les règles de conservation et de protection s’appliquent à toutes les catégories. Les fichiers multimédias originaux sont conservés.',
   'confirm_title' => 'Nettoyer toutes les catégories ?',
-  'confirm_help' => 'Supprimer définitivement les éléments admissibles dans les six catégories selon la politique de conservation actuelle.',
+  'confirm_help' => 'Supprimez définitivement les sauvegardes et révisions admissibles selon la politique de conservation actuelle.',
   'completed' => 'Nettoyage terminé',
   'incomplete' => 'Nettoyage incomplet',
   'failure_busy' => 'Le nettoyage n’a pas pu être exécuté, car une autre opération détient le verrou d’exécution. Consultez « Tâches et automatisation » avant de réessayer.',

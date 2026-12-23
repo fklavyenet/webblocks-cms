@@ -10,7 +10,6 @@ final class CleanupSettingsFields
   private const MAINTENANCE = [
     'asset_revision_days' => [SystemSettings::CLEANUP_ASSET_REVISION_DAYS, 3650],
     'keep_latest_asset_revisions' => [SystemSettings::CLEANUP_KEEP_LATEST_ASSET_REVISIONS, 1000],
-    'temporary_workspace_hours' => [SystemSettings::CLEANUP_TEMPORARY_WORKSPACE_HOURS, 8760],
     'page_revision_days' => [SystemSettings::CLEANUP_PAGE_REVISION_DAYS, 3650],
     'keep_latest_page_revisions' => [SystemSettings::CLEANUP_KEEP_LATEST_PAGE_REVISIONS, 1000],
     'shared_slot_revision_days' => [SystemSettings::CLEANUP_SHARED_SLOT_REVISION_DAYS, 3650],
@@ -32,6 +31,8 @@ final class CleanupSettingsFields
       'shared_slot_revision_mode' => ['sometimes', 'required', Rule::in([RevisionRetention::COUNT, RevisionRetention::LEGACY])],
       'automatic' => ['sometimes', 'array:'.implode(',', array_keys(SystemSettings::CLEANUP_AUTOMATIC_KEYS))],
       'automatic.*' => ['required', 'boolean'],
+      // Accepted for older clients, but no longer controls the runtime.
+      'temporary_workspace_hours' => ['sometimes', 'integer', 'min:1', 'max:8760'],
       ...self::rules(self::MAINTENANCE),
     ];
   }
@@ -50,6 +51,9 @@ final class CleanupSettingsFields
       }
     }
     foreach ($input['automatic'] ?? [] as $category => $enabled) {
+      if (in_array($category, MaintenanceCleanup::DISPOSABLE, true)) {
+        continue;
+      }
       $values[SystemSettings::CLEANUP_AUTOMATIC_KEYS[$category]] = $enabled;
     }
 

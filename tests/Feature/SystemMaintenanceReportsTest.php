@@ -661,6 +661,22 @@ class SystemMaintenanceReportsTest extends TestCase
     $this->assertSame('*/5 * * * *', app(JobRegistry::class)->get('reports')->cron);
   }
 
+  #[Test]
+  public function cleanup_settings_hide_disposable_controls_and_preserve_backup_and_revision_fields(): void
+  {
+    $response = $this->get(route('admin.system.cleanup.index', ['tab' => 'settings']))->assertOk();
+    $dom = new \DOMDocument;
+    @$dom->loadHTML($response->getContent());
+    $xpath = new \DOMXPath($dom);
+    foreach (['temporary_workspace_hours', 'automatic[media-variants]', 'automatic[temporary-workspaces]'] as $name) {
+      $this->assertSame(0, $xpath->query('//*[@name="'.$name.'"]')->length);
+    }
+    foreach (['backup_cleanup_enabled', 'backup_cleanup_pre_update_days', 'keep_latest_page_revisions', 'keep_latest_shared_slot_revisions', 'keep_latest_asset_revisions'] as $name) {
+      $this->assertGreaterThan(0, $xpath->query('//*[@name="'.$name.'"]')->length);
+    }
+    $response->assertSee(__('webblocks-cms::storage.disposable_help'));
+  }
+
   public static function cleanupCategories(): array
   {
     return array_map(fn ($category) => [$category], ['backups', ...MaintenanceCleanup::RUNNABLE]);
@@ -706,7 +722,7 @@ class SystemMaintenanceReportsTest extends TestCase
   }
 
   #[Test]
-  public function combined_cleanup_removes_all_six_categories_preserves_protected_data_and_remeasures_once(): void
+  public function combined_cleanup_retains_disposable_categories_for_automatic_housekeeping_and_remeasures_once(): void
   {
     $root = sys_get_temp_dir().'/cms-combined-cleanup-'.bin2hex(random_bytes(6));
     $this->app->useStoragePath($root);
@@ -727,7 +743,7 @@ class SystemMaintenanceReportsTest extends TestCase
       $panel = $xpath->query('//*[@id="cleanup-actions-panel"]')->item(0);
       $this->assertSame(1, $xpath->query('.//section[contains(@class,"wb-card")]', $panel)->length);
       $this->assertSame(1, $xpath->query('.//table', $panel)->length);
-      $this->assertSame(6, $xpath->query('.//tbody/tr/th[@scope="row"]', $panel)->length);
+      $this->assertSame(4, $xpath->query('.//tbody/tr/th[@scope="row"]', $panel)->length);
       $this->assertSame(1, $xpath->query('.//button[@data-wb-target="#cleanup-all-modal"]', $panel)->length);
       $this->assertSame(1, $xpath->query('//*[@id="cleanup-all-modal"]//form[@action="'.route('admin.system.cleanup.run', 'all').'"]')->length);
       $this->assertStringNotContainsString('Time zone', $panel->textContent);
@@ -738,14 +754,14 @@ class SystemMaintenanceReportsTest extends TestCase
 
       $this->post(route('admin.system.cleanup.run', 'all'))
         ->assertRedirect(route('admin.system.cleanup.index', ['tab' => 'actions']))->assertSessionHasNoErrors()
-        ->assertSessionHas('cleanup_result', fn ($result) => $result['count'] === 6 && $result['bytes'] > 0 && $result['failures'] === []);
+        ->assertSessionHas('cleanup_result', fn ($result) => $result['count'] === 4 && $result['bytes'] > 0 && $result['failures'] === []);
       $after = $reports->read();
       $this->assertSame('fresh', $after['status']);
       $this->assertFalse($after['invalidated']);
       $this->assertNotSame($before['snapshot_id'], $after['snapshot_id']);
       $this->assertSame(0, $after['backup']->candidateCount());
       foreach (['asset_revisions', 'media_variants', 'temporary_workspaces', 'page_revision_cleanup', 'shared_slot_revision_cleanup'] as $key) {
-        $this->assertSame(0, $after['cleanup'][$key]->candidateCount, $key);
+        $this->assertSame(in_array($key, ['media_variants', 'temporary_workspaces'], true) ? 1 : 0, $after['cleanup'][$key]->candidateCount, $key);
       }
       $this->assertSame(1, SystemBackup::count());
       Storage::disk('backups')->assertExists(SystemBackup::sole()->archive_path);
@@ -753,13 +769,13 @@ class SystemMaintenanceReportsTest extends TestCase
       $this->assertDatabaseCount('wbcms_page_revisions', 3);
       $this->assertDatabaseCount('wbcms_shared_slot_revisions', 3);
       $this->assertCount(20, File::files(storage_path('app/cms/site-assets/1/revisions/css')));
-      $this->assertSame(6, JobRun::where('state', 'complete')->whereIn('job_key', ['backups-cleanup', ...array_map(fn ($category) => 'cleanup-'.$category, MaintenanceCleanup::RUNNABLE)])->count());
+      $this->assertSame(4, JobRun::where('state', 'complete')->whereIn('job_key', ['backups-cleanup', ...array_map(fn ($category) => 'cleanup-'.$category, MaintenanceCleanup::RUNNABLE)])->count());
       $response = $this->get(route('admin.system.cleanup.index', ['tab' => 'actions']))->assertOk()
         ->assertSee(__('webblocks-cms::storage.nothing_to_clean'))
         ->assertSee(__('webblocks-cms::cleanup-actions.completed'));
       @$dom->loadHTML($response->getContent());
       $xpath = new \DOMXPath($dom);
-      $this->assertSame(6, $xpath->query('//*[@id="cleanup-actions-panel"]//tbody/tr[td[1][normalize-space(.)="0"] and td[2][normalize-space(.)="0 B"]]')->length);
+      $this->assertSame(4, $xpath->query('//*[@id="cleanup-actions-panel"]//tbody/tr[td[1][normalize-space(.)="0"] and td[2][normalize-space(.)="0 B"]]')->length);
       $this->assertSame(1, $xpath->query('//*[@id="cleanup-actions-panel"]//button[@disabled]')->length);
       if ($output = getenv('CMS_CLEANUP_FIXTURE_DIR')) {
         File::ensureDirectoryExists($output);
@@ -849,7 +865,7 @@ class SystemMaintenanceReportsTest extends TestCase
       $dom = new \DOMDocument;
       @$dom->loadHTML($response->getContent());
       $xpath = new \DOMXPath($dom);
-      $this->assertSame(6, $xpath->query('//*[@id="cleanup-actions-panel"]//tbody/tr[td[1][normalize-space(.)="Unavailable"]]')->length);
+      $this->assertSame(4, $xpath->query('//*[@id="cleanup-actions-panel"]//tbody/tr[td[1][normalize-space(.)="Unavailable"]]')->length);
       $this->assertSame(0, $xpath->query('//*[@id="cleanup-actions-panel"]//button[@data-wb-toggle="modal"]')->length);
       $this->assertSame(1, $xpath->query('//*[@id="cleanup-actions-panel"]//form[@action="'.route('admin.system.health.refresh').'"]')->length);
     } finally {
@@ -917,7 +933,11 @@ class SystemMaintenanceReportsTest extends TestCase
       $dom = new \DOMDocument;
       @$dom->loadHTML($response->getContent());
       $xpath = new \DOMXPath($dom);
+      if (in_array($category, MaintenanceCleanup::DISPOSABLE, true)) {
+        $this->assertSame(0, $xpath->query('//tr[@data-cleanup-category="'.$category.'"]')->length);
+      } else {
       $this->assertSame('0', trim($xpath->query('//tr[@data-cleanup-category="'.$category.'"]/td[1]')->item(0)->textContent));
+      }
       $this->assertSame(1, $xpath->query('//*[@id="cleanup-actions-panel"]//button[@disabled]')->length);
       $this->assertStringContainsString(__('webblocks-cms::storage.nothing_to_clean'), $xpath->query('//*[@id="cleanup-actions-panel"]')->item(0)->textContent);
       if ($output = getenv('CMS_CLEANUP_FIXTURE_DIR')) {

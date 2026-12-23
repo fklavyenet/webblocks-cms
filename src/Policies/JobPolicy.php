@@ -6,6 +6,7 @@ use Illuminate\Http\Request;
 use WebBlocks\Cms\Models\JobRun;
 use WebBlocks\Cms\Models\Site;
 use WebBlocks\Cms\Support\Access\CmsAuthorization;
+use WebBlocks\Cms\Support\Jobs\JobRegistry;
 use WebBlocks\Cms\Support\Revisions\RevisionMaintenance;
 
 final class JobPolicy
@@ -26,6 +27,9 @@ final class JobPolicy
 
   public function run(Request $request, JobRun $run): bool
   {
+    if (! $request->isMethodSafe() && app(JobRegistry::class)->get($run->job_key)?->system) {
+      return false;
+    }
     if ($run->job_key === RevisionMaintenance::JOB) {
       return app(RevisionMaintenancePolicy::class)->run($request, $run);
     }

@@ -7,11 +7,13 @@ use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Throwable;
+use WebBlocks\Cms\Models\JobRun;
 use WebBlocks\Cms\Models\Site;
 use WebBlocks\Cms\Models\SystemBackup;
 use WebBlocks\Cms\Models\SystemBackupRestore;
 use WebBlocks\Cms\Models\SystemUpdateRun;
 use WebBlocks\Cms\Support\Jobs\JobAutomation;
+use WebBlocks\Cms\Support\Jobs\JobSchema;
 use WebBlocks\Cms\Support\Plugins\InstalledPluginRepository;
 use WebBlocks\Cms\Support\Plugins\PluginRegistry;
 use WebBlocks\Cms\Support\SiteNotifications\SchedulerHealth;
@@ -141,6 +143,14 @@ class SystemHealthQuery
     unset($site);
 
     $categories = $snapshot['categories'];
+    if (JobSchema::ready()) {
+      foreach (MaintenanceCleanup::DISPOSABLE as $category) {
+        $recent = JobRun::query()->where('job_key', 'cleanup-'.$category)->latest('id')->limit(3)->get();
+        if ($recent->count() === 3 && $recent->every(fn ($run) => $run->state === 'failed' && $run->reason !== 'busy')) {
+          $categories['storage'][] = Health::check('disposable_cleanup', 'warning', 'disposable_cleanup_failed', 'admin.jobs.index', route_parameters: ['tab' => 'history', 'job' => 'cleanup-'.$category]);
+        }
+      }
+    }
     $siteChecks = [];
     $searchChecks = [];
     foreach ($sites as $site) {
@@ -253,7 +263,10 @@ class SystemHealthQuery
     $preview = $report['backup'];
     $bytes = $preview->candidateBytes;
     $count = $preview->candidateCount();
-    foreach ($overview as $item) {
+    foreach ($overview as $key => $item) {
+      if (in_array($key, ['media_variants', 'temporary_workspaces'], true)) {
+        continue;
+      }
       if ($item instanceof MaintenanceCleanupResult) {
         $bytes += $item->candidateBytes;
         $count += $item->candidateCount;

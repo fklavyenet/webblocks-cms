@@ -8,7 +8,7 @@ return [
   'total' => 'Totale',
   'protection_help' => 'Le regole di conservazione e protezione si applicano a tutte le categorie. I file multimediali originali vengono conservati.',
   'confirm_title' => 'Pulire tutte le categorie?',
-  'confirm_help' => 'Eliminare definitivamente gli elementi idonei da tutte e sei le categorie secondo la politica di conservazione attuale.',
+  'confirm_help' => 'Rimuovi definitivamente i backup e le revisioni eliminabili secondo i criteri di conservazione attuali.',
   'completed' => 'Pulizia completata',
   'incomplete' => 'Pulizia incompleta',
   'failure_busy' => 'Impossibile eseguire la pulizia perché un’altra operazione detiene il blocco di esecuzione. Controllare «Attività e automazione» prima di riprovare.',

@@ -11,7 +11,11 @@ use Illuminate\Support\Facades\Schema;
 /** Only named CMS scratch runs are disposable; measured storage is broader. */
 final class TemporaryWorkspaceCleanup
 {
-  public function __construct(private readonly SystemSettings $settings, private readonly BackupOperations $backups) {}
+  public const MINIMUM_AGE_HOURS = 24;
+
+  private const ROOT_CURSOR = 1000000000;
+
+  public function __construct(private readonly BackupOperations $backups) {}
 
   public function preview(): MaintenanceCleanupResult
   {
@@ -24,6 +28,11 @@ final class TemporaryWorkspaceCleanup
   }
 
   public function run(): MaintenanceCleanupResult
+  {
+    return $this->runCandidates();
+  }
+
+  private function runCandidates(?array $candidates = null): MaintenanceCleanupResult
   {
     if ($this->active() || $this->backups->isBusy()) {
       return new MaintenanceCleanupResult(0, 0);
@@ -42,7 +51,7 @@ final class TemporaryWorkspaceCleanup
       $heartbeat = true;
       $this->keepAlive($lease);
 
-      return $this->backups->run(fn () => $this->deleteCandidates($lease));
+      return $this->backups->run(fn () => $this->deleteCandidates($lease, $candidates));
     } finally {
       try {
         if ($heartbeat && $lease->isOwnedByCurrentProcess()) {
@@ -54,12 +63,56 @@ final class TemporaryWorkspaceCleanup
     }
   }
 
-  private function deleteCandidates(Lock $lease): MaintenanceCleanupResult
+  /** One known workspace per step; the SQL job cursor resumes directory enumeration. */
+  public function batch(int $cursor, float $deadline): array
+  {
+    if ($this->active() || $this->backups->isBusy() || ! $this->updateLeaseAvailable()) {
+      return ['cursor' => $cursor, 'complete' => false, 'deferred' => true, 'result' => new MaintenanceCleanupResult(0, 0)];
+    }
+    $roots = $this->roots();
+    $rootIndex = intdiv($cursor, self::ROOT_CURSOR);
+    $offset = $cursor % self::ROOT_CURSOR;
+    $examined = 0;
+    for (; $rootIndex < count($roots); $rootIndex++, $offset = 0) {
+      [$root, $pattern, $files] = $roots[$rootIndex];
+      if (! $this->safeRoot($root)) {
+        continue;
+      }
+      $entries = new \DirectoryIterator($root);
+      try {
+        $entries->seek($offset);
+      } catch (\OutOfBoundsException) {
+        continue; // An earlier batch or the owning operation removed entries.
+      }
+      while ($entries->valid()) {
+        if (++$examined > 25 || microtime(true) >= $deadline) {
+          return ['cursor' => $rootIndex * self::ROOT_CURSOR + $entries->key(), 'complete' => false, 'result' => new MaintenanceCleanupResult(0, 0)];
+        }
+        $position = $entries->key();
+        $path = $entries->getPathname();
+        $candidate = ! $entries->isDot() && ! $entries->isLink() && preg_match($pattern, $entries->getFilename())
+          && ($files ? $entries->isFile() : $entries->isDir()) ? $this->inspect($path, $root) : null;
+        if ($candidate !== null && (! $files || $this->fileAvailable($path))) {
+          $result = $this->runCandidates([['path' => $path, 'root' => $root, 'file' => $files, ...$candidate]]);
+
+          // Deletion shifts directory offsets. Revisit this position next time;
+          // busy operations also retain their cursor without claiming success.
+          return ['cursor' => $rootIndex * self::ROOT_CURSOR + $position + ($result->candidateCount > 0 && $result->deletedCount === 0 ? 1 : 0),
+            'complete' => false, 'deferred' => $result->candidateCount === 0, 'result' => $result];
+        }
+        $entries->next();
+      }
+    }
+
+    return ['cursor' => 0, 'complete' => true, 'result' => new MaintenanceCleanupResult(0, 0)];
+  }
+
+  private function deleteCandidates(Lock $lease, ?array $candidates = null): MaintenanceCleanupResult
   {
     if ($this->liveRecords()) {
       return new MaintenanceCleanupResult(0, 0);
     }
-    $candidates = $this->candidates();
+    $candidates ??= $this->candidates();
     $deleted = 0;
     $bytes = 0;
     $failures = [];
@@ -162,7 +215,7 @@ final class TemporaryWorkspaceCleanup
       }
     }
     usort($entries, fn ($a, $b) => strcmp($a->getPathname(), $b->getPathname()));
-    $cutoff = now()->subHours($this->settings->maintenanceCleanupSettings()['temporary_workspace_hours'])->getTimestamp();
+    $cutoff = now()->subHours(self::MINIMUM_AGE_HOURS)->getTimestamp();
     $bytes = 0;
     $hash = hash_init('sha256');
     foreach ($entries as $entry) {
@@ -209,8 +262,16 @@ final class TemporaryWorkspaceCleanup
       })->exists()) {
       return true;
     }
+    $scratchCutoff = now()->subHours(self::MINIMUM_AGE_HOURS);
     foreach (['wbcms_system_backups', 'wbcms_system_backup_restores'] as $table) {
-      if (Schema::hasTable($table) && DB::table($table)->whereIn('status', ['running', 'pending'])->exists()) {
+      if (Schema::hasTable($table) && DB::table($table)->whereIn('status', ['running', 'pending'])
+        ->where(function ($query) use ($scratchCutoff): void {
+          $query->where('started_at', '>=', $scratchCutoff)->orWhere(function ($query) use ($scratchCutoff): void {
+            $query->whereNull('started_at')->where(function ($query) use ($scratchCutoff): void {
+              $query->where('created_at', '>=', $scratchCutoff)->orWhereNull('created_at');
+            });
+          });
+        })->exists()) {
         return true;
       }
     }

@@ -33,7 +33,7 @@ final class JobController
   {
     abort_unless(JobSchema::ready(), 409);
     $definition = $registry->get((string) $request->validated('job_key'));
-    abort_unless($definition && $definition->key !== 'seo', 422);
+    abort_unless($definition && ! $definition->system && $definition->key !== 'seo', 422);
     abort_if($definition->key === RevisionMaintenance::JOB, 409, __('webblocks-cms::revision-storage.resume_preview'));
     abort_if($definition->effects && ! $request->boolean('confirmed'), 422);
     if (! $definition->web) {
@@ -83,7 +83,7 @@ final class JobController
     }
     if ($operation === 'schedule') {
       $definition = app(JobRegistry::class)->get((string) $request->validated('job_key'));
-      abort_unless($definition && $definition->cron !== null && $definition->key !== 'probe' && $request->has('automatic'), 422);
+      abort_unless($definition && ! $definition->system && $definition->cron !== null && $definition->key !== 'probe' && $request->has('automatic'), 422);
       app(UpdateAutomationSettings::class)->job($definition->key, $request->boolean('automatic'));
       if (Native::active()) {
       return Native::ok();

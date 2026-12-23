@@ -1,6 +1,7 @@
 <?php
 
 return [
+  'disposable_help' => 'Les espaces de travail temporaires et les variantes d’images obsolètes sont nettoyés automatiquement. Aucune configuration n’est nécessaire.',
   'restore_cancelled' => 'La restauration a été annulée. Aucune modification n’a été enregistrée.',
   'snapshot_limit_parameters' => 'Un enregistrement de révision dépasse la limite de paramètres de la connexion à la base de données. Demandez à l’administrateur de l’hébergement de vérifier les limites de la base de données.',
   'snapshot_limit_packet' => 'Un enregistrement de révision dépasse le budget de paquets de la connexion à la base de données. Demandez à l’administrateur de l’hébergement de vérifier la taille maximale des paquets.',

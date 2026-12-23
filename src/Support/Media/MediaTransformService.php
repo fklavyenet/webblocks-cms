@@ -2,8 +2,10 @@
 
 namespace WebBlocks\Cms\Support\Media;
 
+use Illuminate\Contracts\Cache\Lock;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Storage;
+use League\Flysystem\Local\LocalFilesystemAdapter;
 use Throwable;
 use WebBlocks\Cms\Models\Media;
 
@@ -134,11 +136,36 @@ class MediaTransformService
     return $this->pruneWithResult($media)['deleted'];
   }
 
-  /** @return array{deleted: int, bytes: int, failures: list<string>} */
-  public function pruneWithResult(Media $media): array
+  /** @return array{deleted: int, bytes: int, failures: array, busy?: bool} */
+  public function pruneWithResult(Media $media, int $minimumAgeSeconds = 0): array
+  {
+    $lock = Cache::lock('wbcms:media-transform:'.hash('sha256', $media->disk.'|'.$media->path), 180);
+    if (! $lock->get()) {
+      return ['deleted' => 0, 'bytes' => 0, 'failures' => [], 'busy' => true];
+    }
+    try {
+      $current = $media->fresh();
+      if (! $current || $current->disk !== $media->disk || $current->path !== $media->path) {
+        return ['deleted' => 0, 'bytes' => 0, 'failures' => [], 'busy' => true];
+      }
+
+      return $this->pruneUnlocked($current, $minimumAgeSeconds, $lock);
+    } finally {
+      $lock->release();
+    }
+  }
+
+  private function pruneUnlocked(Media $media, int $minimumAgeSeconds, Lock $lease): array
   {
     $disk = Storage::disk($media->disk);
     $root = 'media/transforms/'.$media->getKey();
+    if ($disk->getAdapter() instanceof LocalFilesystemAdapter) {
+      foreach (['media', 'media/transforms', $root] as $ancestor) {
+        if (is_link($disk->path($ancestor))) {
+          return ['deleted' => 0, 'bytes' => 0, 'failures' => [['code' => 'unsafe_path']]];
+        }
+      }
+    }
     $active = collect(config('media_transforms.variants', []))
       ->map(fn (array $definition) => substr($this->fingerprint($media, $definition), 0, 16))
       ->unique()->all();
@@ -150,10 +177,20 @@ class MediaTransformService
       }
       try {
         $bytes = 0;
+        $recent = false;
         foreach ($disk->listContents($directory, true) as $entry) {
           if ($entry->isFile()) {
             $bytes += $entry->fileSize() ?? (int) $disk->size($entry->path());
+            if ($minimumAgeSeconds > 0 && ($entry->lastModified() ?? $disk->lastModified($entry->path())) >= now()->timestamp - $minimumAgeSeconds) {
+              $recent = true;
+            }
           }
+        }
+        if ($recent) {
+          continue;
+        }
+        if (! $lease->isOwnedByCurrentProcess()) {
+          return [...$result, 'busy' => true];
         }
         if (! $disk->deleteDirectory($directory)) {
           $result['failures'][] = 'Variant directory could not be deleted.';

@@ -33,6 +33,10 @@ class JobRunner
       DB::table('wbcms_job_automation')->where('id', 1)->lockForUpdate()->first();
       $existing = JobRun::query()->where('active_key', $active)->first();
       if ($existing) {
+        if ($definition->system && $existing->state === 'paused') {
+          $existing->update(['state' => 'queued', 'requested_state' => null]);
+        }
+
         return $existing;
       }
       if ($slot && ($existing = JobRun::query()->where('slot_key', $slot)->first())) {

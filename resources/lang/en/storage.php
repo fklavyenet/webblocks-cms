@@ -1,6 +1,7 @@
 <?php
 
 return [
+  'disposable_help' => 'Temporary workspaces and obsolete image variants are cleaned automatically. No configuration is needed.',
   'restore_cancelled' => 'Restoration was cancelled. No changes were saved.',
   'snapshot_limit_parameters' => 'A revision record exceeds the database connection parameter limit. Ask the hosting administrator to review the database limits.',
   'snapshot_limit_packet' => 'A revision record exceeds the database connection packet budget. Ask the hosting administrator to review the database packet limit.',

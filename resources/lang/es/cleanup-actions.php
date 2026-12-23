@@ -8,7 +8,7 @@ return [
   'total' => 'Total',
   'protection_help' => 'Las reglas de retención y protección se aplican a todas las categorías. Se conservan los archivos multimedia originales.',
   'confirm_title' => '¿Limpiar todas las categorías?',
-  'confirm_help' => 'Eliminar permanentemente los elementos que cumplan los criterios de la política de retención actual en las seis categorías.',
+  'confirm_help' => 'Elimine permanentemente las copias de seguridad y revisiones que cumplan los criterios de la política de conservación actual.',
   'completed' => 'Limpieza completada',
   'incomplete' => 'Limpieza incompleta',
   'failure_busy' => 'No se pudo ejecutar la limpieza porque otra operación mantiene el bloqueo de ejecución. Revise «Tareas y automatización» antes de volver a intentarlo.',

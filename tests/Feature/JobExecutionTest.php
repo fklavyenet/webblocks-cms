@@ -208,8 +208,10 @@ class JobExecutionTest extends TestCase
     $this->actor('editor', [$site->id]);
     $this->post('/webadmin/sites/'.$site->id.'/seo-audits')->assertSessionHas('seo_manual_run');
     $audit = SeoAudit::latest('id')->firstOrFail();
+    $beforeRead = JobRun::count();
     $this->get('/webadmin/sites/'.$site->id.'/seo')->assertOk()->assertSee('Run in this screen')->assertDontSee('<dl', false);
-    $this->assertDatabaseCount('wbcms_job_runs', 0);
+    $this->assertDatabaseCount('wbcms_job_runs', $beforeRead);
+    $this->assertSame(0, JobRun::where('job_key', 'seo')->count());
     $this->assertDatabaseCount('wbcms_seo_audit_pages', 0);
     $url = '/webadmin/sites/'.$site->id.'/seo-audits/'.$audit->id.'/work';
     for ($i = 0; $i < 20 && in_array($audit->fresh()->state, ['queued', 'running'], true); $i++) {
@@ -217,7 +219,7 @@ class JobExecutionTest extends TestCase
     }
     $this->assertContains($audit->fresh()->state, ['complete', 'partial']);
     $this->assertGreaterThan(0, DB::table('wbcms_seo_audit_findings')->count());
-    $this->assertDatabaseCount('wbcms_job_runs', 1);
+    $this->assertSame(1, JobRun::where('job_key', 'seo')->count());
     $this->assertDatabaseCount('wbcms_job_ticks', 0);
     $this->assertNull(app(SchedulerHealth::class)->snapshot()['last_seen_at']);
     $this->assertFalse(app(JobAutomation::class)->status()['sources']['cli']['verified']);
@@ -273,7 +275,7 @@ class JobExecutionTest extends TestCase
     $this->site();
     $registry = app(JobRegistry::class);
     foreach ($registry->all() as $job) {
-      if ($job->key !== 'probe') {
+      if ($job->key !== 'probe' && ! $job->system) {
       $this->assertFalse($registry->automatic($job), $job->key);
       }
     }
@@ -288,6 +290,23 @@ class JobExecutionTest extends TestCase
     $this->get('/webadmin/jobs')->assertOk()->assertDontSee('data-autostart="true"', false);
     DB::table('wbcms_job_settings')->insert(['job_key' => 'seo', 'automatic' => true]);
     $this->assertTrue($registry->automatic($registry->get('seo')));
+  }
+
+  #[Test]
+  public function disposable_system_jobs_have_read_only_history_and_no_operator_switches(): void
+  {
+    $this->actor();
+    $response = $this->get('/webadmin/jobs')->assertOk();
+    $definitions = $response->viewData('definitions');
+    foreach (['cleanup-media-variants', 'cleanup-temporary-workspaces'] as $key) {
+      $this->assertArrayNotHasKey($key, $definitions);
+      $this->post('/webadmin/jobs/automation/schedule', ['job_key' => $key, 'automatic' => false, 'confirmed' => true])->assertUnprocessable();
+      $this->post('/webadmin/jobs', ['job_key' => $key, 'confirmed' => true])->assertUnprocessable();
+      $run = app(JobRunner::class)->request($key, source: 'system');
+      $this->postJson('/webadmin/jobs/'.$run->id.'/transition', ['action' => 'pause'])->assertForbidden();
+      $this->assertSame('queued', $run->fresh()->state);
+      $this->get('/webadmin/jobs?tab=history&job='.$key)->assertOk()->assertSee('#'.$run->id);
+    }
   }
 
   #[Test]

@@ -81,6 +81,7 @@ use WebBlocks\Cms\Console\WorkJobsCommand;
 use WebBlocks\Cms\Console\WorkSeoAuditsCommand;
 use WebBlocks\Cms\Console\WorkSystemBackupCommand;
 use WebBlocks\Cms\Http\Middleware\AuthorizePluginPermission;
+use WebBlocks\Cms\Http\Middleware\CleanupDisposableFiles;
 use WebBlocks\Cms\Http\Middleware\PreventAdministrativeIndexing;
 use WebBlocks\Cms\Http\Middleware\RedirectIfInstalled;
 use WebBlocks\Cms\Http\Middleware\RedirectIfNotInstalled;
@@ -1206,6 +1207,7 @@ class WebBlocksCmsServiceProvider extends ServiceProvider
     });
     $this->bootMiddlewareAliases();
     $httpKernel = $this->app->make(HttpKernel::class);
+    $httpKernel->pushMiddleware(CleanupDisposableFiles::class);
     // Minimal console-only hosts (including plugin probes) have no web group.
     if (array_key_exists('web', $httpKernel->getMiddlewareGroups())) {
       $httpKernel->appendMiddlewareToGroup('web', RevokeResetCmsSessions::class);

@@ -1,6 +1,7 @@
 <?php
 
 return [
+  'system' => 'Limpieza automática del sistema',
   'installation_scope_value' => 'Todos los sitios de esta instalación, según la política guardada',
   'job' => 'Tarea',
   'catalog_help' => 'Consulta las tareas disponibles, sus últimos resultados y la ejecución automática.',

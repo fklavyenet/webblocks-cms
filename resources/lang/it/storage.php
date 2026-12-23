@@ -1,6 +1,7 @@
 <?php
 
 return [
+  'disposable_help' => 'Le aree di lavoro temporanee e le varianti delle immagini obsolete vengono pulite automaticamente. Non è necessaria alcuna configurazione.',
   'restore_cancelled' => 'Il ripristino è stato annullato. Nessuna modifica è stata salvata.',
   'snapshot_limit_parameters' => 'Un record di revisione supera il limite di parametri della connessione al database. Chiedere all’amministratore dell’hosting di verificare i limiti del database.',
   'snapshot_limit_packet' => 'Un record di revisione supera il budget dei pacchetti della connessione al database. Chiedere all’amministratore dell’hosting di verificare il limite dei pacchetti del database.',

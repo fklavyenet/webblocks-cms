@@ -1,6 +1,7 @@
 <?php
 
 return [
+  'disposable_help' => 'Geçici çalışma alanları ve geçersiz görsel türevleri otomatik temizlenir. Ayar yapmanız gerekmez.',
   'restore_cancelled' => 'Geri yükleme iptal edildi. Hiçbir değişiklik kaydedilmedi.',
   'snapshot_limit_parameters' => 'Bir revizyon kaydı, veritabanı bağlantısının parametre sınırını aşıyor. Barındırma yöneticisinden veritabanı sınırlarını incelemesini isteyin.',
   'snapshot_limit_packet' => 'Bir revizyon kaydı, veritabanı bağlantısının paket bütçesini aşıyor. Barındırma yöneticisinden veritabanı paket sınırını incelemesini isteyin.',

@@ -68,6 +68,7 @@ return [
     'review' => 'Verifica risultato',
   ],
   'messages' => [
+    'disposable_cleanup_failed' => 'La pulizia automatica dei file temporanei o delle varianti delle immagini continua a non riuscire. Controlla la cronologia delle attività e i permessi di archiviazione.',
     'automation_delayed' => 'Sono stati registrati controlli automatici in precedenza, ma l’esecuzione recente è in ritardo. Verifica il collegamento necessario e le attività in attesa.',
     'automation_not_enabled' => 'Nessuna funzionalità richiede o prevede attualmente l’esecuzione automatica. Il collegamento all’hosting è facoltativo.',
     'automation_verified' => 'Le fonti di esecuzione necessarie hanno controlli automatici recenti e completati. Esamina separatamente i risultati delle singole attività.',

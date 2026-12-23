@@ -8,7 +8,7 @@ return [
   'total' => 'Total',
   'protection_help' => 'Retention and protection rules apply to all categories. Original media files are kept.',
   'confirm_title' => 'Clean up all categories?',
-  'confirm_help' => 'Permanently remove eligible items from all six categories under the current retention policy.',
+  'confirm_help' => 'Permanently remove eligible backups and revisions under the current retention policy.',
   'completed' => 'Cleanup completed',
   'incomplete' => 'Cleanup incomplete',
   'failure_busy' => 'Cleanup could not run because another operation holds its execution lock. Review Jobs and automation before retrying.',

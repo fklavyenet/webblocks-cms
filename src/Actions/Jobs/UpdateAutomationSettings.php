@@ -4,6 +4,7 @@ namespace WebBlocks\Cms\Actions\Jobs;
 
 use Illuminate\Support\Facades\DB;
 use WebBlocks\Cms\Support\Jobs\JobSchema;
+use WebBlocks\Cms\Support\System\MaintenanceCleanup;
 use WebBlocks\Cms\Support\System\SystemSettings;
 
 /** One explicit write path; historical disagreements are never enabled by a read. */
@@ -13,6 +14,9 @@ final class UpdateAutomationSettings
   {
     $keys = ['backups-cleanup' => SystemSettings::BACKUP_CLEANUP_ENABLED];
     foreach (SystemSettings::CLEANUP_AUTOMATIC_KEYS as $category => $setting) {
+      if (in_array($category, MaintenanceCleanup::DISPOSABLE, true)) {
+        continue;
+      }
       $keys['cleanup-'.$category] = $setting;
     }
 

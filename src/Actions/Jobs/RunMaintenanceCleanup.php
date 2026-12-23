@@ -26,7 +26,7 @@ final class RunMaintenanceCleanup
     $candidates = $candidateBytes = $deleted = $deletedBytes = 0;
     $failures = [];
     try {
-      foreach (['backups', ...MaintenanceCleanup::RUNNABLE] as $category) {
+      foreach (['backups', ...MaintenanceCleanup::MANUAL] as $category) {
         try {
           $result = $this->execute($category, $actor, refreshReport: false);
           $candidates += $result instanceof SystemBackupCleanupResult ? $result->candidateCount() : $result->candidateCount;

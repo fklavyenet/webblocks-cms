@@ -29,7 +29,7 @@
                 <tbody>
                 @forelse ($jobRuns as $run)
                     @php
-                        $definition = $definitions[$run->job_key] ?? null;
+                        $definition = $definitions[$run->job_key] ?? app(\WebBlocks\Cms\Support\Jobs\JobRegistry::class)->get($run->job_key);
                         $runLabel = $definition ? $label($definition) : $run->job_key;
                         $runSite = $jobSites->firstWhere('id', $run->site_id);
                         $detailId = 'job-run-'.$runContext.'-'.$run->id;
@@ -44,7 +44,7 @@
                         <td data-wb-job-progress>{{ \WebBlocks\Cms\Support\Jobs\JobProgress::progressLabel($run, $locale) }}</td>
                         <td>@include('webblocks-cms::admin.partials.date-time', ['dateValue' => $run->created_at])</td>
                         <td class="wb-table-actions" data-wb-job-controls><div class="wb-action-group">
-                            @include('webblocks-cms::admin.system.job-run-controls')
+                            @unless ($definition?->system)@include('webblocks-cms::admin.system.job-run-controls')@endunless
                             <button type="button" class="wb-btn wb-btn--ghost wb-btn--neutral wb-btn-sm" data-wb-toggle="modal" data-wb-target="#{{ $detailId }}" aria-label="{{ $j('details_for', ['name' => $runLabel.' #'.$run->id]) }}">{{ $j('view_details') }}</button>
                         </div></td>
                     </tr>

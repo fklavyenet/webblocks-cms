@@ -11,6 +11,7 @@ use WebBlocks\Cms\Support\Plugins\PluginRegistry;
 use WebBlocks\Cms\Support\Revisions\RevisionMaintenance;
 use WebBlocks\Cms\Support\Seo\SiteSeoAuditWorker;
 use WebBlocks\Cms\Support\SiteNotifications\SchedulerHealth;
+use WebBlocks\Cms\Support\System\DisposableCleanup;
 use WebBlocks\Cms\Support\System\MaintenanceCleanup;
 use WebBlocks\Cms\Support\System\SystemBackupCleanup;
 use WebBlocks\Cms\Support\System\SystemSettings;
@@ -20,6 +21,9 @@ class JobRegistry
 {
   public function automatic(JobDefinition $job): bool
   {
+    if ($job->system) {
+      return true;
+    }
     $value = JobSchema::ready() ? DB::table('wbcms_job_settings')->where('job_key', $job->key)->value('automatic') : null;
 
     $enabled = $value === null ? $job->automatic : (bool) $value;
@@ -47,6 +51,13 @@ class JobRegistry
       new JobDefinition('editor-recovery', 'webblocks-cms::jobs.recovery', fn (JobRun $run): array => app(ManualMaintenance::class)->recovery($run), '15 3 * * *', web: true, effects: true, automatic: false, help: 'webblocks-cms::jobs.recovery_help'),
     ];
     foreach (MaintenanceCleanup::RUNNABLE as $category) {
+      if (in_array($category, MaintenanceCleanup::DISPOSABLE, true)) {
+        $jobs[] = new JobDefinition('cleanup-'.$category, 'webblocks-cms::admin.cleanup.'.str_replace('-', '_', $category),
+          fn (JobRun $run, int $seconds): array => app(DisposableCleanup::class)->step($run, $seconds),
+          '* * * * *', web: true, effects: true, automatic: true, system: true);
+
+        continue;
+      }
       $cron = match ($category) {
         'page-revisions' => '30 4 * * 0', 'shared-slot-revisions' => '45 4 * * 0',
         'asset-revisions' => '0 4 * * *', 'media-variants' => '10 4 * * *', default => '20 4 * * *',
@@ -56,7 +67,7 @@ class JobRegistry
     $indexed = collect($jobs)->keyBy('key')->all();
     foreach (app(PluginRegistry::class)->enabled() as $plugin) {
       foreach ($plugin->jobsList() as $job) {
-        if (! $job instanceof JobDefinition || $job->owner !== $plugin->handle() || ! str_starts_with($job->key, $plugin->handle().':') || isset($indexed[$job->key])) {
+        if (! $job instanceof JobDefinition || $job->system || $job->owner !== $plugin->handle() || ! str_starts_with($job->key, $plugin->handle().':') || isset($indexed[$job->key])) {
           throw new \LogicException('Invalid plugin job registration.');
         }
         $indexed[$job->key] = $job;

@@ -1,6 +1,7 @@
 <?php
 
 return [
+  'system' => 'Pulizia automatica del sistema',
   'installation_scope_value' => 'Tutti i siti di questa installazione, secondo la politica salvata',
   'job' => 'Attività',
   'catalog_help' => 'Consulta le attività disponibili, i risultati più recenti e l’esecuzione automatica.',

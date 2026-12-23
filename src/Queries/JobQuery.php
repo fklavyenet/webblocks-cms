@@ -17,7 +17,7 @@ final class JobQuery
     $system = app(JobPolicy::class)->system($request->user());
     $sites = app(JobPolicy::class)->sites($request);
     $ready = JobSchema::ready();
-    $jobs = array_filter(app(JobRegistry::class)->all(), fn ($job) => $system || $job->key === 'seo');
+    $jobs = array_filter(app(JobRegistry::class)->all(), fn ($job) => ! $job->system && ($system || $job->key === 'seo'));
     $runs = JobRun::query()->where(fn ($query) => $query->where('job_key', '!=', 'probe')->orWhere('source', 'panel'))->when(! $system, fn ($q) => $q->where('job_key', 'seo')->whereIn('site_id', $sites));
 
     $filters = $workspace ? $request->only(['job', 'state', 'from', 'to']) : [];
@@ -41,6 +41,6 @@ final class JobQuery
       'historyJobs' => $ready ? array_unique([...array_keys($jobs), ...(clone $runs)->distinct()->pluck('job_key')->all()]) : array_keys($jobs),
       'latestRuns' => $ready ? JobRun::query()->whereIn('id', $latestIds)->get()->keyBy('job_key') : collect(),
       'runs' => $ready ? $history->latest('id')->paginate($workspace ? 20 : 30)->appends($workspace ? ['tab' => 'history', ...$filters] : []) : null,
-      'activeRuns' => $ready ? $runs->whereIn('state', ['queued', 'running', 'paused'])->latest('id')->limit(50)->get() : collect()];
+      'activeRuns' => $ready ? $runs->whereIn('job_key', array_keys($jobs))->whereIn('state', ['queued', 'running', 'paused'])->latest('id')->limit(50)->get() : collect()];
   }
 }

@@ -1,6 +1,7 @@
 <?php
 
 return [
+  'disposable_help' => 'Los espacios de trabajo temporales y las variantes de imagen obsoletas se limpian automáticamente. No requieren configuración.',
   'restore_cancelled' => 'Se canceló la restauración. No se guardó ningún cambio.',
   'snapshot_limit_parameters' => 'Un registro de revisión supera el límite de parámetros de la conexión a la base de datos. Pida al administrador del alojamiento que revise los límites de la base de datos.',
   'snapshot_limit_packet' => 'Un registro de revisión supera el presupuesto de paquetes de la conexión a la base de datos. Pida al administrador del alojamiento que revise el límite de paquetes de la base de datos.',

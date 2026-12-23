@@ -242,20 +242,16 @@ class TemporaryWorkspaceCleanupTest extends TestCase
   }
 
   #[Test]
-  public function scheduled_scratch_cleanup_requires_its_explicit_flag_and_records_the_actual_result(): void
+  public function scheduled_scratch_cleanup_ignores_the_legacy_switch_and_records_the_actual_result(): void
   {
     $path = $this->workspace(self::BACKUP);
-    $this->artisan('system:cleanup', ['category' => 'temporary-workspaces', '--scheduled' => true])->assertSuccessful();
-    $this->assertDirectoryExists($path);
-    $this->assertDatabaseCount('wbcms_maintenance_cleanup_states', 0);
-    app(SystemSettings::class)->save([SystemSettings::CLEANUP_AUTOMATIC_KEYS['temporary-workspaces'] => true]);
     $this->artisan('system:cleanup', ['category' => 'temporary-workspaces', '--scheduled' => true])->assertSuccessful();
     $this->assertDirectoryDoesNotExist($path);
     $this->assertDatabaseHas('wbcms_maintenance_cleanup_states', [
       'category' => 'temporary-workspaces', 'source' => 'scheduled', 'status' => 'completed',
       'deleted_count' => 1, 'deleted_bytes' => 8, 'failure_count' => 0,
     ]);
-    $this->assertFalse(app(SystemSettings::class)->automaticMaintenanceSettings()['media-variants']);
+    $this->assertTrue(app(SystemSettings::class)->automaticMaintenanceSettings()['media-variants']);
   }
 
   #[Test]

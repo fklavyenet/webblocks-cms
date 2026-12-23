@@ -31,7 +31,7 @@ class JobAutomation
     $last = $ready ? JobRun::query()->whereIn('id', JobRun::query()->selectRaw('MAX(id)')->groupBy('job_key'))->get()->keyBy('job_key') : collect();
     $jobs = [];
     foreach ($definitions as $key => $job) {
-      if ($key === 'probe' || ($key === 'notifications' && $notificationRequired === false)) {
+      if ($job->system || $key === 'probe' || ($key === 'notifications' && $notificationRequired === false)) {
         continue;
       }
       $automatic = $registry->automatic($job);

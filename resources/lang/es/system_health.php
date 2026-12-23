@@ -68,6 +68,7 @@ return [
     'review' => 'Revisar resultado',
   ],
   'messages' => [
+    'disposable_cleanup_failed' => 'La limpieza automática de archivos temporales o variantes de imagen falla repetidamente. Revise el historial de tareas y los permisos de almacenamiento.',
     'automation_delayed' => 'Se registraron comprobaciones automáticas anteriormente, pero la ejecución reciente está retrasada. Revise la conexión necesaria y las tareas en espera.',
     'automation_not_enabled' => 'Actualmente ninguna función necesita ni solicita ejecución automática. La conexión con el alojamiento es opcional.',
     'automation_verified' => 'Las fuentes de ejecución necesarias tienen comprobaciones automáticas recientes y completadas. Revise por separado los resultados de cada tarea.',

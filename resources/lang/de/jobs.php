@@ -1,6 +1,7 @@
 <?php
 
 return [
+  'system' => 'Automatische Systembereinigung',
   'installation_scope_value' => 'Alle Websites dieser Installation gemäß der gespeicherten Richtlinie',
   'job' => 'Aufgabe',
   'catalog_help' => 'Verfügbare Aufgaben, ihre letzten Ergebnisse und die automatische Ausführung prüfen.',

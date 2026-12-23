@@ -404,7 +404,8 @@ class SystemSettings
       'shared_slot_revision_mode' => app(RevisionRetention::class)->mode('shared_slot'),
       'asset_revision_days' => $this->boundedInt(self::CLEANUP_ASSET_REVISION_DAYS, 90, 1, 3650),
       'keep_latest_asset_revisions' => $this->boundedInt(self::CLEANUP_KEEP_LATEST_ASSET_REVISIONS, 20, 1, 1000),
-      'temporary_workspace_hours' => $this->boundedInt(self::CLEANUP_TEMPORARY_WORKSPACE_HOURS, 24, 1, 8760),
+      // Compatibility response field; scratch lifetime is owned by the runtime.
+      'temporary_workspace_hours' => TemporaryWorkspaceCleanup::MINIMUM_AGE_HOURS,
       'page_revision_days' => $this->boundedInt(self::CLEANUP_PAGE_REVISION_DAYS, 90, 1, 3650),
       'keep_latest_page_revisions' => $this->boundedInt(self::CLEANUP_KEEP_LATEST_PAGE_REVISIONS, 50, 1, 1000),
       'shared_slot_revision_days' => $this->boundedInt(self::CLEANUP_SHARED_SLOT_REVISION_DAYS, 90, 1, 3650),
@@ -417,7 +418,8 @@ class SystemSettings
   {
     $values = [];
     foreach (self::CLEANUP_AUTOMATIC_KEYS as $category => $key) {
-      $values[$category] = filter_var($this->get($key, false), FILTER_VALIDATE_BOOL, FILTER_NULL_ON_FAILURE) ?? false;
+      $values[$category] = in_array($category, MaintenanceCleanup::DISPOSABLE, true)
+        || (filter_var($this->get($key, false), FILTER_VALIDATE_BOOL, FILTER_NULL_ON_FAILURE) ?? false);
     }
 
     return $values;

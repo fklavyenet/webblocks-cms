@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.169.1
+
+- Clean abandoned temporary workspaces and obsolete image variants automatically after suitable CMS writes or through the existing scheduler. Use fixed 24-hour safety intervals and resumable SQL job steps; normal editing needs no cron, queue daemon or cleanup settings.
+- Remove temporary-file and image-variant controls from Cleanup and the configurable Jobs catalogue. Keep original media, current variants and active operations protected. Backup and asset/page/Shared Slot revision retention remain unchanged.
+- Preserve legacy cleanup API and CLI diagnostics. Accept but ignore the former disposable-file switches and temporary-age field; surface repeated automatic failures in System Health with read-only job history.
+- Clear compiled views and application caches after a manual upgrade; the standard updater handles this. No new database migration, public asset publication or WebBlocks UI pin change is required.
+
 ## 1.169.0
 
 - Store complete revision manifests using owner-scoped immutable SQL components. Reuse unchanged block content, translations and settings; block placement is versioned separately. Retained revisions remain independently restorable without a chain of older revisions.

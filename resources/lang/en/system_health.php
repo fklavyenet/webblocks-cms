@@ -68,6 +68,7 @@ return [
     'review' => 'Review result',
   ],
   'messages' => [
+    'disposable_cleanup_failed' => 'Automatic temporary-file or image-variant cleanup keeps failing. Review the job history and storage permissions.',
     'automation_delayed' => 'Automatic checks were recorded previously, but recent execution is delayed. Review the required connection and waiting jobs.',
     'automation_not_enabled' => 'No feature currently requires or requests automatic execution. A hosting connection is optional.',
     'automation_verified' => 'The required execution sources have recent completed automatic checks. Review individual job results separately.',
