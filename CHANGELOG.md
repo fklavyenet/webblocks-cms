@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.169.5
+
+- Publish the normal source-format release after the signed 1.169.4 compatibility bridge. Require updater 1.169.4 in release metadata so older installations receive the bridge before this source-verified update.
+- Run full-lock and installed-set security audits during explicit normal CMS updates, apply compatible security fixes with minimal dependency changes and verify the installed result in a fresh process. The Updates screen also provides dependency-only checks and repairs when the CMS is already current.
+- Preserve host constraints, framework major versions, development mode, signed release verification and complete dependency recovery. Missing audit evidence, incompatible pins and unavailable fixes stop the operation with a recorded result.
+- Require maintained Composer 2.11.4+ in the 2.x line, configurable through WEBBLOCKS_UPDATES_COMPOSER_BINARY. Standard update finalization handles migrations, asset publication and caches; no additional schema change beyond 1.169.4 or WebBlocks UI pin change is required.
+
 ## 1.169.4
 
 - Provide the signed Composer preparation bridge for installations whose older updater cannot resolve the CommonMark security transition. Require CommonMark ^2.11.1 directly while retaining the security conflict; preserve signature, checksum and installed-file verification.
