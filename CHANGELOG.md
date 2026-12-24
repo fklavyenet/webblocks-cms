@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.169.9
+
+- Complete the normal signed update after the 1.169.8 source preparation for immutable 1.169.4/1.169.5 engines. Start a fresh panel request after preparation; existing 1.169.6/1.169.7 engines can consume this normal release directly.
+- Retire the three saved dependency-security history tables under the existing legacy-worker and recovery guards. Preserve update receipts, content, installation identity and revisions; do not recreate already retired tables.
+- Keep automatic Composer/Pint preparation and transient lock/installed security verification in the normal update workflow. Require minimum updater 1.169.6; no framework major or WebBlocks UI pin change is introduced.
+
 ## 1.169.8
 
 - Provide a new signed source-format preparation release for the 1.169.4 and 1.169.5 update engines. Preserve the source revision required by those engines instead of sending them the archive-only 1.169.6 envelope.

@@ -1,0 +1,45 @@
+<?php
+
+namespace App\Providers;
+
+use Illuminate\Support\Facades\Http;
+use Illuminate\Support\ServiceProvider;
+use WebBlocks\Cms\Support\WebBlocks;
+
+class SourcePanelFixtureProvider extends ServiceProvider
+{
+ public function boot(): void
+ {
+  $this->app->booted(function (): void {
+   $root = __FIXTURE__;
+   $fixture = require $root.'/fixture.php';
+   if (is_file($root.'/fail-chain-verification') && ($_SERVER['argv'][1] ?? '') === 'webblocks:updates:chain-verify'
+    && ! in_array('--checkpoint', $_SERVER['argv'], true) && WebBlocks::version() === $fixture['future']) {
+    throw new \RuntimeException('Synthetic failure in the fresh final verification process.');
+   }
+   config(['publisher-client.signature.public_key' => $fixture['public'], 'webblocks-updates.signature.public_key' => $fixture['public'],
+    'webblocks-updates.server_url' => 'https://dependency.example.test', 'publisher-client.server_url' => 'https://dependency.example.test',
+    'publisher-client.telemetry.enabled' => false, 'webblocks-updates.telemetry.enabled' => false, 'cache.default' => 'file']);
+   Http::preventStrayRequests();
+   Http::fake(['*api/updates/plan*' => function ($request) use ($fixture, $root) {
+     $target = trim(file_get_contents($root.'/chain-target'));
+     $release = ['product' => 'webblocks-cms', 'channel' => 'stable', 'version' => $fixture[$target],
+      'minimum_client_version' => $target === 'bridge' ? '1.169.4' : '1.169.8',
+      'artifact_url' => 'https://dependency.example.test/candidate.zip',
+      'checksum_sha256' => hash_file('sha256', $root.'/'.$target.'.zip'), 'signature' => $fixture[$target.'_signature']];
+
+     return Http::response(['data' => ['protocol_version' => 1, 'product' => 'webblocks-cms', 'channel' => 'stable',
+      'installed_version' => $request['installed_version'], 'target_version' => $release['version'],
+      'steps' => [['from_version' => $request['installed_version']] + $release]]]);
+    }, '*api/updates/latest*' => function () use ($fixture, $root) {
+     $target = trim(file_get_contents($root.'/chain-target'));
+
+     return Http::response(['data' => ['product' => 'webblocks-cms', 'channel' => 'stable', 'version' => $fixture[$target],
+      'artifact_url' => 'https://dependency.example.test/candidate.zip', 'checksum_sha256' => hash_file('sha256', $root.'/'.$target.'.zip'),
+      'signature' => $fixture[$target.'_signature']]]);
+    }, 'https://dependency.example.test/candidate.zip' => function () use ($root) {
+     return Http::response(file_get_contents($root.'/'.trim(file_get_contents($root.'/chain-target')).'.zip'));
+    }]);
+  });
+ }
+}

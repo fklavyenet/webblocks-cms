@@ -88,7 +88,7 @@ if [ "${WEBBLOCKS_CMS_DEPENDENCY_SECURITY_PROBE:-0}" = "1" ]; then
   php "${ROOT_DIR}/resources/maintenance/prepare-host-updates.php" "${CONSUMER}"
   php "${ROOT_DIR}/resources/maintenance/prepare-host-updates.php" "${CONSUMER}" --apply
   php "${ROOT_DIR}/tests/Support/check-consumer-dependency-security.php" "${CONSUMER}" noop
-elif [ "${WEBBLOCKS_CMS_SOURCE_PREPARATION_PROBE:-0}" = "1" ]; then
+elif [ "${WEBBLOCKS_CMS_SOURCE_PREPARATION_PROBE:-0}" = "1" ] || [ "${WEBBLOCKS_CMS_SOURCE_PANEL_PROBE:-0}" = "1" ]; then
   php "${ROOT_DIR}/tests/Support/check-consumer-source-preparation.php" "${CONSUMER}" "${CONSUMER}/vendor/fklavyenet/webblocks-cms"
 elif [ "${WEBBLOCKS_CMS_DEPENDENCY_UPGRADE_PROBE:-0}" = "1" ]; then
   php "${ROOT_DIR}/tests/Support/check-consumer-dependency-upgrade.php" "${CONSUMER}" "${CONSUMER}/vendor/fklavyenet/webblocks-cms"

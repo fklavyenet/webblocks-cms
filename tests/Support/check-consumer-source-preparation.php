@@ -11,6 +11,7 @@ use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Schema;
 use Symfony\Component\Process\ExecutableFinder;
 use Symfony\Component\Process\Process;
+use WebBlocks\Cms\Actions\System\StartCmsUpdateChain;
 use WebBlocks\Cms\Models\Page;
 use WebBlocks\Cms\Models\PageRevision;
 use WebBlocks\Cms\Models\SystemBackup;
@@ -18,6 +19,7 @@ use WebBlocks\Cms\Models\SystemUpdateRun;
 use WebBlocks\Cms\Support\Installation\InstallationIdentityRepository;
 use WebBlocks\Cms\Support\Pages\PageRevisionManager;
 use WebBlocks\Cms\Support\System\Updates\CmsPublisherClientConfigurator;
+use WebBlocks\Cms\Support\System\Updates\RunCmsUpdateChain;
 use WebBlocks\Cms\Support\Updates\Client\Contracts\PostApplyRunner;
 use WebBlocks\Cms\Support\Updates\Client\Updates\SystemUpdater;
 use WebBlocks\Cms\Support\Updates\Client\Updates\UpdateServerClient;
@@ -29,6 +31,7 @@ if (! is_string($consumer) || ! is_file($consumer.'/.webblocks-consumer-fixture'
   throw new RuntimeException('An explicit marked disposable consumer is required.');
 }
 require $consumer.'/vendor/autoload.php';
+$panel = getenv('WEBBLOCKS_CMS_SOURCE_PANEL_PROBE') === '1';
 
 if ($mode !== null) {
   try {
@@ -150,9 +153,34 @@ if ($mode !== null) {
   if (! $check->updateAvailable) {
     throw new RuntimeException('Fixture discovery: '.json_encode($check));
   }
+  if ($panel && $mode === 'final-failure') {
+    $operation = app(StartCmsUpdateChain::class)->execute(null, false);
+    $success = app(RunCmsUpdateChain::class)->run($operation);
+    $operation->refresh();
+    if ($success || $operation->status !== 'restored' || $operation->last_verified_version !== $fixture['bridge'] || $app->isDownForMaintenance()) {
+      throw new RuntimeException('Final-step panel recovery did not retain the preparation checkpoint: '.$operation->status);
+    }
+    foreach (['wbcms_dependency_findings', 'wbcms_dependency_changes', 'wbcms_dependency_checks'] as $table) {
+      if (! Schema::hasTable($table)) {
+        throw new RuntimeException('Final-step recovery lost the preparation history schema.');
+      }
+    }
+    $assertPreserved();
+    echo "Native panel final-step rollback retained the preparation checkpoint, schema and content.\n";
+    exit(0);
+  }
   $backups = SystemBackup::count();
   try {
-    $result = app(SystemUpdater::class)->run();
+    if ($panel) {
+      $operation = app(StartCmsUpdateChain::class)->execute(null, false);
+      if (! app(RunCmsUpdateChain::class)->run($operation)) {
+        $operation->refresh();
+        throw new RuntimeException('Panel chain failed: '.$operation->status.' '.$operation->summary.' '.SystemUpdateRun::latest('id')->value('output'));
+      }
+      $result = (object) ['status' => $operation->fresh()->status];
+    } else {
+      $result = app(SystemUpdater::class)->run();
+    }
     if (! in_array($mode, ['bridge-apply', 'fixed-apply'], true) || ! in_array($result->status, ['success', 'success_with_warnings'], true)) {
       throw new RuntimeException('Expected refusal/recovery did not occur.');
     }
@@ -203,10 +231,18 @@ try {
   (new Process(['git', '-C', dirname(__DIR__, 2), 'archive', '--format=tar', '--output='.$fixture.'/historical.tar', 'v1.169.5']))->mustRun();
   (new Process(['tar', '-xf', $fixture.'/historical.tar', '-C', $historical]))->mustRun();
   preg_match("/const VERSION = '([^']+)'/", file_get_contents($source.'/src/Support/WebBlocks.php'), $match);
-  $versions = ['historical' => '1.169.5', 'fix' => '1.169.6', 'bridge' => $match[1], 'future' => '1.169.9'];
+  $preparation = $source;
+  if (version_compare($match[1], '1.169.8', '>')) {
+    $preparation = $fixture.'/preparation';
+    $files->makeDirectory($preparation);
+    (new Process(['git', '-C', dirname(__DIR__, 2), 'archive', '--format=tar', '--output='.$fixture.'/preparation.tar', 'v1.169.8']))->mustRun();
+    (new Process(['tar', '-xf', $fixture.'/preparation.tar', '-C', $preparation]))->mustRun();
+  }
+  $versions = ['historical' => '1.169.5', 'fix' => '1.169.6', 'bridge' => '1.169.8',
+    'future' => version_compare($match[1], '1.169.8', '>') ? $match[1] : '1.169.9'];
   $packages = [];
   foreach ($versions as $label => $version) {
-    $tree = $label === 'historical' ? $historical : $source;
+    $tree = $label === 'historical' ? $historical : ($label === 'bridge' ? $preparation : $source);
     $manifest = json_decode(file_get_contents($tree.'/composer.json'), flags: JSON_THROW_ON_ERROR);
     $zip = new ZipArchive;
     $zip->open($fixture.'/'.$label.'.zip', ZipArchive::CREATE);
@@ -229,7 +265,7 @@ try {
       }
     }
     $commit = substr(hash('sha256', $label.$version), 0, 40);
-    if ($label === 'future') {
+    if ($label === 'future' && ! is_file($source.'/database/migrations/updates/2026_12_24_150000_retire_dependency_security_history.php')) {
       $retirement = new Process(['git', '-C', dirname(__DIR__, 2), 'show',
         'v1.169.7:database/migrations/updates/2026_12_24_150000_retire_dependency_security_history.php']);
       $retirement->mustRun();
@@ -258,6 +294,16 @@ try {
     $data[$target.'_signature'] = base64_encode(sodium_crypto_sign_detached(hash_file('sha256', $fixture.'/'.$target.'.zip'), sodium_crypto_sign_secretkey($keys)));
   }
   file_put_contents($fixture.'/fixture.php', '<?php return '.var_export($data, true).';');
+  if ($panel) {
+    file_put_contents($fixture.'/chain-target', 'bridge');
+    $provider = file_get_contents(__DIR__.'/Fixtures/source-panel-provider.php.stub');
+    file_put_contents($consumer.'/app/Providers/SourcePanelFixtureProvider.php', str_replace('__FIXTURE__', var_export($fixture, true), $provider));
+    $providers = file_get_contents($consumer.'/bootstrap/providers.php');
+    if (! str_contains($providers, 'SourcePanelFixtureProvider')) {
+      file_put_contents($consumer.'/bootstrap/providers.php', str_replace('];', '    App\\Providers\\SourcePanelFixtureProvider::class,'.PHP_EOL.'];', $providers));
+    }
+  }
+
   $run([PHP_BINARY, $composer, 'config', '--json', 'repositories.dependency-fixture', json_encode(['type' => 'package', 'package' => $packages], JSON_THROW_ON_ERROR)]);
   $common = ['--with-all-dependencies', '--minimal-changes', '--no-scripts', '--no-plugins', '--no-interaction', '--prefer-dist', '--no-progress'];
   $seedOld = static function (string $cms) use ($consumer, $composer, $common, $run, $files): void {
@@ -281,18 +327,35 @@ try {
   $run([PHP_BINARY, $consumer.'/artisan', 'webblocks:install', '--name=Synthetic Admin', '--email=security-fixture@example.test',
     '--password=Synthetic-test-2026!', '--site-name=Security Fixture', '--site-handle=security-fixture', '--no-interaction']);
   $run([PHP_BINARY, __FILE__, $consumer, $fixture, 'seed']);
+  if (! $panel) {
   $run([PHP_BINARY, __FILE__, $consumer, $fixture, 'historical-reject']);
   $before = [file_get_contents($consumer.'/composer.json'), file_get_contents($consumer.'/composer.lock')];
   $run([PHP_BINARY, __FILE__, $consumer, $fixture, 'bridge-failure']);
   if ($before !== [file_get_contents($consumer.'/composer.json'), file_get_contents($consumer.'/composer.lock')]) {
     throw new RuntimeException('Dependency rollback did not restore exact Composer files.');
   }
+  }
   $run([PHP_BINARY, __FILE__, $consumer, $fixture, 'bridge-apply']);
   $run([PHP_BINARY, __FILE__, $consumer, $fixture, 'verify-bridge']);
+  if ($panel) {
+    file_put_contents($fixture.'/chain-target', 'future');
+    file_put_contents($fixture.'/fail-chain-verification', 'synthetic');
+    $run([PHP_BINARY, __FILE__, $consumer, $fixture, 'final-failure']);
+    unlink($fixture.'/fail-chain-verification');
+    $run([PHP_BINARY, __FILE__, $consumer, $fixture, 'verify-bridge']);
+  }
   $run([PHP_BINARY, __FILE__, $consumer, $fixture, 'fixed-apply']);
   $run([PHP_BINARY, __FILE__, $consumer, $fixture, 'verify-final']);
   $run([PHP_BINARY, $consumer.'/artisan', 'about', '--only=environment']);
   echo "Signed source preparation from immutable 1.169.5, rollback, fresh numeric-proof adoption, following transient verification, table retirement and content preservation passed.\n";
 } finally {
+  if ($panel) {
+    $provider = $consumer.'/app/Providers/SourcePanelFixtureProvider.php';
+    if (is_file($provider) && str_contains(file_get_contents($provider), var_export($fixture, true))) {
+      unlink($provider);
+      $providers = $consumer.'/bootstrap/providers.php';
+      file_put_contents($providers, str_replace('    App\\Providers\\SourcePanelFixtureProvider::class,'.PHP_EOL, '', file_get_contents($providers)));
+    }
+  }
   $files->deleteDirectory($fixture);
 }
