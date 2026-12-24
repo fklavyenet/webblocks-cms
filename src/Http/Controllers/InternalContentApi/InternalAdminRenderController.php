@@ -9,7 +9,7 @@ use Illuminate\Support\Facades\Auth;
 use Symfony\Component\HttpFoundation\Response;
 use WebBlocks\Cms\Models\CmsApiToken;
 use WebBlocks\Cms\Support\System\SystemUpdateInspector;
-use WebBlocks\Cms\Support\System\Updates\DependencySecurityReport;
+use WebBlocks\Cms\Support\System\Updates\DependencyRecoveryOperations;
 use WebBlocks\Cms\Support\System\Updates\SystemUpdateAttention;
 use WebBlocks\Cms\Support\System\Updates\SystemUpdateRunRetention;
 use WebBlocks\Cms\Support\WebBlocks;
@@ -43,7 +43,7 @@ class InternalAdminRenderController extends Controller
       'unfinishedUpdates' => app(SystemUpdateAttention::class)->rows(),
       'canReconcileUpdates' => false,
       'preflight' => $report['checks'] ?? [],
-      'dependencySecurity' => app(DependencySecurityReport::class)->summary(),
+      'dependencyRecoveries' => app(DependencyRecoveryOperations::class)->pending(),
       'checkedAt' => $checkedAt,
     ])->render();
 

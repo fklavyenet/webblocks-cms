@@ -20,6 +20,7 @@ class CmsClientSystemUpdater extends SystemUpdater
     $security = app(DependencySecurityContext::class);
     $security->runId = $security->candidateCheckId = null;
     $security->prepared = false;
+      $security->verification = null;
     $security->toolHash = null;
     try {
       $result = parent::run($userId);

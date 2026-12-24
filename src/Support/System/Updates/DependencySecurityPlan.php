@@ -13,7 +13,9 @@ final class DependencySecurityPlan
 
   public string $cache;
 
-  public int $checkId;
+  public PreparedDependencyVerification $verification;
+
+  public int $warnings = 0;
 
   public bool $changed;
 
@@ -110,9 +112,10 @@ final class DependencySecurityPlan
         }
       }
     }
-    [$candidateAudit, $this->checkId] = app(DependencyAuditStore::class)->check('candidate', $preflight);
+    [$candidateAudit] = app(DependencyAuditStore::class)->check('candidate', $preflight);
     $candidateAudit->assertClean();
-    app(DependencyAuditStore::class)->changes($this->checkId, $before, $after, $targets);
+    $this->warnings = count($candidateAudit->abandoned);
+    $this->verification = PreparedDependencyVerification::capture(File::get($this->root.'/composer.json'), $this->lock);
     $this->changed = $this->lock !== File::get($this->root.'/composer.lock');
     File::ensureDirectoryExists($preflight.'/vendor/composer', 0700);
     File::copy($this->root.'/vendor/composer/installed.json', $preflight.'/vendor/composer/installed.json');
@@ -128,7 +131,7 @@ final class DependencySecurityPlan
     if (! hash_equals($this->fingerprint, DependencyInventory::fingerprint($this->root))) {
       throw DependencyAuditResult::unverified();
     }
-    app(DependencySecurityVerification::class)->assertPrepared($this->checkId);
+    app(DependencySecurityVerification::class)->assertPrepared($this->verification);
   }
 
   public function installArguments(): array

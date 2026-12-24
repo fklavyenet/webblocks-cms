@@ -3,8 +3,11 @@
 /** Execute an actual prepared dependency operation only in a marked disposable host. */
 use Illuminate\Contracts\Console\Kernel;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 use WebBlocks\Cms\Actions\System\StartDependencySecurityUpdate;
 use WebBlocks\Cms\Support\System\Updates\DependencyInventory;
+use WebBlocks\Cms\Support\System\Updates\DependencySecurityAudit;
+use WebBlocks\Cms\Support\System\Updates\PreparedDependencyVerification;
 use WebBlocks\Cms\Support\System\Updates\RunDependencySecurityUpdate;
 use WebBlocks\Cms\Support\System\Updates\UpdateCommandRunner;
 use WebBlocks\Cms\Support\System\Updates\UpdateException;
@@ -24,6 +27,7 @@ $assert = static function (bool $ok, string $message): void {
     throw new RuntimeException($message);
   }
 };
+$beforeAudit = app(DependencySecurityAudit::class)->check($consumer);
 $before = DependencyInventory::lock($consumer);
 $manifest = file_get_contents($consumer.'/composer.json');
 $lock = file_get_contents($consumer.'/composer.lock');
@@ -35,12 +39,9 @@ $operation = app(StartDependencySecurityUpdate::class)->execute(null, false);
 if ($mode === 'rollback') {
   $app->instance(UpdateCommandRunner::class, new class extends UpdateCommandRunner
   {
-    public function run(array $command, string $directory, array &$output): void
+    public function verifyDependencies(PreparedDependencyVerification $proof, string $directory, array &$output): void
     {
-      if (in_array('webblocks:dependencies:verify', $command, true)) {
-        throw new UpdateException('Synthetic final verification failure.');
-      }
-      parent::run($command, $directory, $output);
+      throw new UpdateException('Synthetic final verification failure.');
     }
   });
 }
@@ -49,7 +50,7 @@ if ($mode === 'drift') {
 }
 if ($mode === 'receipt-failure') {
   $assert(DB::connection()->getDriverName() === 'sqlite', 'Receipt injection requires the disposable SQLite fixture.');
-  DB::unprepared("CREATE TRIGGER wbcms_dep_test_receipt_fail BEFORE INSERT ON wbcms_dependency_checks WHEN NEW.stage='lock-final' BEGIN SELECT RAISE(FAIL, 'Synthetic receipt unavailable'); END");
+  DB::unprepared("CREATE TRIGGER wbcms_dep_test_receipt_fail BEFORE UPDATE ON wbcms_system_update_runs WHEN NEW.status='success' BEGIN SELECT RAISE(FAIL, 'Synthetic receipt unavailable'); END");
 }
 try {
   $success = app(RunDependencySecurityUpdate::class)->run($operation);
@@ -61,7 +62,7 @@ try {
 $operation->refresh();
 if ($mode === 'drift') {
   $assert(! $success && $operation->status === 'failed', 'Changed input was accepted.');
-  $assert(DB::table('wbcms_dependency_checks')->where('operation_id', $operation->id)->count() === 0, 'Drift reached audit.');
+  $assert(DB::table('wbcms_system_backups')->count() === $backups, 'Drift reached apply.');
   $assert(file_get_contents($consumer.'/composer.lock') === $lock.PHP_EOL, 'Worker overwrote external input.');
   file_put_contents($consumer.'/composer.lock', $lock);
 } elseif ($mode === 'blocked') {
@@ -76,17 +77,18 @@ if ($mode === 'drift') {
   $assert(DependencyInventory::lock($consumer) === $before, 'Recovery changed the original inventory.');
 } else {
   $assert($success && in_array($operation->status, ['success', 'success_with_warnings'], true), 'Operation did not succeed.');
-  $checks = DB::table('wbcms_dependency_checks')->where('operation_id', $operation->id)->get()->keyBy('stage');
-  foreach (['candidate', 'installed', 'lock-final'] as $stage) {
-    $assert(isset($checks[$stage]) && $checks[$stage]->status === 'clean', 'Missing complete clean '.$stage.' audit.');
-  }
+  app(DependencySecurityAudit::class)->check($consumer)->assertClean();
+  app(DependencySecurityAudit::class)->check($consumer, false)->assertClean();
   if ($mode === 'repair') {
-    $assert($checks['before']->status === 'issues' && $checks['before']->finding_count > 0, 'The fixture was not vulnerable.');
-    $assert(DB::table('wbcms_dependency_changes')->where('check_id', $checks['candidate']->id)->where('reason', 'security')->exists(), 'No security target was repaired.');
+    $assert($beforeAudit->findings !== [], 'The fixture was not vulnerable.');
+    $assert(DependencyInventory::lock($consumer) !== $before, 'No vulnerable dependency was repaired.');
   } else {
     $assert(file_get_contents($consumer.'/composer.lock') === $lock, 'No-op rewrote the lock.');
     $assert(DB::table('wbcms_system_backups')->count() === $backups, 'No-op created a backup.');
   }
+}
+foreach (['wbcms_dependency_checks', 'wbcms_dependency_findings', 'wbcms_dependency_changes'] as $table) {
+  $assert(! Schema::hasTable($table) || DB::table($table)->count() === 0, 'A transient audit persisted detail rows.');
 }
 DependencyInventory::assertInstalled($consumer);
 $after = DependencyInventory::lock($consumer);
@@ -96,7 +98,7 @@ $assert(DependencyInventory::document($consumer.'/vendor/composer/installed.json
 $assert(DB::table('wbcms_pages')->orderBy('id')->get()->toJson() === $content, 'Operation changed editorial content.');
 $assert(! CmsUpdateMaintenance::active() && ! $operation->maintenance_owned, 'Verified operation retained maintenance.');
 $assert(glob($consumer.'/.publisher-recovery-dependencies-*') === [], 'Verified operation retained an unreported recovery tree.');
-echo 'PASS '.$mode.'; actual Composer operation, unchanged host/CMS/dev mode/content, saved audit stages and verified recovery boundary.'.PHP_EOL;
+echo 'PASS '.$mode.'; actual Composer operation, unchanged host/CMS/dev mode/content, transient complete-scope audits and verified recovery boundary.'.PHP_EOL;
 } catch (Throwable $failure) {
   fwrite(STDERR, $failure->getMessage().PHP_EOL);
   if (isset($operation)) {

@@ -1,6 +1,7 @@
 <?php
 
 return [
+  'composer_preparation' => 'PHP-Befehle können ausgeführt werden. Composer wird beim Start des Updates geprüft oder bereitgestellt.',
   'disk_space' => 'Für die Installation der Abhängigkeiten und die Wiederherstellungskopien ist nicht genügend freier Speicherplatz nachgewiesen. Geben Sie Speicherplatz frei und versuchen Sie es erneut.',
   'title' => 'Sicherheit der Abhängigkeiten',
   'action' => 'Prüfen und Sicherheitskorrekturen anwenden',

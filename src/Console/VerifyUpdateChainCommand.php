@@ -11,13 +11,14 @@ use WebBlocks\Cms\Support\System\Updates\FailedBackupUpdateChain;
 use WebBlocks\Cms\Support\System\Updates\UpdateChainSchema;
 use WebBlocks\Cms\Support\System\Updates\UpdateChainSchemaException;
 use WebBlocks\Cms\Support\System\Updates\UpdateInstaller;
+use WebBlocks\Cms\Support\System\Updates\UpdateWorkerProcess;
 use WebBlocks\Cms\Support\Updates\CmsUpdateMaintenance;
 use WebBlocks\Cms\Support\WebBlocks;
 
 /** Always called in a new PHP process while the step's recovery snapshot still exists. */
 class VerifyUpdateChainCommand extends Command
 {
-  protected $signature = 'webblocks:updates:chain-verify {operation} {position} {--checkpoint}';
+  protected $signature = 'webblocks:updates:chain-verify {operation} {position} {--checkpoint} {--recover}';
 
   protected $hidden = true;
 
@@ -31,8 +32,13 @@ class VerifyUpdateChainCommand extends Command
       $operation = AdminUpdateOperation::find($this->argument('operation'));
       $step = UpdateChainStep::where('operation_id', $this->argument('operation'))->where('position', (int) $this->argument('position'))->first();
       $expected = $this->option('checkpoint') ? $step?->from_version : $step?->version;
-      if (! $operation || ! $step || $operation->chain_protocol !== 1 || $operation->status !== 'running'
+      if (! $operation || ! $step || $operation->chain_protocol !== 1 || (! in_array($operation->status, $this->option('recover') ? ['running', 'interrupted'] : ['running'], true))
         || WebBlocks::version() !== $expected) {
+        return self::FAILURE;
+      }
+      if ($this->option('recover') && (! $this->option('checkpoint') || ! $operation->maintenance_owned
+        || app(FailedBackupUpdateChain::class)->step($operation)?->id !== $step->id
+        || app(UpdateWorkerProcess::class)->state($operation->worker_pid, $operation->worker_host) !== 'dead')) {
         return self::FAILURE;
       }
       if (! CmsUpdateMaintenance::active() && ! ($this->option('checkpoint') && ! $operation->maintenance_owned

@@ -56,6 +56,7 @@ use WebBlocks\Cms\Console\PublishUpdateCommand;
 use WebBlocks\Cms\Console\RefreshSystemReportsCommand;
 use WebBlocks\Cms\Console\ResetPrimitiveBlocksCommand;
 use WebBlocks\Cms\Console\ResetTwoFactorCommand;
+use WebBlocks\Cms\Console\ResolvePreApplySystemUpdateCommand;
 use WebBlocks\Cms\Console\RunSystemUpdateCommand;
 use WebBlocks\Cms\Console\RunUpdateChainStepCommand;
 use WebBlocks\Cms\Console\SchedulerSetupCommand;
@@ -190,6 +191,7 @@ use WebBlocks\Cms\Support\System\Updates\CmsUpdateDownloader;
 use WebBlocks\Cms\Support\System\Updates\CmsUpdateExtractor;
 use WebBlocks\Cms\Support\System\Updates\CmsUpdateProgress;
 use WebBlocks\Cms\Support\System\Updates\DependencySecurityContext;
+use WebBlocks\Cms\Support\System\Updates\ManagedComposerTool;
 use WebBlocks\Cms\Support\SystemPages\SystemPageRenderer;
 use WebBlocks\Cms\Support\Translations\NativeLanguageLoader;
 use WebBlocks\Cms\Support\Translations\SiteLocaleValidation;
@@ -992,6 +994,7 @@ class WebBlocksCmsServiceProvider extends ServiceProvider
     RunUpdateChainStepCommand::class,
     VerifyUpdateChainCommand::class,
     VerifyDependencySecurityCommand::class,
+      ResolvePreApplySystemUpdateCommand::class,
     DependencySecurityCommand::class,
     DependencyCheckpointCommand::class,
     SystemUpdatePruneRunsCommand::class,
@@ -1192,6 +1195,7 @@ class WebBlocksCmsServiceProvider extends ServiceProvider
     $this->app->singleton(CmsChainContext::class);
     $this->app->singleton(CmsUpdateAdmissionContext::class);
     $this->app->singleton(DependencySecurityContext::class);
+    $this->app->singleton(ManagedComposerTool::class);
     $this->app->bind(UpdateAdmission::class, CmsChainAdmission::class);
     $this->app->bind(UpdatePackageDownloader::class, CmsUpdateDownloader::class);
     $this->app->bind(UpdatePackageExtractor::class, CmsUpdateExtractor::class);

@@ -9965,7 +9965,8 @@
     "severity_values.unknown": [
       "dc12bec5d71f167b495f5a32ae80c61279373eef97fdc1b5584c3e6ae0a8209d",
       "Не указан"
-    ]
+    ],
+    "composer_preparation": ["646eb8ef0ff4d7ad6481b06973a014d4a0ec78b96cd017be5eff039ce869a08a", "Выполнение команд PHP доступно. Composer будет проверен или подготовлен при запуске обновления."]
   }
 
 }

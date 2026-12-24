@@ -73,7 +73,9 @@ final class CmsPublisherDependencyResolution
         self::require(($left[$name] ?? null) == ($right[$name] ?? null));
       }
       if (($left[$name] ?? null) != ($right[$name] ?? null) && isset($right[$name])) {
-        self::require(in_array($right[$name]->type ?? 'library', ['library', 'metapackage'], true));
+        $entry = json_decode(json_encode($right[$name], JSON_THROW_ON_ERROR), true, flags: JSON_THROW_ON_ERROR);
+        $entry['scope'] = collect($after->{'packages-dev'} ?? [])->contains(fn ($package) => $package->name === $name) ? 'development' : 'production';
+        self::require(DependencyPackagePolicy::supported($name, $entry));
       }
     }
   }

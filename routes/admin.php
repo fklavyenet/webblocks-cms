@@ -728,7 +728,6 @@ Route::middleware(['web', 'install.required', UseCmsAuthenticationRedirect::clas
       Route::get('system/updates/indicator', [SystemUpdateController::class, 'indicator'])->name('system.updates.indicator');
       Route::get('system/updates/check', [SystemUpdateController::class, 'check'])->name('system.updates.check');
       Route::post('system/updates', [SystemUpdateController::class, 'store'])->name('system.updates.store');
-      Route::post('system/updates/dependencies', [SystemUpdateController::class, 'dependencies'])->middleware('throttle:6,1')->name('system.updates.dependencies');
       Route::get('system/updates/dependencies/checks/{check}', [SystemUpdateController::class, 'dependencyCheck'])->name('system.updates.dependency-check');
       Route::post('system/updates/dependencies/{operation}/recover', [SystemUpdateController::class, 'recoverDependencies'])->middleware('throttle:6,1')->name('system.updates.dependency-recover');
       Route::post('system/updates/repair-schema', [SystemUpdateController::class, 'repairSchema'])->name('system.updates.repair-schema');

@@ -11,5 +11,7 @@ final class DependencySecurityContext
 
   public ?int $candidateCheckId = null;
 
+  public ?PreparedDependencyVerification $verification = null;
+
   public ?string $toolHash = null;
 }

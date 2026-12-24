@@ -1,6 +1,7 @@
 <?php
 
 return [
+  'composer_preparation' => 'La ejecución de comandos PHP está disponible. Composer se verificará o preparará al iniciar la actualización.',
   'disk_space' => 'No se ha podido confirmar suficiente espacio libre para instalar las dependencias y guardar las copias de recuperación. Libere espacio en disco e inténtelo de nuevo.',
   'title' => 'Seguridad de las dependencias',
   'action' => 'Comprobar y aplicar correcciones de seguridad',

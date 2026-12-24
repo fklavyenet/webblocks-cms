@@ -1,6 +1,7 @@
 <?php
 
 return [
+  'composer_preparation' => 'PHP command execution is available. Composer will be verified or prepared when the update starts.',
   'disk_space' => 'There is insufficient verified free space for dependency installation and recovery copies. Free disk space and retry.',
   'title' => 'Dependency security',
   'action' => 'Check and apply security fixes',

@@ -25,6 +25,9 @@ final class CmsClientRunRecorder implements RunRecorder
     $kind = Schema::hasColumn('wbcms_system_update_runs', 'operation_kind') ? [
       'operation_kind' => AdminUpdateOperation::find(app(CmsUpdateAdmissionContext::class)->operationId)?->operation_kind ?? 'cms',
     ] : [];
+    if (Schema::hasColumn('wbcms_system_update_runs', 'dependency_verification_protocol')) {
+      $kind['dependency_verification_protocol'] = 2;
+    }
     $run = SystemUpdateRun::query()->create($kind + [
       'from_version' => $fromVersion,
       'to_version' => $toVersion,

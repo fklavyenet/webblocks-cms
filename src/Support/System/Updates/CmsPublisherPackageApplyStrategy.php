@@ -2,7 +2,6 @@
 
 namespace WebBlocks\Cms\Support\System\Updates;
 
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Str;
 use WebBlocks\Cms\Support\Updates\Client\Apply\ComposerPackageApplyStrategy;
@@ -104,16 +103,11 @@ final class CmsPublisherPackageApplyStrategy extends ComposerPackageApplyStrateg
       $this->assertWritable($root, $plan->changedPackages());
       $after = DependencyInventory::lock($preflight);
       DependencySecurityPolicy::assertChanges($before, $after, $targets);
-      [$candidate, $checkId] = app(DependencyAuditStore::class)->check('candidate', $preflight);
+      [$candidate] = app(DependencyAuditStore::class)->check('candidate', $preflight);
       $candidate->assertClean();
       // The public lock replaces only the verified CMS artifact's local URL.
       // Bind fresh-process verification to that exact published representation.
-      DB::table('wbcms_dependency_checks')->where('id', $checkId)->update([
-        'lock_sha256' => hash('sha256', $plan->lock), 'manifest_sha256' => hash('sha256', $plan->manifest),
-        'inventory_sha256' => hash('sha256', serialize(array_map(fn ($p) => [$p['version'], $p['scope']], $after))),
-      ]);
-      app(DependencyAuditStore::class)->changes($checkId, $before, $after, $targets);
-      app(DependencySecurityContext::class)->candidateCheckId = $checkId;
+      app(DependencySecurityContext::class)->verification = PreparedDependencyVerification::capture($plan->manifest, $plan->lock);
       // Cache every required artifact before the database backup or maintenance.
       // Live installation later uses exactly this cache and prepared lock offline.
       $this->dependencyCache ??= dirname($this->artifact->archive).'/composer-cache';
@@ -150,7 +144,7 @@ final class CmsPublisherPackageApplyStrategy extends ComposerPackageApplyStrateg
     }
     $output = [];
     $plan->assertCurrent($this->artifact);
-    app(DependencySecurityVerification::class)->assertPrepared(app(DependencySecurityContext::class)->candidateCheckId);
+    app(DependencySecurityVerification::class)->assertPrepared(app(DependencySecurityContext::class)->verification ?? throw DependencyAuditResult::unverified());
     app(CmsChainMaintenance::class)->enter();
     $this->assertWritable($plan->root, $plan->changedPackages());
 

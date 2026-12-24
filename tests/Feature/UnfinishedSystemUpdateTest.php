@@ -34,6 +34,7 @@ use WebBlocks\Cms\Support\System\Updates\SystemUpdateDetailRetention;
 use WebBlocks\Cms\Support\System\Updates\SystemUpdateLiveness;
 use WebBlocks\Cms\Support\System\Updates\SystemUpdateRunOutputSanitizer;
 use WebBlocks\Cms\Support\System\Updates\SystemUpdateRunRetention;
+use WebBlocks\Cms\Support\System\Updates\UpdateCommandRunner;
 use WebBlocks\Cms\Support\System\Updates\UpdateException;
 use WebBlocks\Cms\Support\System\Updates\UpdateInstaller;
 use WebBlocks\Cms\Support\System\Updates\UpdateWorkerProcess;
@@ -207,6 +208,60 @@ class UnfinishedSystemUpdateTest extends TestCase
     $this->assertSame('queued', $pending->fresh()->status);
   }
 
+  #[DataProvider('preflightRecoveryOutcomes')]
+  public function test_owned_maintenance_after_preflight_is_resolved_or_retained_after_receipt_failure(bool $failReceipt): void
+  {
+    $this->deadWorkers();
+    [$operation, $run] = $this->failedBackupChain();
+    DB::table('wbcms_system_update_run_steps')->where('system_update_run_id', $run->id)->delete();
+    foreach (['download', 'verify', 'extract', 'preflight'] as $stage) {
+      DB::table('wbcms_system_update_run_steps')->insert(['system_update_run_id' => $run->id,
+        'stage' => $stage, 'state' => $stage === 'preflight' ? 'failed' : 'complete',
+        'started_at' => now()->subHour(), 'finished_at' => now()->subMinutes(59)]);
+    }
+    touch(storage_path('framework/down'));
+    $this->mock(CmsComposerState::class)->shouldReceive('assertCurrent')->twice();
+    $this->mock(UpdateInstaller::class)->shouldReceive('verifyAppliedVersion')->twice();
+    $runner = $this->mock(UpdateCommandRunner::class);
+    $runner->shouldReceive('artisanCommand')->andReturnUsing(fn ($arguments) => ['php', 'artisan', ...$arguments]);
+    $runner->shouldReceive('run')->andReturnUsing(function ($command) use ($operation): void {
+      if (in_array('up', $command, true)) {
+        $this->assertDatabaseHas('wbcms_update_reconciliations', ['record_id' => $operation->id, 'status' => 'pre_apply_checkpoint']);
+        unlink(storage_path('framework/down'));
+      } elseif (in_array('down', $command, true)) {
+        touch(storage_path('framework/down'));
+      } else {
+        $this->assertContains('--recover', $command);
+      }
+    });
+    if ($failReceipt) {
+      DB::unprepared("CREATE TRIGGER reject_preflight_resolution BEFORE UPDATE ON wbcms_system_update_runs BEGIN SELECT RAISE(ABORT, 'Synthetic receipt failure'); END");
+    }
+    try {
+      app(ResolvePreApplySystemUpdate::class)->execute('operation', $operation->id, auth()->id(), 'Verified synthetic failed dependency preparation.');
+      $this->assertFalse($failReceipt);
+      $this->assertFalse($operation->fresh()->recovery_required);
+      $this->assertFalse($operation->fresh()->maintenance_owned);
+      $this->assertFileDoesNotExist(storage_path('framework/down'));
+      $this->assertSame('failed', $run->fresh()->status);
+    } catch (QueryException) {
+      $this->assertTrue($failReceipt);
+      $this->assertTrue($operation->fresh()->recovery_required);
+      $this->assertTrue($operation->fresh()->maintenance_owned);
+      $this->assertFileExists(storage_path('framework/down'));
+      $this->assertDatabaseCount('wbcms_update_reconciliations', 1);
+    } finally {
+      if (is_file(storage_path('framework/down'))) {
+        unlink(storage_path('framework/down'));
+      }
+    }
+  }
+
+  public static function preflightRecoveryOutcomes(): array
+  {
+    return [[false], [true]];
+  }
+
   public static function unsafeFailedBackupChainEvidence(): array
   {
     return array_map(fn ($case) => [$case], ['alive_parent', 'alive_child', 'unknown_child', 'fresh_heartbeat',
@@ -294,6 +349,10 @@ class UnfinishedSystemUpdateTest extends TestCase
       $lock = Cache::lock('system-updates:run:chain:'.$operation->id.':1', 60);
     }
     $lock?->get();
+    if (in_array($case, ['maintenance', 'rendered_maintenance'], true)) {
+      $operation->update(['maintenance_owned' => false]);
+      $before = $operation->fresh()->getAttributes();
+    }
     if ($case === 'maintenance') {
       touch(storage_path('framework/down'));
     } elseif ($case === 'rendered_maintenance') {

@@ -2091,39 +2091,46 @@ changes. Older installed engines still control their first transition to the fix
 an incompatible old CommonMark lock can need a one-time managed Composer deployment
 and finalization. The security floor and production verification remain enforced.
 
-### Dependency security automation (1.169.4 bridge)
+### Update preparation and dependency security
 
-Explicit source-format CMS updates audit both full lock and installed sets and
-include compatible fixes for advisory-affected libraries and their required
-closure. The same Updates screen provides dependency-only check/apply while the
-CMS is current; `webblocks:dependencies:run --force` uses native admission and
-worker/backup locks. Passive reads never audit or install. The configured
-Composer 2.11.4+ 2.x executable and repository/advisory sources are used; package
-information transmission is disclosed beside the action. Missing, disabled,
-ignored, unreachable or incomplete checks remain unverified.
+Explicit CMS updates audit complete-lock and installed dependencies and include
+compatible fixes within the preserved host requirements, framework major,
+platform/repository settings and development mode. Resolution remains targeted
+and forward compatible. Reviewed development-only `laravel/pint` project packages
+are supported using their official distribution identity; arbitrary projects,
+plugins, custom installers and type transitions remain refused.
 
-Root requirement, platform, repository and dev/no-dev policies are preserved.
-Non-CMS changes stay forward within the current major (0.x current minor), use
-minimal targeted resolution and refuse executable plugin/installer transitions.
-Candidate checks, changes and findings are normalized SQL linked to native runs
-and operations. A changed input/tool or a prepared check older than 900 seconds
-invalidates application. Live installation uses the prepared lock/cache offline;
-fresh-process identity/platform/runtime/installed/full-lock checks precede commit.
-A no-op makes no backup. Dependency-only rollback restores full vendor/Composer/
-cache files without a database restore; stopped-worker recovery requires proven
-death, free leases and an actor/reason receipt. Unconfirmed recovery retains its
-copy and maintenance. A retained physical recovery copy protects its run and
-verification receipts from normal history pruning even when a cleanup failure
-cannot save its recovery flag. Saved clean results are time- and fingerprint-scoped.
+The updater reuses a supported host Composer 2.x or prepares its private pinned
+Composer distribution after checking its release-provided digest and capabilities.
+It does not replace system Composer or require a panel-side sudo/configuration
+edit. Tool preparation, dependency resolution, audit and artifact download precede
+maintenance. The exact prepared lock/cache is installed offline. Fresh-process
+verification receives a bounded process-owned proof, verifies the active run,
+manifest/lock/tool identity and preparation age, then repeats platform, runtime,
+installed-set and complete-lock checks. Audit findings are transient; no normal
+execution writes advisory, check or package-change history.
 
-Adoption from immutable 1.168.0 uses a separately signed `composer-bridge` envelope
-through the old supported general Composer strategy. The direct CommonMark
-requirement preserves the security floor while making its transitive upgrade
-reachable. A following normal source-format release requires that earlier bridge
-through existing Publisher chain metadata. New engines refuse source-less
-envelopes rather than skipping their security gate. CMS 1.169.4 is the signed compatibility bridge; the following normal 1.169.5
-release requires updater 1.169.4 in Publisher metadata.
-No authoring/content schema or editing API behavior changes.
+Maintenance → Update has no Dependency security section, separate start button
+or findings page. Old authenticated detail links redirect to normal updates.
+The existing `webblocks:dependencies:run --force` CLI remains compatible; necessary
+recovery controls stay in the ordinary update screen. Full-vendor/Composer/cache
+rollback and worker/lease checks remain. Confirmed stopped pre-apply chain failures
+can exit update-owned maintenance after a durable checkpoint and fresh verification;
+a failed final receipt reestablishes protection. Existing update outcome/recovery
+records stay relational. No authoring or content schema changes.
+
+Adoption uses two release stages. The preparation stage keeps read-only numeric
+check-ID compatibility for old parent processes; a subsequent normal release
+retires `wbcms_dependency_findings`, `wbcms_dependency_changes` and
+`wbcms_dependency_checks`, guarded against active old workers and unresolved
+recovery. Retrying partial DDL preserves ordinary update history. No permanent
+JSON/file substitute stores audit results. Publisher restart boundaries finish an
+immutable old supervisor at the bridge; later updates start with a fresh engine.
+Already blocked 1.169.4/1.169.5 installations use the owner-run preparation entry
+from an independently verified preparation distribution. It prepares private
+Composer and bounded Pint changes through native locks/recovery; it never edits
+installed vendor files directly. New engines retain mandatory artifact checksum,
+signature, source and installed-file validation, including for bridge envelopes.
 
 `webblocks:updates:run` uses the same CMS-configured Publisher engine as the panel.
 After a separately managed Composer deployment, `webblocks:updates:finalize`

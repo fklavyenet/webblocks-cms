@@ -107,21 +107,6 @@ class CmsUpdateProgress
       $rows['wbcms_update_chain_steps'] = $chain->map(fn ($row) => (array) $row)->all();
       $rows['wbcms_system_update_run_steps'] = DB::table('wbcms_system_update_run_steps')->whereIn('system_update_run_id', $ids)->get()->map(fn ($row) => (array) $row)->all();
     }
-    if (Schema::hasTable('wbcms_dependency_checks')) {
-      $ids = array_column($rows['wbcms_system_update_runs'] ?? [], 'id');
-      $checks = DB::table('wbcms_dependency_checks')->where(function ($query) use ($ids): void {
-        $query->whereIn('system_update_run_id', $ids);
-        if ($this->operationId !== null) {
-          $query->orWhere('operation_id', $this->operationId);
-        }
-      })->get();
-      $rows['wbcms_dependency_checks'] = $checks->map(fn ($row) => (array) $row)->all();
-      foreach (['wbcms_dependency_findings', 'wbcms_dependency_changes'] as $table) {
-        if (Schema::hasTable($table)) {
-          $rows[$table] = DB::table($table)->whereIn('check_id', $checks->pluck('id'))->get()->map(fn ($row) => (array) $row)->all();
-        }
-      }
-    }
     try {
       $restore();
     } finally {

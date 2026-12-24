@@ -29,6 +29,7 @@ class SystemUpdateRun extends CmsModel
 
   protected $fillable = [
     'operation_kind',
+    'dependency_verification_protocol',
     'from_version',
     'to_version',
     'status',
@@ -46,6 +47,7 @@ class SystemUpdateRun extends CmsModel
   ];
 
   protected $casts = [
+    'dependency_verification_protocol' => 'integer',
     'started_at' => 'datetime',
     'finished_at' => 'datetime',
     'heartbeat_at' => 'datetime',

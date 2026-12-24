@@ -4,6 +4,7 @@ namespace WebBlocks\Cms\Support\Updates;
 
 use WebBlocks\Cms\Models\UpdateChainStep;
 use WebBlocks\Cms\Support\System\Updates\CmsChainContext;
+use WebBlocks\Cms\Support\System\Updates\DependencyAuditResult;
 use WebBlocks\Cms\Support\System\Updates\DependencySecurityContext;
 use WebBlocks\Cms\Support\System\Updates\UpdateChainSchema;
 use WebBlocks\Cms\Support\System\Updates\UpdateCommandRunner;
@@ -22,7 +23,7 @@ final class CmsClientPostApplyRunner implements PostApplyRunner
     $security = app(DependencySecurityContext::class);
     if ($security->prepared) {
       $runner = app(UpdateCommandRunner::class);
-      $runner->run($runner->artisanCommand(['webblocks:dependencies:verify', (string) $security->candidateCheckId]), $commandDir, $output);
+      $runner->verifyDependencies($security->verification ?? throw DependencyAuditResult::unverified(), $commandDir, $output);
     }
     $id = app(CmsChainContext::class)->stepId;
     if ($id !== null) {

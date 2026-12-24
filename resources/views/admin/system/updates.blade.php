@@ -269,7 +269,7 @@
         @endif
       @endif
 
-      @include('webblocks-cms::admin.system.partials.dependency-security')
+      @include('webblocks-cms::admin.system.partials.dependency-recovery')
 
       @if ($runs->isNotEmpty())
         <div class="wb-accordion" data-wb-accordion>
@@ -410,7 +410,6 @@
 
 @if ($canTrackUpdate)
 @push('admin-scripts')
-  <script src="{{ asset('cms/js/admin/dependency-security.js') }}?v={{ \WebBlocks\Cms\Support\WebBlocks::VERSION }}" defer></script>
   <script src="{{ \WebBlocks\Cms\Support\Updates\Client\Updates\ProgressAssets::url() }}?v={{ \WebBlocks\Cms\Support\WebBlocks::VERSION }}" defer></script>
 @endpush
 @endif

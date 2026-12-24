@@ -6,7 +6,6 @@ use Illuminate\Foundation\Application;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Schema;
-use Symfony\Component\Process\ExecutableFinder;
 use Symfony\Component\Process\PhpExecutableFinder;
 use Throwable;
 use WebBlocks\Cms\Support\System\Updates\SystemUpdater;
@@ -184,13 +183,7 @@ class SystemUpdateInspector
       return $this->check('Command execution', 'fail', 'The PHP CLI binary could not be resolved, so update commands cannot run.');
     }
 
-    $composerBinary = (new ExecutableFinder)->find('composer');
-
-    if (! is_string($composerBinary) || $composerBinary === '') {
-      return $this->check('Command execution', 'fail', 'Composer is not available on the server, so package autoload metadata cannot be rebuilt.');
-    }
-
-    return $this->check('Command execution', 'pass', 'PHP, Composer, and process execution are available for update commands.');
+    return $this->check('Command execution', 'pass', __('webblocks-cms::dependency_security.composer_preparation'));
   }
 
   private function freeDiskSpaceCheck(): array

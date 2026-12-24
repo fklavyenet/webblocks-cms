@@ -46,9 +46,20 @@ class UpdateCommandRunner
     return $this->runWithEnvironment($this->composerCommand([...$arguments, '--no-ansi', '--no-interaction', '--no-plugins']), $directory, $output, ['COMPOSER_VENDOR_DIR' => 'vendor', 'COMPOSER_BIN_DIR' => 'vendor/bin'], true);
   }
 
-  private function runWithEnvironment(array $command, string $workingDirectory, array &$output, array $environment, bool $capture = false): ProcessResult
+  public function verifyDependencies(PreparedDependencyVerification $proof, string $directory, array &$output): void
+  {
+    $this->runWithEnvironment($this->artisanCommand(['webblocks:dependencies:verify', '--prepared']), $directory, $output, [], input: $proof->encode());
+  }
+
+  private function runWithEnvironment(array $command, string $workingDirectory, array &$output, array $environment, bool $capture = false, ?string $input = null): ProcessResult
   {
     $output[] = '$ '.$this->formatCommand($command);
+    $environment['WEBBLOCKS_UPDATE_RUN_ID'] = (string) (app(DependencySecurityContext::class)->runId ?? '');
+    if (! isset($environment['COMPOSER_CACHE_DIR']) && ! getenv('COMPOSER_CACHE_DIR')) {
+      $cache = storage_path('app/private/system-updates/composer-cache');
+      File::ensureDirectoryExists($cache, 0700);
+      $environment['COMPOSER_CACHE_DIR'] = $cache;
+    }
 
     // PHP-FPM may clear both variables Composer requires, including for dump-autoload.
     if (! getenv('HOME') && ! getenv('COMPOSER_HOME')) {
@@ -56,10 +67,13 @@ class UpdateCommandRunner
       File::ensureDirectoryExists($directory, 0700);
       $environment['COMPOSER_HOME'] = $directory;
     }
-    $process = Process::path($workingDirectory)
+    $pending = Process::path($workingDirectory)
       ->env($environment)
-      ->timeout($capture ? 120 : max(1, min(86400, (int) config('webblocks-updates.installer.command_timeout_seconds', 3600))))
-      ->start($command);
+      ->timeout($capture ? 120 : max(1, min(86400, (int) config('webblocks-updates.installer.command_timeout_seconds', 3600))));
+    if ($input !== null) {
+      $pending->input($input);
+    }
+    $process = $pending->start($command);
     while ($process->running()) {
       $process->ensureNotTimedOut();
       try {
@@ -144,6 +158,11 @@ class UpdateCommandRunner
   }
 
   public function composerEntryPath(): ?string
+  {
+    return app(ManagedComposerTool::class)->resolve($this->hostComposerEntryPath(), $this->phpBinary());
+  }
+
+  public function hostComposerEntryPath(): ?string
   {
     $configured = trim((string) config('webblocks-updates.installer.composer_binary', ''));
 

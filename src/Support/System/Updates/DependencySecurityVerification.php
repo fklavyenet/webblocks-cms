@@ -3,36 +3,50 @@
 namespace WebBlocks\Cms\Support\System\Updates;
 
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 
 class DependencySecurityVerification
 {
-  public function assertPrepared(?int $id): object
+  public function assertPrepared(PreparedDependencyVerification $proof): PreparedDependencyVerification
   {
-    $check = $id ? DB::table('wbcms_dependency_checks')->find($id) : null;
     $runner = app(UpdateCommandRunner::class);
-    if (! $check || $check->stage !== 'candidate' || $check->scope !== 'lock' || $check->status !== 'clean' || ! $check->composer_sha256
-      || ! hash_equals($check->composer_sha256, hash_file('sha256', $runner->composerEntryPath()))
-      || now()->parse($check->checked_at)->isFuture()
-      || now()->parse($check->checked_at)->lt(now()->subSeconds((int) config('webblocks-updates.dependency_security.max_preparation_age', 900)))) {
+    if (! preg_match('/\\A[a-f0-9]{64}\\z/', $proof->toolHash)
+      || ! hash_equals($proof->toolHash, hash_file('sha256', $runner->composerEntryPath()))
+      || $proof->preparedAt > time()
+      || $proof->preparedAt < time() - (int) config('webblocks-updates.dependency_security.max_preparation_age', 900)) {
       throw DependencyAuditResult::unverified();
     }
 
-    return $check;
+    return $proof;
   }
 
-  public function installed(int $id): void
+  /** Numeric IDs are a read-only compatibility protocol for the old parent process. */
+  public function legacy(int $id): void
   {
-    $check = $this->assertPrepared($id);
-    $run = $check->system_update_run_id ? DB::table('wbcms_system_update_runs')->find($check->system_update_run_id) : null;
-    $operation = $check->operation_id ? DB::table('wbcms_admin_update_operations')->find($check->operation_id) : null;
-    if (! $run || $run->status !== 'running'
-      || ($check->operation_id && (! $operation || $operation->status !== 'running' || (int) $operation->system_update_run_id !== (int) $run->id))
-      || ! hash_equals($check->manifest_sha256, hash_file('sha256', base_path('composer.json')))
-      || ! hash_equals($check->lock_sha256, hash_file('sha256', base_path('composer.lock')))) {
+    if (! Schema::hasTable('wbcms_dependency_checks')) {
       throw DependencyAuditResult::unverified();
     }
-    app(DependencySecurityContext::class)->runId = (int) $check->system_update_run_id;
-    app(CmsUpdateAdmissionContext::class)->operationId = $check->operation_id;
+    $row = DB::table('wbcms_dependency_checks')->find($id);
+    if (! $row || $row->stage !== 'candidate' || $row->scope !== 'lock' || $row->status !== 'clean') {
+      throw DependencyAuditResult::unverified();
+    }
+    $this->installed(new PreparedDependencyVerification($row->system_update_run_id ? (int) $row->system_update_run_id : null,
+      $row->operation_id, $row->manifest_sha256, $row->lock_sha256, $row->composer_sha256 ?? '', strtotime($row->checked_at)));
+  }
+
+  public function installed(PreparedDependencyVerification $proof): void
+  {
+    $this->assertPrepared($proof);
+    $run = $proof->runId ? DB::table('wbcms_system_update_runs')->find($proof->runId) : null;
+    $operation = $proof->operationId ? DB::table('wbcms_admin_update_operations')->find($proof->operationId) : null;
+    if (! $run || $run->status !== 'running'
+      || ($proof->operationId && (! $operation || $operation->status !== 'running' || (int) $operation->system_update_run_id !== (int) $run->id))
+      || ! hash_equals($proof->manifestHash, hash_file('sha256', base_path('composer.json')))
+      || ! hash_equals($proof->lockHash, hash_file('sha256', base_path('composer.lock')))) {
+      throw DependencyAuditResult::unverified();
+    }
+    app(DependencySecurityContext::class)->runId = (int) $proof->runId;
+    app(CmsUpdateAdmissionContext::class)->operationId = $proof->operationId;
     DependencyInventory::assertInstalled(base_path());
     $output = [];
     $runner = app(UpdateCommandRunner::class);

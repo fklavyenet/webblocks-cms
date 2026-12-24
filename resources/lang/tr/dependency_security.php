@@ -1,6 +1,7 @@
 <?php
 
 return [
+  'composer_preparation' => 'PHP komutları çalıştırılabiliyor. Güncelleme başladığında Composer doğrulanacak veya hazırlanacak.',
   'disk_space' => 'Bağımlılık kurulumu ve kurtarma kopyaları için yeterli boş alan doğrulanamadı. Diskte yer açıp yeniden deneyin.',
   'title' => 'Bağımlılık güvenliği',
   'action' => 'Denetle ve güvenlik düzeltmelerini uygula',

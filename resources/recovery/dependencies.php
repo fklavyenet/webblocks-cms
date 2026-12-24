@@ -38,7 +38,7 @@ try {
   require $vendor.'/autoload.php';
   $app = require $root.'/bootstrap/app.php';
   $app->make(Kernel::class)->bootstrap();
-  app(RecoverDependencySecurityUpdate::class)->execute($id, null, mb_substr(trim($argv[2]), 0, 1000));
+  app(RecoverDependencySecurityUpdate::class)->execute($id, null, mb_substr(trim($argv[2]), 0, 500));
   fwrite(STDOUT, "Dependency recovery verified.\n");
   exit(0);
 } catch (Throwable) {

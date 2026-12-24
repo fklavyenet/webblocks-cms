@@ -3,7 +3,6 @@
 namespace WebBlocks\Cms\Support\System\Updates;
 
 use Illuminate\Support\Facades\Cache;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Gate;
 use WebBlocks\Cms\Models\AdminUpdateOperation;
@@ -52,6 +51,7 @@ class RunDependencySecurityUpdate
       $security = app(DependencySecurityContext::class);
       $security->runId = $security->candidateCheckId = null;
       $security->prepared = false;
+      $security->verification = null;
       $security->toolHash = null;
       $operation->refresh();
       if ($operation->operation_kind !== 'dependencies'
@@ -95,7 +95,7 @@ class RunDependencySecurityUpdate
           $runner->run($runner->artisanCommand(['package:discover', '--no-interaction']), base_path(), $output);
         }
         app(CmsUpdateProgress::class)->stage('verify');
-        $runner->run($runner->artisanCommand(['webblocks:dependencies:verify', (string) $plan->checkId]), base_path(), $output);
+        $runner->verifyDependencies($plan->verification, base_path(), $output);
       });
       $operation->refresh();
       if ($operation->maintenance_owned) {
@@ -103,7 +103,7 @@ class RunDependencySecurityUpdate
         $operation->update(['maintenance_owned' => false]);
       }
       $summary = __('webblocks-cms::dependency_security.complete', [], 'en');
-      $warnings = (int) DB::table('wbcms_dependency_checks')->where('id', $plan->checkId)->value('abandoned_count');
+      $warnings = $plan->warnings;
       $status = $warnings > 0 ? 'success_with_warnings' : 'success';
       $recorder->finish($run, $status, $summary, app(SystemUpdateRunOutputSanitizer::class)->sanitize(implode(PHP_EOL, $output), 100000), $warnings, (int) ((microtime(true) - $started) * 1000));
       $operation->update(['status' => $status, 'summary' => $summary, 'recovery_required' => false, 'finished_at' => now(), 'heartbeat_at' => now()]);

@@ -28,7 +28,7 @@ final class DependencySecurityPolicy
   public static function assertChanges(array $before, array $after, array $targets): void
   {
     foreach ($targets as $name) {
-      if (! isset($before[$name]) || ! in_array($before[$name]['type'] ?? 'library', ['library', 'metapackage'], true)) {
+      if (! isset($before[$name]) || ! DependencyPackagePolicy::supported($name, $before[$name])) {
         throw new UpdateException(__('webblocks-cms::dependency_security.unsupported'), $name);
       }
     }
@@ -39,12 +39,13 @@ final class DependencySecurityPolicy
       $old = $before[$name] ?? null;
       $new = $after[$name] ?? null;
       foreach ([$old, $new] as $entry) {
-        if ($entry !== null && ! in_array($entry['type'] ?? 'library', ['library', 'metapackage'], true)) {
+        if ($entry !== null && ! DependencyPackagePolicy::supported($name, $entry)) {
           throw new UpdateException(__('webblocks-cms::dependency_security.unsupported'), $name);
         }
       }
       if ($old !== null && $new !== null) {
         if (($old['scope'] ?? null) !== ($new['scope'] ?? null)
+          || ($old['type'] ?? 'library') !== ($new['type'] ?? 'library')
           || ! preg_match('/\Av?(\d+)\.(\d+)\.(\d+)\z/', $old['version'], $left)
           || ! preg_match('/\Av?(\d+)\.(\d+)\.(\d+)\z/', $new['version'], $right)
           || $left[1] !== $right[1] || ($left[1] === '0' && $left[2] !== $right[2])

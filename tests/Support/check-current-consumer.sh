@@ -80,8 +80,13 @@ if [ "${WEBBLOCKS_CMS_DEPENDENCY_SECURITY_PROBE:-0}" = "1" ]; then
   fi
   # A marked, unserved fixture seed only. The actual updater never suppresses blocking.
   COMPOSER_NO_SECURITY_BLOCKING=1 composer update --working-dir="${CONSUMER}" "guzzlehttp/guzzle:${VULNERABLE_GUZZLE}" --minimal-changes -W --no-scripts --no-plugins --no-interaction --no-progress
+  COMPOSER_NO_SECURITY_BLOCKING=1 composer update --working-dir="${CONSUMER}" "laravel/pint:1.30.3" --minimal-changes --no-scripts --no-plugins --no-interaction --no-progress
   php "${ROOT_DIR}/tests/Support/check-consumer-dependency-security.php" "${CONSUMER}" rollback
   php "${ROOT_DIR}/tests/Support/check-consumer-dependency-security.php" "${CONSUMER}" repair
+  php "${ROOT_DIR}/tests/Support/check-consumer-dependency-security.php" "${CONSUMER}" noop
+  COMPOSER_NO_SECURITY_BLOCKING=1 composer update --working-dir="${CONSUMER}" "laravel/pint:1.30.3" --minimal-changes --no-scripts --no-plugins --no-interaction --no-progress
+  php "${ROOT_DIR}/resources/maintenance/prepare-host-updates.php" "${CONSUMER}"
+  php "${ROOT_DIR}/resources/maintenance/prepare-host-updates.php" "${CONSUMER}" --apply
   php "${ROOT_DIR}/tests/Support/check-consumer-dependency-security.php" "${CONSUMER}" noop
 elif [ "${WEBBLOCKS_CMS_DEPENDENCY_UPGRADE_PROBE:-0}" = "1" ]; then
   php "${ROOT_DIR}/tests/Support/check-consumer-dependency-upgrade.php" "${CONSUMER}" "${CONSUMER}/vendor/fklavyenet/webblocks-cms"

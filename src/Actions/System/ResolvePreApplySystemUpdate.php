@@ -17,20 +17,27 @@ use WebBlocks\Cms\Support\System\Updates\CmsPublisherClientConfigurator;
 use WebBlocks\Cms\Support\System\Updates\FailedBackupUpdateChain;
 use WebBlocks\Cms\Support\System\Updates\SystemUpdateLiveness;
 use WebBlocks\Cms\Support\System\Updates\UpdateChainSchema;
+use WebBlocks\Cms\Support\System\Updates\UpdateCommandRunner;
 use WebBlocks\Cms\Support\System\Updates\UpdateException;
 use WebBlocks\Cms\Support\System\Updates\UpdateInstaller;
 use WebBlocks\Cms\Support\System\Updates\UpdateWorkerProcess;
+use WebBlocks\Cms\Support\Updates\CmsUpdateMaintenance;
 use WebBlocks\Cms\Support\WebBlocks;
 
-/** Resolve only proven stopped work that never left its pre-apply backup phase. */
+/** Resolve only proven stopped work that never left its proven pre-apply phase. */
 class ResolvePreApplySystemUpdate
 {
-  public function execute(string $kind, string $id, int $actorId, string $reason): int
+  public function execute(string $kind, string $id, ?int $actorId, string $reason): int
   {
     app(CmsPublisherClientConfigurator::class)->configure();
     $queries = app(UnfinishedSystemUpdates::class);
     $locks = [];
+    $maintenanceExited = false;
+    $wasMaintenance = CmsUpdateMaintenance::active();
     $acquire = function (string $name) use (&$locks): void {
+      if (isset($locks[$name])) {
+        return;
+      }
       $lock = Cache::lock($name, 120);
       if (! $lock->get()) {
         throw new UpdateException(__('webblocks-cms::update_recovery.refused'));
@@ -41,8 +48,9 @@ class ResolvePreApplySystemUpdate
       $acquire('system-updates:admission');
       $acquire((string) config('publisher-client.lock.name', 'system-updates:run'));
 
-      return app(BackupOperations::class)->run(function () use ($queries, $kind, $id, $actorId, $reason, $acquire, &$locks): int {
-        return DB::transaction(function () use ($queries, $kind, $id, $actorId, $reason, $acquire, &$locks): int {
+      return app(BackupOperations::class)->run(function () use ($queries, $kind, $id, $actorId, $reason, $acquire, &$locks, $wasMaintenance, &$maintenanceExited): int {
+        $perform = function (bool $commit) use ($queries, $kind, $id, $actorId, $reason, $acquire, &$locks, $wasMaintenance): int {
+        return DB::transaction(function () use ($queries, $kind, $id, $actorId, $reason, $acquire, &$locks, $wasMaintenance, $commit): int {
           $record = $queries->find($kind, $id, true);
           $related = $queries->related($record)->sortBy(fn (Model $row) => $row->getTable().':'.$row->getKey());
           foreach ($related as $row) {
@@ -85,9 +93,12 @@ class ResolvePreApplySystemUpdate
           $run = $chainStep ? $runs->where('id', $chainStep->system_update_run_id)->sole() : $runs->sole();
           $steps = DB::table('wbcms_system_update_run_steps')->where('system_update_run_id', $run->id)->lockForUpdate()->get();
           if ($run->from_version !== WebBlocks::version()
-            || $steps->count() !== 1 || $steps->first()->stage !== 'backup'
+            || (! $chainStep && ($steps->count() !== 1 || $steps->first()->stage !== 'backup'))
             || (! $chainStep && ($steps->first()->finished_at !== null || ! in_array($run->status, ['running', 'interrupted'], true)))
-            || is_file(storage_path('framework/down')) || is_file(storage_path('framework/maintenance.php'))
+            || (CmsUpdateMaintenance::active() && (! $wasMaintenance || ! $chainStep || ! $chain->maintenance_owned))
+            || ($wasMaintenance && ! $commit && ! CmsUpdateMaintenance::active())
+            || ($wasMaintenance && $commit && CmsUpdateMaintenance::active())
+            || ($wasMaintenance && (! $chainStep || ! $chain->maintenance_owned))
             || (glob(base_path('.publisher-recovery-*')) ?: []) !== []) {
             throw new UpdateException(__('webblocks-cms::update_recovery.resolve_refused'));
           }
@@ -96,6 +107,17 @@ class ResolvePreApplySystemUpdate
           app(UpdateInstaller::class)->verifyAppliedVersion($run->from_version, $output);
           app(UpdateChainSchema::class)->assertReady();
           $this->assertOwned($locks);
+          if (! $commit) {
+            DB::table('wbcms_update_reconciliations')->insert([
+              'record_type' => 'operation', 'record_id' => $chain->id, 'actor_id' => $actorId,
+              'previous_status' => $chain->status, 'status' => 'pre_apply_checkpoint', 'reason' => $reason,
+              'worker_pid' => $chain->worker_pid, 'worker_host' => $chain->worker_host,
+              'last_heartbeat_at' => $chain->heartbeat_at, 'worker_state' => 'dead',
+              'admission_lock_verified' => true, 'run_lock_verified' => true, 'recovery_required' => true, 'checked_at' => now(),
+            ]);
+
+            return (int) $chainStep->position;
+          }
           $note = __('webblocks-cms::update_recovery.'.($chainStep ? 'chain_resolved_note' : 'resolved_note'), [], 'en');
           $changed = 0;
           foreach ($related as $row) {
@@ -147,7 +169,31 @@ class ResolvePreApplySystemUpdate
 
           return $changed;
         });
+        };
+        if ($wasMaintenance) {
+          $position = $perform(false);
+          $record = $queries->find($kind, $id);
+          $chain = $queries->related($record)->whereInstanceOf(AdminUpdateOperation::class)->sole();
+          $runner = app(UpdateCommandRunner::class);
+          $output = [];
+          $runner->run($runner->artisanCommand(['webblocks:updates:chain-verify', $chain->id, (string) $position, '--checkpoint', '--recover']), base_path(), $output);
+          $this->assertOwned($locks);
+          $maintenanceExited = true; // An unsuccessful `up` may still have removed its file.
+          $runner->run($runner->artisanCommand(['up']), base_path(), $output);
+          if (CmsUpdateMaintenance::active()) {
+            throw new UpdateException(__('webblocks-cms::update_recovery.resolve_refused'));
+          }
+        }
+
+        return $perform(true);
       });
+    } catch (\Throwable $failure) {
+      if ($maintenanceExited) {
+        $output = [];
+        $runner = app(UpdateCommandRunner::class);
+        $runner->run($runner->artisanCommand(CmsUpdateMaintenance::arguments()), base_path(), $output);
+      }
+      throw $failure;
     } finally {
       foreach (array_reverse($locks) as $lock) {
         $lock->release();

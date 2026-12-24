@@ -437,16 +437,16 @@ class SystemUpdatesScreenTest extends TestCase
   }
 
   #[Test]
-  public function dependency_action_shares_one_tracker_even_when_a_cms_update_is_available(): void
+  public function security_reports_and_separate_actions_are_absent_in_both_update_states(): void
   {
     $security = ['available' => true, 'can_start' => true, 'checks' => collect(), 'recoveries' => collect(), 'state' => 'unverified'];
     foreach ([$this->updateAvailableReport(), $this->upToDateReport()] as $report) {
       $html = $this->renderScreen($report, collect(), $security);
       $xpath = $this->xpath($html);
-      $this->assertSame(1, $xpath->query('//form[@id="wb-system-update" and @data-pc-update-form]')->length);
-      $button = $xpath->query('//button[@form="wb-system-update"]')->item(0);
-      $this->assertSame(route('admin.system.updates.dependencies'), $button->getAttribute('formaction'));
-      $this->assertSame('Dependency security', $button->getAttribute('data-update-title'));
+      $this->assertSame(0, $xpath->query('//*[@data-wb-dependency-security]')->length);
+      $this->assertSame(0, $xpath->query('//button[@formaction]')->length);
+      $this->assertStringNotContainsString('Dependency security', $html);
+      $this->assertStringNotContainsString('dependency-security.js', $html);
     }
   }
 

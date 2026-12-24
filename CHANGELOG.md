@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.169.6
+
+- Prepare older installations for the new update workflow with a signed Composer bridge. Finish this release before requesting the following normal update; the bridge install itself does not certify a complete dependency-security audit.
+- Automatically select a supported Composer 2.x or verify and prepare the pinned private Composer distribution without changing system binaries. Accept the reviewed official development-only Pint package within existing host constraints.
+- Prepare dependencies before update-owned maintenance and retain native recovery checks for interrupted preparation. Provide the application-owner preparation entry point for installations already blocked on older updaters.
+- Remove the Dependency security section, detail page and separate panel action. Keep security checks in normal updates and discard detailed findings after verification. Retain the old three history tables during this preparation phase for stopped-operation compatibility.
+- Add the operational verification-protocol marker without changing content authoring, host framework major versions, development mode or the WebBlocks UI pin.
+
 ## 1.169.5
 
 - Publish the normal source-format release after the signed 1.169.4 compatibility bridge. Require updater 1.169.4 in release metadata so older installations receive the bridge before this source-verified update.

@@ -92,7 +92,7 @@ class DependencyRecoverySnapshotTest extends TestCase
 
   public function test_partial_schema_is_refused_before_any_new_operation(): void
   {
-    Schema::table('wbcms_dependency_checks', fn ($t) => $t->dropColumn('failure_code'));
+    Schema::table('wbcms_admin_update_operations', fn ($t) => $t->dropColumn('dependency_snapshot_state'));
     $this->expectException(DependencySecurityException::class);
     app(DependencyAuditStore::class)->assertReady();
   }
