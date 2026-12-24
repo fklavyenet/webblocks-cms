@@ -111,6 +111,21 @@ foreach ($required as $entry => $present) {
   }
 }
 
+$versionSource = file_get_contents($argv[2]."/src/Support/WebBlocks.php");
+if (! preg_match("/const VERSION = [\x27]([^\x27]+)[\x27]/", $versionSource, $versionMatch)) {
+  throw new RuntimeException("The selected package does not declare its version.");
+}
+$version = $versionMatch[1];
+if (version_compare($version, "1.169.8", ">=") && $argv[4] !== "source") {
+  throw new RuntimeException("Replacement source preparation and later releases require their source revision.");
+}
+foreach (["fresh", "updates"] as $path) {
+  $retirement = is_file($argv[2]."/database/migrations/".$path."/2026_12_24_150000_retire_dependency_security_history.php");
+  if (($version === "1.169.8" && $retirement) || ($version === "1.169.9" && ! $retirement)) {
+    throw new RuntimeException("The release contains the wrong dependency-history migration phase.");
+  }
+}
+
 // Old CMS adapters select their supported general Composer strategy for this
 // signed compatibility envelope. Package bytes, manifest security constraints,
 // checksum/signature and installed-file verification are unchanged. The source

@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.169.8
+
+- Provide a new signed source-format preparation release for the 1.169.4 and 1.169.5 update engines. Preserve the source revision required by those engines instead of sending them the archive-only 1.169.6 envelope.
+- Keep legacy dependency verification tables available until the old supervisor finishes its numeric-check verification. Complete this preparation release before starting the following normal update from a fresh panel request. Existing retired tables are not recreated.
+- Retain automatic Composer/Pint preparation, transient audits, host constraints, signed package verification and native recovery. No system Composer replacement, framework major upgrade or WebBlocks UI pin change is required.
+
 ## 1.169.7
 
 - Complete the normal signed update after the 1.169.6 preparation bridge; require updater 1.169.6 and a fresh update request before this step.

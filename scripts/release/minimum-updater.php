@@ -13,6 +13,14 @@ return static function (string $version, ?string $requested = null): string {
   } elseif (version_compare($version, '1.153.3', '>')) {
     $floor = '1.153.3';
   }
+  if ($version === '1.169.8') {
+    $floor = '1.169.4';
+    if ($requested !== null && $requested !== '' && $requested !== $floor) {
+      throw new RuntimeException('The source preparation release must remain reachable by the immutable 1.169.4/1.169.5 engines.');
+    }
+  } elseif (version_compare($version, '1.169.9', '>=')) {
+    $floor = '1.169.6';
+  }
   $minimum = $requested ?: $floor;
   if (preg_match('/^\d+\.\d+\.\d+$/D', $minimum) !== 1
     || version_compare($minimum, $floor, '<') || version_compare($minimum, $version, '>')) {

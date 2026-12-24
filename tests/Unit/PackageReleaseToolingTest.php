@@ -68,6 +68,15 @@ class PackageReleaseToolingTest extends TestCase
     $resolve('1.112.3', '1.98.7');
   }
 
+  public function test_replacement_source_preparation_and_following_cutover_have_distinct_floors(): void
+  {
+    $resolve = require __DIR__.'/../../scripts/release/minimum-updater.php';
+    $this->assertSame('1.169.4', $resolve('1.169.8'));
+    $this->assertSame('1.169.6', $resolve('1.169.9'));
+    $this->expectException(\RuntimeException::class);
+    $resolve('1.169.8', '1.169.6');
+  }
+
   public function test_framework_security_releases_cannot_skip_the_preparation_client(): void
   {
     $resolve = require __DIR__.'/../../scripts/release/minimum-updater.php';
