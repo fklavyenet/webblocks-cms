@@ -6,6 +6,7 @@ use Illuminate\Support\Facades\Log;
 use WebBlocks\Cms\Support\System\Updates\CmsPackageRollback;
 use WebBlocks\Cms\Support\System\Updates\CmsPublisherArtifact;
 use WebBlocks\Cms\Support\System\Updates\CmsPublisherTestAccess;
+use WebBlocks\Cms\Support\System\Updates\DependencySecurityContext;
 use WebBlocks\Cms\Support\Updates\Client\Support\RunStatus;
 use WebBlocks\Cms\Support\Updates\Client\Updates\SystemUpdater;
 use WebBlocks\Cms\Support\Updates\Client\Updates\UpdateResult;
@@ -16,6 +17,10 @@ class CmsClientSystemUpdater extends SystemUpdater
   {
     $artifact = app(CmsPublisherArtifact::class);
     $artifact->start('');
+    $security = app(DependencySecurityContext::class);
+    $security->runId = $security->candidateCheckId = null;
+    $security->prepared = false;
+    $security->toolHash = null;
     try {
       $result = parent::run($userId);
     } catch (\Throwable $failure) {

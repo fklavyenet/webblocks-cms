@@ -152,15 +152,22 @@ try {
   $archivePath = $fixture.'/released.tar';
   (new Process(['git', '-C', dirname(__DIR__, 2), 'archive', '--format=tar', '--output='.$archivePath, 'v'.$previous]))->mustRun();
   (new Process(['tar', '-xf', $archivePath, '-C', $released]))->mustRun();
+  $releasedBridge = $fixture.'/released-bridge';
+  mkdir($releasedBridge);
+  (new Process(['git', '-C', dirname(__DIR__, 2), 'archive', '--format=tar', '--output='.$fixture.'/bridge.tar', 'v'.$bridge]))->mustRun();
+  (new Process(['tar', '-xf', $fixture.'/bridge.tar', '-C', $releasedBridge]))->mustRun();
   file_put_contents($fixture.'/version', $current);
   file_put_contents($fixture.'/bridge-version', $bridge);
   $roots = ['composer.json', 'LICENSE', 'src', 'routes', 'resources', 'database', 'config', 'public', 'stubs'];
   $metadata = [];
   foreach (['previous' => $previous, 'bridge' => $bridge, 'current' => $current] as $label => $version) {
-    $tree = $label === 'previous' ? $released : $source;
+    $tree = match ($label) {
+    'previous' => $released, 'bridge' => $releasedBridge, default => $source
+    };
     $manifest = json_decode(file_get_contents($tree.'/composer.json'), true, flags: JSON_THROW_ON_ERROR);
     $archive = new ZipArchive;
     $archive->open($fixture.'/'.$label.'.zip', ZipArchive::CREATE);
+    $reference = $label === 'current' ? sha1('fixture-current-'.hash_file('sha256', $source.'/resources/contracts/inventory-review.json')) : 'synthetic-'.$version;
     foreach ($roots as $root) {
       $path = $tree.'/'.$root;
       $files = is_dir($path)
@@ -181,6 +188,9 @@ try {
         $archive->addFromString('package/'.$relative, $bytes);
       }
     }
+    if ($label === 'current') {
+      $archive->setArchiveComment(json_encode(['product' => 'webblocks-cms', 'source_commit' => $reference], JSON_THROW_ON_ERROR));
+    }
     $archive->close();
     if ($label === 'previous') {
       // Reproduce an archive-updated host: old code is the immutable 1.112.1
@@ -189,8 +199,8 @@ try {
     }
     $metadata[] = array_merge(array_intersect_key($manifest, array_flip(['name', 'type', 'license', 'require', 'autoload', 'extra'])), [
       'version' => $version,
-      'dist' => ['type' => 'zip', 'url' => 'file://'.$fixture.'/'.$label.'.zip', 'reference' => 'synthetic-'.$version],
-      'source' => ['type' => 'git', 'url' => 'https://fixture.example.test/cms.git', 'reference' => 'synthetic-'.$version],
+      'dist' => ['type' => 'zip', 'url' => 'file://'.$fixture.'/'.$label.'.zip', 'reference' => $reference],
+      'source' => ['type' => 'git', 'url' => 'https://fixture.example.test/cms.git', 'reference' => $reference],
     ]);
   }
 
@@ -245,7 +255,7 @@ try {
   $run([PHP_BINARY, $script, $consumer, $fixture, 'apply']);
   $lock = json_decode(file_get_contents($consumer.'/composer.lock'), true, flags: JSON_THROW_ON_ERROR);
   $entry = array_column($lock['packages'], null, 'name')['fklavyenet/webblocks-cms'];
-  if ($entry['version'] !== $current || $entry['source']['reference'] !== 'synthetic-'.$current) {
+  if (ltrim($entry['version'], 'v') !== $current || $entry['source']['reference'] !== $metadata[2]['source']['reference']) {
     throw new RuntimeException('Composer recorded an incorrect version or source reference.');
   }
   $before = hash_file('sha256', $consumer.'/vendor/fklavyenet/webblocks-cms/src/Support/WebBlocks.php');

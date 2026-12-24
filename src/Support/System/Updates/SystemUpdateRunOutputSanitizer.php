@@ -14,6 +14,11 @@ class SystemUpdateRunOutputSanitizer
 
     $sanitized = str_replace(base_path(), '[base_path]', $sanitized);
     $sanitized = str_replace(storage_path(), '[storage_path]', $sanitized);
+    // Repository diagnostics can contain credentials and private repository
+    // locations even when no advisory JSON is logged. Do not retain either.
+    $sanitized = preg_replace('~\b(?:https?|ssh|git|file)://[^\s<>\x22\x27]+~i', '[repository URL]', $sanitized) ?? $sanitized;
+    $sanitized = preg_replace('~\b[^\s/@:]+@[^\s/:]+:[^\s]+~', '[repository URL]', $sanitized) ?? $sanitized;
+    $sanitized = preg_replace('/\b(?:Authorization|Proxy-Authorization):[^\r\n]+/i', 'Authorization: [redacted]', $sanitized) ?? $sanitized;
     $sanitized = preg_replace('/([?&](?:password|passwd|pwd|token|api[_-]?key|secret)=)[^&\s]+/i', '$1[redacted]', $sanitized) ?? $sanitized;
     $sanitized = preg_replace('/\b(password|passwd|pwd|token|api[_-]?key|secret)=\S+/i', '$1=[redacted]', $sanitized) ?? $sanitized;
     $sanitized = preg_replace('/--defaults-extra-file=\S+/i', '--defaults-extra-file=[redacted]', $sanitized) ?? $sanitized;

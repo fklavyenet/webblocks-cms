@@ -28,6 +28,7 @@ class SystemUpdateRun extends CmsModel
   public const STATUS_CANCELLED = 'cancelled';
 
   protected $fillable = [
+    'operation_kind',
     'from_version',
     'to_version',
     'status',
@@ -59,7 +60,7 @@ class SystemUpdateRun extends CmsModel
   public function statusLabel(): string
   {
     return match ($this->status) {
-      self::STATUS_RESTORED => 'Failed, backup restored',
+      self::STATUS_RESTORED => $this->operation_kind === 'dependencies' ? 'Dependencies restored' : 'Failed, backup restored',
       default => str_replace('_', ' ', $this->status),
     };
   }

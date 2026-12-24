@@ -95,6 +95,7 @@
       @include('webblocks-cms::admin.system.partials.update-attention')
       @include('webblocks-cms::admin.system.partials.update-schema')
       <p class="wb-text-sm wb-text-muted">{{ $adminText('update_cli.composer_notice') }}</p>
+      <p class="wb-text-sm wb-text-muted">{{ __('webblocks-cms::dependency_security.privacy', [], $adminLocale) }}</p>
       @if ($failingChecks->isNotEmpty())
         <div class="wb-callout wb-callout-warning wb-stack wb-stack-2" data-webblocks-updates-preflight>
           <strong class="wb-callout-title">{{ $adminText('updates.preflight_title') }}</strong>
@@ -139,9 +140,9 @@
           <div class="wb-stack wb-stack-2">
             @includeWhen($canTrackUpdate, 'webblocks-cms::admin.system.partials.update-status-button')
             @if ($canUpdate && ! $trackedOperation)
-              <form method="POST" action="{{ route('admin.system.updates.store') }}" data-pc-update-form data-wb-action-feedback="off">
+              <form id="wb-system-update" method="POST" action="{{ route('admin.system.updates.store') }}" data-pc-update-form data-wb-action-feedback="off">
                 @csrf
-                <button type="submit" class="wb-btn wb-btn--solid wb-btn--primary" data-wb-update-submit>
+                <button type="submit" class="wb-btn wb-btn--solid wb-btn--primary" data-wb-update-submit data-update-title="{{ $adminText('updates.progress_title', ['version' => $latestVersion]) }}">
                   {{ $adminText('updates.update_button', ['version' => $latestVersion ?? ($version['current_version'] ?? '')]) }}
                 </button>
               </form>
@@ -268,6 +269,8 @@
         @endif
       @endif
 
+      @include('webblocks-cms::admin.system.partials.dependency-security')
+
       @if ($runs->isNotEmpty())
         <div class="wb-accordion" data-wb-accordion>
           <details class="wb-accordion-item">
@@ -294,13 +297,13 @@
                     <tbody>
                       @foreach ($runs as $run)
                         <tr>
-                          <td><strong>{{ $run->from_version ?: '—' }}</strong></td>
+                          <td><strong>{{ $run->from_version ?: '—' }}</strong>@if ($run->operation_kind === 'dependencies')<div class="wb-text-sm">{{ __('webblocks-cms::dependency_security.title') }}</div>@endif</td>
                           <td><strong>{{ $run->to_version ?: '—' }}</strong></td>
                           @php
                             $needsReview = in_array($run->status, ['pending', 'running'], true)
                               && app(\WebBlocks\Cms\Support\System\Updates\SystemUpdateLiveness::class)->inspect($run)['state'] !== 'active';
                           @endphp
-                          <td><span class="wb-status-pill {{ $run->statusBadgeClass() }}">{{ $needsReview ? __('webblocks-cms::update_recovery.attention') : $adminText('updates.statuses.'.$run->status) }}</span></td>
+                          <td><span class="wb-status-pill {{ $run->statusBadgeClass() }}">{{ $needsReview ? __('webblocks-cms::update_recovery.attention') : ($run->operation_kind === 'dependencies' && $run->status === 'restored' ? __('webblocks-cms::dependency_security.status.restored') : $adminText('updates.statuses.'.$run->status)) }}</span></td>
                           <td class="wb-text-sm">{{ $run->durationLabel() }}</td>
                           <td class="wb-text-sm">@include('webblocks-cms::admin.partials.date-time', ['dateValue' => $run->started_at, 'dateSeconds' => true, 'dateMissing' => 'not_started'])</td>
                           <td class="wb-text-sm">@include('webblocks-cms::admin.partials.date-time', ['dateValue' => $run->finished_at, 'dateSeconds' => true, 'dateMissing' => 'not_finished'])</td>
@@ -336,7 +339,7 @@
           <div class="wb-modal-header">
             <div>
               <h3 class="wb-modal-title" id="wb-run-log-{{ $run->id }}-title">{{ $adminText('updates.log_title') }}</h3>
-              <p class="wb-card-description">{{ $run->from_version ?: '—' }} → {{ $run->to_version ?: '—' }} · {{ $adminText('updates.statuses.'.$run->status) }}</p>
+              <p class="wb-card-description">@if ($run->operation_kind === 'dependencies'){{ __('webblocks-cms::dependency_security.title') }} · @endif{{ $run->from_version ?: '—' }} → {{ $run->to_version ?: '—' }} · {{ $run->operation_kind === 'dependencies' && $run->status === 'restored' ? __('webblocks-cms::dependency_security.status.restored') : $adminText('updates.statuses.'.$run->status) }}</p>
             </div>
             <button type="button" class="wb-icon-btn wb-modal-close wb-ms-auto" data-wb-dismiss="modal" aria-label="{{ $adminText('updates.close') }}">
               <i class="wb-icon wb-icon-x" aria-hidden="true"></i>
@@ -360,7 +363,7 @@
     <div id="pc-update-progress" data-pc-update-modal class="wb-modal wb-modal-lg" role="dialog" aria-modal="true" aria-labelledby="pc-update-progress-title">
         <div class="wb-modal-dialog" id="pc-update-progress-dialog">
             <div class="wb-modal-header">
-                <h3 class="wb-modal-title" id="pc-update-progress-title" data-pc-update-title="{{ $adminText('updates.progress_title', ['version' => '__version__']) }}">{{ $adminText('updates.progress_title', ['version' => $modalVersion]) }}</h3>
+                <h3 class="wb-modal-title" id="pc-update-progress-title" data-pc-update-title="{{ $trackedOperation && ($updateProgress['operation_kind'] ?? '') === 'dependencies' ? __('webblocks-cms::dependency_security.title', [], $adminLocale) : $adminText('updates.progress_title', ['version' => '__version__']) }}">{{ $trackedOperation && ($updateProgress['operation_kind'] ?? '') === 'dependencies' ? __('webblocks-cms::dependency_security.title', [], $adminLocale) : $adminText('updates.progress_title', ['version' => $modalVersion]) }}</h3>
                 <button type="button" class="wb-btn wb-btn--outline wb-btn--neutral" data-pc-update-hide>{{ $adminText('updates.hide_progress') }}</button>
             </div>
             <div class="wb-modal-body wb-stack wb-stack-3">
@@ -407,6 +410,7 @@
 
 @if ($canTrackUpdate)
 @push('admin-scripts')
+  <script src="{{ asset('cms/js/admin/dependency-security.js') }}?v={{ \WebBlocks\Cms\Support\WebBlocks::VERSION }}" defer></script>
   <script src="{{ \WebBlocks\Cms\Support\Updates\Client\Updates\ProgressAssets::url() }}?v={{ \WebBlocks\Cms\Support\WebBlocks::VERSION }}" defer></script>
 @endpush
 @endif

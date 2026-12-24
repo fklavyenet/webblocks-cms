@@ -159,7 +159,26 @@ if [ "${CHANNEL}" = stable ]; then
   fi
 fi
 
-bash "${ROOT_DIR}/scripts/release/build-package.sh" "${ARCHIVE_PATH}" HEAD
+ARTIFACT_FORMAT="${WEBBLOCKS_CMS_ARTIFACT_FORMAT:-source}"
+if [ "${ARTIFACT_FORMAT}" = source ] && [ -f "${ROOT_DIR}/src/Support/System/Updates/DependencySecurityAudit.php" ]; then
+  # A new resolver cannot install itself through a framework-only old resolver.
+  # The existing Publisher chain protocol routes old installations through the
+  # separately tested/published Composer bridge before this source-format build.
+  DEPENDENCY_BRIDGE="${WEBBLOCKS_UPDATE_DEPENDENCY_BRIDGE_VERSION:-}"
+  "${PHP_BIN}" -r '
+    [$script, $bridge, $version, $requested] = $argv;
+    if (! preg_match("/^[0-9]+\\.[0-9]+\\.[0-9]+$/D", $bridge) || version_compare($bridge, $version, ">=")) {
+      fwrite(STDERR, "A previously published dependency bridge version below this release is required. Set WEBBLOCKS_UPDATE_DEPENDENCY_BRIDGE_VERSION.\n");
+      exit(1);
+    }
+    if ($requested !== "" && version_compare($requested, $bridge, "<")) {
+      fwrite(STDERR, "Minimum update client cannot be below the dependency bridge.\n");
+      exit(1);
+    }
+  ' "${DEPENDENCY_BRIDGE}" "${VERSION}" "${WEBBLOCKS_UPDATE_MINIMUM_CLIENT_VERSION:-}"
+  export WEBBLOCKS_UPDATE_MINIMUM_CLIENT_VERSION="${WEBBLOCKS_UPDATE_MINIMUM_CLIENT_VERSION:-${DEPENDENCY_BRIDGE}}"
+fi
+bash "${ROOT_DIR}/scripts/release/build-package.sh" "${ARCHIVE_PATH}" HEAD "${ARTIFACT_FORMAT}"
 
 CHECKSUM="$(shasum -a 256 "${ARCHIVE_PATH}" | cut -d' ' -f1)"
 printf '%s\n' "${CHECKSUM}" > "${ARCHIVE_PATH}.sha256"
@@ -246,6 +265,7 @@ $payload = [
       "Source reference: ".$sourceReference,
       "Artifact checksum: ".$checksum,
       "Minimum update client version: ".$minimumClientVersion,
+      "Artifact format: ".(getenv("WEBBLOCKS_CMS_ARTIFACT_FORMAT") ?: "source"),
     ],
   ],
 ];

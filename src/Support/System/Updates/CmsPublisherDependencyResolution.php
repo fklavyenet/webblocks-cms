@@ -28,7 +28,7 @@ final class CmsPublisherDependencyResolution
     }
   }
 
-  public static function assertScope(object $before, object $after, object $host, object $candidate): void
+  public static function assertScope(object $before, object $after, object $host, object $candidate, array $securityTargets = [], bool $includeCmsGraph = true): void
   {
     $left = array_column([...$before->packages, ...($before->{'packages-dev'} ?? [])], null, 'name');
     $right = array_column([...($after->packages ?? []), ...($after->{'packages-dev'} ?? [])], null, 'name');
@@ -37,7 +37,7 @@ final class CmsPublisherDependencyResolution
       self::require(($before->{$key} ?? null) == ($after->{$key} ?? null));
     }
     $allowed = [];
-    $pending = [CmsPublisherComposerPlan::PACKAGE, ...array_keys((array) ($candidate->conflict ?? []))];
+    $pending = $includeCmsGraph ? [CmsPublisherComposerPlan::PACKAGE, ...$securityTargets, ...array_keys((array) ($candidate->conflict ?? []))] : $securityTargets;
     while (($name = array_pop($pending)) !== null) {
       if (isset($allowed[$name])) {
         continue;

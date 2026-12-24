@@ -9,6 +9,7 @@ return [
         'persistent_root' => env('WEBBLOCKS_IDENTITY_ROOT', storage_path()),
     ],
     'chains' => ['enabled' => true],
+    'dependency_security' => ['max_preparation_age' => 900],
     'enabled' => env('WEBBLOCKS_UPDATES_ENABLED', true),
     'server_url' => env('WEBBLOCKS_UPDATE_SERVER_URL', ReleaseDefaults::SERVER_URL),
     'latest_path' => ReleaseDefaults::LATEST_PATH,

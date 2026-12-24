@@ -35,6 +35,8 @@ use WebBlocks\Cms\Console\BlockTypeContractsAuditCommand;
 use WebBlocks\Cms\Console\CatalogRepairCommand;
 use WebBlocks\Cms\Console\CheckMediaStorageCommand;
 use WebBlocks\Cms\Console\ContactMailDiagnoseCommand;
+use WebBlocks\Cms\Console\DependencyCheckpointCommand;
+use WebBlocks\Cms\Console\DependencySecurityCommand;
 use WebBlocks\Cms\Console\DispatchSiteNotificationsCommand;
 use WebBlocks\Cms\Console\DoctorNativeLocalCommand;
 use WebBlocks\Cms\Console\FinalizeSystemUpdateCommand;
@@ -74,6 +76,7 @@ use WebBlocks\Cms\Console\SystemBackupCleanupCommand;
 use WebBlocks\Cms\Console\SystemBackupRestoreCommand;
 use WebBlocks\Cms\Console\SystemUpdatePruneRunsCommand;
 use WebBlocks\Cms\Console\SystemUpdateRunsCommand;
+use WebBlocks\Cms\Console\VerifyDependencySecurityCommand;
 use WebBlocks\Cms\Console\VerifyUpdateChainCommand;
 use WebBlocks\Cms\Console\VisitorReportCleanupCommand;
 use WebBlocks\Cms\Console\WorkAdminSystemUpdateCommand;
@@ -186,6 +189,7 @@ use WebBlocks\Cms\Support\System\Updates\CmsUpdateAdmissionContext;
 use WebBlocks\Cms\Support\System\Updates\CmsUpdateDownloader;
 use WebBlocks\Cms\Support\System\Updates\CmsUpdateExtractor;
 use WebBlocks\Cms\Support\System\Updates\CmsUpdateProgress;
+use WebBlocks\Cms\Support\System\Updates\DependencySecurityContext;
 use WebBlocks\Cms\Support\SystemPages\SystemPageRenderer;
 use WebBlocks\Cms\Support\Translations\NativeLanguageLoader;
 use WebBlocks\Cms\Support\Translations\SiteLocaleValidation;
@@ -987,6 +991,9 @@ class WebBlocksCmsServiceProvider extends ServiceProvider
     WorkAdminSystemUpdateCommand::class,
     RunUpdateChainStepCommand::class,
     VerifyUpdateChainCommand::class,
+    VerifyDependencySecurityCommand::class,
+    DependencySecurityCommand::class,
+    DependencyCheckpointCommand::class,
     SystemUpdatePruneRunsCommand::class,
   ];
 
@@ -1184,6 +1191,7 @@ class WebBlocksCmsServiceProvider extends ServiceProvider
     $this->app->singleton(CmsPublisherArtifact::class);
     $this->app->singleton(CmsChainContext::class);
     $this->app->singleton(CmsUpdateAdmissionContext::class);
+    $this->app->singleton(DependencySecurityContext::class);
     $this->app->bind(UpdateAdmission::class, CmsChainAdmission::class);
     $this->app->bind(UpdatePackageDownloader::class, CmsUpdateDownloader::class);
     $this->app->bind(UpdatePackageExtractor::class, CmsUpdateExtractor::class);

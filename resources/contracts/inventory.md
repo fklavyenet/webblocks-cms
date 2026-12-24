@@ -2091,6 +2091,40 @@ changes. Older installed engines still control their first transition to the fix
 an incompatible old CommonMark lock can need a one-time managed Composer deployment
 and finalization. The security floor and production verification remain enforced.
 
+### Dependency security automation (1.169.4 bridge)
+
+Explicit source-format CMS updates audit both full lock and installed sets and
+include compatible fixes for advisory-affected libraries and their required
+closure. The same Updates screen provides dependency-only check/apply while the
+CMS is current; `webblocks:dependencies:run --force` uses native admission and
+worker/backup locks. Passive reads never audit or install. The configured
+Composer 2.11.4+ 2.x executable and repository/advisory sources are used; package
+information transmission is disclosed beside the action. Missing, disabled,
+ignored, unreachable or incomplete checks remain unverified.
+
+Root requirement, platform, repository and dev/no-dev policies are preserved.
+Non-CMS changes stay forward within the current major (0.x current minor), use
+minimal targeted resolution and refuse executable plugin/installer transitions.
+Candidate checks, changes and findings are normalized SQL linked to native runs
+and operations. A changed input/tool or a prepared check older than 900 seconds
+invalidates application. Live installation uses the prepared lock/cache offline;
+fresh-process identity/platform/runtime/installed/full-lock checks precede commit.
+A no-op makes no backup. Dependency-only rollback restores full vendor/Composer/
+cache files without a database restore; stopped-worker recovery requires proven
+death, free leases and an actor/reason receipt. Unconfirmed recovery retains its
+copy and maintenance. A retained physical recovery copy protects its run and
+verification receipts from normal history pruning even when a cleanup failure
+cannot save its recovery flag. Saved clean results are time- and fingerprint-scoped.
+
+Adoption from immutable 1.168.0 uses a separately signed `composer-bridge` envelope
+through the old supported general Composer strategy. The direct CommonMark
+requirement preserves the security floor while making its transitive upgrade
+reachable. A following normal source-format release requires that earlier bridge
+through existing Publisher chain metadata. New engines refuse source-less
+envelopes rather than skipping their security gate. CMS 1.169.4 is the signed compatibility bridge; the following normal 1.169.5
+release requires updater 1.169.4 in Publisher metadata.
+No authoring/content schema or editing API behavior changes.
+
 `webblocks:updates:run` uses the same CMS-configured Publisher engine as the panel.
 After a separately managed Composer deployment, `webblocks:updates:finalize`
 checks lock/runtime agreement and runs discovery, package update migrations,

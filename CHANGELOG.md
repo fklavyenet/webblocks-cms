@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.169.4
+
+- Provide the signed Composer preparation bridge for installations whose older updater cannot resolve the CommonMark security transition. Require CommonMark ^2.11.1 directly while retaining the security conflict; preserve signature, checksum and installed-file verification.
+- Install the dependency-security engine and its SQL audit/recovery records. Explicit update actions audit the complete lock and installed set, resolve compatible security fixes with minimal changes and verify the installed result in a fresh process. CMS-current installations also have a dependency-only action on Maintenance → Update.
+- Preserve host requirements, framework major versions, development mode and unrelated package identities. Missing or excluded audit evidence remains unverified; unsupported plugins/installers, incompatible pins and unavailable fixes stop the operation. Dependency-only failures restore the full dependency files without restoring the database.
+- Require maintained Composer 2.11.4+ in the 2.x line for the new audit workflow. The hosting owner can configure its executable through WEBBLOCKS_UPDATES_COMPOSER_BINARY. The CMS does not replace system-managed Composer binaries.
+- Use this compatibility envelope as the required first step before the subsequent normal source-format release. The bridge's old-engine installation does not itself certify a complete dependency-security audit. Update migrations, native asset publication and cache refresh run through the normal updater; no WebBlocks UI pin change is required.
+
 ## 1.169.3
 
 - Simplify Cleanup to two saved counts: system backups and revisions. Remove retention schedules, age fields, category switches and manual cleanup controls; keep storage reports in System Health.

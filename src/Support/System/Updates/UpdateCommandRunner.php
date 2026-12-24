@@ -29,6 +29,8 @@ class UpdateCommandRunner
   {
     $this->runWithEnvironment($command, $workingDirectory, $output, [
       'COMPOSER_CACHE_DIR' => $cache,
+      'COMPOSER_VENDOR_DIR' => 'vendor',
+      'COMPOSER_BIN_DIR' => 'vendor/bin',
       'COMPOSER_DISABLE_NETWORK' => $offline ? '1' : false,
       'COMPOSER_IGNORE_PLATFORM_REQ' => false,
       'COMPOSER_IGNORE_PLATFORM_REQS' => false,
@@ -36,7 +38,15 @@ class UpdateCommandRunner
     ]);
   }
 
-  private function runWithEnvironment(array $command, string $workingDirectory, array &$output, array $environment): void
+  /** Capture structured tool output without adding raw repository data to logs. */
+  public function captureComposer(array $arguments, string $directory): ProcessResult
+  {
+    $output = [];
+
+    return $this->runWithEnvironment($this->composerCommand([...$arguments, '--no-ansi', '--no-interaction', '--no-plugins']), $directory, $output, ['COMPOSER_VENDOR_DIR' => 'vendor', 'COMPOSER_BIN_DIR' => 'vendor/bin'], true);
+  }
+
+  private function runWithEnvironment(array $command, string $workingDirectory, array &$output, array $environment, bool $capture = false): ProcessResult
   {
     $output[] = '$ '.$this->formatCommand($command);
 
@@ -48,7 +58,7 @@ class UpdateCommandRunner
     }
     $process = Process::path($workingDirectory)
       ->env($environment)
-      ->timeout(max(1, min(86400, (int) config('webblocks-updates.installer.command_timeout_seconds', 3600))))
+      ->timeout($capture ? 120 : max(1, min(86400, (int) config('webblocks-updates.installer.command_timeout_seconds', 3600))))
       ->start($command);
     while ($process->running()) {
       $process->ensureNotTimedOut();
@@ -66,6 +76,9 @@ class UpdateCommandRunner
     }
     $result = $process->wait();
 
+    if ($capture) {
+      return $result;
+    }
     $this->appendProcessOutput($result, $output);
 
     if (! $result->successful()) {
@@ -74,6 +87,8 @@ class UpdateCommandRunner
         'Command failed: '.$this->formatCommand($command),
       );
     }
+
+    return $result;
   }
 
   public function artisanCommand(array $arguments): array

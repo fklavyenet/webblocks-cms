@@ -436,13 +436,28 @@ class SystemUpdatesScreenTest extends TestCase
     $this->assertStringContainsString('Time zone: UTC', $html);
   }
 
-  private function renderScreen(array $report, $runs): string
+  #[Test]
+  public function dependency_action_shares_one_tracker_even_when_a_cms_update_is_available(): void
+  {
+    $security = ['available' => true, 'can_start' => true, 'checks' => collect(), 'recoveries' => collect(), 'state' => 'unverified'];
+    foreach ([$this->updateAvailableReport(), $this->upToDateReport()] as $report) {
+      $html = $this->renderScreen($report, collect(), $security);
+      $xpath = $this->xpath($html);
+      $this->assertSame(1, $xpath->query('//form[@id="wb-system-update" and @data-pc-update-form]')->length);
+      $button = $xpath->query('//button[@form="wb-system-update"]')->item(0);
+      $this->assertSame(route('admin.system.updates.dependencies'), $button->getAttribute('formaction'));
+      $this->assertSame('Dependency security', $button->getAttribute('data-update-title'));
+    }
+  }
+
+  private function renderScreen(array $report, $runs, ?array $dependencySecurity = null): string
   {
     return view('webblocks-cms::admin.system.updates', [
       'report' => $report,
       'runs' => $runs,
       'preflight' => $report['checks'] ?? [],
       'checkedAt' => CarbonImmutable::parse('2026-07-23 10:00'),
+      ...($dependencySecurity === null ? [] : ['dependencySecurity' => $dependencySecurity]),
     ])->render();
   }
 

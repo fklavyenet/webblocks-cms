@@ -62,14 +62,28 @@ test -f "${CONSUMER}/public/cms/package-boundary.json"
 test -f "${CONSUMER}/config/webblocks-cms.php"
 test -f "${CONSUMER}/stubs/vendor/webblocks-cms/README.md"
 
-rm -rf "${SOURCE_COPY}"
-composer config --working-dir="${CONSUMER}" --unset repositories.webblocks
+if [ "${WEBBLOCKS_CMS_DEPENDENCY_SECURITY_PROBE:-0}" != "1" ]; then
+  rm -rf "${SOURCE_COPY}"
+  composer config --working-dir="${CONSUMER}" --unset repositories.webblocks
+fi
 composer dump-autoload --working-dir="${CONSUMER}" --no-interaction
 php "${CONSUMER}/artisan" package:discover
 php "${CONSUMER}/artisan" about --only=environment
 php "${CONSUMER}/artisan" route:list > /dev/null
 php "${ROOT_DIR}/tests/Support/check-consumer-inventory.php" "${CONSUMER}"
-if [ "${WEBBLOCKS_CMS_DEPENDENCY_UPGRADE_PROBE:-0}" = "1" ]; then
+if [ "${WEBBLOCKS_CMS_DEPENDENCY_SECURITY_PROBE:-0}" = "1" ]; then
+  php "${ROOT_DIR}/tests/Support/check-consumer-dependency-security.php" "${CONSUMER}" noop
+  if [ "${LARAVEL_VERSION}" = "12" ]; then
+    VULNERABLE_GUZZLE='7.8.2'
+  else
+    VULNERABLE_GUZZLE='8.7.0'
+  fi
+  # A marked, unserved fixture seed only. The actual updater never suppresses blocking.
+  COMPOSER_NO_SECURITY_BLOCKING=1 composer update --working-dir="${CONSUMER}" "guzzlehttp/guzzle:${VULNERABLE_GUZZLE}" --minimal-changes -W --no-scripts --no-plugins --no-interaction --no-progress
+  php "${ROOT_DIR}/tests/Support/check-consumer-dependency-security.php" "${CONSUMER}" rollback
+  php "${ROOT_DIR}/tests/Support/check-consumer-dependency-security.php" "${CONSUMER}" repair
+  php "${ROOT_DIR}/tests/Support/check-consumer-dependency-security.php" "${CONSUMER}" noop
+elif [ "${WEBBLOCKS_CMS_DEPENDENCY_UPGRADE_PROBE:-0}" = "1" ]; then
   php "${ROOT_DIR}/tests/Support/check-consumer-dependency-upgrade.php" "${CONSUMER}" "${CONSUMER}/vendor/fklavyenet/webblocks-cms"
 elif [ "${WEBBLOCKS_CMS_FRAMEWORK_UPGRADE_PROBE:-0}" = "1" ]; then
   php "${ROOT_DIR}/tests/Support/check-consumer-framework-update.php" "${CONSUMER}" "${CONSUMER}/vendor/fklavyenet/webblocks-cms"

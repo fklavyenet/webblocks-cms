@@ -75,6 +75,7 @@ foreach ($versions as $index => $version) {
   $path = $fixture.'/chain-'.$version.'.zip';
   $archive = new ZipArchive;
   $archive->open($path, ZipArchive::CREATE);
+  $fingerprint = hash_init('sha256');
   foreach (['composer.json', 'LICENSE', 'src', 'routes', 'resources', 'database', 'config', 'public', 'stubs'] as $root) {
     $entry = $source.'/'.$root;
     $files = is_dir($entry) ? new RecursiveIteratorIterator(new RecursiveDirectoryIterator($entry, FilesystemIterator::SKIP_DOTS)) : [new SplFileInfo($entry)];
@@ -91,10 +92,12 @@ foreach ($versions as $index => $version) {
       $content = str_replace("VERSION = '".$initial."'", "VERSION = '".$version."'", $content);
       }
       $archive->addFromString('package/'.$relative, $content);
+      hash_update($fingerprint, $relative."\0".$content);
     }
   }
+  $reference = substr(hash_final($fingerprint), 0, 40);
+  $archive->setArchiveComment(json_encode(['product' => 'webblocks-cms', 'source_commit' => $reference], JSON_THROW_ON_ERROR));
   $archive->close();
-  $reference = 'synthetic-'.$version.'-'.substr(hash_file('sha256', $path), 0, 12);
   $metadata[] = array_merge(array_intersect_key($manifest, array_flip(['name', 'type', 'license', 'require', 'autoload', 'extra'])), [
     'version' => $version, 'dist' => ['type' => 'zip', 'url' => 'file://'.$path, 'reference' => $reference],
     'source' => ['type' => 'git', 'url' => 'https://fixture.example.test/cms.git', 'reference' => $reference]]);
@@ -158,6 +161,18 @@ $run = static function (array $arguments) use ($consumer): void {
   echo $output;
 };
 $binary = (new ExecutableFinder)->find('composer');
+$cache = new Process([PHP_BINARY, $binary, 'config', 'cache-files-dir', '--absolute'], $consumer);
+$cache->mustRun();
+$cacheRoot = trim($cache->getOutput()).'/fklavyenet/webblocks-cms';
+(new Filesystem)->ensureDirectoryExists($cacheRoot);
+foreach ($metadata as $package) {
+  $path = $package['dist']['url'] ?? '';
+  if (str_starts_with($path, 'file://') && is_file(substr($path, 7))) {
+    // The test's public immutable source URL has no external server. Seed the
+    // normal dist cache with those exact signed fixture bytes for clean reinstall.
+    copy(substr($path, 7), $cacheRoot.'/'.sha1('https://api.github.com/repos/fklavyenet/webblocks-cms/zipball/'.$package['source']['reference']).'.zip');
+  }
+}
 $run([PHP_BINARY, $binary, 'config', '--json', 'repositories.update-fixture', json_encode(['type' => 'package', 'package' => $metadata], JSON_THROW_ON_ERROR)]);
 $run([PHP_BINARY, $binary, 'require', 'fklavyenet/webblocks-cms:'.$initial, '--with-dependencies', '--minimal-changes', '--prefer-dist', '--no-interaction', '--no-progress', '--no-scripts', '--no-plugins']);
 file_put_contents($fixture.'/fail-chain-verification', 'synthetic');

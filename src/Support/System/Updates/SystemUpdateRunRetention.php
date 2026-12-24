@@ -4,6 +4,7 @@ namespace WebBlocks\Cms\Support\System\Updates;
 
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Str;
 use WebBlocks\Cms\Models\AdminUpdateOperation;
 use WebBlocks\Cms\Models\SystemUpdateRun;
 use WebBlocks\Cms\Models\UpdateChainStep;
@@ -26,7 +27,7 @@ class SystemUpdateRunRetention
 
     $latestIds = SystemUpdateRun::query()->orderByDesc('started_at')->orderByDesc('id')->limit($this->keep($keep))->pluck('id')->all();
 
-    return $query->whereIn('id', array_unique(array_merge($latestIds, app(UnfinishedSystemUpdates::class)->runIds())))
+    return $query->whereIn('id', array_unique(array_merge($latestIds, app(UnfinishedSystemUpdates::class)->runIds(), $this->dependencyRecoveryRunIds())))
       ->orderByDesc('started_at')
       ->orderByDesc('id')
       ->get();
@@ -102,7 +103,21 @@ class SystemUpdateRunRetention
       $ids = array_merge($ids, UpdateChainStep::whereIn('operation_id', $operations)->whereNotNull('system_update_run_id')->pluck('system_update_run_id')->all());
     }
 
-    return array_values(array_unique(array_merge($ids, $inProgressIds, app(UnfinishedSystemUpdates::class)->runIds())));
+    return array_values(array_unique(array_merge($ids, $inProgressIds, app(UnfinishedSystemUpdates::class)->runIds(), $this->dependencyRecoveryRunIds())));
+  }
+
+  private function dependencyRecoveryRunIds(): array
+  {
+    if (! Schema::hasColumns('wbcms_admin_update_operations', ['operation_kind', 'dependency_snapshot_state'])) {
+      return [];
+    }
+
+    // A DB write may fail after commit/cleanup fails. The retained physical copy
+    // must protect its verification receipts even if the recovery flag was not saved.
+    return AdminUpdateOperation::where('operation_kind', 'dependencies')->whereNotNull('dependency_snapshot_state')
+      ->whereNotNull('system_update_run_id')->get(['id', 'system_update_run_id'])
+      ->filter(fn ($operation) => Str::isUuid($operation->id) && is_dir(base_path('.publisher-recovery-dependencies-'.$operation->id)))
+      ->pluck('system_update_run_id')->all();
   }
 
   private function latestSuccessIsNewerThan(SystemUpdateRun $run): bool

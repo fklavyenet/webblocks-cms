@@ -15,6 +15,7 @@ use WebBlocks\Cms\Support\System\Updates\CmsPublisherClientConfigurator;
 use WebBlocks\Cms\Support\System\Updates\CmsUpdateAdmissionContext;
 use WebBlocks\Cms\Support\System\Updates\CmsUpdateProgress;
 use WebBlocks\Cms\Support\System\Updates\RunCmsUpdateChain;
+use WebBlocks\Cms\Support\System\Updates\RunDependencySecurityUpdate;
 use WebBlocks\Cms\Support\System\Updates\SystemUpdateRunReconciler;
 use WebBlocks\Cms\Support\System\Updates\UpdateWorkerEvidence;
 use WebBlocks\Cms\Support\Updates\Client\Contracts\RunRecorder;
@@ -40,6 +41,9 @@ class WorkAdminSystemUpdateCommand extends Command
     try {
       $operation = AdminUpdateOperation::findOrFail($id);
       app(CmsUpdateAdmissionContext::class)->operationId = $operation->id;
+      if ($operation->operation_kind === 'dependencies') {
+        return app(RunDependencySecurityUpdate::class)->run($operation) ? self::SUCCESS : self::FAILURE;
+      }
       if ($operation->chain_protocol === 1) {
         app(CmsPublisherClientConfigurator::class)->configure();
 

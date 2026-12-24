@@ -28,3 +28,6 @@ From the CMS source checkout with Composer dependencies installed, run `composer
 Build into an existing output directory with `php scripts/check-language-pack.php --build OUTPUT_DIRECTORY`. This produces the Full CMS language pack ZIP and its SHA-256 file.
 
 The initial Russian drafts used the offline Argos Translate English–Russian model. The pack distributes the translations and contains no model files.
+
+The dependency-security group added on 2026-12-24 was translated directly from
+English and reviewed by the assistant, without a translation model or service.

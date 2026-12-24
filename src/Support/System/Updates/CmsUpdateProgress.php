@@ -107,6 +107,21 @@ class CmsUpdateProgress
       $rows['wbcms_update_chain_steps'] = $chain->map(fn ($row) => (array) $row)->all();
       $rows['wbcms_system_update_run_steps'] = DB::table('wbcms_system_update_run_steps')->whereIn('system_update_run_id', $ids)->get()->map(fn ($row) => (array) $row)->all();
     }
+    if (Schema::hasTable('wbcms_dependency_checks')) {
+      $ids = array_column($rows['wbcms_system_update_runs'] ?? [], 'id');
+      $checks = DB::table('wbcms_dependency_checks')->where(function ($query) use ($ids): void {
+        $query->whereIn('system_update_run_id', $ids);
+        if ($this->operationId !== null) {
+          $query->orWhere('operation_id', $this->operationId);
+        }
+      })->get();
+      $rows['wbcms_dependency_checks'] = $checks->map(fn ($row) => (array) $row)->all();
+      foreach (['wbcms_dependency_findings', 'wbcms_dependency_changes'] as $table) {
+        if (Schema::hasTable($table)) {
+          $rows[$table] = DB::table($table)->whereIn('check_id', $checks->pluck('id'))->get()->map(fn ($row) => (array) $row)->all();
+        }
+      }
+    }
     try {
       $restore();
     } finally {
@@ -171,14 +186,19 @@ class CmsUpdateProgress
     $currentStep = $chainSteps->firstWhere('status', 'running') ?? $chainSteps->firstWhere('status', 'queued') ?? $chainSteps->last();
     $totalSteps = $chainSteps->count();
 
+    $dependencyOperation = ($operation?->operation_kind ?? null) === 'dependencies';
+
     return [
+      'operation_kind' => $dependencyOperation ? 'dependencies' : 'cms',
       'chain_label' => $totalSteps > 1 && $currentStep ? __('webblocks-cms::admin.update_chain.progress', ['step' => $currentStep->position,
         'total' => $totalSteps, 'from' => $currentStep->from_version, 'to' => $currentStep->version]) : null,
       'chain_steps' => $chainSteps->map(fn ($item) => ['position' => $item->position, 'from_version' => $item->from_version,
         'version' => $item->version, 'status' => $item->status])->all(),
       'checkpoint_version' => $chain ? $operation->last_verified_version : null,
       'state' => $state, 'running' => $active && $alive, 'terminal' => $terminal,
-      'message' => $chain && $terminal ? $operation->summary : __('publisher-client::updates.progress.'.($state === 'failed' ? 'failure_message' : ($state === 'queued' ? 'running' : $state))),
+      'message' => $dependencyOperation
+        ? __('webblocks-cms::dependency_security.'.(! $terminal ? 'running' : (in_array($state, ['success', 'success_with_warnings'], true) ? 'complete' : ($state === 'restored' ? 'restored' : 'unverified'))))
+        : ($chain && $terminal ? $operation->summary : __('publisher-client::updates.progress.'.($state === 'failed' ? 'failure_message' : ($state === 'queued' ? 'running' : $state)))),
       'operation_id' => $operation?->id, 'run_id' => $run?->id,
       'target_version' => $operation?->target_version ?? $run?->to_version,
       'installed_version' => $this->installedVersion($terminal),

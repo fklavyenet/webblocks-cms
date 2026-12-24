@@ -32,7 +32,7 @@ final class CmsPublisherComposerPlan
 
   public readonly bool $updatesDependencies;
 
-  public function __construct(public readonly string $root, string $staged, string $version, CmsPublisherArtifact $artifact, ?string $resolvedLock = null)
+  public function __construct(public readonly string $root, string $staged, string $version, CmsPublisherArtifact $artifact, ?string $resolvedLock = null, public readonly array $securityTargets = [])
   {
     $this->artifactIdentity = [$artifact->archive, $artifact->checksum, $artifact->commit];
     $this->original = [
@@ -107,7 +107,7 @@ final class CmsPublisherComposerPlan
     if ($resolvedLock !== null) {
       $resolved = $this->decode($resolvedLock);
       CmsPublisherDependencyResolution::retainUnchangedPackages($lock, $resolved);
-      CmsPublisherDependencyResolution::assertScope($lock, $resolved, $host, $package);
+      CmsPublisherDependencyResolution::assertScope($lock, $resolved, $host, $package, $securityTargets);
       $lock = $resolved;
       // Use this same package object for the local and published metadata below.
       foreach ($lock->packages as &$record) {
@@ -157,8 +157,9 @@ final class CmsPublisherComposerPlan
     }
     $conflicts = array_values(array_unique($conflicts));
 
-    return ['update', self::PACKAGE, ...$conflicts, '--with-all-dependencies', '--minimal-changes', '--no-install',
+    return ['update', ...array_values(array_unique([self::PACKAGE, ...$conflicts, ...$this->securityTargets])), '--with-all-dependencies', '--minimal-changes', '--no-install',
       '--prefer-dist', '--no-interaction', '--no-progress', '--no-scripts', '--no-plugins',
+      ...DependencySecurityPolicy::constraints(DependencyInventory::lock($this->root)),
       ...($this->dev ? [] : ['--no-dev'])];
   }
 

@@ -14,6 +14,9 @@ use WebBlocks\Cms\Support\System\Updates\CmsPackageRollback;
 use WebBlocks\Cms\Support\System\Updates\CmsPublisherArtifact;
 use WebBlocks\Cms\Support\System\Updates\CmsPublisherComposerPlan;
 use WebBlocks\Cms\Support\System\Updates\CmsUpdateExtractor;
+use WebBlocks\Cms\Support\System\Updates\DependencyAuditResult;
+use WebBlocks\Cms\Support\System\Updates\DependencySecurityAudit;
+use WebBlocks\Cms\Support\System\Updates\DependencySecurityContext;
 use WebBlocks\Cms\Support\System\Updates\UpdateCommandRunner;
 use WebBlocks\Cms\Support\Updates\Client\Contracts\ApplyStrategy;
 use WebBlocks\Cms\Support\Updates\Client\Contracts\BackupManager;
@@ -66,6 +69,14 @@ final class CmsPublisherPackageApplyTest extends TestCase
     File::ensureDirectoryExists($this->host.'/public/cms');
     File::put($this->host.'/bootstrap/cache/health.php', 'old-cache');
     File::put($this->host.'/public/cms/asset.css', 'old-asset');
+    // These are offline synthetic Composer packages with no advisory service.
+    // Parser/tool/network behavior is exercised separately, not fabricated here.
+    $this->mock(DependencySecurityAudit::class)
+      ->shouldReceive('check')->andReturnUsing(function () {
+        app(DependencySecurityContext::class)->toolHash = hash_file('sha256', app(UpdateCommandRunner::class)->composerEntryPath());
+
+        return new DependencyAuditResult([], [], gmdate('c'), '2.11.4');
+      });
   }
 
   protected function tearDown(): void
@@ -227,7 +238,7 @@ final class CmsPublisherPackageApplyTest extends TestCase
     $manifest['require'][self::PACKAGE] = '1.0.1';
     $this->assertSame($manifest, $after);
     $this->assertSame('13.46.0', collect($this->lock()['packages'])->firstWhere('name', 'laravel/framework')['version']);
-    $this->assertSame('2.0.0', collect($this->lock()['packages'])->firstWhere('name', 'other/runtime')['version']);
+    $this->assertSame('1.1.0', collect($this->lock()['packages'])->firstWhere('name', 'other/runtime')['version']);
     $this->assertSame($peer, collect($this->lock()['packages'])->firstWhere('name', 'other/peer'));
     $this->assertRuntime($this->host, collect($this->lock()['packages'])->firstWhere('name', self::PACKAGE));
   }
@@ -320,8 +331,8 @@ final class CmsPublisherPackageApplyTest extends TestCase
     $root = json_decode(File::get($this->host.'/composer.json'));
     $root->require->{'laravel/framework'} = $pinned ? '13.11.2' : '^13.8';
     $packages = [];
-    foreach ([['laravel/framework', '13.11.2', ['other/runtime' => '^1']], ['laravel/framework', '13.46.0', ['other/runtime' => '^2']],
-      ['other/runtime', '1.0.0', []], ['other/runtime', '2.0.0', []]] as [$name, $version, $require]) {
+    foreach ([['laravel/framework', '13.11.2', ['other/runtime' => '^1']], ['laravel/framework', '13.46.0', ['other/runtime' => '^1.1']],
+      ['other/runtime', '1.0.0', []], ['other/runtime', '1.1.0', []]] as [$name, $version, $require]) {
       if ($metadataRefresh && $name === 'laravel/framework') {
         $require['other/stable'] = '^1';
       }

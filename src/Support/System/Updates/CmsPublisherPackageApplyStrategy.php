@@ -2,6 +2,7 @@
 
 namespace WebBlocks\Cms\Support\System\Updates;
 
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Str;
 use WebBlocks\Cms\Support\Updates\Client\Apply\ComposerPackageApplyStrategy;
@@ -34,11 +35,9 @@ final class CmsPublisherPackageApplyStrategy extends ComposerPackageApplyStrateg
 
   public function prepare(string $stagedRoot, array &$output): void
   {
-    if ($this->artifact->commit === null && config('publisher-client.channel') === 'stable') {
-      parent::prepare($stagedRoot, $output);
-
-      return;
-    }
+    // The bridge envelope is consumed by the immutable OLD updater only.
+    // Once this engine is installed, every accepted release needs the audited
+    // transactional path; a missing source revision must not skip that gate.
     $this->artifact->transactional = true;
     $root = realpath(base_path());
     if ($root === false || $this->artifact->commit === null || $this->artifact->archive === null || $this->artifact->checksum === null) {
@@ -64,7 +63,14 @@ final class CmsPublisherPackageApplyStrategy extends ComposerPackageApplyStrateg
       throw new UpdateException(__('webblocks-cms::admin.update_cli.failed'), 'The verified CMS artifact does not declare a stable version.');
     }
     $this->artifact->version = $version;
-    $plan = new CmsPublisherComposerPlan($root, $stagedRoot, $version, $this->artifact);
+    DependencyInventory::assertInstalled($root);
+    DependencyDiskSpace::assertAvailable($root);
+    $before = DependencyInventory::lock($root);
+    [$audit] = app(DependencyAuditStore::class)->check('before', $root);
+    app(DependencyAuditStore::class)->check('before-installed', $root, false);
+    $targets = $audit->vulnerablePackages();
+    DependencySecurityPolicy::assertChanges($before, $before, $targets);
+    $plan = new CmsPublisherComposerPlan($root, $stagedRoot, $version, $this->artifact, securityTargets: $targets);
     $this->assertWritable($root, []);
     $preflight = dirname($this->artifact->archive).'/composer-preflight';
     File::ensureDirectoryExists($preflight, 0700);
@@ -72,9 +78,15 @@ final class CmsPublisherPackageApplyStrategy extends ComposerPackageApplyStrateg
       File::replace($preflight.'/composer.json', $plan->manifest);
       File::replace($preflight.'/composer.lock', $plan->localLock);
       $this->composer(['validate', '--no-check-publish', '--no-plugins'], $preflight, $output);
-      try {
-        $this->composer($plan->installArguments(dryRun: true), $preflight, $output);
-      } catch (\Throwable) {
+      $resolve = $targets !== [];
+      if (! $resolve) {
+        try {
+          $this->composer($plan->installArguments(dryRun: true), $preflight, $output);
+        } catch (\Throwable) {
+          $resolve = true;
+        }
+      }
+      if ($resolve) {
         $this->dependencyCache = dirname($this->artifact->archive).'/composer-cache';
         File::ensureDirectoryExists($this->dependencyCache, 0700);
         if (File::isFile($root.'/auth.json')) {
@@ -85,11 +97,23 @@ final class CmsPublisherPackageApplyStrategy extends ComposerPackageApplyStrateg
         }
         File::replace($preflight.'/composer.json', $plan->resolutionManifest());
         $this->commands->runComposerPlan($this->commands->composerCommand($plan->resolutionArguments()), $preflight, $output, $this->dependencyCache, false);
-        $plan = new CmsPublisherComposerPlan($root, $stagedRoot, $version, $this->artifact, File::get($preflight.'/composer.lock'));
+        $plan = new CmsPublisherComposerPlan($root, $stagedRoot, $version, $this->artifact, File::get($preflight.'/composer.lock'), $targets);
         File::replace($preflight.'/composer.json', $plan->manifest);
         File::replace($preflight.'/composer.lock', $plan->localLock);
       }
       $this->assertWritable($root, $plan->changedPackages());
+      $after = DependencyInventory::lock($preflight);
+      DependencySecurityPolicy::assertChanges($before, $after, $targets);
+      [$candidate, $checkId] = app(DependencyAuditStore::class)->check('candidate', $preflight);
+      $candidate->assertClean();
+      // The public lock replaces only the verified CMS artifact's local URL.
+      // Bind fresh-process verification to that exact published representation.
+      DB::table('wbcms_dependency_checks')->where('id', $checkId)->update([
+        'lock_sha256' => hash('sha256', $plan->lock), 'manifest_sha256' => hash('sha256', $plan->manifest),
+        'inventory_sha256' => hash('sha256', serialize(array_map(fn ($p) => [$p['version'], $p['scope']], $after))),
+      ]);
+      app(DependencyAuditStore::class)->changes($checkId, $before, $after, $targets);
+      app(DependencySecurityContext::class)->candidateCheckId = $checkId;
       // Cache every required artifact before the database backup or maintenance.
       // Live installation later uses exactly this cache and prepared lock offline.
       $this->dependencyCache ??= dirname($this->artifact->archive).'/composer-cache';
@@ -106,7 +130,7 @@ final class CmsPublisherPackageApplyStrategy extends ComposerPackageApplyStrateg
       $this->composer($plan->installArguments(dryRun: true), $preflight, $output);
       $this->composer(['check-platform-reqs', '--lock', '--no-interaction', '--no-plugins', ...($plan->dev ? [] : ['--no-dev'])], $preflight, $output);
     } catch (\Throwable $failure) {
-      if ($failure instanceof CmsUpdatePermissionsException) {
+      if ($failure instanceof CmsUpdatePermissionsException || $failure instanceof DependencySecurityException) {
         throw $failure;
       }
       throw $plan->incompatible('The existing lock cannot install the candidate without resolving dependencies.', $failure);
@@ -115,6 +139,7 @@ final class CmsPublisherPackageApplyStrategy extends ComposerPackageApplyStrateg
     }
     $this->plan = $plan;
     $this->artifact->preparedPlan = $plan;
+    app(DependencySecurityContext::class)->prepared = true;
   }
 
   public function apply(string $stagedRoot): array
@@ -125,6 +150,7 @@ final class CmsPublisherPackageApplyStrategy extends ComposerPackageApplyStrateg
     }
     $output = [];
     $plan->assertCurrent($this->artifact);
+    app(DependencySecurityVerification::class)->assertPrepared(app(DependencySecurityContext::class)->candidateCheckId);
     app(CmsChainMaintenance::class)->enter();
     $this->assertWritable($plan->root, $plan->changedPackages());
 

@@ -8,6 +8,11 @@ ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 PHP_BIN="${PHP_BIN:-php}"
 ARCHIVE_PATH="${1:?Usage: build-package.sh OUTPUT.zip [TREE]}"
 TREE="${2:-HEAD}"
+ARTIFACT_FORMAT="${3:-source}"
+case "${ARTIFACT_FORMAT}" in
+  source|composer-bridge) ;;
+  *) printf 'Unsupported artifact format: %s\n' "${ARTIFACT_FORMAT}" >&2; exit 1 ;;
+esac
 if SOURCE_COMMIT="$(git -C "${ROOT_DIR}" rev-parse --verify "${TREE}^{commit}" 2>/dev/null)"; then
   TREE="${SOURCE_COMMIT}"
 else
@@ -106,15 +111,19 @@ foreach ($required as $entry => $present) {
   }
 }
 
-if ($argv[3] !== "") {
+// Old CMS adapters select their supported general Composer strategy for this
+// signed compatibility envelope. Package bytes, manifest security constraints,
+// checksum/signature and installed-file verification are unchanged. The source
+// ref remains in the immutable release payload; only the ZIP comment is absent.
+if ($argv[3] !== "" && $argv[4] === "source") {
   $zip->setArchiveComment(json_encode([
     "product" => "webblocks-cms",
     "source_commit" => $argv[3],
   ], JSON_THROW_ON_ERROR)) || throw new RuntimeException("Unable to attach the package source commit.");
 }
 $zip->close() || throw new RuntimeException("Unable to finalize the release ZIP.");
-' "${ARCHIVE_PATH}" "${PACKAGE_DIR}" "${SOURCE_COMMIT}"
+' "${ARCHIVE_PATH}" "${PACKAGE_DIR}" "${SOURCE_COMMIT}" "${ARTIFACT_FORMAT}"
 
 
 mv "${ARCHIVE_PATH}" "${OUTPUT_PATH}"
-printf '[webblocks-package] Built %s from %s.\n' "${OUTPUT_PATH}" "${TREE}"
+printf '[webblocks-package] Built %s from %s (%s).\n' "${OUTPUT_PATH}" "${TREE}" "${ARTIFACT_FORMAT}"

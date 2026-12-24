@@ -27,6 +27,7 @@
     "ext-sodium": "*",
     "ext-zip": "*",
     "composer/semver": "^3.4",
+    "league/commonmark": "^2.11.1",
     "laravel/framework": "^12.77 || ^13.46"
   },
   "conflict": {

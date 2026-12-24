@@ -7,6 +7,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controller;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\MessageBag;
 use Illuminate\Support\Str;
 use Illuminate\Support\ViewErrorBag;
@@ -16,15 +17,21 @@ use WebBlocks\Cms\Actions\System\ReconcileStoppedSystemUpdate;
 use WebBlocks\Cms\Actions\System\RepairUpdateChainSchema;
 use WebBlocks\Cms\Actions\System\ResolvePreApplySystemUpdate;
 use WebBlocks\Cms\Actions\System\StartAdminSystemUpdate;
+use WebBlocks\Cms\Actions\System\StartDependencySecurityUpdate;
 use WebBlocks\Cms\Http\Requests\Admin\DismissSystemUpdateRequest;
 use WebBlocks\Cms\Http\Requests\Admin\ReconcileSystemUpdateRequest;
+use WebBlocks\Cms\Http\Requests\Admin\RecoverDependencySecurityRequest;
 use WebBlocks\Cms\Http\Requests\Admin\RunSystemUpdateRequest;
+use WebBlocks\Cms\Models\AdminUpdateOperation;
 use WebBlocks\Cms\Policies\SystemUpdateRecoveryPolicy;
 use WebBlocks\Cms\Support\Database\CmsTableCompatibilityViews;
 use WebBlocks\Cms\Support\System\SystemUpdateInspector;
 use WebBlocks\Cms\Support\System\Updates\AdminUpdateIndicator;
 use WebBlocks\Cms\Support\System\Updates\CmsPublisherClientConfigurator;
 use WebBlocks\Cms\Support\System\Updates\CmsUpdateProgress;
+use WebBlocks\Cms\Support\System\Updates\DependencyAuditStore;
+use WebBlocks\Cms\Support\System\Updates\DependencySecurityReport;
+use WebBlocks\Cms\Support\System\Updates\RecoverDependencySecurityUpdate;
 use WebBlocks\Cms\Support\System\Updates\SystemUpdateAttention;
 use WebBlocks\Cms\Support\System\Updates\SystemUpdateRunReconciler;
 use WebBlocks\Cms\Support\System\Updates\SystemUpdateRunRetention;
@@ -52,11 +59,59 @@ class SystemUpdateController extends Controller
       'unfinishedUpdates' => app(SystemUpdateAttention::class)->rows(),
       'canReconcileUpdates' => app(SystemUpdateRecoveryPolicy::class)->reconcile($request->user()),
       'preflight' => $report['checks'] ?? [],
+      'dependencySecurity' => app(DependencySecurityReport::class)->summary(),
       'canRepairChainSchema' => ($report['chain_schema'] ?? null) === 'missing' && app(RepairUpdateChainSchema::class)->available(),
       'checkedAt' => is_string($checkedAt)
         ? now()->parse($checkedAt)
         : ($report['checked_at'] ?? now()),
     ]);
+  }
+
+  public function dependencies(RunSystemUpdateRequest $request): RedirectResponse|JsonResponse
+  {
+    abort_unless($request->user()->can('access-system'), 403);
+    try {
+      $operation = app(StartDependencySecurityUpdate::class)->execute((int) $request->user()->getKey());
+
+      return $request->expectsJson()
+        ? response()->json(['operation_id' => $operation->id], 202)->header('Cache-Control', 'no-store')
+        : redirect()->route('admin.system.updates.index')->with('status', __('webblocks-cms::dependency_security.running'));
+    } catch (UpdateException $failure) {
+      return $request->expectsJson()
+        ? response()->json(['message' => $failure->userMessage(), 'error' => $failure->userMessage()], 409)
+        : redirect()->route('admin.system.updates.index')->withErrors(['dependency_security' => $failure->userMessage()]);
+    }
+  }
+
+  public function dependencyCheck(string $check): View
+  {
+    app(DependencyAuditStore::class)->assertReady();
+    abort_unless(ctype_digit($check), 404);
+    $record = DB::table('wbcms_dependency_checks')->find((int) $check);
+    abort_if($record === null, 404);
+
+    $changeCheck = $record->stage === 'candidate' || $record->system_update_run_id === null ? $record->id
+      : (DB::table('wbcms_dependency_checks')->where('system_update_run_id', $record->system_update_run_id)->where('stage', 'candidate')->latest('id')->value('id') ?? $record->id);
+
+    return view('webblocks-cms::admin.system.dependency-check', [
+      'check' => $record,
+      'findings' => DB::table('wbcms_dependency_findings')->where('check_id', $record->id)->orderBy('package_name')->orderBy('id')->paginate(20, ['*'], 'finding_page')->withQueryString(),
+      'changes' => DB::table('wbcms_dependency_changes')->where('check_id', $changeCheck)->orderBy('package_name')->paginate(20, ['*'], 'change_page')->withQueryString(),
+    ]);
+  }
+
+  public function recoverDependencies(RecoverDependencySecurityRequest $request, AdminUpdateOperation $operation): RedirectResponse
+  {
+    abort_unless($request->user()->can('access-system'), 403);
+    abort_unless($operation->operation_kind === 'dependencies', 404);
+    $input = $request->validated();
+    try {
+      $outcome = app(RecoverDependencySecurityUpdate::class)->execute($operation->id, (int) $request->user()->getKey(), $input['reason']);
+
+      return redirect()->route('admin.system.updates.index')->with('status', __('webblocks-cms::dependency_security.'.$outcome));
+    } catch (UpdateException $failure) {
+      return redirect()->route('admin.system.updates.index')->withErrors(['dependency_security' => $failure->userMessage()]);
+    }
   }
 
   public function repairSchema(RunSystemUpdateRequest $request, RepairUpdateChainSchema $repair): RedirectResponse
@@ -192,6 +247,9 @@ class SystemUpdateController extends Controller
     }
 
     $progress = app(CmsUpdateProgress::class)->payload($operation);
+    if (($progress['operation_kind'] ?? null) === 'dependencies') {
+      return null;
+    }
     $target = $progress['target_version'] ?? null;
 
     return ($progress['operation_id'] ?? null) === $operation
