@@ -86,6 +86,9 @@ class TransientDependencyVerificationTest extends TestCase
 
   public function test_old_numeric_protocol_is_read_only_during_adoption(): void
   {
+    // Reproduce the preparation stage's retained schema in a cutover source checkout.
+    $migration = require dirname(__DIR__, 2).'/database/migrations/updates/2026_12_24_090000_create_dependency_security_checks.php';
+    $migration->up();
     $proof = $this->proof();
     $id = DB::table('wbcms_dependency_checks')->insertGetId([
       'system_update_run_id' => $proof->runId, 'operation_id' => $proof->operationId,

@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.169.7
+
+- Complete the normal signed update after the 1.169.6 preparation bridge; require updater 1.169.6 and a fresh update request before this step.
+- Remove the saved dependency findings, changes and checks tables after guarding against active legacy workers and unresolved recovery. Preserve ordinary update outcomes, timing, leases and restoration evidence; safely retry partial schema retirement.
+- Continue automatic Composer/Pint preparation and transient complete-lock/installed security verification through the ordinary update workflow. No replacement report store, content-authoring change or WebBlocks UI pin change is introduced.
+
 ## 1.169.6
 
 - Prepare older installations for the new update workflow with a signed Composer bridge. Finish this release before requesting the following normal update; the bridge install itself does not certify a complete dependency-security audit.

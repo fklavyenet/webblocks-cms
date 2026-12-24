@@ -2,7 +2,6 @@
 
 namespace WebBlocks\Cms\Tests\Feature;
 
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
@@ -109,7 +108,7 @@ class DependencyRecoverySnapshotTest extends TestCase
       $this->assertFileExists($snapshot->path.'/READY');
       $this->assertSame('ready', $this->operation->fresh()->dependency_snapshot_state);
       $this->assertSame('running', $this->operation->fresh()->status);
-      $this->assertSame(0, DB::table('wbcms_dependency_checks')->where('stage', 'recovery')->count());
+      $this->assertFalse(Schema::hasTable('wbcms_dependency_checks'));
     }
   }
 
