@@ -2,11 +2,13 @@
 
 namespace WebBlocks\Cms\Tests\Feature;
 
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
 use WebBlocks\Cms\Models\AdminUpdateOperation;
 use WebBlocks\Cms\Models\SystemUpdateRun;
+use WebBlocks\Cms\Support\System\Updates\DependencyAuditRetirement;
 use WebBlocks\Cms\Support\System\Updates\DependencyAuditStore;
 use WebBlocks\Cms\Support\System\Updates\DependencyRecoverySnapshot;
 use WebBlocks\Cms\Support\System\Updates\DependencySecurityException;
@@ -98,6 +100,15 @@ class DependencyRecoverySnapshotTest extends TestCase
 
   public function test_unknown_worker_never_authorizes_recovery_or_deletes_the_snapshot(): void
   {
+    if (Schema::hasTable('wbcms_dependency_checks')) {
+      DB::table('wbcms_dependency_checks')->insert([
+        'stage' => 'before', 'scope' => 'lock', 'status' => 'issues', 'checked_at' => now(),
+        'manifest_sha256' => str_repeat('a', 64), 'lock_sha256' => str_repeat('b', 64),
+      ]);
+    }
+    $history = static fn (): array => collect(DependencyAuditRetirement::TABLES)
+      ->mapWithKeys(fn ($table) => [$table => Schema::hasTable($table) ? DB::table($table)->count() : null])->all();
+    $before = $history();
     $snapshot = new DependencyRecoverySnapshot($this->operation);
     $snapshot->capture();
     $this->mock(UpdateWorkerProcess::class)->shouldReceive('state')->once()->andReturn('unknown');
@@ -108,7 +119,7 @@ class DependencyRecoverySnapshotTest extends TestCase
       $this->assertFileExists($snapshot->path.'/READY');
       $this->assertSame('ready', $this->operation->fresh()->dependency_snapshot_state);
       $this->assertSame('running', $this->operation->fresh()->status);
-      $this->assertFalse(Schema::hasTable('wbcms_dependency_checks'));
+      $this->assertSame($before, $history(), 'Unknown worker evidence must preserve the preparation or retired schema and all existing history.');
     }
   }
 
