@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.169.13
+
+- Open site SEO audits with a compact issue summary: one row per supported correction type, distinct affected-page and page/language counts, and a page-list icon. Keep raw evidence and source projections available through the existing API.
+- Add separate SEO issue pages with a clear issue title, Back to SEO audit navigation, language filters and native pagination. List each affected page/language once, with accessible public-page and native-editor icons; preserve shared-source editor ownership and same-site boundaries. Identify navigation-definition corrections separately from affected pages.
+- Render public Alert titles as styled paragraphs instead of fixed H3 headings. Contextual notes no longer create artificial heading-level warnings; real editorial headings retain their existing checks. Existing content and appearance settings are preserved.
+- Update upgrade guidance, runtime and admin UI contracts, canonical SEO documentation, six packaged interface translations and the Russian language-pack source. No database migration or WebBlocks UI pin change is required. Full-audit execution and its duration are unchanged.
+
 ## 1.169.12
 
 - Open site SEO audits directly with one paginated Items to fix list: problem, page or shared source, content language, affected pages and a native editor link. Remove raw link/page inventory tabs and the topic-summary drill-down from the panel.

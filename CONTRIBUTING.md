@@ -790,21 +790,25 @@ fresh installation, upgrade and partial-DDL retry on native MySQL.
 ## SEO repair workspace
 
 Keep new audits scoped to published pages by default, with explicit preparation
-and all-content choices. The panel opens directly with one paginated correction
-list: problem, page/shared source, language, affected-page count and native editor
-link. Do not expose raw link/page inventories or require a topic drill-down.
-Group known source/language/signatures and preserve distinct URLs and ownership.
-Only extant site-owned sources and current directly editable findings belong in
-this list. Intent reviews, inspection limits and resolved historical sources do
-not become correction tasks. Keep the existing API evidence/projections intact.
+and all-content choices. The landing page is a compact native summary table with
+one row per supported correction type, distinct affected pages and page/language
+counts. Use a `list` icon to open a separate SEO issue page, with its issue in
+the H1 and a visible Back to SEO audit button. Detail rows identify each affected
+page/language once, with `external-link` to the public page and `pencil` to its
+native editor. Preserve shared-source ownership; navigation definitions with no
+proven page placement are identified separately and never inflate page counts.
 
-Use `pencil` for editing, `eye` for a shared source's affected pages and `search`
-for the individual page check. Retain localized action/record/language names,
-shared tooltips and editor new-tab behavior. Scope/history may use optional
-native disclosure. An empty list must not certify live site health. A finished
-partial audit retries rendering/provider failures, not application-only limits.
-A saved edit never resolves historical evidence or implies publication. Retain
-matching-scope verification, the shared manual runner and native permissions.
+Only extant site-owned sources and current directly editable findings belong in
+these projections. Keep native pagination and language filters on issue pages,
+localized contextual names, tooltips and new-tab public/editor links. Intent
+reviews, inspection limits and resolved historical sources do not become
+correction tasks. Keep the existing API evidence/projections intact. Scope/history
+may use optional disclosure. An empty list must not certify live site health.
+A finished partial audit retries rendering/provider failures, not application-only
+limits. A saved edit never resolves historical evidence or implies publication.
+Retain matching-scope verification, the shared manual runner and permissions.
+Public Alert titles are contextual labels (`p.wb-alert-title`), not fixed document
+headings; real editorial heading checks remain unchanged.
 
 ## Runtime inventory review
 

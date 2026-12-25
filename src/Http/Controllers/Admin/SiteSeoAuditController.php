@@ -10,6 +10,7 @@ use WebBlocks\Cms\Http\Requests\Admin\SiteSeoAuditRequest;
 use WebBlocks\Cms\Models\JobRun;
 use WebBlocks\Cms\Models\SeoAudit;
 use WebBlocks\Cms\Models\Site;
+use WebBlocks\Cms\Queries\SeoAuditRepairsQuery;
 use WebBlocks\Cms\Queries\SiteSeoAuditQuery;
 use WebBlocks\Cms\Support\Jobs\JobProgress;
 use WebBlocks\Cms\Support\Jobs\JobRunner;
@@ -26,10 +27,27 @@ final class SiteSeoAuditController
       return $this->privateResponse(response()->json(['ok' => true, ...$data]));
     }
 
+    if ($data['audit']) {
+      $data = [...$data, ...app(SeoAuditRepairsQuery::class)->run(SeoAudit::findOrFail($data['audit']['id']), $data['repair_filters'] ?? [], app(AdminLocaleResolver::class)->locale())];
+    }
+
     return $this->privateResponse(response()->view('webblocks-cms::admin.sites.seo', [
       'site' => $site,
       'filters' => $data['repair_filters'] ?? $request->validated(),
       ...$data,
+    ]));
+  }
+
+  public function issues(SiteSeoAuditRequest $request, Site $site, string $topic, SiteSeoAuditQuery $query): Response
+  {
+    $locale = app(AdminLocaleResolver::class)->locale();
+    $data = $query->run($site, [...$request->validated(), 'topic' => $topic], $locale, repairsOnly: true);
+    abort_unless($data['audit'], 404);
+    $details = app(SeoAuditRepairsQuery::class)->run(SeoAudit::findOrFail($data['audit']['id']), [...($data['repair_filters'] ?? []), 'topic' => $topic], $locale);
+    abort_unless($details['repair_topic'], 404);
+
+    return $this->privateResponse(response()->view('webblocks-cms::admin.sites.seo-issues', [
+      'site' => $site, 'filters' => $data['repair_filters'] ?? [], ...$data, ...$details,
     ]));
   }
 

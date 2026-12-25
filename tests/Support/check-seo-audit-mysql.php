@@ -9,6 +9,7 @@ use WebBlocks\Cms\Models\Locale;
 use WebBlocks\Cms\Models\Page;
 use WebBlocks\Cms\Models\SeoAudit;
 use WebBlocks\Cms\Models\Site;
+use WebBlocks\Cms\Queries\SeoAuditRepairsQuery;
 use WebBlocks\Cms\Queries\SiteSeoAuditQuery;
 use WebBlocks\Cms\Support\Seo\SeoAuditScopeSchema;
 use WebBlocks\Cms\Support\Seo\SeoSourceVersion;
@@ -96,6 +97,9 @@ try {
   $repairs = $query->run($site, [], repairsOnly: true);
   $assert($repairs['sources']->total() === 1 && $repairs['sources']->first()->topic === 'description_missing', 'Repair filtering or strict grouped projection failed.');
   $assert($repairs['sources']->first()->action !== null && $repairs['links'] === null, 'Panel repair link or raw-inventory suppression failed.');
+  $summary = app(SeoAuditRepairsQuery::class)->run($audit, ['topic' => 'description_missing'], 'en');
+  $assert((int) $summary['repair_topic']->pages_count === 1 && (int) $summary['repair_topic']->variants === 1, 'Summary counts disagree with current valid evidence.');
+  $assert($summary['repair_pages']->total() === 1 && $summary['repair_pages']->first()->action !== null, 'Strict SQL detail grouping or editor lookup failed.');
   $audit->delete();
   $assert(DB::table('wbcms_seo_audit_pages')->where('audit_id', $audit->id)->count() === 0 && DB::table('wbcms_seo_audit_links')->where('audit_id', $audit->id)->count() === 0, 'Evidence FK cascades failed.');
   echo 'PASS '.$version.'; fresh/upgrade, partial-DDL retry, preserved historical scope, published default, strict SQL grouping/comparison, case-sensitive URL identity, affected-content pagination and FK cascades.'.PHP_EOL;

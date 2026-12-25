@@ -15,7 +15,7 @@ final class SiteSeoAuditQuery
   public function run(Site $site, array $filters, string $messageLocale = 'en', bool $repairsOnly = false): array
   {
     if ($repairsOnly) {
-      $filters = array_intersect_key($filters, array_flip(['audit', 'compare', 'topic', 'source', 'locale', 'per_page', 'sources_page', 'affected_page', 'content_scope']));
+      $filters = array_intersect_key($filters, array_flip(['audit', 'compare', 'topic', 'source', 'locale', 'per_page', 'sources_page', 'affected_page', 'pages_page', 'content_scope']));
     }
     $audit = SeoAudit::query()->where('site_id', $site->id)->when($filters['audit'] ?? null, fn ($q, $id) => $q->whereKey($id))->latest('id')->first();
     abort_if(isset($filters['audit']) && ! $audit, 404);

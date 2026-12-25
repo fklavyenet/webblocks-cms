@@ -1,5 +1,24 @@
 # Upgrading and Installation Topologies
 
+## 1.169.13: SEO summary and issue pages
+
+Use the normal package update and finalization procedure. No database migration
+or UI pin change is required. Manual installations must republish package assets
+and clear compiled views; the standard updater handles both.
+
+The site SEO landing page summarizes correction types with separate distinct-page
+and page/language counts. Its list icon opens a dedicated paginated issue page,
+with public-page and editor icons and a return button. Existing API evidence and
+source projections remain compatible. Same-site authorization and native Shared
+Slot editing ownership remain enforced; navigation definitions are identified
+separately rather than counted as real source pages.
+
+Alert titles now use a styled paragraph instead of a fixed H3. This removes
+artificial heading-level warnings without suppressing real content checks.
+Historical evidence is preserved; run a new audit to reflect the new rendering.
+The saved-content scope, full-audit runner, duration and verification admission
+are unchanged; this update does not add incremental checks or certify live SEO.
+
 ## 1.169.12: direct SEO correction list
 
 Use the normal package update and finalization procedure. No database migration

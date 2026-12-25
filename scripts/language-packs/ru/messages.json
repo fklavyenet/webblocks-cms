@@ -10226,5 +10226,35 @@
       "e888155d8c7d2e3c3f9eb1bf57e8d81ba1a3c182b5e94b01e09de2cb2cca81f9",
       "Сравнить"
     ]
+  },
+  "webblocks-cms::seo_summary": {
+    "intro": ["642f035d6f8aadc30a8fbfc5cc045985a8757bdcb74b162977de39898babb5f7", "Просмотрите проблемы SEO и откройте соответствующий список страниц для исправления."],
+    "title": ["1fda5d5c4cc3ddf0863953ffe36377204de8aaff274cb3bd246df7e69af4a64a", "Проблемы SEO"],
+    "help": ["cd3d9c602d8e0a62a3ec1c7925c4c8c21074dd6938f3f8ade7298f6f2ab9fef1", "Каждая строка — один тип проблемы. Страница учитывается один раз для каждого типа; языковые версии — это затронутые сочетания страницы и языка."],
+    "variants": ["3ab422374252349dcf9d90c6c76525e4d182c6724fe97f1a47a8031dbd3c05c9", "Языковые версии"],
+    "pages": ["9f1ac8f24168e5d406a1eb641680f858d20492a42a76c0996807184b35faffe4", "Список страниц"],
+    "details_title": ["961bca7a9c7ba5ad059a6d6b1a4eab15ac6275b3bbd65b2096d4f19010c91315", "SEO: :issue"],
+    "details_help": ["5a85588fdeb7189026df83b155f71c9500215931d2ce38c97cd5efe335fe9f91", "Каждая страница и язык указаны один раз. Откройте страницу для проверки или нажмите на карандаш, чтобы изменить содержимое или его источник."],
+    "back": ["1f77c9596e4fd30fcf15cd8991f23dba26a14f5df3bd9d9d4f1178f078bb00b9", "Вернуться к проверке SEO"],
+    "view": ["e8141bea6c49b205f204ddb9d36bc71deb8e1e07d3d2fb8fa0fe74396b78fe8f", "Открыть страницу (новая вкладка)"],
+    "navigation": ["3368e8ce0199ee0656b3cec686eed6d8de2965b21986aaca327120b4abbafdc8", ":count ссылок навигации"],
+    "topics.title_missing": ["245666653e62cbe5a273cef7c0aa087f119cebb84d5ade96572484084ddb0c75", "Отсутствует заголовок страницы"],
+    "topics.title_multiple": ["ec1b5989a5265eebe81892ad0f864c7956abd82f3a62a3da744e8c46250c82e4", "Несколько заголовков страницы"],
+    "topics.canonical_missing": ["76d7f758eb18137300336a9bef1e4f272dafdaf6c08d75faaf9b96a8ec3fabe3", "Отсутствует канонический URL"],
+    "topics.canonical_multiple": ["87b15758279da70574bdd5cbe16d8110ed47a94c7bf6e3c4b30bc3d63302c7b2", "Несколько канонических URL"],
+    "topics.canonical_invalid": ["452578c6bc04d68531c7cac81529c0eb75093a7588215295e54707e7c976de20", "Недопустимый канонический URL"],
+    "topics.language_mismatch": ["97d9c8ad283a4a6e88a66c5f103e0d34996cdf58e30b26bd26f8b408f682f3d2", "Язык страницы не совпадает"],
+    "topics.description_missing": ["35034e3e3f93a7fa4395aacf646153e19de4af9accac1685cef44ce2be26ad6a", "Отсутствует описание SEO"],
+    "topics.description_multiple": ["4498fdaec48ea8257535f51d963bee54fcba1773b5d1336f869f26d970b399b2", "Несколько описаний SEO"],
+    "topics.duplicate_ids": ["6d81b34cd3b8ba246be82713ae1a7e1a3916f8eec1a577cab853504e28ba7077", "Повторяющиеся идентификаторы элементов"],
+    "topics.h1_missing": ["2419ca953b1ef66b05424cdbd65c188ad257ea944c0e7ccda92ff64506dbcf76", "Отсутствует главный заголовок (H1)"],
+    "topics.h1_multiple": ["b0cf96e14b979fdcbee082af32054b3257babdd80674b762ab2bfd97f9aa7061", "Несколько главных заголовков (H1)"],
+    "topics.heading_skipped": ["a6b35239585d88ead8f4d4178634d95288477b6a61030cf40a970decc42b8597", "Пропущен уровень заголовка"],
+    "topics.image_alt_missing": ["0f3048d3a283a56eff5687409d2d1f0775cc94997aae797eae4a041f26c8d9f7", "Отсутствует альтернативный текст изображения"],
+    "topics.image_dimensions_missing": ["ccc6bffcc9d98c5a2b2a55180d74e86986fb26320bcf2fb187d6ecdde56176f9", "Не указаны размеры изображения"],
+    "topics.main_content_empty": ["e093c00b9be976d1dd54536cbe4004a28ac79fdd3f3feac6fe11517945b96675", "Основное содержимое пусто"],
+    "topics.unpublished_target": ["844d8760e04fb314b4c8f72758cf6511652e9a17752a8c69281a954dcb5aa539", "Ссылка на неопубликованную страницу"],
+    "topics.old_url": ["c7d31ddd637699c115625d465e6e776ba225837b3b3ccf26d3e258b6cd23e042", "В ссылке используется старый URL"],
+    "topics.missing_target_translation": ["5fa30ef02ef1e8eb41d30aca2bfd65464c7f6574cc0d35b11db44293b0a9a3f7", "Отсутствует перевод целевой страницы ссылки"]
   }
 }

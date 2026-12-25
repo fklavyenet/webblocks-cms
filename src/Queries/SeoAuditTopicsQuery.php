@@ -103,6 +103,31 @@ final class SeoAuditTopicsQuery
       ]];
   }
 
+  /** Current same-site repair evidence; callers own aggregation and pagination. */
+  public function repairEvidence(SeoAudit $audit, array $filters, string $type): Builder
+  {
+    $repairSiteId = $audit->site_id;
+    $query = $this->base($audit->id, $filters, $type);
+    // Only extant, site-owned editing sources belong in the operator's repair list.
+    $query->where(function ($source) use ($repairSiteId): void {
+      $source->where(function ($navigation) use ($repairSiteId): void {
+        $navigation->whereNotNull('e.navigation_item_id')->whereExists(fn ($q) => $q->selectRaw('1')->from('wbcms_navigation_items as live_nav')
+          ->whereColumn('live_nav.id', 'e.navigation_item_id')->where('live_nav.site_id', $repairSiteId));
+      })->orWhere(function ($content) use ($repairSiteId): void {
+        $content->whereNull('e.navigation_item_id')->whereExists(fn ($q) => $q->selectRaw('1')->from('wbcms_pages as live_page')
+          ->whereColumn('live_page.id', 'p.page_id')->where('live_page.site_id', $repairSiteId))
+          ->where(function ($block) use ($repairSiteId): void {
+            $block->whereNull('e.block_id')->orWhereExists(fn ($q) => $q->selectRaw('1')->from('wbcms_blocks as live_block')
+              ->join('wbcms_pages as block_page', 'block_page.id', '=', 'live_block.page_id')->whereColumn('live_block.id', 'e.block_id')->where('block_page.site_id', $repairSiteId));
+          });
+      });
+    });
+
+    return $type === 'f'
+      ? $query->whereIn('e.code', self::REPAIRS)->whereIn('e.category', ['technical', 'editorial'])
+      : $query->whereIn('e.state', self::LINK_REPAIRS);
+  }
+
   private function identityJoin(string $left, string $right): \Closure
   {
     return function ($join) use ($left, $right): void {
@@ -143,20 +168,7 @@ final class SeoAuditTopicsQuery
     foreach (['f', 'l'] as $type) {
       $query = $this->base($auditId, $filters, $type);
       if ($repairSiteId !== null) {
-        // Only extant, site-owned editing sources belong in the operator's repair list.
-        $query->where(function ($source) use ($repairSiteId): void {
-          $source->where(function ($navigation) use ($repairSiteId): void {
-            $navigation->whereNotNull('e.navigation_item_id')->whereExists(fn ($q) => $q->selectRaw('1')->from('wbcms_navigation_items as live_nav')
-              ->whereColumn('live_nav.id', 'e.navigation_item_id')->where('live_nav.site_id', $repairSiteId));
-          })->orWhere(function ($content) use ($repairSiteId): void {
-            $content->whereNull('e.navigation_item_id')->whereExists(fn ($q) => $q->selectRaw('1')->from('wbcms_pages as live_page')
-              ->whereColumn('live_page.id', 'p.page_id')->where('live_page.site_id', $repairSiteId))
-              ->where(function ($block) use ($repairSiteId): void {
-                $block->whereNull('e.block_id')->orWhereExists(fn ($q) => $q->selectRaw('1')->from('wbcms_blocks as live_block')
-                  ->join('wbcms_pages as block_page', 'block_page.id', '=', 'live_block.page_id')->whereColumn('live_block.id', 'e.block_id')->where('block_page.site_id', $repairSiteId));
-              });
-          });
-        });
+        $query = $this->repairEvidence(SeoAudit::findOrFail($auditId), $filters, $type);
       }
       if ($type === 'f') {
         $query->whereNotIn('e.code', self::LIMITATIONS);

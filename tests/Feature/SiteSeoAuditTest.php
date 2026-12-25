@@ -124,7 +124,7 @@ class SiteSeoAuditTest extends TestCase
     $this->assertGreaterThan(0, $api->json('findings.total'));
     $this->flushHeaders();
     $panel = $this->actingAs($user)->get('/webadmin/sites/'.$this->site->id.'/seo?locale=en')->assertOk()
-      ->assertSee('Items to fix')->assertSee('seo-findings', false)->assertViewHas('audit', fn ($value) => json_decode(json_encode($value), true) === $api->json('audit'));
+      ->assertSee('SEO issues')->assertSee('seo-findings', false)->assertViewHas('audit', fn ($value) => json_decode(json_encode($value), true) === $api->json('audit'));
     $this->assertSame($before, $this->content());
     $this->assertSame($audit->total, $audit->processed);
     Http::assertNothingSent();
@@ -162,8 +162,61 @@ class SiteSeoAuditTest extends TestCase
     $this->getJson('/webadmin/api/sites/'.$this->site->id.'/seo-audits?locale=en')->assertOk()->assertJsonCount(9, 'links.data');
     $this->flushHeaders();
     $response = $this->actingAs($this->actor())->get('/webadmin/sites/'.$this->site->id.'/seo?locale=en&tab=links')->assertOk();
-    $response->assertSee('Items to fix')->assertDontSee('Recorded links')->assertDontSee('data-wb-tabs', false)->assertDontSee('Private foreign page');
+    $response->assertSee('SEO issues')->assertDontSee('Recorded links')->assertDontSee('data-wb-tabs', false)->assertDontSee('Private foreign page');
+    $response->assertViewHas('repair_topics', fn ($topics) => ! $topics->contains('topic', 'duplicate_ids'));
+    $this->get('/webadmin/sites/'.$this->site->id.'/seo/issues/image_alt_missing?locale=tr')->assertOk()->assertSee('Page list (0)')->assertDontSee('Showing 1-1');
+    $this->get('/webadmin/sites/'.$this->site->id.'/seo/issues/image_alt_missing?audit=999999')->assertNotFound();
     $this->assertSame($before, $this->content());
+  }
+
+  #[Test]
+  public function summary_counts_pages_separately_from_languages_and_detail_pages_deduplicate_findings(): void
+  {
+    $one = $this->page('summary-one');
+    $two = $this->page('summary-two');
+    $three = $this->page('summary-three');
+    $one->translations()->create(['locale_id' => $this->tr->id, 'name' => 'Bir', 'slug' => 'bir', 'path' => '/bir']);
+    $audit = $this->finish(app(ManageSeoAudit::class)->start($this->site));
+    foreach (DB::table('wbcms_seo_audit_pages')->where('audit_id', $audit->id)->where('page_id', '>', 0)->where('state', '!=', 'missing_translation')->get() as $row) {
+      foreach ([1, 2] as $copy) {
+        DB::table('wbcms_seo_audit_findings')->insert(['audit_id' => $audit->id, 'audit_page_id' => $row->id, 'category' => 'editorial', 'code' => 'description_missing']);
+      }
+    }
+    $before = $this->content();
+    $url = '/webadmin/sites/'.$this->site->id.'/seo';
+    $this->actingAs($this->actor())->get($url)->assertOk()->assertSee('SEO description missing')
+      ->assertDontSee('Page summary-one')->assertSee('wb-icon-list', false)
+      ->assertViewHas('repair_topics', fn ($topics) => (int) $topics->firstWhere('topic', 'description_missing')->pages_count === 3 && (int) $topics->firstWhere('topic', 'description_missing')->variants === 4);
+    $detail = $url.'/issues/description_missing?audit='.$audit->id.'&per_page=1';
+    foreach ([1 => 'Showing 1-1 of 4', 2 => 'Showing 2-2 of 4', 4 => 'Showing 4-4 of 4'] as $page => $range) {
+      $this->get($detail.'&pages_page='.$page)->assertOk()->assertSee($range)->assertSee('Back to SEO audit')
+        ->assertSee('wb-icon-pencil', false)->assertSee('wb-icon-external-link', false)->assertSee('audit='.$audit->id, false);
+    }
+    $this->get($detail.'&locale=tr')->assertOk()->assertSee('Page list (1)')->assertDontSee('pages_page=2', false);
+    $this->assertSame($before, $this->content());
+    $two->delete();
+    $three->delete();
+    $this->get($detail.'&locale=en')->assertOk()->assertSee('Page list (1)');
+    $this->get($url.'/issues/not_a_real_issue')->assertNotFound();
+    $this->get($detail.'&audit=999999')->assertNotFound();
+  }
+
+  #[Test]
+  public function alert_titles_do_not_create_heading_skips_but_real_content_skips_remain_visible(): void
+  {
+    $page = $this->page('alert-heading');
+    $block = $page->blocks()->create(['slot_type_id' => $this->slot->id, 'type' => 'alert', 'status' => 'published', 'sort_order' => 1]);
+    $block->textTranslations()->create(['locale_id' => $this->en->id, 'title' => 'How to read this article', 'content' => 'A contextual note.']);
+    $report = app(PageSeoReport::class)->run($page, 'en', 'en', true);
+    $this->assertNotContains('heading_skipped', array_column($report['editorial'], 'code'));
+    $html = $this->get('/alert-heading')->assertOk()->getContent();
+    $this->assertStringContainsString('class="wb-alert-title">How to read this article</p>', $html);
+    $extra = $page->blocks()->create(['slot_type_id' => $this->slot->id, 'type' => 'html', 'status' => 'published', 'sort_order' => 2]);
+    $extra->textTranslations()->create(['locale_id' => $this->en->id, 'content' => '<h2>Section</h2><h4>Real skipped heading</h4>']);
+    $report = app(PageSeoReport::class)->run($page, 'en', 'en', true);
+    $finding = collect($report['editorial'])->firstWhere('code', 'heading_skipped');
+    $this->assertNotNull($finding);
+    $this->assertSame('Real skipped heading', $finding['examples'][0]['example']);
   }
 
   #[Test]
@@ -709,17 +762,17 @@ class SiteSeoAuditTest extends TestCase
     $repairSource = $repairReport['sources']->first();
     $this->assertSame('duplicate_ids', $repairSource->topic);
     $this->assertSame(2, $repairSource->pages_count);
-    $base = '/webadmin/sites/'.$this->site->id.'/seo?audit='.$audit->id.'&locale=en&source='.$repairSource->source.'&per_page=1';
-    $fixtureResponse = $this->actingAs($actor)->get($base)->assertOk()->assertSee('View affected content')->assertSee('sources_page=2', false)->assertSee('affected_page=2', false);
+    $base = '/webadmin/sites/'.$this->site->id.'/seo/issues/duplicate_ids?audit='.$audit->id.'&locale=en&per_page=1';
+    $fixtureResponse = $this->actingAs($actor)->get($base)->assertOk()->assertSee('Back to SEO audit')->assertSee('pages_page=2', false)->assertSee('Go to page (new tab)')->assertSee('Edit (new tab)');
     if ($path = getenv('WEBBLOCKS_SEO_FIXTURE')) {
       $response = getenv('WEBBLOCKS_SEO_FIXTURE_SCREEN') === 'sources' ? $fixtureResponse : $this->get('/webadmin/sites/'.$this->site->id.'/seo?audit='.$audit->id)->assertOk();
       file_put_contents($path, $response->getContent());
     }
-    $this->get($base.'&sources_page=2')->assertOk()->assertSee('Showing 2-2 of 3')->assertSee('locale=en', false);
-    $this->get($base.'&sources_page=3&affected_page=2')->assertOk()->assertSee('Showing 3-3 of 3')->assertSee('Showing 2-2 of 2');
-    $this->get('/webadmin/sites/'.$this->site->id.'/seo?locale=tr')->assertOk()->assertSee('Items to fix (1)')->assertDontSee('sources_page=2', false);
-    $this->get('/webadmin/sites/'.$this->site->id.'/seo?topic=title_missing&locale=tr')->assertOk()->assertSee('Items to fix (0)')->assertDontSee('Showing 1-1 of 1');
-    $this->assertSame('published', $local->fresh()->status);
+    $this->get($base.'&pages_page=2')->assertOk()->assertSee('Showing 2-2 of 2')->assertSee('locale=en', false);
+    $this->get('/webadmin/sites/'.$this->site->id.'/seo?locale=tr')->assertOk()->assertSee('SEO issues')->assertDontSee('sources_page=2', false);
+    $this->get('/webadmin/sites/'.$this->site->id.'/seo/issues/duplicate_ids?locale=tr')->assertOk()->assertSee('Page list (2)');
+    $this->get('/webadmin/sites/'.$this->site->id.'/seo/issues/title_missing?locale=tr')->assertNotFound();
+
   }
 
   #[Test]

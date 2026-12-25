@@ -9,6 +9,7 @@
   $adminText = static fn (string $key) => $adminTranslator->admin($key, $adminLocale);
   $j = static fn (string $key) => $adminTranslator->get('jobs.'.$key, $adminLocale);
   $repairText = static fn (string $key, array $replace = []) => $adminTranslator->get('seo_repairs.'.$key, $adminLocale, $replace);
+  $summaryText = static fn (string $key, array $replace = []) => $adminTranslator->get('seo_summary.'.$key, $adminLocale, $replace);
   $seoTab = 'findings';
   $screenTitle = ScreenTitle::workspace('seo_audits', $site);
   $seoContext = array_diff_key($filters, array_flip(['sources_page', 'affected_page', 'source', 'pages_page', 'links_page', 'findings_page']));
@@ -19,7 +20,7 @@
 @section('content')
   @include('webblocks-cms::admin.partials.page-header', [
     'title' => $screenTitle,
-    'description' => $repairText('intro'),
+    'description' => $summaryText('intro'),
     'actions' => '<a class="wb-btn wb-btn--outline wb-btn--neutral" href="'.e(route('admin.sites.edit', $site)).'">'.e($workspaceText('back_to_site')).'</a>',
   ])
   @include('webblocks-cms::admin.partials.flash')
@@ -95,50 +96,30 @@
     </section>
     @if ($audit)
       <form method="GET" action="{{ route('admin.sites.seo-audits.index', $site) }}" class="wb-filter-bar wb-filter-bar--fields">
-        @foreach (array_intersect_key($seoContext, array_flip(['audit', 'compare', 'per_page'])) as $key => $value)<input type="hidden" name="{{ $key }}" value="{{ $value }}">@endforeach
+        <input type="hidden" name="audit" value="{{ $audit['id'] }}">
         <div class="wb-filter-bar-fields">
           <div class="wb-field {{ ! empty($filters['locale']) ? 'is-filtered' : '' }}">
             <label for="seo-filter-locale">{{ $seoText('language') }}</label>
             <select class="wb-select" id="seo-filter-locale" name="locale"><option value="">{{ $workspaceText('all') }}</option>@foreach ($audit['locales'] as $locale)<option value="{{ $locale }}" @selected(($filters['locale'] ?? '') === $locale)>{{ $locale }}</option>@endforeach</select>
           </div>
-          <div class="wb-field {{ ! empty($filters['topic']) ? 'is-filtered' : '' }}">
-            <label for="seo-filter-topic">{{ $repairText('problem') }}</label>
-            <select class="wb-select" id="seo-filter-topic" name="topic"><option value="">{{ $workspaceText('all') }}</option>@foreach ($topics as $topic)<option value="{{ $topic->topic }}" @selected(($filters['topic'] ?? '') === $topic->topic)>{{ $topic->message }}</option>@endforeach</select>
-          </div>
-          <div class="wb-filter-bar-actions"><div class="wb-action-group"><button class="wb-btn wb-btn--outline wb-btn--neutral" type="submit">{{ $adminText('common.filter') }}</button>@if (! empty($filters['locale']) || ! empty($filters['topic']))<a class="wb-btn wb-btn--ghost wb-btn--neutral" href="{{ $reviewUrl(['locale' => null, 'topic' => null]) }}">{{ $adminText('common.reset') }}</a>@endif</div></div>
+          <div class="wb-filter-bar-actions"><div class="wb-action-group"><button class="wb-btn wb-btn--outline wb-btn--neutral" type="submit">{{ $adminText('common.filter') }}</button>@if (! empty($filters['locale']))<a class="wb-btn wb-btn--ghost wb-btn--neutral" href="{{ route('admin.sites.seo-audits.index', ['site' => $site, 'audit' => $audit['id']]) }}">{{ $adminText('common.reset') }}</a>@endif</div></div>
         </div>
       </form>
       <section class="wb-card" id="seo-findings" aria-labelledby="seo-repairs-heading">
-        <div class="wb-card-header"><h2 id="seo-repairs-heading" class="wb-m-0 wb-text-base">{{ $repairText('title') }} ({{ $sources->total() }})</h2></div>
+        <div class="wb-card-header"><h2 id="seo-repairs-heading" class="wb-m-0 wb-text-base">{{ $summaryText('title') }} ({{ $repair_topics->count() }})</h2></div>
         <div class="wb-card-body">
-          <p class="wb-text-sm wb-text-muted">{{ $repairText('help') }}</p>
+          <p class="wb-text-sm wb-text-muted">{{ $summaryText('help') }}</p>
           <div class="wb-table-wrap"><table class="wb-table"><thead><tr>
-            <th scope="col">{{ $repairText('problem') }}</th><th scope="col">{{ $repairText('where') }}</th><th scope="col">{{ $seoText('language') }}</th><th scope="col">{{ $reviewText('affected_pages') }}</th><th scope="col">{{ $adminText('common.actions') }}</th>
+            <th scope="col">{{ $repairText('problem') }}</th><th scope="col">{{ $reviewText('affected_pages') }}</th><th scope="col">{{ $summaryText('variants') }}</th><th scope="col">{{ $adminText('common.actions') }}</th>
           </tr></thead><tbody>
-            @forelse ($sources as $row)
-              <tr>
-                <td>{{ $row->message }}@if ($row->example)<br><span class="wb-text-sm wb-text-muted">{{ $row->example }}</span>@endif</td>
-                <td>{{ $row->name }}<br><span class="wb-text-sm wb-text-muted">{{ $reviewText('source_kinds.'.$row->source_kind) }}</span></td>
-                <td>{{ $row->locale }}</td><td>{{ $row->pages_count }}</td>
-                <td class="wb-table-actions"><div class="wb-action-group">
-                  @if ($row->action)@include('webblocks-cms::admin.sites.partials.seo-action', ['href' => $row->action['href'], 'label' => $reviewText('edit_new_tab'), 'context' => $row->name.' · '.$row->locale, 'icon' => 'pencil', 'newTab' => true])@endif
-                  @if ($row->pages_count > 1)@include('webblocks-cms::admin.sites.partials.seo-action', ['href' => $reviewUrl(['source' => $row->source]), 'label' => $reviewText('view_uses'), 'context' => $row->name.' · '.$row->locale, 'icon' => 'eye', 'newTab' => false])@endif
-                </div></td>
+            @forelse ($repair_topics as $row)
+              <tr><td>{{ $row->label }}</td><td>{{ $row->pages_count }}@if ($row->navigation_count)<br><span class="wb-text-sm wb-text-muted">{{ $summaryText('navigation', ['count' => $row->navigation_count]) }}</span>@endif</td><td>{{ $row->variants }}</td>
+                <td class="wb-table-actions"><div class="wb-action-group">@include('webblocks-cms::admin.sites.partials.seo-action', ['href' => route('admin.sites.seo-audits.issues', ['site' => $site, 'topic' => $row->topic, 'audit' => $audit['id'], 'locale' => $filters['locale'] ?? null]), 'label' => $summaryText('pages'), 'context' => $row->label, 'icon' => 'list', 'newTab' => false])</div></td>
               </tr>
-            @empty<tr><td colspan="5">{{ $repairText('empty') }}</td></tr>@endforelse
+            @empty<tr><td colspan="4">{{ $repairText('empty') }}</td></tr>@endforelse
           </tbody></table></div>
         </div>
-        @include('webblocks-cms::admin.partials.pagination', ['paginator' => $sources])
       </section>
-      @if ($selected_source)
-        <section class="wb-card" aria-labelledby="seo-uses-heading">
-          <div class="wb-card-header"><h2 id="seo-uses-heading" class="wb-m-0 wb-text-base">{{ $reviewText('uses') }} ({{ $affected_pages->total() }})</h2></div>
-          <div class="wb-card-body"><div class="wb-table-wrap"><table class="wb-table"><thead><tr><th scope="col">{{ $reviewText('page') }}</th><th scope="col">{{ $seoText('language') }}</th><th scope="col">{{ $reviewText('address') }}</th><th scope="col">{{ $adminText('common.actions') }}</th></tr></thead><tbody>
-            @foreach ($affected_pages as $row)<tr><td>{{ $row->name ?: $reviewText('unavailable_source') }}</td><td>{{ $row->locale }}</td><td class="wb-table-wrap-text">{{ $row->public_url }}</td><td class="wb-table-actions">@if ($row->available)<div class="wb-action-group">@include('webblocks-cms::admin.sites.partials.seo-action', ['href' => route('admin.pages.edit', ['page' => $row->page_id, 'tab' => 'seo', 'seo_locale' => $row->locale]), 'label' => $reviewText('page_check'), 'context' => $row->name.' · '.$row->locale, 'icon' => 'search', 'newTab' => true])</div>@endif</td></tr>@endforeach
-          </tbody></table></div></div>
-          @include('webblocks-cms::admin.partials.pagination', ['paginator' => $affected_pages])
-        </section>
-      @endif
       <form method="POST" action="{{ route('admin.sites.seo-audits.store', $site) }}">
         @csrf<input type="hidden" name="content_scope" value="{{ $audit['content_scope'] }}"><input type="hidden" name="compare" value="{{ $audit['id'] }}">
         @if (! empty($filters['locale']))<input type="hidden" name="locale" value="{{ $filters['locale'] }}">@endif

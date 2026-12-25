@@ -76,10 +76,10 @@ final class BrowserFixtureServer
       return new Response('Read-only fixture.', 405, ['Allow' => 'GET, HEAD']);
     }
     $consentScreen = $scenario === 'consent-admin' && in_array($path, ['/general', '/general-edit', '/texts', '/texts-edit'], true) ? ltrim($path, '/') : null;
-    if ($scenario === 'seo-audit' && $path === '/sources') {
+    if ($scenario === 'seo-audit' && ($path === '/sources' || preg_match('~^/webadmin/sites/[0-9]+/seo/issues/[a-z_]+$~D', $path))) {
       $consentScreen = 'sources';
     }
-    if ($path === '/' || $consentScreen !== null) {
+    if ($path === '/' || $consentScreen !== null || ($scenario === 'seo-audit' && preg_match('~^/webadmin/sites/[0-9]+/seo$~D', $path))) {
       try {
         return new Response(self::document($scenario, $consentScreen), 200, ['Content-Type' => 'text/html; charset=UTF-8']);
       } catch (RuntimeException) {

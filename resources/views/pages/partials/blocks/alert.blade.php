@@ -14,7 +14,7 @@
         <div class="wb-alert-content">
     @endif
     @if ($title !== '')
-        <h3 {{ $block->publicStyleAttributes('title') }} class="wb-alert-title">{{ $title }}</h3>
+        <p {{ $block->publicStyleAttributes('title') }} class="wb-alert-title">{{ $title }}</p>
     @endif
 
     @if ($content !== '')
