@@ -3324,6 +3324,30 @@ blocks and published Shared Slot content. It does not assert publication or
 live delivery. Site-wide duplicate/incoming-link checks require the full site
 run; the individual page check remains available for page-local saved evidence.
 
+### Direct SEO correction list (1.169.12)
+
+The admin site SEO page projects current, directly editable findings into one
+paginated correction list across topics. Each row has problem, source/language,
+affected-page count and native edit link; shared uses retain source-aware SQL
+grouping. A shared source's eye link opens affected pages and page-local checks.
+Only extant same-site pages, blocks and navigation items can produce repair
+rows. Missing/moved sources and previous absent comparison evidence are omitted.
+
+The panel includes supported document/metadata, image, heading and empty-main
+findings, plus native old URLs, unpublished targets and missing target
+translations. It excludes intent/fallback/duplicate-metadata/incoming-link reviews,
+unknown native destinations, healthy/explicit language-transition records and
+inspection limits. No panel raw-link/page/topic tabs are rendered. Scope and
+previous-run selection remain optional details; controls retain manual execution,
+new-tab editors and verification admission. Existing API evidence/projections,
+permissions, stored history and source identity remain unchanged. The admin
+projection is a read path, not a content or publication mutation.
+
+An empty repair list is not a health certification. Finished partial runs expose
+one inspection-limit notice and retry only potentially recoverable render/HTML/
+provider checks, not unsupported application-only content. Unknown transport and
+source freshness still retain the existing failure/stale behavior.
+
 ### Jobs and automation workspace 1.115.0
 
 `GET /webadmin/jobs` exposes Jobs, Run history and Automatic execution through native

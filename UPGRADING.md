@@ -1,5 +1,25 @@
 # Upgrading and Installation Topologies
 
+## 1.169.12: direct SEO correction list
+
+Use the normal package update and finalization procedure. No database migration
+or WebBlocks UI pin change is required. Manual installations must republish
+package assets and clear compiled views; the standard updater handles both.
+
+The site SEO panel now opens with one Items to fix list and direct native editor
+links. Healthy link occurrences, intent reviews and inspection limits are not
+correction rows. Shared sources remain grouped within a language. Existing API
+pages/findings/links and review projections retain their contracts; the panel
+no longer exposes their raw inventory tabs. Earlier runs remain selectable under
+Scope and limitations. Historical evidence is preserved.
+
+Use Check after changes to request a fresh audit with the same scope and the
+selected run as baseline. The panel lists the selected run's current correction
+sources, not resolved historical tasks. Existing matching-version, freshness and
+complete-coverage requirements still govern API comparison states. A finished
+partial inspection does not certify resolution; unsupported application content
+alone does not offer a futile retry. Saving and publication remain separate.
+
 ## 1.169.10: actionable saved-content SEO audits
 
 Run the normal package update and finalization procedure. The additive update

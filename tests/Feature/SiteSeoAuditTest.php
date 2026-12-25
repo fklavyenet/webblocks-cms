@@ -124,10 +124,46 @@ class SiteSeoAuditTest extends TestCase
     $this->assertGreaterThan(0, $api->json('findings.total'));
     $this->flushHeaders();
     $panel = $this->actingAs($user)->get('/webadmin/sites/'.$this->site->id.'/seo?locale=en')->assertOk()
-      ->assertSee('Site SEO audit')->assertSee('seo-findings', false)->assertViewHas('audit', fn ($value) => json_decode(json_encode($value), true) === $api->json('audit'));
+      ->assertSee('Items to fix')->assertSee('seo-findings', false)->assertViewHas('audit', fn ($value) => json_decode(json_encode($value), true) === $api->json('audit'));
     $this->assertSame($before, $this->content());
     $this->assertSame($audit->total, $audit->processed);
     Http::assertNothingSent();
+  }
+
+  #[Test]
+  public function panel_shows_only_current_editable_repairs_while_the_api_preserves_all_evidence(): void
+  {
+    $page = $this->page('repairs', html: '<h1>Saved heading</h1><img src="/synthetic.png">');
+    $audit = $this->finish(app(ManageSeoAudit::class)->start($this->site));
+    $row = DB::table('wbcms_seo_audit_pages')->where('audit_id', $audit->id)->where('page_id', $page->id)->where('locale', 'en')->first();
+    foreach (['application_content', 'render_failed'] as $code) {
+      DB::table('wbcms_seo_audit_findings')->insert(['audit_id' => $audit->id, 'audit_page_id' => $row->id, 'category' => 'not_checked', 'code' => $code]);
+    }
+    foreach (['noindex_present', 'block_translation_fallback', 'translation_missing', 'duplicate_title', 'no_incoming_links'] as $code) {
+      DB::table('wbcms_seo_audit_findings')->insert(['audit_id' => $audit->id, 'audit_page_id' => $row->id, 'category' => 'editorial', 'code' => $code]);
+    }
+    foreach (['ok', 'external', 'language_transition', 'wrong_locale', 'protected_target', 'missing_page', 'old_url', 'unpublished_target', 'missing_target_translation'] as $state) {
+      DB::table('wbcms_seo_audit_links')->insert(['audit_id' => $audit->id, 'audit_page_id' => $row->id, 'href' => '/'.$state, 'text' => $state, 'state' => $state]);
+    }
+    $foreignSite = Site::create(['name' => 'Foreign studio', 'handle' => 'foreign']);
+    $foreignPage = Page::create(['site_id' => $foreignSite->id, 'title' => 'Private foreign page', 'slug' => 'foreign']);
+    $foreignBlock = $foreignPage->blocks()->create(['type' => 'html', 'status' => 'published']);
+    foreach ([$foreignBlock->id, 999999] as $blockId) {
+      DB::table('wbcms_seo_audit_findings')->insert(['audit_id' => $audit->id, 'audit_page_id' => $row->id, 'category' => 'technical', 'code' => 'duplicate_ids', 'block_id' => $blockId]);
+    }
+    $before = $this->content();
+    $repairs = app(SiteSeoAuditQuery::class)->run($this->site, ['locale' => 'en'], repairsOnly: true);
+    $this->assertEqualsCanonicalizing(['image_alt_missing', 'image_dimensions_missing', 'old_url', 'unpublished_target', 'missing_target_translation'], $repairs['sources']->pluck('topic')->all());
+    $this->assertNull($repairs['links']);
+    foreach ($repairs['sources'] as $repair) {
+      $this->assertNotNull($repair->action);
+    }
+    $this->withToken($this->token());
+    $this->getJson('/webadmin/api/sites/'.$this->site->id.'/seo-audits?locale=en')->assertOk()->assertJsonCount(9, 'links.data');
+    $this->flushHeaders();
+    $response = $this->actingAs($this->actor())->get('/webadmin/sites/'.$this->site->id.'/seo?locale=en&tab=links')->assertOk();
+    $response->assertSee('Items to fix')->assertDontSee('Recorded links')->assertDontSee('data-wb-tabs', false)->assertDontSee('Private foreign page');
+    $this->assertSame($before, $this->content());
   }
 
   #[Test]
@@ -289,6 +325,9 @@ class SiteSeoAuditTest extends TestCase
     foreach (['h1_missing', 'main_content_empty'] as $code) {
       $this->assertDatabaseMissing('wbcms_seo_audit_findings', ['audit_page_id' => $row->id, 'code' => $code]);
     }
+    $this->actingAs($this->actor())->get('/webadmin/sites/'.$this->site->id.'/seo?audit='.$audit->id)->assertOk()
+      ->assertSee('The check finished, but some content could not be fully inspected.')
+      ->assertDontSee('Retry incomplete checks')->assertViewHas('sources', fn ($rows) => $rows->isEmpty());
     Http::assertNothingSent();
   }
 
@@ -631,14 +670,14 @@ class SiteSeoAuditTest extends TestCase
   {
     $one = $this->page('one');
     $two = $this->page('two');
-    $local = $this->page('local', html: '<h1>Local</h1><a href="/missing">Missing</a><a href="/missing-other">Different address</a>');
+    $local = $this->page('local', html: '<h1>Local</h1><img src="/synthetic.png"><a href="/missing">Missing</a><a href="/missing-other">Different address</a>');
     $header = SlotType::create(['name' => 'Header', 'slug' => 'header', 'status' => 'published']);
     $shared = SharedSlot::create(['site_id' => $this->site->id, 'name' => 'Shared header', 'handle' => 'header', 'slot_name' => 'header', 'is_active' => true]);
     $manager = app(SharedSlotSourcePageManager::class);
     $owner = $manager->ensureFor($shared);
     $block = $owner->blocks()->create(['slot_type_id' => $header->id, 'type' => 'html', 'status' => 'published']);
     foreach ([$this->en, $this->tr] as $language) {
-      $block->textTranslations()->create(['locale_id' => $language->id, 'content' => '<a href="/missing">Missing</a>']);
+      $block->textTranslations()->create(['locale_id' => $language->id, 'content' => '<a id="shared-duplicate" href="/missing">Missing</a><span id="shared-duplicate">Repeated ID</span>']);
     }
     $manager->rebuildAssignments($shared);
     foreach ([$one, $two] as $page) {
@@ -666,14 +705,20 @@ class SiteSeoAuditTest extends TestCase
     $this->assertSame(2, $uses['affected_pages']->total());
     $this->assertSame('en', $uses['affected_pages']->first()->locale);
     $actor = $this->actor();
-    $base = '/webadmin/sites/'.$this->site->id.'/seo?audit='.$audit->id.'&topic=missing_page&locale=en&source='.$source->source.'&per_page=1';
+    $repairReport = $query->run($this->site, ['locale' => 'en', 'per_page' => 1], repairsOnly: true);
+    $repairSource = $repairReport['sources']->first();
+    $this->assertSame('duplicate_ids', $repairSource->topic);
+    $this->assertSame(2, $repairSource->pages_count);
+    $base = '/webadmin/sites/'.$this->site->id.'/seo?audit='.$audit->id.'&locale=en&source='.$repairSource->source.'&per_page=1';
     $fixtureResponse = $this->actingAs($actor)->get($base)->assertOk()->assertSee('View affected content')->assertSee('sources_page=2', false)->assertSee('affected_page=2', false);
     if ($path = getenv('WEBBLOCKS_SEO_FIXTURE')) {
       $response = getenv('WEBBLOCKS_SEO_FIXTURE_SCREEN') === 'sources' ? $fixtureResponse : $this->get('/webadmin/sites/'.$this->site->id.'/seo?audit='.$audit->id)->assertOk();
       file_put_contents($path, $response->getContent());
     }
-    $this->get($base.'&sources_page=3&affected_page=2')->assertOk();
-    $this->get('/webadmin/sites/'.$this->site->id.'/seo?topic=missing_page&locale=tr')->assertOk();
+    $this->get($base.'&sources_page=2')->assertOk()->assertSee('Showing 2-2 of 3')->assertSee('locale=en', false);
+    $this->get($base.'&sources_page=3&affected_page=2')->assertOk()->assertSee('Showing 3-3 of 3')->assertSee('Showing 2-2 of 2');
+    $this->get('/webadmin/sites/'.$this->site->id.'/seo?locale=tr')->assertOk()->assertSee('Items to fix (1)')->assertDontSee('sources_page=2', false);
+    $this->get('/webadmin/sites/'.$this->site->id.'/seo?topic=title_missing&locale=tr')->assertOk()->assertSee('Items to fix (0)')->assertDontSee('Showing 1-1 of 1');
     $this->assertSame('published', $local->fresh()->status);
   }
 
@@ -698,7 +743,7 @@ class SiteSeoAuditTest extends TestCase
     $this->assertSame('absent', $resolved->verification);
     $this->assertSame($before, $this->content());
     $this->flushHeaders();
-    $this->actingAs($this->actor())->get('/webadmin/sites/'.$this->site->id.'/seo?topic=metadata_fallback')->assertOk()->assertSee('No longer reported in the new check');
+    $this->actingAs($this->actor())->get('/webadmin/sites/'.$this->site->id.'/seo?topic=metadata_fallback')->assertOk()->assertViewHas('sources', fn ($rows) => $rows->isEmpty())->assertDontSee('No longer reported in the new check');
     DB::table('wbcms_seo_audit_pages')->where('audit_id', $new->id)->where('page_id', $page->id)->where('locale', 'en')->update(['state' => 'unavailable']);
     $unavailable = app(SiteSeoAuditQuery::class)->run($this->site, ['topic' => 'metadata_fallback']);
     $this->assertSame('unverified', $unavailable['sources']->firstWhere('locale', 'en')->verification);

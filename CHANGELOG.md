@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.169.12
+
+- Open site SEO audits directly with one paginated Items to fix list: problem, page or shared source, content language, affected pages and a native editor link. Remove raw link/page inventory tabs and the topic-summary drill-down from the panel.
+- Show current directly editable findings only. Keep shared-source grouping, distinct URLs and language filters; omit healthy links, intent reviews, inspection limits, resolved comparison records and unavailable or foreign-site editing sources. Preserve all existing API evidence and review projections.
+- Keep accessible pencil links to editors and eye links to affected shared uses. Retain the native manual runner, saved scope, optional earlier-run selection and Check after changes verification without asserting publication or live site health.
+- Explain finished partial inspections separately from ongoing work. Offer incomplete-check retry for potentially recoverable rendering/provider checks, without a futile retry for unsupported application content alone.
+- Update upgrade guidance, the runtime contract and SEO documentation, six packaged interface translations and the Russian language-pack source. No database migration or WebBlocks UI pin change is required.
+
 ## 1.169.11
 
 - Keep explicitly declared language transitions in link evidence without creating language-difference review topics. Recognize native language-switcher destinations, matching `hreflang` declarations and trailing target-locale labels such as `(EN)`; retain review for unmarked differences and missing, unpublished or protected targets. Count valid rendered transitions as incoming links.

@@ -787,27 +787,24 @@ structure nodes. Repeated map fields such as caption tracks and application
 values use typed per-key records. Preserve old payload shapes and hashes and test
 fresh installation, upgrade and partial-DDL retry on native MySQL.
 
-## SEO review workspace
+## SEO repair workspace
 
-Keep new site SEO audits scoped to published pages by default; preparation and
-all-content runs are explicit and historical evidence retains its original
-scope. Use compact native topic/source/affected-content tables. Group by known
-editing source and content language, preserving distinct URLs and unrelated
-page-owned content. General inspection limits belong in one scope disclosure,
-not repeated per-page tasks. Keep raw link records and history secondary.
+Keep new audits scoped to published pages by default, with explicit preparation
+and all-content choices. The panel opens directly with one paginated correction
+list: problem, page/shared source, language, affected-page count and native editor
+link. Do not expose raw link/page inventories or require a topic drill-down.
+Group known source/language/signatures and preserve distinct URLs and ownership.
+Only extant site-owned sources and current directly editable findings belong in
+this list. Intent reviews, inspection limits and resolved historical sources do
+not become correction tasks. Keep the existing API evidence/projections intact.
 
-A saved edit never marks a finding resolved. Verification runs the same scope
-again and requires current complete matching evidence and full coverage of each
-previously affected page/language. Missing or partial coverage stays unverified.
-Saved draft checks must not imply publication or live HTTP success. Retain the
-shared manual runner and native source editor permissions.
-
-SEO table actions use native icon links: `eye` for review/affected content,
-`pencil` for editing, `search` for a page check and `columns2` for comparing
-audit runs. Give each a localized action and record/language context through
-`aria-label` and the shared tooltip; preserve new-tab behavior for editors.
-Explicit language transitions stay in link evidence. Application main-content
-coverage remains partial rather than proving absent content or an absent H1.
+Use `pencil` for editing, `eye` for a shared source's affected pages and `search`
+for the individual page check. Retain localized action/record/language names,
+shared tooltips and editor new-tab behavior. Scope/history may use optional
+native disclosure. An empty list must not certify live site health. A finished
+partial audit retries rendering/provider failures, not application-only limits.
+A saved edit never resolves historical evidence or implies publication. Retain
+matching-scope verification, the shared manual runner and native permissions.
 
 ## Runtime inventory review
 

@@ -20,7 +20,7 @@ final class SiteSeoAuditController
 {
   public function index(SiteSeoAuditRequest $request, Site $site, SiteSeoAuditQuery $query): Response|JsonResponse
   {
-    $data = $query->run($site, $request->validated(), app(AdminLocaleResolver::class)->locale());
+    $data = $query->run($site, $request->validated(), app(AdminLocaleResolver::class)->locale(), repairsOnly: ! $this->api($request));
 
     if ($this->api($request)) {
       return $this->privateResponse(response()->json(['ok' => true, ...$data]));
@@ -28,7 +28,7 @@ final class SiteSeoAuditController
 
     return $this->privateResponse(response()->view('webblocks-cms::admin.sites.seo', [
       'site' => $site,
-      'filters' => $request->validated(),
+      'filters' => $data['repair_filters'] ?? $request->validated(),
       ...$data,
     ]));
   }

@@ -90,6 +90,12 @@ try {
   $source = $compared['sources']->first();
   $uses = $query->run($site, ['topic' => 'missing_page', 'source' => $source->source]);
   $assert($uses['affected_pages']->total() === 2, 'Affected content projection failed.');
+  $repairPage = DB::table('wbcms_seo_audit_pages')->where('audit_id', $audit->id)->where('page_id', $one->id)->first();
+  DB::table('wbcms_seo_audit_findings')->insert(['audit_id' => $audit->id, 'audit_page_id' => $repairPage->id, 'category' => 'editorial', 'code' => 'description_missing']);
+  DB::table('wbcms_seo_audit_findings')->insert(['audit_id' => $audit->id, 'audit_page_id' => $repairPage->id, 'category' => 'not_checked', 'code' => 'application_content']);
+  $repairs = $query->run($site, [], repairsOnly: true);
+  $assert($repairs['sources']->total() === 1 && $repairs['sources']->first()->topic === 'description_missing', 'Repair filtering or strict grouped projection failed.');
+  $assert($repairs['sources']->first()->action !== null && $repairs['links'] === null, 'Panel repair link or raw-inventory suppression failed.');
   $audit->delete();
   $assert(DB::table('wbcms_seo_audit_pages')->where('audit_id', $audit->id)->count() === 0 && DB::table('wbcms_seo_audit_links')->where('audit_id', $audit->id)->count() === 0, 'Evidence FK cascades failed.');
   echo 'PASS '.$version.'; fresh/upgrade, partial-DDL retry, preserved historical scope, published default, strict SQL grouping/comparison, case-sensitive URL identity, affected-content pagination and FK cascades.'.PHP_EOL;

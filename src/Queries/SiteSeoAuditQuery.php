@@ -12,8 +12,11 @@ use WebBlocks\Cms\Support\Translations\CmsTranslator;
 
 final class SiteSeoAuditQuery
 {
-  public function run(Site $site, array $filters, string $messageLocale = 'en'): array
+  public function run(Site $site, array $filters, string $messageLocale = 'en', bool $repairsOnly = false): array
   {
+    if ($repairsOnly) {
+      $filters = array_intersect_key($filters, array_flip(['audit', 'compare', 'topic', 'source', 'locale', 'per_page', 'sources_page', 'affected_page', 'content_scope']));
+    }
     $audit = SeoAudit::query()->where('site_id', $site->id)->when($filters['audit'] ?? null, fn ($q, $id) => $q->whereKey($id))->latest('id')->first();
     abort_if(isset($filters['audit']) && ! $audit, 404);
     $history = SeoAudit::query()->where('site_id', $site->id)->latest('id')->limit(10)->get(['id', 'state', 'content_scope', 'created_at', 'completed_at']);
@@ -22,6 +25,20 @@ final class SiteSeoAuditQuery
     }
     $translator = app(CmsTranslator::class);
     $stale = ! hash_equals($audit->source_version, app(SeoSourceVersion::class)->current());
+    $auditData = [
+      'id' => $audit->id, 'site_id' => $audit->site_id, 'state' => $audit->state, 'phase' => $audit->phase,
+      'total' => $audit->total, 'processed' => $audit->processed, 'stale' => $stale,
+      'content_scope' => $audit->content_scope, 'source' => 'saved_preview', 'source_version' => $audit->source_version, 'cms_version' => $audit->cms_version,
+      'created_at' => $audit->created_at?->toIso8601String(), 'completed_at' => $audit->completed_at?->toIso8601String(),
+      'complete' => $audit->state === 'complete' && ! $stale,
+      'locales' => DB::table('wbcms_seo_audit_locales')->where('audit_id', $audit->id)->pluck('locale'),
+      'publication_blocked' => false,
+      'scope' => $translator->get('seo_review.scopes.'.$audit->content_scope, $messageLocale).': '.$translator->get('seo.saved_scope', $messageLocale).' '.$translator->get('seo_review.limitations_help', $messageLocale),
+    ];
+    if ($repairsOnly) {
+      return ['audit' => $auditData, 'history' => $history, 'pages' => null, 'findings' => null, 'links' => null,
+        ...app(SeoAuditTopicsQuery::class)->run($audit, $filters, $messageLocale, repairsOnly: true)];
+    }
     $pages = DB::table('wbcms_seo_audit_pages')->where('audit_id', $audit->id);
     foreach (['locale' => 'locale', 'page_id' => 'page_id', 'status' => 'page_status'] as $filter => $column) {
       if (isset($filters[$filter]) && $filters[$filter] !== '') {
@@ -66,15 +83,6 @@ final class SiteSeoAuditQuery
       return $row;
     });
 
-    return ['audit' => [
-      'id' => $audit->id, 'site_id' => $audit->site_id, 'state' => $audit->state, 'phase' => $audit->phase,
-      'total' => $audit->total, 'processed' => $audit->processed, 'stale' => $stale,
-      'content_scope' => $audit->content_scope, 'source' => 'saved_preview', 'source_version' => $audit->source_version, 'cms_version' => $audit->cms_version,
-      'created_at' => $audit->created_at?->toIso8601String(), 'completed_at' => $audit->completed_at?->toIso8601String(),
-      'complete' => $audit->state === 'complete' && ! $stale,
-      'locales' => DB::table('wbcms_seo_audit_locales')->where('audit_id', $audit->id)->pluck('locale'),
-      'publication_blocked' => false,
-      'scope' => $translator->get('seo_review.scopes.'.$audit->content_scope, $messageLocale).': '.$translator->get('seo.saved_scope', $messageLocale).' '.$translator->get('seo_review.limitations_help', $messageLocale),
-    ], 'history' => $history, 'pages' => $pageRows, 'findings' => $findingRows, 'links' => $linkRows, ...app(SeoAuditTopicsQuery::class)->run($audit, $filters, $messageLocale)];
+    return ['audit' => $auditData, 'history' => $history, 'pages' => $pageRows, 'findings' => $findingRows, 'links' => $linkRows, ...app(SeoAuditTopicsQuery::class)->run($audit, $filters, $messageLocale)];
   }
 }

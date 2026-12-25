@@ -23,7 +23,13 @@ final class SeoAuditTopicsQuery
 
   private const LIMITATIONS = ['live_delivery', 'performance', 'scripts', 'links', 'cross_page'];
 
-  public function run(SeoAudit $audit, array $filters, string $locale): array
+  private const REPAIRS = ['title_missing', 'title_multiple', 'canonical_missing', 'canonical_multiple', 'canonical_invalid',
+    'language_mismatch', 'description_missing', 'description_multiple', 'duplicate_ids', 'h1_missing', 'h1_multiple',
+    'heading_skipped', 'image_alt_missing', 'image_dimensions_missing', 'main_content_empty'];
+
+  private const LINK_REPAIRS = ['unpublished_target', 'old_url', 'missing_target_translation'];
+
+  public function run(SeoAudit $audit, array $filters, string $locale, bool $repairsOnly = false): array
   {
     $compare = $filters['compare'] ?? $audit->comparison_audit_id;
     $baseline = $compare ? SeoAudit::query()->where('site_id', $audit->site_id)->find($compare) : null;
@@ -32,10 +38,13 @@ final class SeoAuditTopicsQuery
       && hash_equals($audit->source_version, app(SeoSourceVersion::class)->current())
       && DB::table('wbcms_seo_audit_locales')->where('audit_id', $audit->id)->orderBy('locale')->pluck('locale')->all()
         === DB::table('wbcms_seo_audit_locales')->where('audit_id', $baseline->id)->orderBy('locale')->pluck('locale')->all();
-    $current = $this->groups($audit->id, $filters);
+    if ($repairsOnly && ! empty($filters['topic']) && ! in_array($filters['topic'], [...self::REPAIRS, ...self::LINK_REPAIRS], true)) {
+      unset($filters['topic'], $filters['source']);
+    }
+    $current = $this->groups($audit->id, $filters, repairSiteId: $repairsOnly ? $audit->site_id : null);
     $rows = DB::query()->fromSub($current, 'c')->select('c.*')->selectRaw("'observed' as verification");
     if ($baseline) {
-      $old = $this->groups($baseline->id, $filters, $audit->id);
+      $old = $this->groups($baseline->id, $filters, $audit->id, $repairsOnly ? $audit->site_id : null);
       $rows = DB::query()->fromSub(clone $current, 'c')->leftJoinSub(clone $old, 'b', $this->identityJoin('c', 'b'))
         ->select('c.*')->selectRaw($eligible ? "CASE WHEN b.id IS NULL THEN 'new' ELSE 'persists' END as verification" : "'unverified' as verification");
       $removed = DB::query()->fromSub($old, 'b')->leftJoinSub($current, 'c', $this->identityJoin('b', 'c'))
@@ -61,27 +70,36 @@ final class SeoAuditTopicsQuery
       $topic->message = $this->message($topic->topic, $topic->evidence_type, $locale);
     }
     $sources = $affected = $selected = null;
-    if (! empty($filters['topic'])) {
-      $sources = (clone $projected)->where('topic', $filters['topic'])->orderBy('verification')->orderByDesc('variants')->orderBy('locale')->orderBy('source_id')->orderBy('id')
+    if ($repairsOnly || ! empty($filters['topic'])) {
+      $sources = (clone $projected)->when($repairsOnly, fn ($q) => $q->where('audit_id', $audit->id))
+        ->when(! empty($filters['topic']), fn ($q) => $q->where('topic', $filters['topic']))
+        ->orderBy('priority')->orderBy('verification')->orderByDesc('variants')->orderBy('locale')->orderBy('source_id')->orderBy('id')
         ->paginate($filters['per_page'] ?? 25, ['*'], 'sources_page')->withQueryString();
       $sources->through(fn ($row) => $this->describe($row, $audit, $locale));
       if (! empty($filters['source'])) {
         [$type, $id] = explode('-', $filters['source']);
-        $selected = (clone $projected)->where('topic', $filters['topic'])->where('evidence_type', $type)->where('id', (int) $id)->first();
-        abort_unless($selected, 404);
-        $evidence = $this->matchingEvidence($selected, $filters);
-        $affected = $evidence->select('p.*')->distinct()->orderBy('p.page_id')->orderBy('p.locale')->paginate($filters['per_page'] ?? 25, ['*'], 'affected_page')->withQueryString();
-        $this->namePages($affected->getCollection(), $audit->site_id);
-        $selected = $this->describe($selected, $audit, $locale);
+        $selected = (clone $projected)->when(! empty($filters['topic']), fn ($q) => $q->where('topic', $filters['topic']))
+          ->when($repairsOnly, fn ($q) => $q->where('audit_id', $audit->id))->where('evidence_type', $type)->where('id', (int) $id)->first();
+        abort_unless($selected || $repairsOnly, 404);
+        if ($selected) {
+          $evidence = $this->matchingEvidence($selected, $filters);
+          $affected = $evidence->select('p.*')->distinct()->orderBy('p.page_id')->orderBy('p.locale')->paginate($filters['per_page'] ?? 25, ['*'], 'affected_page')->withQueryString();
+          $this->namePages($affected->getCollection(), $audit->site_id);
+          $selected = $this->describe($selected, $audit, $locale);
+        }
       }
     }
 
-    return ['topics' => $topics, 'sources' => $sources, 'affected_pages' => $affected, 'selected_source' => $selected,
+    return [...($repairsOnly ? ['repair_filters' => $filters] : []), 'topics' => $topics, 'sources' => $sources, 'affected_pages' => $affected, 'selected_source' => $selected,
       'comparison' => $compare ? ['audit_id' => (int) $compare, 'eligible' => (bool) $eligible] : null,
       'summary' => [
         'pages' => DB::table('wbcms_seo_audit_pages')->where('audit_id', $audit->id)->where('page_id', '>', 0)->distinct()->count('page_id'),
         'variants' => DB::table('wbcms_seo_audit_pages')->where('audit_id', $audit->id)->where('page_id', '>', 0)->count(),
         'unavailable' => DB::table('wbcms_seo_audit_pages')->where('audit_id', $audit->id)->whereIn('state', ['pending', 'partial', 'unavailable'])->count(),
+        ...($repairsOnly ? ['retryable' => DB::table('wbcms_seo_audit_pages as retry_page')->where('retry_page.audit_id', $audit->id)
+          ->whereIn('retry_page.state', ['partial', 'unavailable'])->whereExists(fn ($q) => $q->selectRaw('1')->from('wbcms_seo_audit_findings as retry_finding')
+            ->whereColumn('retry_finding.audit_page_id', 'retry_page.id')->where('retry_finding.category', 'not_checked')
+            ->whereIn('retry_finding.code', ['render_failed', 'html_unavailable', 'dynamic_content_incomplete']))->count()] : []),
       ]];
   }
 
@@ -119,13 +137,32 @@ final class SeoAuditTopicsQuery
     return ['source_kind' => $kind, 'source_id' => $id, 'signature' => $signature.' COLLATE '.$collation, 'location_key' => $location.' COLLATE '.$collation];
   }
 
-  private function groups(int $auditId, array $filters, ?int $coverageAuditId = null): Builder
+  private function groups(int $auditId, array $filters, ?int $coverageAuditId = null, ?int $repairSiteId = null): Builder
   {
     $queries = [];
     foreach (['f', 'l'] as $type) {
       $query = $this->base($auditId, $filters, $type);
+      if ($repairSiteId !== null) {
+        // Only extant, site-owned editing sources belong in the operator's repair list.
+        $query->where(function ($source) use ($repairSiteId): void {
+          $source->where(function ($navigation) use ($repairSiteId): void {
+            $navigation->whereNotNull('e.navigation_item_id')->whereExists(fn ($q) => $q->selectRaw('1')->from('wbcms_navigation_items as live_nav')
+              ->whereColumn('live_nav.id', 'e.navigation_item_id')->where('live_nav.site_id', $repairSiteId));
+          })->orWhere(function ($content) use ($repairSiteId): void {
+            $content->whereNull('e.navigation_item_id')->whereExists(fn ($q) => $q->selectRaw('1')->from('wbcms_pages as live_page')
+              ->whereColumn('live_page.id', 'p.page_id')->where('live_page.site_id', $repairSiteId))
+              ->where(function ($block) use ($repairSiteId): void {
+                $block->whereNull('e.block_id')->orWhereExists(fn ($q) => $q->selectRaw('1')->from('wbcms_blocks as live_block')
+                  ->join('wbcms_pages as block_page', 'block_page.id', '=', 'live_block.page_id')->whereColumn('live_block.id', 'e.block_id')->where('block_page.site_id', $repairSiteId));
+              });
+          });
+        });
+      }
       if ($type === 'f') {
         $query->whereNotIn('e.code', self::LIMITATIONS);
+        if ($repairSiteId !== null) {
+          $query->whereIn('e.code', self::REPAIRS)->whereIn('e.category', ['technical', 'editorial']);
+        }
         if (! empty($filters['category'])) {
           $query->where('e.category', $filters['category']);
         }
@@ -135,7 +172,7 @@ final class SeoAuditTopicsQuery
         $topic = 'e.code';
         $priority = "CASE WHEN e.category = 'technical' THEN 1 WHEN e.category = 'not_checked' THEN 4 WHEN e.code IN ('noindex_present', 'translation_missing', 'block_translation_fallback', 'duplicate_title', 'duplicate_description', 'no_incoming_links') THEN 2 ELSE 3 END";
       } else {
-        $query->whereIn('e.state', self::LINK_REVIEW);
+        $query->whereIn('e.state', $repairSiteId !== null ? self::LINK_REPAIRS : self::LINK_REVIEW);
         if (! empty($filters['link_state'])) {
           $query->where('e.state', $filters['link_state']);
         }
