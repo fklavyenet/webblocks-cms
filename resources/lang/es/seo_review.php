@@ -15,7 +15,7 @@ return [
   'idle' => 'Inicie una auditoría del contenido guardado. Las páginas publicadas están seleccionadas de forma predeterminada; elija otro alcance para preparar una publicación o revisar contenido archivado.',
   'incomplete' => 'La inspección no está completa. Revise las evidencias disponibles y las comprobaciones pendientes antes de sacar conclusiones.',
   'limitations' => 'Alcance y limitaciones',
-  'limitations_help' => 'Las comprobaciones examinan contenido nativo guardado y definiciones de navegación visibles. No se verifican las respuestas HTTP en directo, las redirecciones, robots.txt, la inclusión en el mapa del sitio, el rendimiento, los scripts ni la indexación en buscadores. El contenido compartido puede afectar a muchas páginas. Se conservan hasta diez auditorías recientes.',
+  'limitations_help' => 'Las comprobaciones examinan contenido nativo guardado y definiciones de navegación visibles. No se verifican las respuestas HTTP en directo, las redirecciones, robots.txt, la inclusión en el mapa del sitio, el rendimiento, los scripts ni la indexación en buscadores. El contenido compartido puede afectar a muchas páginas. Se conservan hasta diez auditorías recientes. Se excluyen las páginas formadas únicamente por aplicaciones o mapas incrustados sin texto redactado, incluso dentro de bloques de diseño. También se excluyen las copias de actualización, las vistas previas de restauración y las plantillas activas de Páginas automáticas. Las páginas normales de contenido, formularios y medios siguen incluidas.',
   'topics' => 'Asuntos que revisar',
   'pages' => 'Páginas',
   'evidence' => 'Evidencias',

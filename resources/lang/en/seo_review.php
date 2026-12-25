@@ -15,7 +15,7 @@ return [
   'idle' => 'Start a saved-content audit. Published pages are selected by default; choose another scope to review publication preparation or archived content.',
   'incomplete' => 'Inspection is not complete. Review the available evidence and unfinished checks before drawing conclusions.',
   'limitations' => 'Scope and limitations',
-  'limitations_help' => 'Checks inspect saved native content and visible navigation definitions. Live HTTP responses, redirects, robots.txt, sitemap inclusion, performance, scripts and search-engine indexing are not verified. Shared content can affect many pages. Up to ten recent audits are retained.',
+  'limitations_help' => 'Checks inspect saved native content and visible navigation definitions. Live HTTP responses, redirects, robots.txt, sitemap inclusion, performance, scripts and search-engine indexing are not verified. Shared content can affect many pages. Up to ten recent audits are retained. Pages consisting only of applications or map embeds without authored copy are excluded, including when nested in layout blocks. Update copies, restore previews and active Automatic Page templates are also excluded. Normal content pages, forms and media remain in scope.',
   'topics' => 'Topics to review',
   'pages' => 'Pages',
   'evidence' => 'Evidence',

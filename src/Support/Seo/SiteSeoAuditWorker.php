@@ -102,10 +102,13 @@ final class SiteSeoAuditWorker
   private function inventory(SeoAudit $audit, string $token): void
   {
     $pages = Page::query()->where('site_id', $audit->site_id)->whereNotIn('page_type', [Page::TYPE_SHARED_SLOT_SOURCE, Page::TYPE_SYSTEM])
+      ->with(['site', 'slots.slotType', 'blocks.blockType', 'blocks.slotType'])
       ->when($audit->content_scope === 'published', fn ($query) => $query->where('status', 'published'))
       ->when($audit->content_scope === 'preparation', fn ($query) => $query->whereIn('status', ['draft', 'in_review']))
       ->where('id', '>', $audit->cursor)->where('id', '<=', $audit->upper_page_id)->orderBy('id')->limit(50)->get();
     $locales = DB::table('wbcms_seo_audit_locales')->where('audit_id', $audit->id)->pluck('locale');
+    $activeTemplatePageIds = AutomaticPageRule::query()->where('site_id', $audit->site_id)->where('status', 'active')
+      ->pluck('template_page_id')->map(fn ($id) => (int) $id)->all();
     $rows = [];
     if ((int) $audit->cursor === 0) {
       foreach ($locales as $locale) {
@@ -113,7 +116,7 @@ final class SiteSeoAuditWorker
       }
     }
     foreach ($pages as $page) {
-      if ($page->isRevisionRestoreCandidate()) {
+      if (app(SeoAuditPageScope::class)->excludes($page, $activeTemplatePageIds)) {
         continue;
       }
       foreach ($locales as $locale) {

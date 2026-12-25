@@ -1,5 +1,27 @@
 # Upgrading and Installation Topologies
 
+## 1.169.14: content-aware site SEO audit scope
+
+Use the normal package update and finalization procedure. No database migration
+or WebBlocks UI pin change is required. Clear compiled views and application
+caches after a manual update; the standard updater handles finalization.
+
+Run a new audit after updating. Effective Main content containing only native
+applications or supported Google Maps embeds without authored copy is omitted,
+including inside native layouts. Shared Main uses compatible published content;
+copy in any language, media, dynamic bindings/collections and mixed content keep
+the page in scope. Forms, video/media, downloads, code, invalid/empty content and
+unknown block types are not automatically excluded.
+
+Technical staged/restore copies and active Automatic Page design templates are
+not standalone SEO targets. Ordinary drafts, draft/paused designs and retained
+native pages under provider-owned paths keep their existing scope/limits.
+Excluded destinations no longer add page/language work or make a run partial
+solely because of application content. Page-local checks remain available.
+Historical runs are not rewritten; exclusion cannot verify an old finding as
+resolved. Content, publication, robots, sitemap and search-index settings remain
+unchanged. This update does not add incremental audits or verify live SEO.
+
 ## 1.169.13: SEO summary and issue pages
 
 Use the normal package update and finalization procedure. No database migration

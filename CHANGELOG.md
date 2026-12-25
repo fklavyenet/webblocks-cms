@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.169.14
+
+- Exclude application-only destinations and supported Google Maps embeds without authored copy from new site SEO audits, including content inside native layout blocks. Use compatible published Shared Slot content when Main is shared; preserve inspection of authored copy in any locale, media and dynamic bindings or collections.
+- Omit staged update copies, revision restore candidates, system/Shared Slot source pages and the current site's active Automatic Page design templates before creating page/language work units. Ordinary drafts, draft/paused designs, forms, video embeds, media/download pages, code and normal articles remain inspectable. Invalid embeds and malformed or empty content do not become false clean results.
+- Keep page-local SEO checks and historical evidence unchanged. Exclusion does not change content, publication, robots, sitemaps or indexing settings, and cannot mark an old finding as verified fixed. Provider-owned detail paths retain their explicit inspection limits.
+- Update upgrade guidance, runtime inventory, canonical SEO documentation, six packaged interface translations and the Russian language-pack source. No database migration or WebBlocks UI pin change is required; run a new audit after updating.
+
 ## 1.169.13
 
 - Open site SEO audits with a compact issue summary: one row per supported correction type, distinct affected-page and page/language counts, and a page-list icon. Keep raw evidence and source projections available through the existing API.

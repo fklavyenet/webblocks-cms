@@ -15,7 +15,7 @@ return [
   'idle' => 'Starten Sie eine Prüfung gespeicherter Inhalte. Standardmäßig werden veröffentlichte Seiten ausgewählt. Wählen Sie einen anderen Umfang für die Veröffentlichungsvorbereitung oder archivierte Inhalte.',
   'incomplete' => 'Die Untersuchung ist nicht abgeschlossen. Prüfen Sie die verfügbaren Nachweise und ausstehenden Kontrollen, bevor Sie Schlüsse ziehen.',
   'limitations' => 'Umfang und Grenzen',
-  'limitations_help' => 'Die Kontrollen untersuchen gespeicherte native Inhalte und sichtbare Navigationsdefinitionen. Live-HTTP-Antworten, Weiterleitungen, robots.txt, Sitemap-Aufnahme, Leistung, Skripte und Suchmaschinenindexierung werden nicht überprüft. Gemeinsame Inhalte können viele Seiten betreffen. Bis zu zehn aktuelle Prüfungen bleiben gespeichert.',
+  'limitations_help' => 'Die Kontrollen untersuchen gespeicherte native Inhalte und sichtbare Navigationsdefinitionen. Live-HTTP-Antworten, Weiterleitungen, robots.txt, Sitemap-Aufnahme, Leistung, Skripte und Suchmaschinenindexierung werden nicht überprüft. Gemeinsame Inhalte können viele Seiten betreffen. Bis zu zehn aktuelle Prüfungen bleiben gespeichert. Seiten, die nur aus Anwendungen oder eingebetteten Karten ohne redaktionellen Text bestehen, sind ausgeschlossen, auch innerhalb von Layoutblöcken. Aktualisierungskopien, Wiederherstellungsvorschauen und aktive Vorlagen für automatische Seiten sind ebenfalls ausgeschlossen. Normale Inhaltsseiten, Formulare und Medien bleiben im Prüfumfang.',
   'topics' => 'Zu prüfende Themen',
   'pages' => 'Seiten',
   'evidence' => 'Nachweise',

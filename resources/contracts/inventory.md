@@ -3258,7 +3258,29 @@ valid rendered public-source transitions count as incoming links, but they do
 not create review topics. Missing, unpublished and protected destinations retain
 their existing states. Historical stored evidence is not reclassified.
 
-A visible `data-wb-application` region inside main produces the page-specific
+From CMS 1.169.14, new site audits exclude technical staged updates and revision
+restore copies,
+Shared Slot source/system pages and design pages of the current site's active
+Automatic Page rules before page/language work units are created. Draft/paused
+rules do not automatically exclude their design pages. Retained native records
+under an active provider-owned URL prefix remain explicitly partially inspected;
+excluding a design does not certify its generated detail URLs.
+
+Effective Main content made solely of native Application blocks or recognized
+Google Maps External Content embeds is also excluded when it has no authored
+copy, media or dynamic bindings/collections. Known layout wrappers are traversed without
+executing applications, iframe documents or providers. Copy in any locale keeps
+the page in scope. Invalid embed URLs, empty layouts, malformed/orphaned trees,
+unknown/plugin block types, forms, media, video embeds, downloads, code and
+normal articles are not automatically excluded. A Shared Main uses compatible published content;
+dormant page-owned blocks and shared drafts do not determine its scope. Excluded
+destinations do not inflate page counts or make the run partial. This rule makes
+no claim about their health and does not change content, publication, robots,
+sitemaps or indexing settings. Historical evidence is unchanged; exclusion cannot
+verify disappearance of previous findings.
+
+An explicit page-local check, or a mixed-content site target with a visible
+`data-wb-application` region inside main, produces the page-specific
 `not_checked.application_content` limitation and partial inspection. Missing-H1
 and empty-main suggestions are withheld because application output may supply
 them. Observed multiple H1s, heading skips, images and document metadata remain

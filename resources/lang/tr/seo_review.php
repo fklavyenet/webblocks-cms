@@ -15,7 +15,7 @@ return [
   'idle' => 'Kayıtlı içerik denetimi başlatın. Varsayılan olarak yayımlanmış sayfalar seçilir; yayın hazırlığını veya arşivlenmiş içeriği incelemek için başka bir kapsam seçin.',
   'incomplete' => 'İnceleme tamamlanmadı. Sonuca varmadan önce mevcut kanıtları ve tamamlanmamış kontrolleri inceleyin.',
   'limitations' => 'Kapsam ve sınırlar',
-  'limitations_help' => 'Kontroller kayıtlı yerel içeriği ve görünür navigasyon tanımlarını inceler. Canlı HTTP yanıtları, yönlendirmeler, robots.txt, site haritasına dahil edilme, performans, betikler ve arama motoru indekslemesi doğrulanmaz. Ortak içerik birçok sayfayı etkileyebilir. Son on denetime kadar geçmiş saklanır.',
+  'limitations_help' => 'Kontroller kayıtlı yerel içeriği ve görünür navigasyon tanımlarını inceler. Canlı HTTP yanıtları, yönlendirmeler, robots.txt, site haritasına dahil edilme, performans, betikler ve arama motoru indekslemesi doğrulanmaz. Ortak içerik birçok sayfayı etkileyebilir. Son on denetime kadar geçmiş saklanır. Yalnızca uygulamalardan veya yazılmış içerik içermeyen harita gömmelerinden oluşan sayfalar, yerleşim blokları içinde olsalar da kapsam dışındadır. Geçici güncelleme kopyaları, geri yükleme önizlemeleri ve etkin Otomatik Sayfa şablonları da denetlenmez. Normal içerik, form ve medya sayfaları kapsamda kalır.',
   'topics' => 'İncelenecek konular',
   'pages' => 'Sayfalar',
   'evidence' => 'Kanıtlar',

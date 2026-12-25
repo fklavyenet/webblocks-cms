@@ -15,6 +15,7 @@ use WebBlocks\Cms\Http\Middleware\EnsureInstalled;
 use WebBlocks\Cms\Models\AutomaticPageRule;
 use WebBlocks\Cms\Models\EmbeddedApplication;
 use WebBlocks\Cms\Models\Locale;
+use WebBlocks\Cms\Models\Media;
 use WebBlocks\Cms\Models\NavigationItem;
 use WebBlocks\Cms\Models\Page;
 use WebBlocks\Cms\Models\PageSlot;
@@ -26,6 +27,7 @@ use WebBlocks\Cms\Queries\SiteSeoAuditQuery;
 use WebBlocks\Cms\Support\InternalApiTokens\CmsApiTokenIssuer;
 use WebBlocks\Cms\Support\Pages\PublicPagePresenter;
 use WebBlocks\Cms\Support\Seo\PageSeoReport;
+use WebBlocks\Cms\Support\Seo\SeoAuditPageScope;
 use WebBlocks\Cms\Support\Seo\SeoLinkResolver;
 use WebBlocks\Cms\Support\Seo\SeoSourceVersion;
 use WebBlocks\Cms\Support\Seo\SiteSeoAuditWorker;
@@ -360,10 +362,9 @@ class SiteSeoAuditTest extends TestCase
   }
 
   #[Test]
-  public function rendered_application_content_is_partial_in_page_and_site_reports_without_false_absence_findings(): void
+  public function mixed_editorial_and_application_content_remains_partial_without_false_absence_findings(): void
   {
     $page = $this->page('application');
-    $page->blocks()->delete();
     EmbeddedApplication::create(['handle' => 'synthetic', 'name' => 'Synthetic application', 'version' => '1.0.0', 'render_mode' => 'inline', 'mount_element' => 'div', 'is_enabled' => true]);
     $page->blocks()->create(['slot_type_id' => $this->slot->id, 'type' => 'application', 'status' => 'published', 'settings' => ['application_handle' => 'synthetic']]);
     $report = app(PageSeoReport::class)->run($page, 'en');
@@ -382,6 +383,223 @@ class SiteSeoAuditTest extends TestCase
       ->assertSee('The check finished, but some content could not be fully inspected.')
       ->assertDontSee('Retry incomplete checks')->assertViewHas('sources', fn ($rows) => $rows->isEmpty());
     Http::assertNothingSent();
+  }
+
+  #[Test]
+  public function application_only_destinations_are_excluded_from_all_site_audit_scopes_and_languages(): void
+  {
+    $application = $this->page('application-destination');
+    $application->blocks()->delete();
+    $application->blocks()->create(['slot_type_id' => $this->slot->id, 'type' => 'application', 'status' => 'published', 'settings' => ['application_handle' => 'synthetic']]);
+    $header = SlotType::create(['name' => 'Header', 'slug' => 'header', 'status' => 'published']);
+    $application->blocks()->create(['slot_type_id' => $header->id, 'type' => 'header', 'status' => 'published', 'variant' => 'h1']);
+    $article = $this->page('editorial');
+    foreach (['published', 'preparation', 'all'] as $scope) {
+      $application->update(['status' => $scope === 'preparation' ? 'draft' : 'published']);
+      $article->update(['status' => $scope === 'preparation' ? 'draft' : 'published']);
+      $before = $this->content();
+      $audit = $this->finish(app(ManageSeoAudit::class)->start($this->site, $scope));
+      $this->assertSame('complete', $audit->state);
+      $this->assertSame(4, $audit->total); // Two editorial languages and two navigation units.
+      $this->assertDatabaseMissing('wbcms_seo_audit_pages', ['audit_id' => $audit->id, 'page_id' => $application->id]);
+      $this->assertDatabaseHas('wbcms_seo_audit_pages', ['audit_id' => $audit->id, 'page_id' => $article->id, 'locale' => 'en']);
+      $this->assertDatabaseHas('wbcms_seo_audit_pages', ['audit_id' => $audit->id, 'page_id' => $article->id, 'locale' => 'tr']);
+      $this->assertSame($before, $this->content());
+    }
+    Http::assertNothingSent();
+  }
+
+  #[Test]
+  public function empty_main_and_applications_outside_main_do_not_exclude_an_editorial_page(): void
+  {
+    $empty = $this->page('empty-main');
+    $empty->blocks()->delete();
+    $footer = SlotType::create(['name' => 'Footer', 'slug' => 'footer', 'status' => 'published']);
+    $empty->blocks()->create(['slot_type_id' => $footer->id, 'type' => 'application', 'status' => 'published', 'settings' => ['application_handle' => 'synthetic']]);
+    $audit = $this->finish(app(ManageSeoAudit::class)->start($this->site));
+    $this->assertDatabaseHas('wbcms_seo_audit_pages', ['audit_id' => $audit->id, 'page_id' => $empty->id, 'locale' => 'en']);
+    $row = DB::table('wbcms_seo_audit_pages')->where('audit_id', $audit->id)->where('page_id', $empty->id)->where('locale', 'en')->first();
+    $this->assertDatabaseHas('wbcms_seo_audit_findings', ['audit_page_id' => $row->id, 'code' => 'main_content_empty']);
+    Http::assertNothingSent();
+  }
+
+  #[Test]
+  public function shared_main_uses_published_content_to_decide_application_only_scope(): void
+  {
+    EmbeddedApplication::create(['handle' => 'synthetic', 'name' => 'Synthetic application', 'version' => '1.0.0', 'render_mode' => 'inline', 'mount_element' => 'div', 'is_enabled' => true]);
+    $page = $this->page('shared-application');
+    $shared = SharedSlot::create(['site_id' => $this->site->id, 'name' => 'Application main', 'handle' => 'application-main', 'slot_name' => 'main', 'is_active' => true]);
+    $manager = app(SharedSlotSourcePageManager::class);
+    $owner = $manager->ensureFor($shared);
+    $frame = $owner->blocks()->create(['slot_type_id' => $this->slot->id, 'type' => 'container', 'status' => 'published']);
+    $owner->blocks()->create(['slot_type_id' => $this->slot->id, 'parent_id' => $frame->id, 'type' => 'application', 'status' => 'published', 'settings' => ['application_handle' => 'synthetic']]);
+    $editorial = $owner->blocks()->create(['slot_type_id' => $this->slot->id, 'type' => 'header', 'status' => 'draft', 'variant' => 'h1']);
+    $editorial->textTranslations()->create(['locale_id' => $this->en->id, 'title' => 'Editorial introduction']);
+    $manager->rebuildAssignments($shared);
+    $page->slots()->first()->update(['source_type' => PageSlot::SOURCE_TYPE_SHARED_SLOT, 'shared_slot_id' => $shared->id]);
+    $before = $this->content();
+    $audit = $this->finish(app(ManageSeoAudit::class)->start($this->site));
+    $this->assertSame('complete', $audit->state);
+    $this->assertDatabaseMissing('wbcms_seo_audit_pages', ['audit_id' => $audit->id, 'page_id' => $page->id]);
+    $this->assertSame($before, $this->content());
+
+    $editorial->update(['status' => 'published']);
+    $manager->rebuildAssignments($shared);
+    $audit = $this->finish(app(ManageSeoAudit::class)->start($this->site));
+    $this->assertSame('partial', $audit->state);
+    $this->assertDatabaseHas('wbcms_seo_audit_pages', ['audit_id' => $audit->id, 'page_id' => $page->id, 'locale' => 'en']);
+    Http::assertNothingSent();
+  }
+
+  #[Test]
+  public function saved_draft_editorial_content_keeps_a_published_application_page_in_scope(): void
+  {
+    $page = $this->page('application-with-saved-copy');
+    $page->blocks()->first()->update(['status' => 'draft']);
+    EmbeddedApplication::create(['handle' => 'synthetic', 'name' => 'Synthetic application', 'version' => '1.0.0', 'render_mode' => 'inline', 'mount_element' => 'div', 'is_enabled' => true]);
+    $page->blocks()->create(['slot_type_id' => $this->slot->id, 'type' => 'application', 'status' => 'published', 'settings' => ['application_handle' => 'synthetic']]);
+    $audit = $this->finish(app(ManageSeoAudit::class)->start($this->site));
+    $this->assertSame('partial', $audit->state);
+    $this->assertDatabaseHas('wbcms_seo_audit_pages', ['audit_id' => $audit->id, 'page_id' => $page->id, 'locale' => 'en']);
+    Http::assertNothingSent();
+  }
+
+  #[Test]
+  public function layout_wrapped_applications_and_uncaptioned_embeds_are_excluded_but_empty_or_authored_content_is_not(): void
+  {
+    $wrapped = $this->page('wrapped-application');
+    $wrapped->blocks()->delete();
+    $section = $wrapped->blocks()->create(['slot_type_id' => $this->slot->id, 'type' => 'section', 'status' => 'published']);
+    $container = $wrapped->blocks()->create(['slot_type_id' => $this->slot->id, 'parent_id' => $section->id, 'type' => 'container', 'status' => 'published']);
+    $wrapped->blocks()->create(['slot_type_id' => $this->slot->id, 'parent_id' => $container->id, 'type' => 'application', 'status' => 'published', 'settings' => ['application_handle' => 'synthetic']]);
+    $wrapped->blocks()->create(['slot_type_id' => $this->slot->id, 'type' => 'stack', 'status' => 'published']);
+    $embed = $this->page('map-only');
+    $embed->blocks()->delete();
+    $embed->blocks()->create(['slot_type_id' => $this->slot->id, 'type' => 'external-content', 'status' => 'published', 'url' => 'https://www.google.com/maps/embed?pb=synthetic']);
+    $captioned = $this->page('map-with-editorial-copy');
+    $captioned->blocks()->delete();
+    $block = $captioned->blocks()->create(['slot_type_id' => $this->slot->id, 'type' => 'external-content', 'status' => 'published', 'url' => 'https://www.google.com/maps/embed?pb=synthetic']);
+    $block->textTranslations()->create(['locale_id' => $this->tr->id, 'title' => 'Office location', 'content' => 'How to reach our studio.']);
+    $empty = $this->page('empty-layout');
+    $empty->blocks()->delete();
+    $empty->blocks()->create(['slot_type_id' => $this->slot->id, 'type' => 'container', 'status' => 'published']);
+    $invalid = $this->page('invalid-embed');
+    $invalid->blocks()->delete();
+    $invalid->blocks()->create(['slot_type_id' => $this->slot->id, 'type' => 'external-content', 'status' => 'published', 'url' => 'https://example.test/not-an-embed']);
+    $before = $this->content();
+    $audit = $this->finish(app(ManageSeoAudit::class)->start($this->site));
+    foreach ([$wrapped, $embed] as $page) {
+      $this->assertDatabaseMissing('wbcms_seo_audit_pages', ['audit_id' => $audit->id, 'page_id' => $page->id]);
+    }
+    foreach ([$captioned, $empty, $invalid] as $page) {
+      foreach (['en', 'tr'] as $locale) {
+        $this->assertDatabaseHas('wbcms_seo_audit_pages', ['audit_id' => $audit->id, 'page_id' => $page->id, 'locale' => $locale]);
+      }
+    }
+    $this->assertSame(8, $audit->total);
+    $this->assertSame($before, $this->content());
+    Http::assertNothingSent();
+  }
+
+  #[Test]
+  public function standalone_forms_media_downloads_code_and_noindex_articles_remain_seo_targets(): void
+  {
+    $pages = [];
+    foreach (['contact_form', 'search-form', 'comments', 'rating', 'video', 'image', 'file', 'download', 'code'] as $type) {
+      $page = $this->page('content-'.$type);
+      $page->blocks()->delete();
+      $page->blocks()->create(['slot_type_id' => $this->slot->id, 'type' => $type, 'status' => 'published']);
+      $pages[] = $page;
+    }
+    $pages[] = $this->page('noindex-article', html: '<meta name="robots" content="noindex"><h1>Intentional private preview</h1>');
+    $video = $this->page('external-video-only');
+    $video->blocks()->delete();
+    $video->blocks()->create(['slot_type_id' => $this->slot->id, 'type' => 'external-content', 'status' => 'published', 'url' => 'https://vimeo.com/000000000']);
+    $pages[] = $video;
+    $audit = $this->finish(app(ManageSeoAudit::class)->start($this->site));
+    foreach ($pages as $page) {
+      $this->assertDatabaseHas('wbcms_seo_audit_pages', ['audit_id' => $audit->id, 'page_id' => $page->id, 'locale' => 'en']);
+    }
+    $this->assertSame(24, $audit->total);
+    Http::assertNothingSent();
+  }
+
+  #[Test]
+  public function dynamic_bindings_wrapper_copy_and_orphaned_content_prevent_runtime_only_exclusion(): void
+  {
+    $scope = app(SeoAuditPageScope::class);
+    foreach (['content_collection', 'content_bindings', 'copy', 'media', 'unknown-wrapper', 'orphan'] as $case) {
+      $page = $this->page('runtime-'.$case);
+      $page->blocks()->delete();
+      $settings = in_array($case, ['content_collection', 'content_bindings'], true) ? [$case => ['source' => 'synthetic']] : [];
+      $wrapper = $page->blocks()->create(['slot_type_id' => $this->slot->id, 'type' => $case === 'unknown-wrapper' ? 'synthetic-wrapper' : 'container', 'status' => 'published', 'settings' => $settings]);
+      $page->blocks()->create(['slot_type_id' => $this->slot->id, 'parent_id' => $wrapper->id, 'type' => 'application', 'status' => 'published', 'settings' => ['application_handle' => 'synthetic']]);
+      if ($case === 'copy') {
+        $wrapper->textTranslations()->create(['locale_id' => $this->tr->id, 'title' => 'Authored fallback']);
+      }
+      if ($case === 'media') {
+        $image = Media::create(['disk' => 'public', 'path' => 'synthetic/scope.jpg', 'filename' => 'scope.jpg', 'mime_type' => 'image/jpeg', 'kind' => 'image', 'visibility' => 'public']);
+        $wrapper->update(['media_id' => $image->id]);
+      }
+      if ($case === 'orphan') {
+        $other = $this->page('foreign-parent');
+        $page->blocks()->create(['slot_type_id' => $this->slot->id, 'parent_id' => $other->blocks()->first()->id, 'type' => 'application', 'status' => 'published', 'settings' => ['application_handle' => 'synthetic']]);
+      }
+      $this->assertFalse($scope->excludes($page->fresh()), $case.' must remain inspectable');
+    }
+    Http::assertNothingSent();
+  }
+
+  #[Test]
+  public function technical_update_records_and_active_automatic_designs_are_not_standalone_audit_targets(): void
+  {
+    $article = $this->page('ordinary-article');
+    $system = $this->page('technical-system');
+    $system->update(['page_type' => Page::TYPE_SYSTEM]);
+    $staged = $this->page('technical-update', 'draft');
+    $staged->update(['settings' => ['staged_update' => ['type' => Page::STAGED_UPDATE_TYPE, 'source_page_id' => $article->id, 'state' => 'draft']]]);
+    $restore = $this->page('technical-restore', 'draft');
+    $restore->update(['settings' => ['revision_restore_candidate' => ['source_page_id' => $article->id]]]);
+    $activeDesign = $this->page('active-design');
+    $draftDesign = $this->page('draft-design');
+    $pausedDesign = $this->page('paused-design');
+    foreach ([[$activeDesign, 'active', '/records'], [$draftDesign, 'draft', '/draft-records'], [$pausedDesign, 'paused', '/paused-records']] as [$page, $status, $path]) {
+      $rule = AutomaticPageRule::create(['name' => 'Synthetic '.$status, 'site_id' => $this->site->id, 'source_handle' => 'synthetic', 'base_path' => $path, 'template_page_id' => $page->id]);
+      $rule->forceFill(['status' => $status])->save();
+    }
+    $retained = $this->page('retained-provider-copy');
+    $retained->translations()->first()->update(['path' => '/records/provider-copy']);
+    $foreign = Site::create(['name' => 'Other studio', 'handle' => 'other-studio']);
+    $foreignRule = AutomaticPageRule::create(['name' => 'Foreign design', 'site_id' => $foreign->id, 'source_handle' => 'synthetic', 'base_path' => '/foreign', 'template_page_id' => $article->id]);
+    $foreignRule->forceFill(['status' => 'active'])->save();
+    $before = $this->content();
+    $audit = $this->finish(app(ManageSeoAudit::class)->start($this->site, 'all'));
+    foreach ([$system, $staged, $restore, $activeDesign] as $page) {
+      $this->assertDatabaseMissing('wbcms_seo_audit_pages', ['audit_id' => $audit->id, 'page_id' => $page->id]);
+    }
+    foreach ([$article, $draftDesign, $pausedDesign, $retained] as $page) {
+      $this->assertDatabaseHas('wbcms_seo_audit_pages', ['audit_id' => $audit->id, 'page_id' => $page->id, 'locale' => 'en']);
+    }
+    $this->assertDatabaseHas('wbcms_seo_audit_pages', ['audit_id' => $audit->id, 'page_id' => $retained->id, 'locale' => 'en', 'state' => 'partial']);
+    $this->assertSame(10, $audit->total);
+    $this->assertSame($before, $this->content());
+    Http::assertNothingSent();
+  }
+
+  #[Test]
+  public function excluding_a_runtime_destination_does_not_verify_its_previous_findings_as_fixed(): void
+  {
+    $page = $this->page('new-runtime-destination');
+    $baseline = $this->finish(app(ManageSeoAudit::class)->start($this->site));
+    $page->blocks()->delete();
+    $page->blocks()->create(['slot_type_id' => $this->slot->id, 'type' => 'application', 'status' => 'published', 'settings' => ['application_handle' => 'synthetic']]);
+    $audit = $this->finish(app(ManageSeoAudit::class)->start($this->site, 'published', $baseline->id));
+    $this->assertSame('complete', $audit->state);
+    $projection = app(SiteSeoAuditQuery::class)->run($this->site, ['audit' => $audit->id, 'compare' => $baseline->id, 'topic' => 'metadata_fallback']);
+    $this->assertTrue($projection['comparison']['eligible']);
+    $this->assertNotEmpty($projection['sources']);
+    $this->assertNotContains('absent', $projection['sources']->pluck('verification')->all());
+    $this->assertContains('unverified', $projection['sources']->pluck('verification')->all());
   }
 
   #[Test]

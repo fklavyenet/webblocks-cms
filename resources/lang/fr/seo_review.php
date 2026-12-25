@@ -15,7 +15,7 @@ return [
   'idle' => 'Lancez un audit du contenu enregistré. Les pages publiées sont sélectionnées par défaut ; choisissez un autre périmètre pour préparer une publication ou examiner le contenu archivé.',
   'incomplete' => 'L’examen est incomplet. Consultez les éléments disponibles et les contrôles inachevés avant de tirer des conclusions.',
   'limitations' => 'Périmètre et limites',
-  'limitations_help' => 'Les contrôles examinent le contenu natif enregistré et les définitions de navigation visibles. Les réponses HTTP en ligne, les redirections, robots.txt, la présence dans le sitemap, les performances, les scripts et l’indexation par les moteurs de recherche ne sont pas vérifiés. Un contenu partagé peut toucher de nombreuses pages. Jusqu’à dix audits récents sont conservés.',
+  'limitations_help' => 'Les contrôles examinent le contenu natif enregistré et les définitions de navigation visibles. Les réponses HTTP en ligne, les redirections, robots.txt, la présence dans le sitemap, les performances, les scripts et l’indexation par les moteurs de recherche ne sont pas vérifiés. Un contenu partagé peut toucher de nombreuses pages. Jusqu’à dix audits récents sont conservés. Les pages composées uniquement d’applications ou de cartes intégrées sans texte rédigé sont exclues, même dans des blocs de mise en page. Les copies de mise à jour, les aperçus de restauration et les modèles de pages automatiques actifs sont également exclus. Les pages de contenu ordinaires, de formulaires et de médias restent incluses.',
   'topics' => 'Points à examiner',
   'pages' => 'Pages',
   'evidence' => 'Éléments observés',

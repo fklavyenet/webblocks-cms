@@ -790,7 +790,18 @@ fresh installation, upgrade and partial-DDL retry on native MySQL.
 ## SEO repair workspace
 
 Keep new audits scoped to published pages by default, with explicit preparation
-and all-content choices. The landing page is a compact native summary table with
+and all-content choices. Exclude technical update/restore copies, Shared Slot
+source/system pages and the current site's active Automatic Page templates.
+Also exclude Main content made only of native Application blocks or supported
+Google Maps embeds without authored copy, including inside known layout
+wrappers. Use compatible published Shared Main content, not dormant page-owned
+blocks or shared drafts. Keep any authored copy in any locale, media, dynamic
+binding/collection, unknown block type, empty or malformed tree in scope. Forms,
+media/download pages, video embeds, code and normal articles are not
+automatically excluded.
+Explicit page-local checks retain their inspection limitations. Exclusion is not
+a successful inspection and cannot resolve historical findings.
+The landing page is a compact native summary table with
 one row per supported correction type, distinct affected pages and page/language
 counts. Use a `list` icon to open a separate SEO issue page, with its issue in
 the H1 and a visible Back to SEO audit button. Detail rows identify each affected

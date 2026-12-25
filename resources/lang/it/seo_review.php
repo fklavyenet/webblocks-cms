@@ -15,7 +15,7 @@ return [
   'idle' => 'Avvia una verifica dei contenuti salvati. Le pagine pubblicate sono selezionate per impostazione predefinita; scegli un altro ambito per preparare la pubblicazione o esaminare contenuti archiviati.',
   'incomplete' => 'L’esame non è completo. Controlla le evidenze disponibili e le verifiche incomplete prima di trarre conclusioni.',
   'limitations' => 'Ambito e limiti',
-  'limitations_help' => 'I controlli esaminano i contenuti nativi salvati e le definizioni di navigazione visibili. Non vengono verificati le risposte HTTP dal vivo, i reindirizzamenti, robots.txt, l’inclusione nella sitemap, le prestazioni, gli script o l’indicizzazione nei motori di ricerca. I contenuti condivisi possono interessare molte pagine. Vengono conservate fino a dieci verifiche recenti.',
+  'limitations_help' => 'I controlli esaminano i contenuti nativi salvati e le definizioni di navigazione visibili. Non vengono verificati le risposte HTTP dal vivo, i reindirizzamenti, robots.txt, l’inclusione nella sitemap, le prestazioni, gli script o l’indicizzazione nei motori di ricerca. I contenuti condivisi possono interessare molte pagine. Vengono conservate fino a dieci verifiche recenti. Sono escluse le pagine composte soltanto da applicazioni o mappe incorporate senza testo redatto, anche se inseriti in blocchi di layout. Sono esclusi anche i modelli attivi di Pagine automatiche, le copie di aggiornamento e le anteprime di ripristino. Le normali pagine di contenuto, moduli e contenuti multimediali restano incluse.',
   'topics' => 'Aspetti da esaminare',
   'pages' => 'Pagine',
   'evidence' => 'Evidenze',
