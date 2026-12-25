@@ -787,6 +787,21 @@ structure nodes. Repeated map fields such as caption tracks and application
 values use typed per-key records. Preserve old payload shapes and hashes and test
 fresh installation, upgrade and partial-DDL retry on native MySQL.
 
+## SEO review workspace
+
+Keep new site SEO audits scoped to published pages by default; preparation and
+all-content runs are explicit and historical evidence retains its original
+scope. Use compact native topic/source/affected-content tables. Group by known
+editing source and content language, preserving distinct URLs and unrelated
+page-owned content. General inspection limits belong in one scope disclosure,
+not repeated per-page tasks. Keep raw link records and history secondary.
+
+A saved edit never marks a finding resolved. Verification runs the same scope
+again and requires current complete matching evidence and full coverage of each
+previously affected page/language. Missing or partial coverage stays unverified.
+Saved draft checks must not imply publication or live HTTP success. Retain the
+shared manual runner and native source editor permissions.
+
 ## Runtime inventory review
 
 `resources/contracts/inventory.md` is the product-owned source of truth for AI authoring. Update it in the same product change as supported block fields, variants, enums, media, children, render behavior, editor behavior, API permissions, or plugin lifecycle changes. The copy in the documentation repository is a generated version snapshot; never fix product behavior by editing that copy first.

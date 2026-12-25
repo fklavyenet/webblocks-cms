@@ -24,6 +24,8 @@ final class SeoSchema
         $table->id();
         $table->foreignId('site_id')->constrained('wbcms_sites')->cascadeOnDelete();
         $table->string('state', 24)->default('queued')->index();
+        $table->string('content_scope', 16)->default('all');
+        $table->unsignedBigInteger('comparison_audit_id')->nullable();
         $table->string('phase', 24)->default('inventory');
         $table->string('source_version', 64);
         $table->string('cms_version', 32);

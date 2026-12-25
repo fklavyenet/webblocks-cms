@@ -13,7 +13,7 @@ final class SeoAudit extends Model
 
   protected function casts(): array
   {
-    return ['worker_expires_at' => 'datetime', 'completed_at' => 'datetime', 'total' => 'integer', 'processed' => 'integer', 'site_id' => 'integer'];
+    return ['worker_expires_at' => 'datetime', 'completed_at' => 'datetime', 'total' => 'integer', 'processed' => 'integer', 'site_id' => 'integer', 'comparison_audit_id' => 'integer'];
   }
 
   public function site(): BelongsTo

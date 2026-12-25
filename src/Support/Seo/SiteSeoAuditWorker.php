@@ -11,6 +11,7 @@ use WebBlocks\Cms\Models\Locale;
 use WebBlocks\Cms\Models\NavigationItem;
 use WebBlocks\Cms\Models\Page;
 use WebBlocks\Cms\Models\SeoAudit;
+use WebBlocks\Cms\Models\Site;
 use WebBlocks\Cms\Support\Pages\PageRouteResolver;
 use WebBlocks\Cms\Support\Pages\PublicPageAccess;
 use WebBlocks\Cms\Support\PublicRendering\RequestMemo;
@@ -101,6 +102,8 @@ final class SiteSeoAuditWorker
   private function inventory(SeoAudit $audit, string $token): void
   {
     $pages = Page::query()->where('site_id', $audit->site_id)->whereNotIn('page_type', [Page::TYPE_SHARED_SLOT_SOURCE, Page::TYPE_SYSTEM])
+      ->when($audit->content_scope === 'published', fn ($query) => $query->where('status', 'published'))
+      ->when($audit->content_scope === 'preparation', fn ($query) => $query->whereIn('status', ['draft', 'in_review']))
       ->where('id', '>', $audit->cursor)->where('id', '<=', $audit->upper_page_id)->orderBy('id')->limit(50)->get();
     $locales = DB::table('wbcms_seo_audit_locales')->where('audit_id', $audit->id)->pluck('locale');
     $rows = [];
@@ -146,7 +149,7 @@ final class SiteSeoAuditWorker
     $report = app(PageSeoReport::class)->run($page, $row->locale, 'en', true);
     foreach (['technical', 'editorial', 'not_checked'] as $category) {
       foreach ($report[$category] as $finding) {
-        if ($category === 'not_checked' && in_array($finding['code'], ['links', 'cross_page'], true)) {
+        if ($category === 'not_checked' && in_array($finding['code'], ['links', 'cross_page', 'live_delivery', 'performance', 'scripts'], true)) {
           continue; // The site run performs these within its declared native scope.
         }
         $examples = $finding['examples'] ?? [];
@@ -271,11 +274,17 @@ final class SiteSeoAuditWorker
 
   private function pruneHistory(SeoAudit $audit): void
   {
-    // Cascading evidence deletion can be large; never do it in an enqueue request.
-    $recent = SeoAudit::query()->where('site_id', $audit->site_id)->orderByDesc('id')->limit(10)->pluck('id');
-    $old = SeoAudit::query()->where('site_id', $audit->site_id)->whereNotIn('id', $recent)
-      ->whereNotIn('state', ['queued', 'running', 'paused'])->orderBy('id')->limit(100)->pluck('id');
-    SeoAudit::query()->whereIn('id', $old)->whereNotIn('state', ['queued', 'running', 'paused'])->delete();
+    // Share admission's site lock so a comparison cannot lose its baseline
+    // between being selected and history deletion. Cleanup stays off enqueue.
+    DB::transaction(function () use ($audit): void {
+      Site::query()->whereKey($audit->site_id)->lockForUpdate()->firstOrFail();
+      $baseline = SeoAudit::query()->whereKey($audit->id)->value('comparison_audit_id');
+      $recent = SeoAudit::query()->where('site_id', $audit->site_id)->orderByDesc('id')->limit(10)->pluck('id');
+      $old = SeoAudit::query()->where('site_id', $audit->site_id)->whereNotIn('id', $recent)
+        ->when($baseline, fn ($query, $id) => $query->whereKeyNot($id))
+        ->whereNotIn('state', ['queued', 'running', 'paused'])->orderBy('id')->limit(100)->pluck('id');
+      SeoAudit::query()->whereIn('id', $old)->whereNotIn('state', ['queued', 'running', 'paused'])->delete();
+    });
   }
 
   private function hash(?string $value): ?string

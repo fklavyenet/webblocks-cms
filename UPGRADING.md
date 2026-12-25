@@ -1,5 +1,30 @@
 # Upgrading and Installation Topologies
 
+## 1.169.10: actionable saved-content SEO audits
+
+Run the normal package update and finalization procedure. The additive update
+migration records each audit's content scope and optional comparison baseline.
+Historical runs retain `all`; new runs default to `published`. The migration
+preserves evidence and safely resumes after either column has already been
+added. Republish package assets and clear compiled views after a manual update;
+the standard updater handles both. The WebBlocks UI pin is unchanged.
+
+API clients requesting unpublished content must explicitly send
+`content_scope: preparation` (draft/in_review) or `content_scope: all` (also
+archived). A different current active scope returns 409. Existing raw result
+collections and filters remain available; grouped topics, editing sources,
+affected content and comparison results are additive. General scope limitations
+are no longer repeated as per-page findings in new runs.
+
+Use **Run again and compare** after saving a correction. Only a current complete
+run with matching scope, languages and CMS version can verify that the old
+evidence is absent, and every previously affected page/language must have been
+fully checked in the same workflow state. Missing coverage remains unverified.
+The comparison baseline is retained while that audit processes; later normal
+history retention can remove older baselines. This check inspects saved content,
+including saved draft blocks on published pages. Publication and live delivery
+remain separate from verification.
+
 ## 1.169.2: development and release verification
 
 Use the normal package update and finalization procedure. This maintenance

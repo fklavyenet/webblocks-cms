@@ -3,6 +3,7 @@
 namespace WebBlocks\Cms\Tests\Feature;
 
 use App\Models\User;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Schema;
@@ -28,6 +29,7 @@ use WebBlocks\Cms\Support\Seo\SeoLinkResolver;
 use WebBlocks\Cms\Support\Seo\SeoSourceVersion;
 use WebBlocks\Cms\Support\Seo\SiteSeoAuditWorker;
 use WebBlocks\Cms\Support\SharedSlots\SharedSlotSourcePageManager;
+use WebBlocks\Cms\Support\WebBlocks;
 use WebBlocks\Cms\Tests\Support\MaintenanceTestUser;
 use WebBlocks\Cms\Tests\TestCase;
 
@@ -209,7 +211,7 @@ class SiteSeoAuditTest extends TestCase
     $one->translations()->first()->update(['seo_title' => 'Same title', 'seo_description' => 'Same description']);
     $two->translations()->first()->update(['seo_title' => ' Same  TITLE ', 'seo_description' => 'Same description']);
     $one->translations()->create(['locale_id' => $this->tr->id, 'name' => 'Türkçe', 'path' => '/bir', 'slug' => 'bir']);
-    $audit = $this->finish(app(ManageSeoAudit::class)->start($this->site));
+    $audit = $this->finish(app(ManageSeoAudit::class)->start($this->site, 'all'));
     $this->assertDatabaseHas('wbcms_seo_audit_findings', ['audit_id' => $audit->id, 'code' => 'translation_missing']);
     $report = app(SiteSeoAuditQuery::class)->run($this->site, ['locale' => 'en', 'code' => 'duplicate_description']);
     $this->assertSame(2, $report['findings']->total());
@@ -302,7 +304,7 @@ class SiteSeoAuditTest extends TestCase
     for ($i = 0; $i < 51; $i++) {
       Page::create(['site_id' => $this->site->id, 'title' => 'Page '.$i, 'slug' => 'page-'.$i, 'status' => 'draft']);
     }
-    $audit = app(ManageSeoAudit::class)->start($this->site);
+    $audit = app(ManageSeoAudit::class)->start($this->site, 'all');
     app(SiteSeoAuditWorker::class)->advance($audit->id, 1);
     $audit->refresh();
     $this->assertSame('inventory', $audit->phase);
@@ -400,7 +402,7 @@ class SiteSeoAuditTest extends TestCase
     for ($i = 0; $i < 51; $i++) {
       Page::create(['site_id' => $this->site->id, 'title' => 'Page '.$i, 'slug' => 'page-'.$i, 'status' => 'draft']);
     }
-    $audit = app(ManageSeoAudit::class)->start($this->site);
+    $audit = app(ManageSeoAudit::class)->start($this->site, 'all');
     app(SiteSeoAuditWorker::class)->advance($audit->id, 1);
     $audit->refresh()->update(['state' => 'failed']);
     app(ManageSeoAudit::class)->transition($audit, 'retry');
@@ -455,6 +457,16 @@ class SiteSeoAuditTest extends TestCase
       $this->assertSame(array_keys($english), array_keys($other));
       foreach (['states', 'phases', 'page_states', 'results'] as $group) {
         $this->assertSame(array_keys($english[$group]), array_keys($other[$group]));
+      }
+    }
+    $reviewSource = Arr::dot(require dirname(__DIR__, 2).'/resources/lang/en/seo_review.php');
+    foreach (['tr', 'de', 'es', 'fr', 'it'] as $locale) {
+      $target = Arr::dot(require dirname(__DIR__, 2).'/resources/lang/'.$locale.'/seo_review.php');
+      $this->assertSame(array_keys($reviewSource), array_keys($target));
+      foreach ($reviewSource as $key => $english) {
+        preg_match_all('/:[a-z_]+/', $english, $expected);
+        preg_match_all('/:[a-z_]+/', $target[$key], $actual);
+        $this->assertEqualsCanonicalizing($expected[0], $actual[0], $locale.': '.$key);
       }
     }
     $paths = app(InternalApiDiscoveryController::class)->openapi()->getData(true)['paths'];
@@ -529,6 +541,167 @@ class SiteSeoAuditTest extends TestCase
     $this->assertDatabaseCount('wbcms_seo_audits', 10);
     $this->assertDatabaseMissing('wbcms_seo_audits', ['id' => $oldest]);
     $this->assertDatabaseHas('wbcms_seo_audits', ['id' => $audit->id]);
+  }
+
+  #[Test]
+  public function published_is_the_run_default_and_other_scopes_are_explicit_and_saved(): void
+  {
+    $published = $this->page('public');
+    $draft = $this->page('draft', 'draft');
+    $review = $this->page('review', 'in_review');
+    $archived = $this->page('archive', 'archived');
+    $this->withToken($this->token());
+    $url = '/webadmin/api/sites/'.$this->site->id.'/seo-audits';
+    $id = $this->postJson($url)->assertStatus(202)->json('audit.id');
+    $audit = $this->finish(SeoAudit::findOrFail($id));
+    $this->assertSame('published', $audit->content_scope);
+    $this->assertSame([$published->id], DB::table('wbcms_seo_audit_pages')->where('audit_id', $id)->where('page_id', '>', 0)->distinct()->pluck('page_id')->all());
+    $preparationId = $this->postJson($url, ['content_scope' => 'preparation'])->assertStatus(202)->json('audit.id');
+    $this->postJson($url, ['content_scope' => 'all'])->assertConflict();
+    $this->finish(SeoAudit::findOrFail($preparationId));
+    $this->assertSame([$draft->id, $review->id], DB::table('wbcms_seo_audit_pages')->where('audit_id', $preparationId)->where('page_id', '>', 0)->distinct()->orderBy('page_id')->pluck('page_id')->all());
+    $all = $this->finish(app(ManageSeoAudit::class)->start($this->site, 'all'));
+    $this->assertDatabaseHas('wbcms_seo_audit_pages', ['audit_id' => $all->id, 'page_id' => $archived->id]);
+    $this->postJson($url, ['content_scope' => 'unsupported'])->assertUnprocessable();
+  }
+
+  #[Test]
+  public function common_limits_are_not_repeated_findings_or_topics_in_new_or_historical_runs(): void
+  {
+    $this->page('one');
+    $audit = $this->finish(app(ManageSeoAudit::class)->start($this->site));
+    $this->assertSame(0, DB::table('wbcms_seo_audit_findings')->where('audit_id', $audit->id)->whereIn('code', ['live_delivery', 'performance', 'scripts'])->count());
+    $row = DB::table('wbcms_seo_audit_pages')->where('audit_id', $audit->id)->where('page_id', '>', 0)->first();
+    DB::table('wbcms_seo_audit_findings')->insert(['audit_id' => $audit->id, 'audit_page_id' => $row->id, 'category' => 'not_checked', 'code' => 'performance']);
+    $report = app(SiteSeoAuditQuery::class)->run($this->site, []);
+    $this->assertNotContains('performance', $report['topics']->pluck('topic')->all());
+    $this->assertSame(1, $report['summary']['pages']);
+    $this->assertSame(2, $report['summary']['variants']);
+  }
+
+  #[Test]
+  public function shared_links_merge_by_real_source_and_language_with_distinct_page_counts_and_paginated_uses(): void
+  {
+    $one = $this->page('one');
+    $two = $this->page('two');
+    $local = $this->page('local', html: '<h1>Local</h1><a href="/missing">Missing</a><a href="/missing-other">Different address</a>');
+    $header = SlotType::create(['name' => 'Header', 'slug' => 'header', 'status' => 'published']);
+    $shared = SharedSlot::create(['site_id' => $this->site->id, 'name' => 'Shared header', 'handle' => 'header', 'slot_name' => 'header', 'is_active' => true]);
+    $manager = app(SharedSlotSourcePageManager::class);
+    $owner = $manager->ensureFor($shared);
+    $block = $owner->blocks()->create(['slot_type_id' => $header->id, 'type' => 'html', 'status' => 'published']);
+    foreach ([$this->en, $this->tr] as $language) {
+      $block->textTranslations()->create(['locale_id' => $language->id, 'content' => '<a href="/missing">Missing</a>']);
+    }
+    $manager->rebuildAssignments($shared);
+    foreach ([$one, $two] as $page) {
+      $page->slots()->create(['slot_type_id' => $header->id, 'source_type' => PageSlot::SOURCE_TYPE_SHARED_SLOT, 'shared_slot_id' => $shared->id]);
+    }
+    foreach ([$one, $two] as $page) {
+      $page->translations()->create(['locale_id' => $this->tr->id, 'name' => 'Sayfa '.$page->id, 'path' => '/sayfa-'.$page->id, 'slug' => 'sayfa-'.$page->id]);
+    }
+    $audit = $this->finish(app(ManageSeoAudit::class)->start($this->site));
+    $query = app(SiteSeoAuditQuery::class);
+    $turkish = $query->run($this->site, ['topic' => 'missing_page', 'locale' => 'tr']);
+    $this->assertSame(1, $turkish['sources']->total());
+    $this->assertSame('tr', $turkish['sources']->first()->locale);
+    $this->assertSame(2, $turkish['sources']->first()->pages_count);
+    $report = $query->run($this->site, ['topic' => 'missing_page', 'locale' => 'en', 'per_page' => 1]);
+    $this->assertSame(3, $report['sources']->total()); // One shared source, two distinct page-owned URLs.
+    $source = $report['sources']->first();
+    $this->assertSame('block', $source->source_kind);
+    $this->assertSame($block->id, $source->source_id);
+    $this->assertSame(2, $source->pages_count);
+    $this->assertStringContainsString('/shared-slots/'.$shared->id, $source->action['href']);
+    $topic = $report['topics']->firstWhere('topic', 'missing_page');
+    $this->assertSame(3, $topic->pages_count); // Local page is counted once despite its two links.
+    $uses = $query->run($this->site, ['topic' => 'missing_page', 'locale' => 'en', 'source' => $source->source, 'per_page' => 1]);
+    $this->assertSame(2, $uses['affected_pages']->total());
+    $this->assertSame('en', $uses['affected_pages']->first()->locale);
+    $actor = $this->actor();
+    $base = '/webadmin/sites/'.$this->site->id.'/seo?audit='.$audit->id.'&topic=missing_page&locale=en&source='.$source->source.'&per_page=1';
+    $fixtureResponse = $this->actingAs($actor)->get($base)->assertOk()->assertSee('View affected content')->assertSee('sources_page=2', false)->assertSee('affected_page=2', false);
+    if ($path = getenv('WEBBLOCKS_SEO_FIXTURE')) {
+      $response = getenv('WEBBLOCKS_SEO_FIXTURE_SCREEN') === 'sources' ? $fixtureResponse : $this->get('/webadmin/sites/'.$this->site->id.'/seo?audit='.$audit->id)->assertOk();
+      file_put_contents($path, $response->getContent());
+    }
+    $this->get($base.'&sources_page=3&affected_page=2')->assertOk();
+    $this->get('/webadmin/sites/'.$this->site->id.'/seo?topic=missing_page&locale=tr')->assertOk();
+    $this->assertSame('published', $local->fresh()->status);
+  }
+
+  #[Test]
+  public function verification_compares_saved_evidence_without_editing_or_publishing_and_requires_complete_coverage(): void
+  {
+    $page = $this->page('one');
+    $old = $this->finish(app(ManageSeoAudit::class)->start($this->site));
+    $page->translations()->where('locale_id', $this->en->id)->update(['seo_description' => 'A page-specific description']);
+    $this->assertSame('published', $page->fresh()->status);
+    $this->withToken($this->token());
+    $url = '/webadmin/api/sites/'.$this->site->id.'/seo-audits';
+    $id = $this->postJson($url, ['content_scope' => 'published', 'compare' => $old->id, 'topic' => 'metadata_fallback'])->assertStatus(202)->json('audit.id');
+    $pending = app(SiteSeoAuditQuery::class)->run($this->site, ['compare' => $old->id, 'topic' => 'metadata_fallback']);
+    $this->assertFalse($pending['comparison']['eligible']);
+    $this->assertNotContains('absent', $pending['sources']->pluck('verification')->all());
+    $new = $this->finish(SeoAudit::findOrFail($id));
+    $before = $this->content();
+    $report = app(SiteSeoAuditQuery::class)->run($this->site, ['topic' => 'metadata_fallback']);
+    $this->assertTrue($report['comparison']['eligible']); // Baseline persists when the URL is reopened.
+    $resolved = $report['sources']->firstWhere('locale', 'en');
+    $this->assertSame('absent', $resolved->verification);
+    $this->assertSame($before, $this->content());
+    $this->flushHeaders();
+    $this->actingAs($this->actor())->get('/webadmin/sites/'.$this->site->id.'/seo?topic=metadata_fallback')->assertOk()->assertSee('No longer reported in the new check');
+    DB::table('wbcms_seo_audit_pages')->where('audit_id', $new->id)->where('page_id', $page->id)->where('locale', 'en')->update(['state' => 'unavailable']);
+    $unavailable = app(SiteSeoAuditQuery::class)->run($this->site, ['topic' => 'metadata_fallback']);
+    $this->assertSame('unverified', $unavailable['sources']->firstWhere('locale', 'en')->verification);
+    $new->update(['cms_version' => 'different-runtime']);
+    $this->assertFalse(app(SiteSeoAuditQuery::class)->run($this->site, [])['comparison']['eligible']);
+    $new->update(['cms_version' => WebBlocks::VERSION]);
+    $new->update(['content_scope' => 'all']);
+    $this->assertFalse(app(SiteSeoAuditQuery::class)->run($this->site, [])['comparison']['eligible']);
+    $new->update(['content_scope' => 'published']);
+    $this->site->update(['seo_description' => 'Changed after verification']);
+    $this->assertFalse(app(SiteSeoAuditQuery::class)->run($this->site, [])['comparison']['eligible']);
+  }
+
+  #[Test]
+  public function comparisons_reject_foreign_audits_and_sources_and_preserve_an_old_baseline_during_processing(): void
+  {
+    $this->page('one');
+    $baseline = $this->finish(app(ManageSeoAudit::class)->start($this->site));
+    for ($i = 0; $i < 9; $i++) {
+      SeoAudit::create(['site_id' => $this->site->id, 'state' => 'complete', 'source_version' => 'older', 'cms_version' => 'synthetic']);
+    }
+    $new = app(ManageSeoAudit::class)->start($this->site, 'published', $baseline->id);
+    $this->finish($new);
+    $this->assertDatabaseHas('wbcms_seo_audits', ['id' => $baseline->id]);
+    $other = Site::create(['name' => 'Other', 'handle' => 'other']);
+    $foreign = app(ManageSeoAudit::class)->start($other);
+    $this->withToken($this->token());
+    $url = '/webadmin/api/sites/'.$this->site->id.'/seo-audits';
+    $count = SeoAudit::count();
+    $this->postJson($url, ['compare' => $foreign->id])->assertNotFound();
+    $this->assertSame($count, SeoAudit::count());
+    $this->getJson($url.'?compare='.$foreign->id)->assertNotFound();
+    $this->getJson($url.'?topic=metadata_fallback&source=f-999999')->assertNotFound();
+    $this->getJson($url.'?source=invalid')->assertUnprocessable();
+  }
+
+  #[Test]
+  public function scope_upgrade_preserves_legacy_meaning_and_retries_after_partial_ddl(): void
+  {
+    $old = SeoAudit::create(['site_id' => $this->site->id, 'source_version' => 'historical', 'cms_version' => 'historical']);
+    Schema::table('wbcms_seo_audits', fn ($table) => $table->dropColumn(['content_scope', 'comparison_audit_id']));
+    $migration = require dirname(__DIR__, 2).'/database/migrations/updates/2026_12_25_120000_add_seo_audit_scope.php';
+    $migration->up();
+    $this->assertSame('all', $old->fresh()->content_scope);
+    $old->refresh()->update(['content_scope' => 'preparation']);
+    Schema::table('wbcms_seo_audits', fn ($table) => $table->dropColumn('comparison_audit_id'));
+    $migration->up();
+    $migration->up();
+    $this->assertSame('preparation', $old->fresh()->content_scope);
+    $this->assertSame('historical', $old->fresh()->source_version);
   }
 
   private function content(): array

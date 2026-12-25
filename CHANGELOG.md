@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.169.10
+
+- Reorganize site SEO audits around grouped review topics, affected content and editing sources. Show technical issues, intent reviews, editorial suggestions and incomplete checks in a compact table; keep recorded-link evidence and audit history in secondary tabs.
+- Default new runs to published pages. Offer explicit preparation and all-content scopes, preserve the true all-content scope of historical runs, and display distinct page and page/language counts. Report general inspection limitations once instead of repeating them as findings for every page.
+- Combine repeated evidence from the same block, navigation item or Site Head source without merging different languages, URLs or unrelated page-owned sources. Keep affected-content lists paginated and editing links pointed at their native source.
+- Add Run again and compare after editing. Preserve the baseline and scope; verify absence only after a current complete matching audit fully checks the previously affected page/language pairs. Keep stale, partial, missing-coverage and scope/version-mismatched results unverified; saved-content verification never asserts publication or live HTTP health.
+- Add retry-safe relational scope/baseline metadata, additive API projections, six packaged interface translations and the updated Russian language-pack source. Keep publication permissions, the manual runner and the existing WebBlocks UI pin.
+
 ## 1.169.9
 
 - Complete the normal signed update after the 1.169.8 source preparation for immutable 1.169.4/1.169.5 engines. Start a fresh panel request after preparation; existing 1.169.6/1.169.7 engines can consume this normal release directly.

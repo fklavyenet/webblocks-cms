@@ -3234,7 +3234,7 @@ The page/language check adds `metadata` with rendered title/description and tran
 
 Sites → site → SEO provides an explicit saved-content site audit. The page SEO tab also links to this workspace for users with the required source-read permissions, including readers without site-settings access; controllers supply link visibility through the shared policy. Opening or filtering is passive. `GET /webadmin/api/sites/{site}/seo-audits` reads the same report as the panel; POST requests work and returns 202 without inspecting pages in the web request. `POST /sites/{site}/seo-audits/{seoAudit}/{action}` accepts `pause`, `resume` and `retry`; invalid transitions return 409 and foreign audit/site bindings return 404. All API operations require `content.read`; they store inspection evidence, never change content. Session and personal-token operations require current `cms.pages.read`, `cms.navigation.read` and `cms.shared-slots.read` in the site. Token capabilities and declared site lists remain upper bounds. No publication permission is required and `publication_blocked` remains false. Responses are private/no-store and noindex.
 
-Audit evidence is typed relational SQL: runs, enabled-language scope rows, page/language work units, findings and links. At most one current active run per site is admitted under a site lock, and the worker prunes superseded evidence to ten recent runs. Cascading history cleanup never runs in the enqueue web request; older rows can remain until a worker advances. Page/language work units include unpublished pages, while Shared Slot source pages and revision restore candidates are excluded as standalone targets. Missing page translations are separate editorial findings. Every language also has a distinct navigation-definition work unit; totals are provisional during inventory. Filters accept `audit`, `locale`, `page_id` (0 for navigation definitions), `status`, `category`, `code` and `link_state`. `per_page` is 1–100 (default 25); `pages_page`, `findings_page` and `links_page` paginate independently. Panel tabs, validation-error redirects and action redirects retain the selected result panel. Validation redirects preserve the selected audit only when it belongs to this site.
+Audit evidence is typed relational SQL: runs, enabled-language scope rows, page/language work units, findings and links. At most one current active run per site is admitted under a site lock, and the worker prunes superseded evidence to ten recent runs, temporarily protecting the selected comparison baseline while processing. Cascading history cleanup never runs in the enqueue web request; older rows can remain until a worker advances. From 1.169.10, new work units default to published pages. Explicit `content_scope=preparation` includes draft/in_review pages and `content_scope=all` also includes archived pages. Existing historical runs retain all-content scope. Scope and optional comparison baseline are typed relational columns, added idempotently without rewriting evidence. Shared Slot source pages and revision restore candidates remain excluded as standalone targets. Missing page translations are separate editorial findings. Every language also has a distinct navigation-definition work unit; totals are provisional during inventory. Filters accept `audit`, `locale`, `page_id` (0 for navigation definitions), `status`, `category`, `code` and `link_state`. `per_page` is 1–100 (default 25); `pages_page`, `findings_page` and `links_page` paginate independently. Panel tabs include grouped review topics, pages, recorded-link evidence and history. Reset clears result filters while retaining the selected audit, topic and comparison context. Validation-error redirects and action redirects retain the selected result panel. Validation redirects preserve the selected audit only when it belongs to this site.
 
 From 1.115.0 the host Laravel scheduler invokes `webblocks:jobs:work --scheduled` every minute; its SEO adapter and the retained `webblocks:seo:work` command share run admission. Explicit panel POST steps can also advance one authorized site audit without cron. GET and Refresh results never process work. No queue driver or daemon is required. The common CLI pass has a 40-second soft budget; web steps have a five-second soft budget. Each run advances bounded inventory (50 pages), inspection or finalization batches; rendering retains its existing provider budgets, and an individual in-progress render cannot be preempted by the soft deadline. SQL worker leases exclude concurrent commits, expire after interruption, and reject results from paused/replaced workers. Pause/resume preserves progress. Retry rechecks incomplete rendered evidence and recomputes duplicate/incoming-link findings; an interrupted inventory resumes inventory. Failed rendering is unavailable evidence, with no exception text stored or returned. A run is complete only after inventory, inspection and cross-page finalization finish; partial work never asserts completeness.
 
@@ -3244,7 +3244,60 @@ Link evidence records the source page, language, block/owner or navigation ident
 
 A `no_incoming_links` suggestion means no edge from another inspected published native source to that page/language was found. Self-links, draft source pages, draft block branches, protected source pages and navigation definitions do not count; `is_public_source` exposes this distinction on link rows. It is not a claim about every real link on the site. Incomplete renders, external sources, Automatic detail records, scripts, iframe contents and unexamined sources may hide real incoming links. HTML inspection stays bounded to 2 MiB/20,000 elements; each page records at most 2,000 rendered links and each language at most 2,000 visible navigation definitions. Truncation is explicit and makes the applicable work unit partial. Query strings, fragments and URL userinfo are not persisted as link evidence.
 
-Reports identify check times, CMS version, source generation and scope. Content, shared navigation, locale, media and rendering-setting writes through Laravel rotate a connection-wide SQL generation, including raw/bulk writes; token usage writes to shared document tables are excluded. Generation changes roll back with their transaction. This is conservative: an unrelated site edit can also invalidate a run. Changed sources stop ongoing work as stale; completed historical results also show stale on read and no longer assert completeness. Runtime version, configured public mount and application URL participate. Direct database writes outside Laravel, independently changing external provider records and unversioned template changes are not automatically detected; rerun after such changes. No saved-preview result certifies live delivery, robots/sitemap behavior, Google indexing or ranking. Live HTTP inspection, Search Console integration and improvement/outcome tracking are separate future work.
+Reports identify check times, CMS version, source generation and scope. Content, shared navigation, locale, media and rendering-setting writes through Laravel rotate a connection-wide SQL generation, including raw/bulk writes; token usage writes to shared document tables are excluded. Generation changes roll back with their transaction. This is conservative: an unrelated site edit can also invalidate a run. Changed sources stop ongoing work as stale; completed historical results also show stale on read and no longer assert completeness. Runtime version, configured public mount and application URL participate. Direct database writes outside Laravel, independently changing external provider records and unversioned template changes are not automatically detected; rerun after such changes. No saved-preview result certifies live delivery, robots/sitemap behavior, Google indexing or ranking. Live HTTP inspection and Search Console integration remain separate future work.
+
+### Grouped SEO review and verification (1.169.10)
+
+The site workspace opens with a compact selected-audit summary: declared scope,
+unique native page count, page/language work count, languages, completion time
+and one freshness/completeness notice. A new audit defaults to published pages;
+preparation and all-content runs are explicit. Active current work is reused
+only with matching scope, otherwise request admission returns 409. Navigation
+checks are separate work units, excluded from the summary's native page counts.
+Manual execution keeps the shared progress dialog, pause/resume and passive reads.
+
+Review topics group technical findings, intent reviews, editorial suggestions
+and incomplete inspection. General `live_delivery`, `performance`, `scripts`,
+`links` and `cross_page` limitations are omitted from this projection, including
+historical evidence; new site runs do not repeat them as per-page findings.
+A page-specific render failure, truncation or other inspection gap remains
+visible. Reviewable native link states also appear as topics; healthy/external
+links remain in the recorded-evidence tab. Enabled languages alone do not prove
+that every page needs a translation. No score, live-404 claim or ranking promise
+is introduced.
+
+Sources group only matching evidence type, topic, content language, known source
+kind/identity and evidence signature. Blocks, navigation items and Site Head
+sources can combine repeated page uses; unknown sources remain page-owned.
+Block DOM paths may differ by page layout without changing the source identity.
+URL signatures remain case-sensitive and different evidence examples/URLs stay
+separate. Topic counts distinguish current editing sources, distinct affected
+native pages and page/language pairs; they do not sum overlapping page counts.
+A source opens its paginated affected-content list. Editing links open the native
+editor in a new tab to retain the review; ordinary permissions and publication
+workflow still apply.
+
+`topic`, `source` (`f-ID` or `l-ID` returned by the projection), `compare`,
+`sources_page` and `affected_page` extend the read contract. `topics`, `sources`,
+`affected_pages`, `selected_source`, `summary` and `comparison` are additive
+response fields. Raw pages/findings/links, filters and pagination remain usable.
+Explicit comparison IDs and evidence sources must belong to this site's audit;
+reads never render, mutate content or advance the worker.
+
+Run again and compare enqueues the same scope with the selected audit as a
+persisted baseline. A complete current newer run with identical scope, language
+set and CMS version may report `new`, `persists` or `absent`. Absence additionally
+requires every old source's affected page/language to be fully inspected in the
+same page workflow state. Missing/deleted pages, missing translations or partial
+coverage cannot verify disappearance. Stale, partial and mismatched comparisons
+remain `unverified`; saving alone never resolves a finding. If normal later
+retention removes a persisted baseline, verification is unavailable. The active
+baseline is protected during its comparison run's history pruning.
+
+The comparison is evidence about saved content, including page-owned draft
+blocks and published Shared Slot content. It does not assert publication or
+live delivery. Site-wide duplicate/incoming-link checks require the full site
+run; the individual page check remains available for page-local saved evidence.
 
 ### Jobs and automation workspace 1.115.0
 

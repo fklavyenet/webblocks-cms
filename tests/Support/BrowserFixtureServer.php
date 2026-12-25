@@ -37,6 +37,7 @@ final class BrowserFixtureServer
     'rich-text' => ['RichTextEditorViewTest', 'WEBBLOCKS_RICH_TEXT_FIXTURE', 'editor_controls_and_shared_dialogs'],
     'editor-preview' => ['EditorPreviewTest', 'WEBBLOCKS_EDITOR_PREVIEW_FIXTURE', 'editor_panel_browser_fixture'],
     'job-progress' => ['JobExecutionTest', 'WEBBLOCKS_JOB_PROGRESS_FIXTURE', 'job_progress_browser_fixture'],
+    'seo-audit' => ['SiteSeoAuditTest', 'WEBBLOCKS_SEO_FIXTURE', 'shared_links_merge_by_real_source'],
     'jobs' => ['JobExecutionTest', 'WEBBLOCKS_JOBS_FIXTURE', 'jobs_browser_fixture'],
     'update-progress' => ['SystemUpdatesScreenTest', 'WEBBLOCKS_UPDATE_PROGRESS_FIXTURE', 'shared_progress_asset_and_server_admission'],
     'update-attention' => ['UnfinishedSystemUpdateTest', 'WEBBLOCKS_UPDATE_ATTENTION_FIXTURE', 'attention_browser_fixture'],
@@ -75,6 +76,9 @@ final class BrowserFixtureServer
       return new Response('Read-only fixture.', 405, ['Allow' => 'GET, HEAD']);
     }
     $consentScreen = $scenario === 'consent-admin' && in_array($path, ['/general', '/general-edit', '/texts', '/texts-edit'], true) ? ltrim($path, '/') : null;
+    if ($scenario === 'seo-audit' && $path === '/sources') {
+      $consentScreen = 'sources';
+    }
     if ($path === '/' || $consentScreen !== null) {
       try {
         return new Response(self::document($scenario, $consentScreen), 200, ['Content-Type' => 'text/html; charset=UTF-8']);
@@ -108,7 +112,7 @@ final class BrowserFixtureServer
       }
     }
     $script = match ($scenario) {
-      'job-progress', 'jobs' => '/cms/js/admin/jobs.js',
+      'job-progress', 'jobs', 'seo-audit' => '/cms/js/admin/jobs.js',
       'sidebar', 'sidebar-recovery', 'accordion', 'filter-fields', 'consent-admin', 'system-picker', 'block-picker' => '/cms/js/admin/core.js',
       'consent' => '/cms/js/privacy-consent-sync.js',
       'dirty-overlay' => '/cms/js/admin/core.js',
@@ -132,7 +136,7 @@ final class BrowserFixtureServer
     if ($scenario === 'block-picker') {
       $assets[] = '/cms/js/admin/page-builder-modals.js';
     }
-    if ($scenario === 'jobs') {
+    if (in_array($scenario, ['jobs', 'seo-audit'], true)) {
       $assets[] = '/cms/js/admin/core.js';
     }
     if ($scenario === 'job-progress') {
@@ -196,7 +200,7 @@ final class BrowserFixtureServer
         $environment['WEBBLOCKS_SIDEBAR_RECOVERY'] = '1';
       }
       if ($consentScreen !== null) {
-        $environment['WEBBLOCKS_CONSENT_ADMIN_SCREEN'] = $consentScreen;
+        $environment[$scenario === 'seo-audit' ? 'WEBBLOCKS_SEO_FIXTURE_SCREEN' : 'WEBBLOCKS_CONSENT_ADMIN_SCREEN'] = $consentScreen;
       }
       $process = new Process([PHP_BINARY, 'vendor/bin/phpunit', 'tests/Feature/'.$test.'.php', '--filter', $filter], dirname(__DIR__, 2), $environment);
       $process->setTimeout(120)->mustRun();
@@ -226,7 +230,7 @@ final class BrowserFixtureServer
     $head .= '<script src="/cms/webblocks-ui/'.$version.'/webblocks-ui.js" defer></script>';
     if (! in_array($scenario, ['appearance', 'appearance-site-user', 'slot-colors', 'parent', 'job-progress', 'update-progress', 'update-attention', 'retention', 'scheduler', 'health', 'consent', 'asset-picker', 'brand-media', 'adjacent-feedback'], true)) {
       $script = match ($scenario) {
-        'sidebar', 'sidebar-recovery', 'accordion', 'filter-fields', 'consent-admin', 'system-picker', 'block-picker', 'jobs' => 'core',
+        'sidebar', 'sidebar-recovery', 'accordion', 'filter-fields', 'consent-admin', 'system-picker', 'block-picker', 'jobs', 'seo-audit' => 'core',
         'dirty-overlay' => 'core',
         'asset-picker' => 'asset-picker',
         'editor-save' => 'editor-recovery',
@@ -251,11 +255,11 @@ final class BrowserFixtureServer
     if ($scenario === 'brand-media') {
     $head .= '<script src="/cms/js/admin/core.js" defer></script>';
     }
-    if (! in_array($scenario, ['accordion', 'jobs'], true)) {
+    if (! in_array($scenario, ['accordion', 'jobs', 'seo-audit'], true)) {
       $head .= '<script src="/fixture.js" defer></script>';
     }
     $head .= '</head>';
-    if ($scenario === 'jobs') {
+    if (in_array($scenario, ['jobs', 'seo-audit'], true)) {
       $html = preg_replace('~<head>.*?</head>|<script[^>]+src="[^"]+"[^>]*></script>~s', '', $html);
       $html = str_replace('http://localhost/', '/', $html);
       $head = str_replace('</head>', '<script src="/cms/js/admin/jobs.js" defer></script></head>', $head);

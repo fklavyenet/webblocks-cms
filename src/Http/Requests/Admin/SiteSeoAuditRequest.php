@@ -19,6 +19,10 @@ final class SiteSeoAuditRequest extends FormRequest
       return false;
     }
     abort_if($audit instanceof SeoAudit && $audit->site_id !== (int) $site->id, 404);
+    $compare = $this->input('compare');
+    if (is_scalar($compare) && ctype_digit((string) $compare)) {
+      abort_unless(SeoAudit::query()->where('site_id', $site->id)->whereKey($compare)->exists(), 404);
+    }
 
     return true;
   }
@@ -27,7 +31,13 @@ final class SiteSeoAuditRequest extends FormRequest
   {
     return [
       'audit' => ['sometimes', 'integer', 'min:1'],
-      'tab' => ['sometimes', Rule::in(['pages', 'findings', 'links'])],
+      'tab' => ['sometimes', Rule::in(['pages', 'findings', 'links', 'history'])],
+      'content_scope' => ['sometimes', Rule::in(['published', 'preparation', 'all'])],
+      'compare' => ['sometimes', 'integer', 'min:1'],
+      'topic' => ['nullable', 'string', 'max:64', 'regex:/^[a-z_]+$/D'],
+      'source' => ['nullable', 'string', 'regex:/^[fl]-[1-9][0-9]*$/D'],
+      'sources_page' => ['sometimes', 'integer', 'min:1'],
+      'affected_page' => ['sometimes', 'integer', 'min:1'],
       'locale' => ['nullable', 'string', Rule::in($this->route('site')->enabledLocales()->pluck('code')->all())],
       'page_id' => ['nullable', 'integer', 'min:0'],
       'status' => ['nullable', Rule::in(['draft', 'in_review', 'published', 'archived', 'navigation'])],
@@ -60,10 +70,17 @@ final class SiteSeoAuditRequest extends FormRequest
   protected function getRedirectUrl(): string
   {
     $tab = $this->input('tab');
-    $parameters = ['site' => $this->route('site'), 'tab' => in_array($tab, ['pages', 'findings', 'links'], true) ? $tab : 'findings'];
+    $parameters = ['site' => $this->route('site'), 'tab' => in_array($tab, ['pages', 'findings', 'links', 'history'], true) ? $tab : 'findings'];
     $audit = $this->input('audit');
     if (is_scalar($audit) && ctype_digit((string) $audit) && SeoAudit::query()->where('site_id', $this->route('site')->id)->whereKey($audit)->exists()) {
       $parameters['audit'] = $audit;
+    }
+
+    foreach (['compare', 'topic', 'content_scope'] as $key) {
+      $value = $this->input($key);
+      if (is_string($value) && preg_match('/^[a-z_0-9]+$/D', $value)) {
+        $parameters[$key] = $value;
+      }
     }
 
     return route('admin.sites.seo-audits.index', $parameters);

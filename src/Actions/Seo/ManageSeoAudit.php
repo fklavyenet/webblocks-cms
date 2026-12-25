@@ -11,19 +11,30 @@ use WebBlocks\Cms\Support\WebBlocks;
 
 final class ManageSeoAudit
 {
-  public function start(Site $site): SeoAudit
+  public function start(Site $site, string $scope = 'published', ?int $compare = null): SeoAudit
   {
-    return DB::transaction(function () use ($site): SeoAudit {
+    abort_unless(in_array($scope, ['published', 'preparation', 'all'], true), 422);
+
+    return DB::transaction(function () use ($site, $scope, $compare): SeoAudit {
       Site::query()->whereKey($site->id)->lockForUpdate()->firstOrFail();
+      if ($compare !== null) {
+        abort_unless(SeoAudit::query()->where('site_id', $site->id)->whereKey($compare)->exists(), 404);
+      }
       $existing = SeoAudit::query()->where('site_id', $site->id)->whereIn('state', ['queued', 'running', 'paused'])->latest('id')->first();
       if ($existing && hash_equals($existing->source_version, app(SeoSourceVersion::class)->current())) {
+        abort_unless($existing->content_scope === $scope, 409);
+
+        if ($compare !== null && $compare < $existing->id) {
+          $existing->update(['comparison_audit_id' => $compare]);
+        }
+
         return $existing;
       }
       if ($existing) {
         $existing->update(['state' => 'stale', 'worker_token' => null, 'worker_expires_at' => null]);
       }
       $audit = SeoAudit::create([
-        'site_id' => $site->id, 'source_version' => app(SeoSourceVersion::class)->current(),
+        'site_id' => $site->id, 'content_scope' => $scope, 'comparison_audit_id' => $compare, 'source_version' => app(SeoSourceVersion::class)->current(),
         'cms_version' => WebBlocks::version(), 'upper_page_id' => Page::query()->where('site_id', $site->id)->max('id') ?? 0,
       ]);
       foreach ($site->enabledLocales()->pluck('code') as $locale) {

@@ -754,16 +754,17 @@ class InternalApiDiscoveryController extends Controller
       ]],
       '/sites/{site}/seo-audits' => [
         'get' => [
-          'summary' => 'Read a site saved-content SEO audit with paginated pages, findings and links',
+          'summary' => 'Read a site saved-content SEO audit with grouped topics, editing sources, verification and raw evidence',
           'x-required-capability' => 'content.read',
-          'x-query-parameters' => ['audit selects a run owned by this site; omission selects latest', 'locale, page_id, status, category, code and link_state filter results', 'per_page accepts 1–100; pages_page, findings_page and links_page paginate independently'],
+          'x-query-parameters' => ['audit selects a run owned by this site; omission selects latest', 'locale, page_id, status, category, code and link_state filter results', 'topic selects a grouped finding code or reviewable link state; source selects a returned f-ID or l-ID', 'compare selects an earlier site-owned baseline; omission uses the saved comparison baseline', 'per_page accepts 1–100; pages_page, findings_page, links_page, sources_page and affected_page paginate independently'],
           'x-note' => 'Passive, private/no-store read. Session/personal access requires current cms.pages.read, cms.navigation.read and cms.shared-slots.read in this site; tokens retain their site upper bounds. Reports distinguish saved rendered links from unplaced navigation definitions. complete requires all supported checks finished against an unchanged source. Scope exclusions are explicit. No live HTTP, Google data, automatic content changes or publication.',
           'responses' => ['200' => ['description' => 'Audit, history and paginated evidence JSON', 'content' => $json], '403' => ['description' => 'Capability or site permission denied'], '404' => ['description' => 'Selected audit is not owned by this site']],
         ],
         'post' => [
-          'summary' => 'Request a background saved-content SEO audit',
+          'summary' => 'Request a saved-content SEO audit',
+          'x-optional-fields' => ['content_scope: published (default), preparation (draft/in_review), or all (includes archived)', 'compare: earlier audit ID in this site, retained as the comparison baseline'],
           'x-required-capability' => 'content.read',
-          'x-note' => 'Queues evidence work only; does not scan in the request or edit content. Reuses an active current run. The host scheduler runs webblocks:seo:work every minute in bounded batches. Retains at most ten runs per site. A source change invalidates the run.',
+          'x-note' => 'Queues evidence work only; does not scan in the request or edit content. Reuses an active current run with matching scope; a different active scope returns 409. Explicit panel steps need no cron; independent continuation is optional. Retains ten recent runs and protects the active comparison baseline during processing. Verification requires a complete current run, matching scope/languages/CMS version, and complete coverage of the affected page/language pairs. Absence describes saved content, not publication or live delivery. A source change invalidates the run.',
           'responses' => ['202' => ['description' => 'Queued or existing audit identity', 'content' => $json]],
         ],
       ],

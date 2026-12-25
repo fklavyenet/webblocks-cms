@@ -976,7 +976,7 @@
             var workspace = event.target.closest('[data-wb-seo-workspace]');
             if (!workspace || !event.detail || !event.detail.tabId) return;
             var tab = event.detail.tabId.replace(/^seo-/, '');
-            if (['pages', 'findings', 'links'].indexOf(tab) < 0) return;
+            if (['pages', 'findings', 'links', 'history'].indexOf(tab) < 0) return;
             workspace.querySelectorAll('[data-wb-seo-tab]').forEach(function (field) { field.value = tab; });
             workspace.querySelectorAll('[data-wb-seo-refresh]').forEach(function (link) {
                 var url = new URL(link.href, window.location.href);
