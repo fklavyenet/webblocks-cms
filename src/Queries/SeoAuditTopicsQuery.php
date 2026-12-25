@@ -71,7 +71,7 @@ final class SeoAuditTopicsQuery
         abort_unless($selected, 404);
         $evidence = $this->matchingEvidence($selected, $filters);
         $affected = $evidence->select('p.*')->distinct()->orderBy('p.page_id')->orderBy('p.locale')->paginate($filters['per_page'] ?? 25, ['*'], 'affected_page')->withQueryString();
-        $this->namePages($affected->getCollection());
+        $this->namePages($affected->getCollection(), $audit->site_id);
         $selected = $this->describe($selected, $audit, $locale);
       }
     }
@@ -196,7 +196,13 @@ final class SeoAuditTopicsQuery
       }
       $row->action = app(SeoFindingTarget::class)->for($page, $row->locale, $row->topic, $evidence->block_id, $evidence->origin ?? null);
       if ($evidence->block_id) {
-        $block = Block::query()->with('page')->find($evidence->block_id);
+        $block = Block::query()->with('page')->whereHas('page', fn ($query) => $query->where('site_id', $audit->site_id))->find($evidence->block_id);
+        if (! $block) {
+          $row->name = null;
+          $row->action = null;
+
+          return $row;
+        }
         $row->name = $block?->page?->title ?: $row->name;
         if ($block?->page?->isSharedSlotSourcePage()) {
           $shared = SharedSlot::query()->where('site_id', $audit->site_id)->find($block->page->setting('shared_slot_id'));
@@ -208,11 +214,12 @@ final class SeoAuditTopicsQuery
     return $row;
   }
 
-  public function namePages(Collection $rows): void
+  public function namePages(Collection $rows, int $siteId): void
   {
-    $pages = Page::query()->with('translations.locale')->whereIn('id', $rows->pluck('page_id')->filter()->unique())->get()->keyBy('id');
+    $pages = Page::query()->where('site_id', $siteId)->with('translations.locale')->whereIn('id', $rows->pluck('page_id')->filter()->unique())->get()->keyBy('id');
     foreach ($rows as $row) {
       $page = $pages->get($row->page_id);
+      $row->available = $page !== null;
       $row->name = $page?->translations->first(fn ($translation) => $translation->locale?->code === $row->locale)?->name ?: $page?->title;
     }
   }

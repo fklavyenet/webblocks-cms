@@ -704,6 +704,26 @@ class SiteSeoAuditTest extends TestCase
     $this->assertSame('historical', $old->fresh()->source_version);
   }
 
+  #[Test]
+  public function historical_names_and_editing_sources_never_cross_the_audited_site_boundary(): void
+  {
+    $local = $this->page('local', html: '<h1>Local</h1><a href="/missing">Missing</a>');
+    $audit = $this->finish(app(ManageSeoAudit::class)->start($this->site));
+    $other = Site::create(['name' => 'Private other-site name', 'handle' => 'other-private']);
+    $other->locales()->sync([$this->en->id => ['is_enabled' => true]]);
+    $foreign = Page::create(['site_id' => $other->id, 'title' => 'Private other-site page', 'slug' => 'private', 'status' => 'published']);
+    $foreignBlock = $foreign->blocks()->create(['slot_type_id' => $this->slot->id, 'type' => 'html', 'status' => 'published']);
+    DB::table('wbcms_seo_audit_links')->where('audit_id', $audit->id)->update(['block_id' => $foreignBlock->id, 'owner_page_id' => $foreign->id]);
+    $report = app(SiteSeoAuditQuery::class)->run($this->site, ['topic' => 'missing_page']);
+    $this->assertNull($report['sources']->first()->name);
+    $this->assertNull($report['sources']->first()->action);
+    DB::table('wbcms_seo_audit_pages')->where('audit_id', $audit->id)->where('page_id', $local->id)->update(['page_id' => $foreign->id]);
+    $moved = app(SiteSeoAuditQuery::class)->run($this->site, ['topic' => 'missing_page']);
+    $this->assertStringNotContainsString('Private other-site', json_encode($moved));
+    $this->assertFalse($moved['pages']->firstWhere('page_id', $foreign->id)->available);
+    $this->actingAs($this->actor())->get('/webadmin/sites/'.$this->site->id.'/seo?topic=missing_page')->assertOk()->assertDontSee('Private other-site');
+  }
+
   private function content(): array
   {
     return array_map(fn ($table) => DB::table($table)->orderBy('id')->get()->map(fn ($row) => (array) $row)->all(), [

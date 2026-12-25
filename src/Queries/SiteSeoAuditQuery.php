@@ -47,7 +47,7 @@ final class SiteSeoAuditQuery
     $pageRows = $pages->orderBy('id')->paginate($perPage, ['*'], 'pages_page')->withQueryString();
     $findingRows = $findings->orderBy('f.id')->paginate($perPage, ['*'], 'findings_page')->withQueryString();
     $linkRows = $links->orderBy('l.id')->paginate($perPage, ['*'], 'links_page')->withQueryString();
-    app(SeoAuditTopicsQuery::class)->namePages($pageRows->getCollection());
+    app(SeoAuditTopicsQuery::class)->namePages($pageRows->getCollection(), $site->id);
     $pageModels = Page::query()->where('site_id', $site->id)->whereIn('id', $findingRows->getCollection()->pluck('page_id')->merge($linkRows->getCollection()->pluck('page_id')))->get()->keyBy('id');
     $findingRows->through(function ($row) use ($translator, $messageLocale, $pageModels) {
       $namespace = $row->category === 'not_checked' ? 'not_checked' : 'findings';

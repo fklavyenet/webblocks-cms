@@ -3275,7 +3275,9 @@ separate. Topic counts distinguish current editing sources, distinct affected
 native pages and page/language pairs; they do not sum overlapping page counts.
 A source opens its paginated affected-content list. Editing links open the native
 editor in a new tab to retain the review; ordinary permissions and publication
-workflow still apply.
+workflow still apply. Current page/block names are resolved only inside the
+audited site; moved or missing sources expose no other-site names or editing
+actions.
 
 `topic`, `source` (`f-ID` or `l-ID` returned by the projection), `compare`,
 `sources_page` and `affected_page` extend the read contract. `topics`, `sources`,
