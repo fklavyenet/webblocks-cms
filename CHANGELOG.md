@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.169.11
+
+- Keep explicitly declared language transitions in link evidence without creating language-difference review topics. Recognize native language-switcher destinations, matching `hreflang` declarations and trailing target-locale labels such as `(EN)`; retain review for unmarked differences and missing, unpublished or protected targets. Count valid rendered transitions as incoming links.
+- Report application-rendered main content as partially inspected instead of suggesting that its content or H1 is absent. Continue checking observed saved HTML, including metadata, duplicate headings and image defects; applications outside visible main content do not suppress ordinary findings.
+- Use compact accessible action icons throughout SEO topic, source, affected-content, page, evidence and history tables. Preserve editing destinations, new-tab behavior, localized record labels, keyboard access and WebBlocks UI tooltips.
+- Update the runtime contract, SEO documentation, six packaged interface translations and Russian language-pack source. Historical audit evidence remains unchanged; run a new audit after updating.
+
 ## 1.169.10
 
 - Reorganize site SEO audits around grouped review topics, affected content and editing sources. Show technical issues, intent reviews, editorial suggestions and incomplete checks in a compact table; keep recorded-link evidence and audit history in secondary tabs.

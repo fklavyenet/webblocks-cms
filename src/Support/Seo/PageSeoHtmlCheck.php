@@ -96,6 +96,7 @@ final class PageSeoHtmlCheck
     $missingAlt = 0;
     $missingDimensions = 0;
     $emptyContent = true;
+    $applicationContent = false;
     $seen = [];
     foreach ($main as $root) {
       $lastLevel = 0;
@@ -105,6 +106,7 @@ final class PageSeoHtmlCheck
           continue;
         }
         $seen[$path] = true;
+        $applicationContent = $applicationContent || $element->hasAttribute('data-wb-application');
         if (preg_match('/^h([1-6])$/', $element->tagName, $matches)) {
           $level = (int) $matches[1];
           $h1Count += (int) ($level === 1);
@@ -124,7 +126,10 @@ final class PageSeoHtmlCheck
         $emptyContent = false;
       }
     }
-    if ($h1Count !== 1) {
+    if ($applicationContent) {
+      $result['not_checked'][] = 'application_content';
+    }
+    if ($h1Count > 1 || ($h1Count === 0 && ! $applicationContent)) {
       $add('editorial', $h1Count === 0 ? 'h1_missing' : 'h1_multiple', 'main h1', $h1Count);
     }
     if ($skips > 0) {
@@ -136,7 +141,7 @@ final class PageSeoHtmlCheck
     if ($missingDimensions > 0) {
       $add('editorial', 'image_dimensions_missing', 'main img', $missingDimensions);
     }
-    if ($emptyContent) {
+    if ($emptyContent && ! $applicationContent) {
       $add('editorial', 'main_content_empty', 'main');
     }
 

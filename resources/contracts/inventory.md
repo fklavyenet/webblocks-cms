@@ -3248,6 +3248,29 @@ Reports identify check times, CMS version, source generation and scope. Content,
 
 ### Grouped SEO review and verification (1.169.10)
 
+From 1.169.11, new site runs classify a resolved published cross-language link
+as `language_transition` when its `hreflang` matches the native target locale,
+the native language-switcher item's `lang` matches it, or its label ends with
+that exact locale code in parentheses (case-insensitive, hyphens/underscores
+normalized). Ordinary `lang` attributes and unmarked cross-language links do
+not establish destination intent. These records remain in link evidence and
+valid rendered public-source transitions count as incoming links, but they do
+not create review topics. Missing, unpublished and protected destinations retain
+their existing states. Historical stored evidence is not reclassified.
+
+A visible `data-wb-application` region inside main produces the page-specific
+`not_checked.application_content` limitation and partial inspection. Missing-H1
+and empty-main suggestions are withheld because application output may supply
+them. Observed multiple H1s, heading skips, images and document metadata remain
+checked. Hidden applications or applications outside main do not suppress
+absence findings. No application scripts or iframe documents are executed.
+These partial units cannot verify disappearance of previous findings.
+
+All SEO table Actions cells use native icon links with localized action and
+record/language context, WebBlocks UI tooltips and decorative hidden icons.
+Review/uses use `eye`, editing `pencil`, page checks `search` and comparisons
+`columns2`; native editing/new-tab destinations and permissions are unchanged.
+
 The site workspace opens with a compact selected-audit summary: declared scope,
 unique native page count, page/language work count, languages, completion time
 and one freshness/completeness notice. A new audit defaults to published pages;

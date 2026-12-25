@@ -48,6 +48,7 @@ return [
     'no_incoming_links' => 'No incoming link from another inspected published native page was found. The declared scan scope may omit real sources.',
   ],
   'not_checked' => [
+    'application_content' => 'Application-rendered content was not evaluated. Missing H1 and empty-content suggestions are withheld because the application may supply them. Visible saved HTML is still checked.',
     'html_unavailable' => 'HTML inspection is unavailable: the DOM extension is missing or the document exceeds the inspection limit.',
     'main_content_missing' => 'No main landmark was found; main-content checks were not performed.',
     'dynamic_content_incomplete' => 'A dynamic provider could not fully resolve its content. Findings describe only the available output.',
@@ -77,6 +78,7 @@ return [
     'empty' => 'No value',
   ],
   'link_states' => [
+    'language_transition' => 'Explicit language transition — retained as link evidence',
     'ok' => 'Native published target found',
     'external' => 'External target — not checked',
     'outside_scope' => 'Outside native page scope',

@@ -227,7 +227,7 @@ final class SiteSeoAuditWorker
       'navigation_item_id' => $link['navigation_item_id'] ?? null, 'source' => $link['source'] ?? 'rendered',
       'is_public_source' => ($link['source'] ?? 'rendered') === 'rendered' && $this->publicSource($audit, $row, $link['block_id'] ?? null),
       'location' => mb_substr($link['location'] ?? '', 0, 255), 'text' => mb_substr($link['text'] ?? '', 0, 255), 'href' => $link['href'],
-      ...app(SeoLinkResolver::class)->resolve($audit->site, $url, $row->locale, $link['href'])];
+      ...SeoLinkIntent::classify(app(SeoLinkResolver::class)->resolve($audit->site, $url, $row->locale, $link['href']), $link)];
   }
 
   private function finalize(SeoAudit $audit, string $token): void
@@ -248,7 +248,7 @@ final class SiteSeoAuditWorker
         ->join('wbcms_seo_audit_pages as p', 'p.id', '=', 'l.audit_page_id')->where('l.audit_id', $audit->id)
         ->where('l.target_page_id', $row->page_id)->where('l.target_locale', $row->locale)->where('l.source', 'rendered')
         ->where('l.is_public_source', true)
-        ->whereIn('l.state', ['ok', 'old_url', 'wrong_locale'])->where('p.page_status', 'published')->where('p.page_id', '!=', $row->page_id)->exists()) {
+        ->whereIn('l.state', ['ok', 'old_url', 'wrong_locale', 'language_transition'])->where('p.page_status', 'published')->where('p.page_id', '!=', $row->page_id)->exists()) {
         $page = Page::query()->find($row->page_id);
         if ($page && ! app(PublicPageAccess::class)->protected($page)) {
           $findings[] = $this->finding($row, 'editorial', 'no_incoming_links');

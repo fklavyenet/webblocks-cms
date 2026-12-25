@@ -48,6 +48,7 @@ return [
     'no_incoming_links' => 'No se encontró un enlace entrante desde otra página nativa publicada e inspeccionada. El alcance declarado puede omitir fuentes reales.',
   ],
   'not_checked' => [
+    'application_content' => 'No se evaluó el contenido generado por la aplicación. Se omiten las sugerencias de H1 ausente y contenido vacío porque la aplicación puede proporcionarlos. El HTML guardado visible se sigue comprobando.',
     'html_unavailable' => 'La inspección HTML no está disponible: falta la extensión DOM o el documento supera el límite.',
     'main_content_missing' => 'No se encontró una región principal; no se realizaron sus comprobaciones.',
     'dynamic_content_incomplete' => 'Un proveedor dinámico no pudo resolver todo su contenido. Los hallazgos solo describen la salida disponible.',
@@ -77,6 +78,7 @@ return [
     'empty' => 'Sin valor',
   ],
   'link_states' => [
+    'language_transition' => 'Cambio de idioma indicado explícitamente — conservado como evidencia del enlace',
     'ok' => 'Destino nativo publicado encontrado',
     'external' => 'Destino externo — no comprobado',
     'outside_scope' => 'Fuera del alcance de páginas nativas',

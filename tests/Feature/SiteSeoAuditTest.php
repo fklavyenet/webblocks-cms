@@ -13,6 +13,7 @@ use WebBlocks\Cms\Actions\Seo\ManageSeoAudit;
 use WebBlocks\Cms\Http\Controllers\InternalContentApi\InternalApiDiscoveryController;
 use WebBlocks\Cms\Http\Middleware\EnsureInstalled;
 use WebBlocks\Cms\Models\AutomaticPageRule;
+use WebBlocks\Cms\Models\EmbeddedApplication;
 use WebBlocks\Cms\Models\Locale;
 use WebBlocks\Cms\Models\NavigationItem;
 use WebBlocks\Cms\Models\Page;
@@ -243,6 +244,52 @@ class SiteSeoAuditTest extends TestCase
     $this->assertStringContainsString('/target', $links->last()->suggested_url);
     $targetRow = DB::table('wbcms_seo_audit_pages')->where('audit_id', $audit->id)->where('page_id', $target->id)->where('locale', 'en')->first();
     $this->assertDatabaseMissing('wbcms_seo_audit_findings', ['audit_page_id' => $targetRow->id, 'code' => 'no_incoming_links']);
+  }
+
+  #[Test]
+  public function explicit_language_transitions_stay_as_evidence_without_hiding_unmarked_or_broken_links(): void
+  {
+    $target = $this->page('target');
+    $target->translations()->create(['locale_id' => $this->tr->id, 'name' => 'Hedef', 'slug' => 'hedef', 'path' => '/hedef']);
+    $this->page('draft', 'draft');
+    $source = $this->page('source', html: '<h1>Source</h1><a href="/tr/hedef" hreflang="tr">Türkçe</a><a href="/tr/hedef">Read (TR)</a><a href="/tr/hedef" lang="tr">Ordinary text language</a><a href="/tr/hedef" hreflang="en">Mismatched declaration</a><a href="/tr/missing" hreflang="tr">Missing (TR)</a><a href="/draft">Draft (EN)</a><a href="/tr/hedef">Unmarked</a>');
+    $source->translations()->create(['locale_id' => $this->tr->id, 'name' => 'Kaynak', 'slug' => 'kaynak', 'path' => '/kaynak']);
+    $source->blocks()->create(['slot_type_id' => $this->slot->id, 'type' => 'header-actions', 'status' => 'published', 'settings' => ['show_mode_toggle' => false, 'show_search' => false]]);
+    $navigation = NavigationItem::create(['site_id' => $this->site->id, 'title' => 'Read (TR)', 'link_type' => 'custom_url', 'url' => '/tr/hedef', 'visibility' => 'visible']);
+    $audit = $this->finish(app(ManageSeoAudit::class)->start($this->site));
+    $row = DB::table('wbcms_seo_audit_pages')->where('audit_id', $audit->id)->where('page_id', $source->id)->where('locale', 'en')->first();
+    $links = DB::table('wbcms_seo_audit_links')->where('audit_page_id', $row->id)->orderBy('id')->get();
+    $this->assertSame(['language_transition', 'language_transition', 'wrong_locale', 'wrong_locale', 'missing_page', 'unpublished_target', 'wrong_locale', 'ok', 'language_transition'], $links->pluck('state')->all());
+    $this->assertNull($links->first()->suggested_url);
+    $this->assertDatabaseHas('wbcms_seo_audit_links', ['audit_id' => $audit->id, 'navigation_item_id' => $navigation->id, 'source' => 'navigation_definition', 'state' => 'language_transition']);
+    $targetRow = DB::table('wbcms_seo_audit_pages')->where('audit_id', $audit->id)->where('page_id', $target->id)->where('locale', 'tr')->first();
+    $this->assertDatabaseMissing('wbcms_seo_audit_findings', ['audit_page_id' => $targetRow->id, 'code' => 'no_incoming_links']);
+    $projection = app(SiteSeoAuditQuery::class)->run($this->site, []);
+    $this->assertFalse($projection['topics']->contains('topic', 'language_transition'));
+    $this->assertTrue($projection['topics']->contains('topic', 'wrong_locale'));
+    Http::assertNothingSent();
+  }
+
+  #[Test]
+  public function rendered_application_content_is_partial_in_page_and_site_reports_without_false_absence_findings(): void
+  {
+    $page = $this->page('application');
+    $page->blocks()->delete();
+    EmbeddedApplication::create(['handle' => 'synthetic', 'name' => 'Synthetic application', 'version' => '1.0.0', 'render_mode' => 'inline', 'mount_element' => 'div', 'is_enabled' => true]);
+    $page->blocks()->create(['slot_type_id' => $this->slot->id, 'type' => 'application', 'status' => 'published', 'settings' => ['application_handle' => 'synthetic']]);
+    $report = app(PageSeoReport::class)->run($page, 'en');
+    $this->assertSame('partial', $report['inspection_status']);
+    $this->assertContains('application_content', array_column($report['not_checked'], 'code'));
+    $this->assertNotContains('h1_missing', array_column($report['editorial'], 'code'));
+    $this->assertNotContains('main_content_empty', array_column($report['editorial'], 'code'));
+    $audit = $this->finish(app(ManageSeoAudit::class)->start($this->site));
+    $this->assertSame('partial', $audit->state);
+    $row = DB::table('wbcms_seo_audit_pages')->where('audit_id', $audit->id)->where('page_id', $page->id)->where('locale', 'en')->first();
+    $this->assertDatabaseHas('wbcms_seo_audit_findings', ['audit_page_id' => $row->id, 'category' => 'not_checked', 'code' => 'application_content']);
+    foreach (['h1_missing', 'main_content_empty'] as $code) {
+      $this->assertDatabaseMissing('wbcms_seo_audit_findings', ['audit_page_id' => $row->id, 'code' => $code]);
+    }
+    Http::assertNothingSent();
   }
 
   #[Test]

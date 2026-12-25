@@ -802,6 +802,13 @@ previously affected page/language. Missing or partial coverage stays unverified.
 Saved draft checks must not imply publication or live HTTP success. Retain the
 shared manual runner and native source editor permissions.
 
+SEO table actions use native icon links: `eye` for review/affected content,
+`pencil` for editing, `search` for a page check and `columns2` for comparing
+audit runs. Give each a localized action and record/language context through
+`aria-label` and the shared tooltip; preserve new-tab behavior for editors.
+Explicit language transitions stay in link evidence. Application main-content
+coverage remains partial rather than proving absent content or an absent H1.
+
 ## Runtime inventory review
 
 `resources/contracts/inventory.md` is the product-owned source of truth for AI authoring. Update it in the same product change as supported block fields, variants, enums, media, children, render behavior, editor behavior, API permissions, or plugin lifecycle changes. The copy in the documentation repository is a generated version snapshot; never fix product behavior by editing that copy first.

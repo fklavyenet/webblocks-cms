@@ -48,6 +48,7 @@ return [
     'no_incoming_links' => 'Kein eingehender Link von einer anderen geprüften veröffentlichten nativen Seite gefunden. Der angegebene Prüfumfang kann reale Quellen auslassen.',
   ],
   'not_checked' => [
+    'application_content' => 'Von der Anwendung erzeugte Inhalte wurden nicht geprüft. Hinweise auf eine fehlende H1 oder leeren Inhalt werden zurückgehalten, da die Anwendung diese liefern kann. Sichtbares gespeichertes HTML wird weiterhin geprüft.',
     'html_unavailable' => 'HTML-Prüfung nicht verfügbar: DOM-Erweiterung fehlt oder das Dokument überschreitet das Prüflimit.',
     'main_content_missing' => 'Kein Hauptbereich gefunden; Prüfungen des Hauptinhalts wurden nicht ausgeführt.',
     'dynamic_content_incomplete' => 'Ein dynamischer Anbieter konnte seine Inhalte nicht vollständig auflösen. Befunde gelten nur für die verfügbare Ausgabe.',
@@ -77,6 +78,7 @@ return [
     'empty' => 'Kein Wert',
   ],
   'link_states' => [
+    'language_transition' => 'Ausdrücklich gekennzeichneter Sprachwechsel — als Linknachweis beibehalten',
     'ok' => 'Natives veröffentlichtes Ziel gefunden',
     'external' => 'Externes Ziel — nicht geprüft',
     'outside_scope' => 'Außerhalb nativer Seiten',

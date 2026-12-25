@@ -48,6 +48,7 @@ return [
     'no_incoming_links' => 'Aucun lien entrant depuis une autre page native publiée et inspectée n’a été trouvé. Le périmètre déclaré peut omettre des sources réelles.',
   ],
   'not_checked' => [
+    'application_content' => 'Le contenu généré par l’application n’a pas été évalué. Les suggestions concernant un H1 manquant ou un contenu vide sont omises, car l’application peut les fournir. Le HTML enregistré visible reste vérifié.',
     'html_unavailable' => 'L’inspection HTML est indisponible : extension DOM absente ou document dépassant la limite.',
     'main_content_missing' => 'Aucune zone principale trouvée ; les contrôles de son contenu n’ont pas été effectués.',
     'dynamic_content_incomplete' => 'Un fournisseur dynamique n’a pas pu résoudre tout son contenu. Les résultats décrivent uniquement la sortie disponible.',
@@ -77,6 +78,7 @@ return [
     'empty' => 'Aucune valeur',
   ],
   'link_states' => [
+    'language_transition' => 'Changement de langue explicitement indiqué — conservé comme preuve du lien',
     'ok' => 'Cible native publiée trouvée',
     'external' => 'Cible externe — non contrôlée',
     'outside_scope' => 'Hors du périmètre des pages natives',

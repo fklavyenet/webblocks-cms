@@ -92,8 +92,17 @@ final class SeoHtmlEvidence
         'noindex' => (bool) preg_match('/\b(noindex|none)\b/i', $node->getAttribute('content')),
         'invalid_url' => ! filter_var($node->getAttribute('href'), FILTER_VALIDATE_URL) || ! in_array(strtolower((string) parse_url($node->getAttribute('href'), PHP_URL_SCHEME)), ['http', 'https'], true)];
       if (strtolower($node->tagName) === 'a' && $node->hasAttribute('href') && count($links) < 2000) {
+        $hreflang = $node->getAttribute('hreflang');
+        // The native switcher already declares each destination with lang.
+        // Ordinary lang attributes describe link text, not the target language.
+        for ($ancestor = $node->parentNode; $ancestor instanceof DOMElement && $hreflang === ''; $ancestor = $ancestor->parentNode) {
+          if (in_array('wb-language-switcher', preg_split('/\s+/', $ancestor->getAttribute('class')), true)) {
+            $hreflang = $node->getAttribute('lang');
+            break;
+          }
+        }
         $navigation = preg_match('/^'.preg_quote($marker, '/').':(\d+):(\d+):(\d+)$/D', $node->getAttribute('data-wb-seo-navigation'), $navigationMatch);
-        $links[] = [...$location, ...($navigation ? ['navigation_item_id' => (int) $navigationMatch[1], 'block_id' => (int) $navigationMatch[2] ?: null, 'owner_page_id' => (int) $navigationMatch[3] ?: null] : []), 'href' => self::safeHref($node->getAttribute('href')), 'text' => $location['example']];
+        $links[] = [...$location, ...($navigation ? ['navigation_item_id' => (int) $navigationMatch[1], 'block_id' => (int) $navigationMatch[2] ?: null, 'owner_page_id' => (int) $navigationMatch[3] ?: null] : []), 'href' => self::safeHref($node->getAttribute('href')), 'text' => $location['example'], 'hreflang' => mb_substr($hreflang, 0, 35)];
       }
     }
 

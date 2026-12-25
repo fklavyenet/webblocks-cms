@@ -48,6 +48,7 @@ return [
     'no_incoming_links' => 'İncelenen diğer yayımlanmış yerel sayfalardan gelen bağlantı bulunamadı. Belirtilen tarama kapsamı gerçek kaynakları dışarıda bırakabilir.',
   ],
   'not_checked' => [
+    'application_content' => 'Uygulamanın oluşturduğu içerik değerlendirilmedi. Uygulama bunları sağlayabileceğinden eksik H1 ve boş içerik önerileri gösterilmez. Görünür kayıtlı HTML denetlenmeye devam eder.',
     'html_unavailable' => 'HTML incelemesi kullanılamıyor: DOM uzantısı eksik veya belge inceleme sınırını aşıyor.',
     'main_content_missing' => 'Ana içerik bölgesi bulunamadı; ana içerik kontrolleri yapılmadı.',
     'dynamic_content_incomplete' => 'Bir dinamik sağlayıcının içeriği tam çözümlenemedi. Bulgular yalnızca mevcut çıktıyı kapsar.',
@@ -77,6 +78,7 @@ return [
     'empty' => 'Değer yok',
   ],
   'link_states' => [
+    'language_transition' => 'Açıkça belirtilmiş dil geçişi — bağlantı kanıtı olarak korunur',
     'ok' => 'Yayımlanmış yerel hedef bulundu',
     'external' => 'Harici hedef — kontrol edilmedi',
     'outside_scope' => 'Yerel sayfa kapsamı dışında',

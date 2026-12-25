@@ -53,4 +53,30 @@ class PageSeoHtmlCheckTest extends TestCase
     $this->assertContains('main_content_empty', array_column($report['editorial'], 'code'));
     $this->assertContains('h1_missing', array_column($report['editorial'], 'code'));
   }
+
+  #[Test]
+  public function application_content_does_not_prove_empty_main_or_missing_h1(): void
+  {
+    $check = new PageSeoHtmlCheck;
+    foreach (['<section data-wb-application="synthetic"><div data-wb-application-mount></div></section>', '<section data-wb-application="synthetic"><iframe src="/synthetic"></iframe></section>'] as $application) {
+      $report = $check->inspect($this->html('<main>'.$application.'</main>'), 'tr');
+      $this->assertSame(['application_content'], $report['not_checked']);
+      $this->assertSame(['description_missing'], array_column($report['editorial'], 'code'));
+    }
+    $observed = $check->inspect($this->html('<main><h1>A</h1><h1>B</h1><h3>C</h3><img src="a"><section data-wb-application="synthetic"></section></main>'), 'tr');
+    $this->assertContains('h1_multiple', array_column($observed['editorial'], 'code'));
+    $this->assertContains('heading_skipped', array_column($observed['editorial'], 'code'));
+    $this->assertContains('image_alt_missing', array_column($observed['technical'], 'code'));
+  }
+
+  #[Test]
+  public function application_outside_visible_main_does_not_hide_real_empty_content(): void
+  {
+    foreach (['<section data-wb-application="synthetic"></section><main></main>', '<main><section hidden data-wb-application="synthetic"></section></main>'] as $body) {
+      $report = (new PageSeoHtmlCheck)->inspect($this->html($body), 'tr');
+      $this->assertSame([], $report['not_checked']);
+      $this->assertContains('h1_missing', array_column($report['editorial'], 'code'));
+      $this->assertContains('main_content_empty', array_column($report['editorial'], 'code'));
+    }
+  }
 }
