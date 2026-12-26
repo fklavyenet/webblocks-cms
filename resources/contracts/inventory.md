@@ -2779,6 +2779,9 @@ callbacks or distinct connections retain separate native checks. Installation
 results, authorization decisions, sessions and rate-limit counters are not
 cached by these optimizations.
 
+Application-reference writes retain native table existence probes so schema
+discovery does not prematurely flush bounded restore auxiliary-write batches.
+
 Visitor page views prepare consent, identity, locale and time at the existing
 logging call. The HTTP render scope persists the prepared events after rendering
 and native session persistence, before the kernel returns its response. This

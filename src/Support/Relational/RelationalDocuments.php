@@ -6,6 +6,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 use WebBlocks\Cms\Models\Block;
 use WebBlocks\Cms\Models\CmsModel;
 use WebBlocks\Cms\Support\Database\RequestSchema;
@@ -188,7 +189,9 @@ class RelationalDocuments
 
   private function resolve(string $table, string $key, mixed $value): ?int
   {
-    return $value !== null && app(RequestSchema::class)->hasTable($table) ? DB::table($table)->where($key, $value)->value('id') : null;
+    // Reference writes keep their native probe: broad discovery reads can flush
+    // the restore writer's pending auxiliary rows before their bounded batch.
+    return $value !== null && Schema::hasTable($table) ? DB::table($table)->where($key, $value)->value('id') : null;
   }
 
   private function wherePreservedPath($query, array $definition, string $ownerTable, string $path, mixed $value, bool $null): void
