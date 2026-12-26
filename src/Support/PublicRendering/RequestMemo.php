@@ -2,6 +2,7 @@
 
 namespace WebBlocks\Cms\Support\PublicRendering;
 
+use Illuminate\Database\Events\QueryExecuted;
 use Illuminate\Http\Request;
 
 /** Shared by helpers, discarded with the request/job and after database writes. */
@@ -25,6 +26,31 @@ class RequestMemo
   public function clear(): void
   {
     $this->values = [];
+  }
+
+  public function onQuery(QueryExecuted $event): void
+  {
+    if (preg_match('/^\s*(select|pragma|explain|show|describe)\b/i', $event->sql)) {
+      return;
+    }
+    // A database cache backend must not discard domain lookups merely because
+    // a limiter increments a counter or a read fills the disposable cache.
+    // Unknown statements and all domain/DDL writes remain conservative clears.
+    if (! str_contains($event->sql, ';')) {
+      foreach ((array) config('cache.stores', []) as $store) {
+        $table = $store['table'] ?? null;
+        if (($store['driver'] ?? null) !== 'database' || ! is_string($table)
+          || ! preg_match('/^[a-zA-Z0-9_]+$/D', $table) || str_contains(strtolower($table), 'wbcms_')
+          || ($store['connection'] ?? config('database.default')) !== $event->connection->getName()) {
+          continue;
+        }
+        $target = preg_quote($event->connection->getQueryGrammar()->wrapTable($table), '/');
+        if (preg_match('/^\s*(?:insert(?:\s+or\s+ignore|\s+ignore)?\s+into\s+'.$target.'\s*\(|update\s+'.$target.'\s+set\s|delete\s+from\s+'.$target.'(?:\s+where\s|\s*$))/i', $event->sql)) {
+          return;
+        }
+      }
+    }
+    $this->clear();
   }
 
   public function has(string $group, array $identity): bool

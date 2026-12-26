@@ -497,7 +497,11 @@ class SystemSettings
   private function settingsTableExists(): bool
   {
     try {
-      return Schema::hasTable('wbcms_system_settings');
+      $connection = Schema::getConnection();
+
+      return app(RequestMemo::class)->remember('system.settings-schema', [
+        $connection->getName(), $connection->getDatabaseName(), $connection->getTablePrefix(),
+      ], fn () => Schema::hasTable('wbcms_system_settings'));
     } catch (Throwable) {
       return false;
     }

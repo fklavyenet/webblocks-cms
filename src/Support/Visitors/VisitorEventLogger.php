@@ -8,6 +8,7 @@ use Illuminate\Support\Str;
 use Throwable;
 use WebBlocks\Cms\Models\Page;
 use WebBlocks\Cms\Models\VisitorEvent;
+use WebBlocks\Cms\Support\PublicRendering\RequestMemo;
 use WebBlocks\Cms\Support\Sites\SiteDomainNormalizer;
 
 class VisitorEventLogger
@@ -284,6 +285,11 @@ class VisitorEventLogger
 
   private function supportsColumn(string $column): bool
   {
-    return Schema::hasTable('wbcms_visitor_events') && Schema::hasColumn('wbcms_visitor_events', $column);
+    $connection = Schema::getConnection();
+    $columns = app(RequestMemo::class)->remember('visitor.event-columns', [
+      $connection->getName(), $connection->getDatabaseName(), $connection->getTablePrefix(),
+    ], fn () => Schema::hasTable('wbcms_visitor_events') ? Schema::getColumnListing('wbcms_visitor_events') : []);
+
+    return in_array($column, $columns, true);
   }
 }

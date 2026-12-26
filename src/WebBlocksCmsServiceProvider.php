@@ -1084,8 +1084,8 @@ class WebBlocksCmsServiceProvider extends ServiceProvider
     // Pivot/raw writes bypass model events; they must invalidate negative lookups too.
     $this->app['events']->listen(QueryExecuted::class, static function (QueryExecuted $query): void {
       $app = app();
-      if ($app->resolved(RequestMemo::class) && ! preg_match('/^\s*(select|pragma|explain|show|describe)\b/i', $query->sql)) {
-        $app->make(RequestMemo::class)->clear();
+      if ($app->resolved(RequestMemo::class)) {
+        $app->make(RequestMemo::class)->onQuery($query);
       }
       if ($app->resolved(SiteLocaleValidation::class)) {
         $app->make(SiteLocaleValidation::class)->invalidate($query->sql);

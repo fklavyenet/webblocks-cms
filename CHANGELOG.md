@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.169.16
+
+- Reuse the resolved site and owning page while rendering public slots and blocks. Share repeated host resolution and visitor/system schema inspection within the current request and database connection instead of issuing the same reads for each helper.
+- Keep request-local domain lookups when Laravel's configured database cache writes disposable values or rate-limit counters. Domain writes, schema changes, transaction rollback and new requests still invalidate the lookups; publication, access checks, locale fallback and visitor consent keep their existing behavior.
+- Add regression coverage for repeated renders, multiple hosts, raw writes, rollback and database-cache counters. No database migration, content rewrite or WebBlocks UI pin change is required.
+
 ## 1.169.15
 
 - Bundle WebBlocks UI v2.50.1 and adopt its brand-first persistent header in the normal administration panel and extension recovery screen. Keep the product mark, name, navbar controls and full-width divider in place while only the navigation and sidebar footer collapse; release the lower sidebar space to the main content.

@@ -81,8 +81,8 @@ class PageController extends Controller
     abort_if($page->isSharedSlotSourcePage(), 404);
     abort_unless(app(PublicPageAccess::class)->allows($page, $request), 403);
 
+    $page->loadMissing('site');
     $page->load([
-      'site',
       'translations.locale',
       'slots.slotType',
       'pageAssets',

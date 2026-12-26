@@ -8,6 +8,7 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use WebBlocks\Cms\Models\Site;
 use WebBlocks\Cms\Models\SiteDomain;
 use WebBlocks\Cms\Queries\SiteDomainQuery;
+use WebBlocks\Cms\Support\PublicRendering\RequestMemo;
 
 class SiteResolver
 {
@@ -24,6 +25,14 @@ class SiteResolver
   {
     $request ??= request();
     $host = $this->domainNormalizer->normalize($request->getHost());
+
+    return app(RequestMemo::class)->remember('site.resolve', [
+      $this->databaseIdentity(), $host, $this->shouldFallbackForUnknownHost(),
+    ], fn () => $this->resolveHost($host));
+  }
+
+  private function resolveHost(?string $host): ResolvedSite
+  {
 
     if ($host !== null) {
       $siteDomain = $this->resolveActiveSiteDomain($host);
@@ -48,10 +57,18 @@ class SiteResolver
 
   public function primary(): Site
   {
-    return Site::query()
+    return app(RequestMemo::class)->remember('site.primary', $this->databaseIdentity(), fn () => Site::query()
       ->orderByDesc('is_primary')
       ->orderBy('id')
-      ->firstOrFail();
+      ->firstOrFail());
+  }
+
+  private function databaseIdentity(): array
+  {
+    $connection = (new Site)->getConnection();
+
+    return [$connection->getName(), $connection->getConfig('host'), $connection->getConfig('port'),
+      $connection->getDatabaseName(), $connection->getTablePrefix()];
   }
 
   public function normalizeDomain(?string $domain): ?string

@@ -260,7 +260,7 @@ class PageRouteResolver
 
     $page = $translation->page;
     $page->setRelation('currentTranslation', $translation);
-    $page->setRelation('site', $page->site ?? $site);
+    $page->setRelation('site', $site);
 
     return $page;
   }

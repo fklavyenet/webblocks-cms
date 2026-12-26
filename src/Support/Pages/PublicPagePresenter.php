@@ -69,6 +69,18 @@ class PublicPagePresenter
     if (! $preview) {
       abort_unless(app(PublicPageAccess::class)->allows($page, request()), 403);
     }
+    // The owning page is already resolved. Keep slot/block helpers on this
+    // render graph instead of loading the same page and site again per slot.
+    foreach ($page->slots as $slot) {
+      if ((int) $slot->page_id === (int) $page->getKey()) {
+        $slot->setRelation('page', $page);
+      }
+    }
+    foreach ($page->blocks as $block) {
+      if ((int) $block->page_id === (int) $page->getKey()) {
+        $block->setRelation('page', $page);
+      }
+    }
     $topLevelBlocks = $page->blocks
       ->whereNull('parent_id')
       ->when(! $preview, fn (Collection $blocks) => $blocks->where('status', 'published'))

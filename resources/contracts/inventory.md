@@ -2740,10 +2740,18 @@ Public Theme remains a site-level setting for visitor-facing pages.
 Admin schema, system-membership and permission-site inputs are shared only
 within the current request/job and database connection. Account activity and
 the active permission catalog are still checked by each authorization call.
-Database writes, DDL and transaction rollback invalidate these inputs; no
+Domain database writes, DDL and transaction rollback invalidate these inputs; no
 permission decision is retained across requests. Returned site-ID collections
 and database domain models are independent copies. Loaded/unsaved domain
 relations retain their existing override and active/legacy fallback behavior.
+
+Public rendering also shares host resolution and visitor/system schema inspection
+within the current request and connection. Slots and blocks reuse their already
+resolved owning page; site resolution remains keyed by normalized host and the
+unknown-host fallback policy. Native writes to a configured database cache table
+keep these disposable request-local lookups, like a non-database cache backend.
+Domain writes, DDL, rollback and the next request still refresh them. Publication,
+access checks, translation fallback and visitor-consent semantics are unchanged.
 
 The Blocks list page filter offers 50 recent/matching accessible pages per
 window, plus the currently selected accessible page when outside that window. GET
