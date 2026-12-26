@@ -2,7 +2,6 @@
 
 namespace WebBlocks\Cms\Support\Install;
 
-use Illuminate\Support\Facades\Schema;
 use Throwable;
 use WebBlocks\Cms\Models\BlockType;
 use WebBlocks\Cms\Models\LayoutType;
@@ -12,6 +11,7 @@ use WebBlocks\Cms\Models\Site;
 use WebBlocks\Cms\Models\SlotType;
 use WebBlocks\Cms\Models\SystemSetting;
 use WebBlocks\Cms\Support\Database\CmsTable;
+use WebBlocks\Cms\Support\Database\RequestSchema;
 use WebBlocks\Cms\Support\System\InstalledVersionStore;
 
 class InstallState
@@ -36,7 +36,7 @@ class InstallState
 
   public function firstSuperAdminExists(): bool
   {
-    if (! Schema::hasTable('users')) {
+    if (! app(RequestSchema::class)->hasTable('users')) {
       return false;
     }
 
@@ -58,7 +58,7 @@ class InstallState
 
   public function installMarkerExists(): bool
   {
-    if (! Schema::hasTable('wbcms_system_settings')) {
+    if (! app(RequestSchema::class)->hasTable('wbcms_system_settings')) {
       return false;
     }
 
@@ -81,7 +81,7 @@ class InstallState
 
   public function markInstalled(bool $freshInstallation = false): void
   {
-    if (! Schema::hasTable('wbcms_system_settings')) {
+    if (! app(RequestSchema::class)->hasTable('wbcms_system_settings')) {
       return;
     }
 
@@ -102,7 +102,7 @@ class InstallState
   {
     try {
       foreach (['users', 'sites', 'locales', 'site_locales', 'system_settings'] as $table) {
-        if (! Schema::hasTable(CmsTable::name($table))) {
+        if (! app(RequestSchema::class)->hasTable(CmsTable::name($table))) {
           return false;
         }
       }

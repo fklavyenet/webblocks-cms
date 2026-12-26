@@ -8,6 +8,7 @@ use Throwable;
 use WebBlocks\Cms\Models\Locale;
 use WebBlocks\Cms\Models\Site;
 use WebBlocks\Cms\Models\SystemSetting;
+use WebBlocks\Cms\Support\Database\RequestSchema;
 use WebBlocks\Cms\Support\Mcp\McpConfiguration;
 use WebBlocks\Cms\Support\PublicRendering\RequestMemo;
 use WebBlocks\Cms\Support\Revisions\RevisionRetention;
@@ -497,11 +498,7 @@ class SystemSettings
   private function settingsTableExists(): bool
   {
     try {
-      $connection = Schema::getConnection();
-
-      return app(RequestMemo::class)->remember('system.settings-schema', [
-        $connection->getName(), $connection->getDatabaseName(), $connection->getTablePrefix(),
-      ], fn () => Schema::hasTable('wbcms_system_settings'));
+      return app(RequestSchema::class)->hasTable('wbcms_system_settings');
     } catch (Throwable) {
       return false;
     }

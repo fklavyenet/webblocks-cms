@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.169.17
+
+- Prepare visitor consent, identity, locale and event time at the existing page-view call, then persist the event at the end of the same HTTP render scope. Native session persistence and render-time helpers finish before the visitor insert invalidates request-local lookups. Preserve direct logger calls, nested scopes and renderer exception behavior without a background worker.
+- Share cacheable content-source generation and payload reads within a request, keeping independent decoded results and the existing site, page, locale, argument and cache-store boundaries. Explicit source invalidation refreshes the request snapshot; uncached sources and normal previews retain their live reads, and source access policies continue to run before resolution.
+- Reuse native schema checks across installation/version helpers, share theme style defaults between stylesheet and navbar rendering, and reuse the enabled site-locale set for alternate URLs. Keep domain-write, DDL, rollback and request/worker invalidation.
+- Add HTTP, database-cache, schema, consent and session-order regression coverage. No database migration or WebBlocks UI pin change is required.
+
 ## 1.169.16
 
 - Reuse the resolved site and owning page while rendering public slots and blocks. Share repeated host resolution and visitor/system schema inspection within the current request and database connection instead of issuing the same reads for each helper.

@@ -3,11 +3,9 @@
 namespace WebBlocks\Cms\Support\Blocks;
 
 use Illuminate\Support\Collection;
-use Illuminate\Support\Facades\DB;
 use WebBlocks\Cms\Models\Block;
 use WebBlocks\Cms\Support\Appearance\BlockStyleCatalog;
 use WebBlocks\Cms\Support\Appearance\BlockStyles;
-use WebBlocks\Cms\Support\PublicRendering\RequestMemo;
 use WebBlocks\Cms\Support\Theme\PublicThemes;
 
 /** Native logo measurements; placement remains owned by the navbar composition. */
@@ -136,9 +134,6 @@ final class NavbarLogo
     }
     $theme = app(PublicThemes::class)->render($site, $block->renderPage());
 
-    return app(RequestMemo::class)->remember('navbar-logo.defaults', [$site->id, $theme['version_id'] ?? null, $site->resolvedPublicThemePreset()], fn () => DB::table('wbcms_style_defaults as defaults')
-      ->join('wbcms_style_profiles as profiles', 'profiles.id', '=', 'defaults.profile_id')
-      ->when($theme['version_id'] ?? null, fn ($query, $id) => $query->where('profiles.theme_version_id', $id), fn ($query) => $query->where('profiles.preset', $site->resolvedPublicThemePreset()))
-      ->get(['defaults.*'])->keyBy('context_id'));
+    return app(BlockStyles::class)->defaults($site, $theme['version_id'] ?? null);
   }
 }

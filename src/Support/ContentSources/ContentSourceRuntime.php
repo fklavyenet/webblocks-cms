@@ -4,6 +4,7 @@ namespace WebBlocks\Cms\Support\ContentSources;
 
 use Illuminate\Support\Facades\Cache;
 use Throwable;
+use WebBlocks\Cms\Support\PublicRendering\RequestMemo;
 
 class ContentSourceRuntime
 {
@@ -64,12 +65,19 @@ class ContentSourceRuntime
       return $resolver();
     }
 
-    $version = (int) Cache::get($this->versionKey($source->handle()), 1);
+    $memo = app(RequestMemo::class);
+    $store = spl_object_id(Cache::store()->getStore());
+    $version = (int) $memo->remember('content-source.version', [$store, $source->handle()],
+      fn () => Cache::get($this->versionKey($source->handle()), 1));
     $key = 'webblocks-cms:content-source:'.hash('sha256', serialize([
       $source->handle(), $version, $context->site?->getKey(), $context->page?->getKey(), $context->locale, $arguments,
     ]));
 
-    return Cache::remember($key, $source->cacheSeconds(), $resolver);
+    // Keep an independent decoded result per caller, as a serialized cache does.
+    $snapshot = $memo->remember('content-source.payload', [$store, $key],
+      fn () => serialize(Cache::remember($key, $source->cacheSeconds(), $resolver)));
+
+    return unserialize($snapshot);
   }
 
   public function previewIssue(string $issue): void
@@ -86,6 +94,8 @@ class ContentSourceRuntime
     $handle = $source instanceof ContentSourceDefinition ? $source->handle() : trim($source);
 
     if ($handle !== '') {
+      app(RequestMemo::class)->forgetGroup('content-source.version');
+      app(RequestMemo::class)->forgetGroup('content-source.payload');
       $key = $this->versionKey($handle);
       Cache::forever($key, (int) Cache::get($key, 1) + 1);
     }

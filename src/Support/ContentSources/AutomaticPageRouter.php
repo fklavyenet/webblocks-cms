@@ -4,13 +4,13 @@ namespace WebBlocks\Cms\Support\ContentSources;
 
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
-use Illuminate\Support\Facades\Schema;
 use Throwable;
 use WebBlocks\Cms\Models\AutomaticPageAdoption;
 use WebBlocks\Cms\Models\AutomaticPageRule;
 use WebBlocks\Cms\Models\Locale;
 use WebBlocks\Cms\Models\Page;
 use WebBlocks\Cms\Support\ContentSources\Contracts\ContentPublicationRouteSource;
+use WebBlocks\Cms\Support\Database\RequestSchema;
 use WebBlocks\Cms\Support\Pages\PagePath;
 use WebBlocks\Cms\Support\Pages\PageRouteResolver;
 use WebBlocks\Cms\Support\Pages\PublicPageAccess;
@@ -66,7 +66,7 @@ final class AutomaticPageRouter
 
   private function ruleFor(Request $request, string $path): ?AutomaticPageRule
   {
-    if (! Schema::hasTable('wbcms_automatic_page_rules')) {
+    if (! app(RequestSchema::class)->hasTable('wbcms_automatic_page_rules')) {
       return null;
     }
     try {

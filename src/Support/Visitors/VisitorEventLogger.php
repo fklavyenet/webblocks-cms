@@ -2,6 +2,7 @@
 
 namespace WebBlocks\Cms\Support\Visitors;
 
+use Closure;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
@@ -15,7 +16,30 @@ class VisitorEventLogger
 {
   private const SESSION_KEY = 'cms.visitor_reports.session_key';
 
+  private const DEFERRED = 'cms.visitor_reports.deferred';
+
+  private const PENDING = 'cms.visitor_reports.pending';
+
   public function __construct(private readonly VisitorConsent $visitorConsent) {}
+
+  /** Prepare identity/consent at the original call; write after the render scope. */
+  public function afterRendering(Request $request, Closure $render): mixed
+  {
+    if ($request->attributes->get(self::DEFERRED)) {
+      return $render();
+    }
+    $request->attributes->set(self::DEFERRED, true);
+    try {
+      return $render();
+    } finally {
+      $pending = $request->attributes->get(self::PENDING, []);
+      $request->attributes->remove(self::DEFERRED);
+      $request->attributes->remove(self::PENDING);
+      foreach ($pending as $payload) {
+        $this->persist($payload);
+      }
+    }
+  }
 
   public function logPageView(Request $request, Page $page): void
   {
@@ -69,6 +93,16 @@ class VisitorEventLogger
       ];
     }
 
+    if ($request->attributes->get(self::DEFERRED)) {
+      $request->attributes->set(self::PENDING, [...$request->attributes->get(self::PENDING, []), $payload]);
+
+      return;
+    }
+    $this->persist($payload);
+  }
+
+  private function persist(array $payload): void
+  {
     try {
       VisitorEvent::query()->create($payload);
     } catch (Throwable $exception) {

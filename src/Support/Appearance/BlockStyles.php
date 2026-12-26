@@ -30,6 +30,20 @@ final class BlockStyles
       ? DB::table('wbcms_site_style_values')->where('site_id', $site->id)->get()->keyBy('context_id') : collect());
   }
 
+  public function defaults(Site $site, ?int $themeVersionId = null): Collection
+  {
+    $connection = DB::connection();
+    $rows = $this->memo->remember('block-styles.defaults', [
+      $connection->getName(), $connection->getDatabaseName(), $connection->getTablePrefix(),
+      $site->id, $themeVersionId, $site->resolvedPublicThemePreset(),
+    ], fn () => DB::table('wbcms_style_defaults as defaults')
+      ->join('wbcms_style_profiles as profiles', 'profiles.id', '=', 'defaults.profile_id')
+      ->when($themeVersionId, fn ($query, $id) => $query->where('profiles.theme_version_id', $id), fn ($query) => $query->where('profiles.preset', $site->resolvedPublicThemePreset()))
+      ->get(['defaults.*'])->keyBy('context_id'));
+
+    return $rows->map(fn ($row) => clone $row);
+  }
+
   public function dependencies(Site $site): string
   {
     $current = app(PublicThemes::class)->ready() ? app(PublicThemes::class)->current($site) : null;
@@ -178,10 +192,7 @@ final class BlockStyles
       return '';
     }
     $values = $this->values($site)->all();
-    $themeId = $theme['version_id'] ?? null;
-    $defaults = DB::table('wbcms_style_defaults as defaults')->join('wbcms_style_profiles as profiles', 'profiles.id', '=', 'defaults.profile_id')
-      ->when($themeId, fn ($q) => $q->where('profiles.theme_version_id', $themeId), fn ($q) => $q->where('profiles.preset', $site->resolvedPublicThemePreset()))
-      ->get(['defaults.*'])->keyBy('context_id')->all();
+    $defaults = $this->defaults($site, $theme['version_id'] ?? null)->all();
     foreach ($candidate as $id => $value) {
       if ($value === null) {
         unset($values[$id]);

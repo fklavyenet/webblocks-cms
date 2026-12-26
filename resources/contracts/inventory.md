@@ -2753,6 +2753,20 @@ keep these disposable request-local lookups, like a non-database cache backend.
 Domain writes, DDL, rollback and the next request still refresh them. Publication,
 access checks, translation fallback and visitor-consent semantics are unchanged.
 
+Cacheable content-source reads share a request-local snapshot for each cache store,
+source generation, site, page, locale and argument set. Each caller receives an
+independent decoded result. Explicit source invalidation refreshes this snapshot;
+uncached sources and normal previews keep their live resolution, and access
+policies still run before cached data is used. Site-locale discovery, native
+installation schema checks and theme style defaults share their matching reads.
+
+Visitor page views prepare consent, identity, locale and time at the existing
+logging call. The HTTP render scope persists the prepared events after rendering
+and native session persistence, before the kernel returns its response. This
+keeps the native write invalidation after render-time reuse. Direct logger calls
+remain immediate; nested scopes flush once and renderer exceptions still flush
+prepared events. No worker, scheduler or persistent event queue is introduced.
+
 The Blocks list page filter offers 50 recent/matching accessible pages per
 window, plus the currently selected accessible page when outside that window. GET
 `page_search` accepts at most 200 characters and searches translated page name,

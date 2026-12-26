@@ -28,6 +28,16 @@ class RequestMemo
     $this->values = [];
   }
 
+  public function forgetGroup(string $group): void
+  {
+    $this->syncRequest();
+    foreach (array_keys($this->values) as $key) {
+      if (str_starts_with($key, $group.':')) {
+        unset($this->values[$key]);
+      }
+    }
+  }
+
   public function onQuery(QueryExecuted $event): void
   {
     if (preg_match('/^\s*(select|pragma|explain|show|describe)\b/i', $event->sql)) {

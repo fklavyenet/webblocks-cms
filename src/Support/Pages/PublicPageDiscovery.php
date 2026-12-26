@@ -3,10 +3,11 @@
 namespace WebBlocks\Cms\Support\Pages;
 
 use Illuminate\Support\Collection;
-use Illuminate\Support\Facades\Schema;
 use WebBlocks\Cms\Models\AutomaticPageRule;
 use WebBlocks\Cms\Models\Page;
 use WebBlocks\Cms\Models\Site;
+use WebBlocks\Cms\Support\Database\RequestSchema;
+use WebBlocks\Cms\Support\Locales\LocaleResolver;
 use WebBlocks\Cms\Support\PublicRendering\RequestMemo;
 
 /** Shared discovery policy, separate from authorization and public route execution. */
@@ -67,7 +68,7 @@ class PublicPageDiscovery
 
   private function ownedByAutomaticRule(string $url, Site $site): bool
   {
-    $rules = app(RequestMemo::class)->remember('discovery.automatic-rules', [$site->id], fn () => Schema::hasTable('wbcms_automatic_page_rules')
+    $rules = app(RequestMemo::class)->remember('discovery.automatic-rules', [$site->id], fn () => app(RequestSchema::class)->hasTable('wbcms_automatic_page_rules')
       ? AutomaticPageRule::query()->where('site_id', $site->id)->where('status', 'active')->get() : collect());
     $routes = app(PageRouteResolver::class);
     foreach ($rules as $rule) {
@@ -83,6 +84,7 @@ class PublicPageDiscovery
 
   private function locales(Site $site): Collection
   {
-    return app(RequestMemo::class)->remember('discovery.locales', [$site->id], fn () => $site->enabledLocales()->orderByDesc('is_default')->orderBy('code')->get());
+    return app(LocaleResolver::class)->enabledForSite($site)
+      ->sortBy(fn ($locale) => [! $locale->is_default, $locale->code])->values();
   }
 }
