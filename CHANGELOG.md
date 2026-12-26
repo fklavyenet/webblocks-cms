@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.169.15
+
+- Bundle WebBlocks UI v2.50.1 and adopt its brand-first persistent header in the normal administration panel and extension recovery screen. Keep the product mark, name, navbar controls and full-width divider in place while only the navigation and sidebar footer collapse; release the lower sidebar space to the main content.
+- Preserve the shared desktop preference, static panel icon, localized Show/Hide actions, keyboard focus and mobile drawer lifecycle. Mobile navigation and its backdrop start below the actual wrapped header; retain one drawer close control without duplicating the product brand.
+- Use the shipped responsive navbar layout, extend normal/recovery shell and browser regression coverage, and update upgrade guidance and runtime inventory. No database migration or content configuration change is required. Manual upgrades must republish package assets and clear compiled views and application caches.
+
 ## 1.169.14
 
 - Exclude application-only destinations and supported Google Maps embeds without authored copy from new site SEO audits, including content inside native layout blocks. Use compatible published Shared Slot content when Main is shared; preserve inspection of authored copy in any locale, media and dynamic bindings or collections.

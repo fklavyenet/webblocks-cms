@@ -88,7 +88,7 @@ class AdminSidebarGroupingTest extends TestCase
       $sidebar = $xpath->query('//aside[@id="admin-sidebar"]')->item(0);
       $this->assertSame('collapsible', $sidebar->getAttribute('data-wb-sidebar-desktop'));
       $this->assertSame('webblocks-cms.admin.sidebar', $sidebar->getAttribute('data-wb-sidebar-storage'));
-      $toggle = $xpath->query('//header/button[@data-wb-toggle="sidebar" and @data-wb-target="#admin-sidebar"]')->item(0);
+      $toggle = $xpath->query('//header//button[@data-wb-toggle="sidebar" and @data-wb-target="#admin-sidebar"]')->item(0);
       $this->assertNotNull($toggle);
       $this->assertTrue($toggle->hasAttribute('data-wb-sidebar-desktop-toggle'));
       $this->assertSame('admin-sidebar', $toggle->getAttribute('aria-controls'));
@@ -96,7 +96,19 @@ class AdminSidebarGroupingTest extends TestCase
       $this->assertSame('Hide sidebar', $toggle->getAttribute('data-wb-sidebar-label-expanded'));
       $this->assertSame('Show sidebar', $toggle->getAttribute('data-wb-sidebar-label-collapsed'));
       $this->assertSame(1, $xpath->query('./i[contains(@class,"wb-icon-panel-left") and not(@data-wb-sidebar-icon) and @aria-hidden="true"]', $toggle)->length);
-      $this->assertSame(1, $xpath->query('//aside[@id="admin-sidebar"]//button[@data-wb-toggle="sidebar" and contains(@class,"wb-visible-mobile")]')->length);
+      $this->assertSame(1, $xpath->query('//aside[@id="admin-sidebar"]/div[contains(@class,"wb-visible-mobile")]/button[@data-wb-toggle="sidebar"]')->length);
+      $shell = $sidebar->parentNode;
+      $this->assertStringContainsString('wb-dashboard-shell--header', $shell->getAttribute('class'));
+      $header = $xpath->query('./header[contains(@class,"wb-dashboard-header--split")]', $shell)->item(0);
+      $this->assertNotNull($header);
+      $this->assertSame('header', $shell->firstElementChild->tagName);
+      $this->assertSame('a', $header->firstElementChild->tagName);
+      $this->assertStringContainsString('wb-dashboard-header-brand', $header->firstElementChild->getAttribute('class'));
+      $this->assertSame(1, $xpath->query('./a/*[local-name()="svg"][@aria-hidden="true"]', $header)->length);
+      $this->assertSame(1, $xpath->query('./a/span/span[normalize-space(.)="WebBlocks CMS"]', $header)->length);
+      $this->assertSame(1, $xpath->query('./div[contains(@class,"wb-dashboard-header-navbar")]/div[@class="wb-navbar-row"]/div[@class="wb-navbar-start"]/button[@data-wb-sidebar-desktop-toggle]', $header)->length);
+      $this->assertSame(0, $xpath->query('//aside[@id="admin-sidebar"]//*[local-name()="svg"]')->length);
+      $this->assertSame(0, $xpath->query('//div[contains(@class,"wb-dashboard-body")]/header')->length);
     }
 
     if ($path = getenv('WEBBLOCKS_SIDEBAR_FIXTURE')) {

@@ -287,6 +287,20 @@ reconcile desktop state with `WBSidebar.init(sidebar)` or close the mobile drawe
 through `WBSidebar.close(sidebar)`, including pageshow/BFCache restoration.
 
 
+From CMS 1.169.15, normal administration and extension recovery use UI
+v2.50.1's `wb-dashboard-shell--header` with one direct
+`wb-dashboard-header wb-dashboard-header--split`. Its first child is the single
+`a.wb-navbar-brand.wb-dashboard-header-brand`; its second is
+`div.wb-navbar.wb-navbar-stacked.wb-dashboard-header-navbar`. Keep the toggle
+first in `wb-navbar-start` after the brand column, with existing breadcrumbs and
+navbar actions. Do not duplicate the brand inside the sidebar. Only lower
+navigation/footer visibility changes; the complete header/divider and restoring
+button retain their geometry. The brand shares the native sidebar width token.
+At 640 CSS px and below it becomes a separate full-width row. Mobile navigation
+and its backdrop start below the actual header without host height measurement.
+Keep one mobile close control inside the drawer, independently of the brand.
+Use native row wrapping; no host layout controller or copied UI styles.
+
 Disclosure panels use the bundled WebBlocks UI accordion/collapse contracts.
 Prefer `details.wb-accordion-item > summary.wb-accordion-trigger` for groups and
 `details.wb-collapse-panel > summary.wb-collapse-trigger` for independent panels,

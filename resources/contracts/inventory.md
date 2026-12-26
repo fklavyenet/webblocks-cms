@@ -4823,3 +4823,22 @@ null clears only explicitly supplied appearance/icon settings. Translation-only
 panel edits preserve shared appearance, icon, tone, URL and target. Staged-page,
 revision and export payloads retain these existing typed settings and shared
 ownership rather than converting rendered classes into stored content.
+
+
+## Persistent administration header (1.169.15)
+
+Normal administration and extension recovery use the bundled UI v2.50.1
+brand-first persistent header. One direct split header in the native dashboard
+shell contains the sole product brand and a separate stacked navbar. The
+external sidebar toggle follows the fixed sidebar-width brand column. Hiding
+desktop navigation removes only the lower menu/footer and releases that space
+to the main content; the complete header, divider and toggle stay in place.
+
+The existing `webblocks-cms.admin.sidebar` browser preference, localized Show/Hide
+action labels/tooltips, static panel icon, ARIA, inertness and keyboard/focus
+behavior remain shared-runtime-owned. Mobile drawer state is independent of the
+desktop preference. At 640 CSS px and below, the brand has a separate full-width
+row; the drawer and backdrop start below the actual combined header, retaining
+one close control, Escape and navigation-link closing. No host height measurement
+or second sidebar controller exists. Existing public shell markup, authoring
+fields, stored content, permissions and native Shared Slot ownership are unchanged.

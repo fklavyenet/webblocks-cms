@@ -424,7 +424,7 @@ svg.wb-sidebar-brand-logo {
     color: var(--wb-accent);
 }
 
-/* Keep the fixed brand/footer chrome in place while only navigation scrolls. */
+/* Keep the sidebar footer in place while only navigation scrolls. */
 @media (min-width: 769px) {
     .wb-dashboard-shell > .wb-sidebar {
         height: 100%;
@@ -967,14 +967,6 @@ input.wb-admin-table-grid-input:focus {
 }
 
 @media (max-width: 720px) {
-    .wb-admin-navbar {
-        height: auto;
-        min-height: var(--wb-navbar-h, 56px);
-        padding-inline: var(--wb-s2);
-        gap: var(--wb-s1);
-        flex-wrap: wrap;
-    }
-
     .wb-admin-navbar .wb-navbar-end,
     .wb-admin-navbar .wb-navbar-end > .wb-cluster {
         gap: var(--wb-s1);

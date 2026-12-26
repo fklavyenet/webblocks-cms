@@ -129,19 +129,150 @@
             }
         @endphp
 
-        <div class="wb-dashboard-shell">
+        <div class="wb-dashboard-shell wb-dashboard-shell--header">
+            <header class="wb-dashboard-header wb-dashboard-header--split">
+                <a href="{{ route('admin.dashboard') }}" class="wb-navbar-brand wb-dashboard-header-brand" aria-label="{{ WebBlocks::name() }}">
+                    <x-webblocks-cms::brand-mark surface="sidebar" class="wb-sidebar-brand-logo" decorative="true" />
+                    <span class="wb-navbar-identity">
+                        <span class="wb-truncate">{{ WebBlocks::name() }}</span>
+                        <span class="wb-navbar-brand-note wb-truncate">{{ $adminSlogan }}</span>
+                    </span>
+                </a>
+                <div class="wb-navbar wb-navbar-stacked wb-dashboard-header-navbar wb-admin-navbar">
+                    <div class="wb-navbar-row">
+                        <div class="wb-navbar-start">
+                            <button
+                                class="wb-navbar-toggle"
+                                data-wb-sidebar-desktop-toggle data-wb-sidebar-label-expanded="{{ $adminText('navigation.hide') }}" data-wb-sidebar-label-collapsed="{{ $adminText('navigation.show') }}"
+                                type="button"
+                                data-wb-toggle="sidebar"
+                                data-wb-target="#admin-sidebar"
+                                aria-expanded="false"
+                                aria-controls="admin-sidebar"
+                                data-wb-tooltip="{{ $adminText('navigation.show') }}" data-wb-tooltip-placement="bottom" aria-label="{{ $adminText('navigation.show') }}"
+                            >
+                                <i class="wb-icon wb-icon-panel-left wb-icon-lg" aria-hidden="true"></i>
+                            </button>
+
+                            <div class="wb-navbar-identity">
+                                {!! $adminNavbarBreadcrumb !!}
+                            </div>
+                        </div>
+
+                        <div class="wb-navbar-end wb-ms-auto" data-wb-admin-navbar-actions>
+                            <div class="wb-cluster wb-cluster-2" data-wb-navbar-cluster>
+                                @if ($user?->can('access-system') && Route::has('admin.system.updates.indicator'))
+                                    <a
+                                        href="{{ route('admin.system.updates.index') }}"
+                                        class="wb-btn wb-btn--ghost wb-btn--neutral wb-btn-icon"
+                                        data-wb-update-indicator
+                                        data-wb-navbar-secondary
+                                        data-wb-update-indicator-url="{{ route('admin.system.updates.indicator') }}"
+                                        data-wb-update-indicator-state="unknown"
+                                        aria-label="{{ $adminText('topbar.system_updates') }}"
+                                        data-wb-tooltip="{{ $adminText('topbar.system_updates') }}"
+                                        hidden
+                                    >
+                                        <i class="wb-icon wb-icon-download" aria-hidden="true"></i>
+                                        <span class="wb-btn-dot" aria-hidden="true"></span>
+                                        <span class="wb-sr-only" data-wb-update-indicator-label>{{ $adminText('topbar.system_updates') }}</span>
+                                    </a>
+                                @endif
+
+                                @include('webblocks-cms::admin.partials.panel-notifications-indicator')
+                                @include('webblocks-cms::admin.partials.public-site-menu')
+
+                                <button type="button" class="wb-btn wb-btn--ghost wb-btn--neutral wb-btn-icon" data-wb-navbar-secondary data-wb-mode-cycle
+                                    data-wb-mode-label-light="{{ $adminText('topbar.mode_light') }}"
+                                    data-wb-mode-label-dark="{{ $adminText('topbar.mode_dark') }}"
+                                    data-wb-mode-label-auto="{{ $adminText('topbar.mode_auto') }}"
+                                    aria-label="{{ $adminText('topbar.color_mode') }}" data-wb-tooltip="{{ $adminText('topbar.color_mode') }}">
+                                    <i class="wb-icon wb-icon-sun-moon" aria-hidden="true"></i>
+                                </button>
+
+                                @include('webblocks-cms::admin.partials.quick-settings')
+
+                                @if (app(AdminLocaleResolver::class)->userPreferencesAvailable() && count(app(AdminLocaleResolver::class)->options()) > 1)
+                                    @php
+                                        $adminLanguageLabel = $adminText('settings.admin_locale').': '.\Illuminate\Support\Str::after(app(AdminLocaleResolver::class)->options()[$adminLocale], ' - ');
+                                    @endphp
+                                    <div class="wb-language-switcher wb-language-switcher--code wb-dropdown wb-dropdown-end" data-wb-navbar-secondary>
+                                        <button
+                                            class="wb-btn wb-btn--ghost wb-btn--neutral wb-language-switcher-trigger"
+                                            type="button"
+                                            data-wb-toggle="dropdown"
+                                            data-wb-target="#admin-language-menu"
+                                            data-wb-navbar-label="{{ $adminLanguageLabel }}"
+                                            data-wb-tooltip="{{ $adminLanguageLabel }}"
+                                            aria-label="{{ $adminLanguageLabel }}"
+                                            aria-expanded="false"
+                                        >
+                                            <span class="wb-language-switcher-code" dir="ltr" lang="{{ $adminLocale }}" aria-hidden="true">{{ strtoupper($adminLocale) }}</span>
+                                            <i class="wb-icon wb-icon-chevron-down wb-language-switcher-chevron" aria-hidden="true"></i>
+                                        </button>
+
+                                        <div class="wb-dropdown-menu" id="admin-language-menu" popover="manual">
+                                            @foreach (app(AdminLocaleResolver::class)->options() as $localeCode => $localeLabel)
+                                                <form method="POST" action="{{ route('admin.profile.locale.update') }}">
+                                                    @csrf
+                                                    @method('PATCH')
+                                                    <input type="hidden" name="admin_locale" value="{{ $localeCode }}">
+                                                    <button
+                                                        type="submit" data-wb-action-label="{{ __('webblocks-cms::modal-submit.saving') }}"
+                                                        class="wb-dropdown-item @if ($adminLocale === $localeCode) is-active @endif"
+                                                        lang="{{ $localeCode }}"
+                                                        @if ($adminLocale === $localeCode) aria-current="true" @endif
+                                                    >
+                                                        <span class="wb-language-switcher-item-code" dir="ltr">{{ strtoupper($localeCode) }}</span>
+                                                        <bdi dir="auto">{{ in_array($localeCode, AdminLocaleResolver::SUPPORTED_LOCALES, true) ? $adminText('topbar.language_'.$localeCode) : \Illuminate\Support\Str::after($localeLabel, ' - ') }}</bdi>
+                                                    </button>
+                                                </form>
+                                            @endforeach
+                                        </div>
+                                    </div>
+                                @endif
+
+                                <div class="wb-dropdown wb-dropdown-end" data-wb-navbar-more hidden>
+                                    <button type="button" class="wb-btn wb-btn--ghost wb-btn--neutral wb-user-menu-trigger wb-gap-1"
+                                        data-wb-toggle="dropdown" data-wb-target="#admin-navbar-more"
+                                        aria-controls="admin-navbar-more" aria-expanded="false"
+                                        aria-label="{{ $adminText('topbar.more_actions') }}"
+                                        data-wb-tooltip="{{ $adminText('topbar.more_actions') }}">
+                                        <span aria-hidden="true">⋯</span>
+                                        <span class="wb-btn-dot" data-wb-navbar-update-dot hidden aria-hidden="true"></span>
+                                        <i class="wb-icon wb-icon-chevron-down" aria-hidden="true"></i>
+                                    </button>
+                                    <div class="wb-dropdown-menu" id="admin-navbar-more" popover="manual" data-wb-navbar-more-menu></div>
+                                </div>
+                            </div>
+
+                            <div class="wb-user-menu wb-user-menu--compact wb-dropdown wb-dropdown-end">
+                                <button class="wb-btn wb-btn--ghost wb-btn--neutral wb-user-menu-trigger wb-gap-1" type="button" data-wb-toggle="dropdown" data-wb-target="#admin-user-menu" aria-controls="admin-user-menu" aria-expanded="false" data-wb-tooltip="{{ $adminText('topbar.user_menu') }}" aria-label="{{ $adminText('topbar.user_menu') }}">
+                                    <span class="wb-avatar wb-avatar-sm" aria-hidden="true">{{ $userInitials }}</span>
+                                    <i class="wb-icon wb-icon-chevron-down wb-user-menu-chevron" aria-hidden="true"></i>
+                                </button>
+
+                                <div class="wb-dropdown-menu" id="admin-user-menu">
+                                    @if (Route::has('admin.profile.edit'))
+                                        <a href="{{ route('admin.profile.edit') }}" class="wb-dropdown-item"><i class="wb-icon wb-icon-user-round" aria-hidden="true"></i>{{ $adminText('topbar.profile') }}</a>
+                                        <hr class="wb-dropdown-divider">
+                                    @endif
+                                    <form class="wb-user-menu-form" method="POST" action="{{ route('webblocks.auth.logout') }}">
+                                        @csrf
+                                        <button type="submit" class="wb-dropdown-item wb-dropdown-item-danger" data-wb-action-label="{{ __('webblocks-cms::modal-submit.signing_out') }}"><i class="wb-icon wb-icon-log-out" aria-hidden="true"></i>{{ $adminText('topbar.logout') }}</button>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </header>
+
             <div class="wb-sidebar-backdrop" data-wb-sidebar-backdrop></div>
 
             <aside class="wb-sidebar" id="admin-sidebar" data-wb-sidebar-desktop="collapsible" data-wb-sidebar-storage="webblocks-cms.admin.sidebar">
-                <div class="wb-flex wb-items-center wb-flex-shrink-0 wb-border-bottom wb-px-4">
-                    <a href="{{ route('admin.dashboard') }}" class="wb-sidebar-brand wb-flex-1 wb-min-w-0 wb-border-0 wb-p-0" aria-label="{{ WebBlocks::name() }}">
-                        <x-webblocks-cms::brand-mark surface="sidebar" class="wb-sidebar-brand-logo" decorative="true" />
-                        <span class="wb-sidebar-brand-copy">
-                            <span class="wb-truncate">{{ WebBlocks::name() }}</span>
-                            <span class="wb-sidebar-brand-note wb-truncate">{{ $adminSlogan }}</span>
-                        </span>
-                    </a>
-                    <button class="wb-btn wb-btn--ghost wb-btn--neutral wb-btn-icon wb-btn-sm wb-visible-mobile wb-flex-shrink-0" type="button"
+                <div class="wb-flex wb-justify-end wb-p-2 wb-visible-mobile">
+                    <button class="wb-btn wb-btn--ghost wb-btn--neutral wb-btn-icon wb-btn-sm" type="button"
                             data-wb-toggle="sidebar" data-wb-target="#admin-sidebar" aria-controls="admin-sidebar"
                             aria-expanded="false" data-wb-tooltip="{{ $adminText('navigation.close') }}" aria-label="{{ $adminText('navigation.close') }}">
                         <i class="wb-icon wb-icon-x" aria-hidden="true"></i>
@@ -218,129 +349,6 @@
             </aside>
 
             <div class="wb-dashboard-body">
-                <header class="wb-navbar wb-admin-navbar">
-                    <button
-                        class="wb-navbar-toggle"
-                        data-wb-sidebar-desktop-toggle data-wb-sidebar-label-expanded="{{ $adminText('navigation.hide') }}" data-wb-sidebar-label-collapsed="{{ $adminText('navigation.show') }}"
-                        type="button"
-                        data-wb-toggle="sidebar"
-                        data-wb-target="#admin-sidebar"
-                        aria-expanded="false"
-                        aria-controls="admin-sidebar"
-                        data-wb-tooltip="{{ $adminText('navigation.show') }}" data-wb-tooltip-placement="bottom" aria-label="{{ $adminText('navigation.show') }}"
-                    >
-                        <i class="wb-icon wb-icon-panel-left wb-icon-lg" aria-hidden="true"></i>
-                    </button>
-
-                    <div class="wb-navbar-identity">
-                        {!! $adminNavbarBreadcrumb !!}
-                    </div>
-
-                    <div class="wb-navbar-end wb-ms-auto" data-wb-admin-navbar-actions>
-                        <div class="wb-cluster wb-cluster-2" data-wb-navbar-cluster>
-                            @if ($user?->can('access-system') && Route::has('admin.system.updates.indicator'))
-                                <a
-                                    href="{{ route('admin.system.updates.index') }}"
-                                    class="wb-btn wb-btn--ghost wb-btn--neutral wb-btn-icon"
-                                    data-wb-update-indicator
-                                    data-wb-navbar-secondary
-                                    data-wb-update-indicator-url="{{ route('admin.system.updates.indicator') }}"
-                                    data-wb-update-indicator-state="unknown"
-                                    aria-label="{{ $adminText('topbar.system_updates') }}"
-                                    data-wb-tooltip="{{ $adminText('topbar.system_updates') }}"
-                                    hidden
-                                >
-                                    <i class="wb-icon wb-icon-download" aria-hidden="true"></i>
-                                    <span class="wb-btn-dot" aria-hidden="true"></span>
-                                    <span class="wb-sr-only" data-wb-update-indicator-label>{{ $adminText('topbar.system_updates') }}</span>
-                                </a>
-                            @endif
-
-                            @include('webblocks-cms::admin.partials.panel-notifications-indicator')
-                            @include('webblocks-cms::admin.partials.public-site-menu')
-
-                            <button type="button" class="wb-btn wb-btn--ghost wb-btn--neutral wb-btn-icon" data-wb-navbar-secondary data-wb-mode-cycle
-                                data-wb-mode-label-light="{{ $adminText('topbar.mode_light') }}"
-                                data-wb-mode-label-dark="{{ $adminText('topbar.mode_dark') }}"
-                                data-wb-mode-label-auto="{{ $adminText('topbar.mode_auto') }}"
-                                aria-label="{{ $adminText('topbar.color_mode') }}" data-wb-tooltip="{{ $adminText('topbar.color_mode') }}">
-                                <i class="wb-icon wb-icon-sun-moon" aria-hidden="true"></i>
-                            </button>
-
-                            @include('webblocks-cms::admin.partials.quick-settings')
-
-                            @if (app(AdminLocaleResolver::class)->userPreferencesAvailable() && count(app(AdminLocaleResolver::class)->options()) > 1)
-                                @php($adminLanguageLabel = $adminText('settings.admin_locale').': '.\Illuminate\Support\Str::after(app(AdminLocaleResolver::class)->options()[$adminLocale], ' - '))
-                                <div class="wb-language-switcher wb-language-switcher--code wb-dropdown wb-dropdown-end" data-wb-navbar-secondary>
-                                    <button
-                                        class="wb-btn wb-btn--ghost wb-btn--neutral wb-language-switcher-trigger"
-                                        type="button"
-                                        data-wb-toggle="dropdown"
-                                        data-wb-target="#admin-language-menu"
-                                        data-wb-navbar-label="{{ $adminLanguageLabel }}"
-                                        data-wb-tooltip="{{ $adminLanguageLabel }}"
-                                        aria-label="{{ $adminLanguageLabel }}"
-                                        aria-expanded="false"
-                                    >
-                                        <span class="wb-language-switcher-code" dir="ltr" lang="{{ $adminLocale }}" aria-hidden="true">{{ strtoupper($adminLocale) }}</span>
-                                        <i class="wb-icon wb-icon-chevron-down wb-language-switcher-chevron" aria-hidden="true"></i>
-                                    </button>
-
-                                    <div class="wb-dropdown-menu" id="admin-language-menu" popover="manual">
-                                        @foreach (app(AdminLocaleResolver::class)->options() as $localeCode => $localeLabel)
-                                            <form method="POST" action="{{ route('admin.profile.locale.update') }}">
-                                                @csrf
-                                                @method('PATCH')
-                                                <input type="hidden" name="admin_locale" value="{{ $localeCode }}">
-                                                <button
-                                                    type="submit" data-wb-action-label="{{ __('webblocks-cms::modal-submit.saving') }}"
-                                                    class="wb-dropdown-item @if ($adminLocale === $localeCode) is-active @endif"
-                                                    lang="{{ $localeCode }}"
-                                                    @if ($adminLocale === $localeCode) aria-current="true" @endif
-                                                >
-                                                    <span class="wb-language-switcher-item-code" dir="ltr">{{ strtoupper($localeCode) }}</span>
-                                                    <bdi dir="auto">{{ in_array($localeCode, AdminLocaleResolver::SUPPORTED_LOCALES, true) ? $adminText('topbar.language_'.$localeCode) : \Illuminate\Support\Str::after($localeLabel, ' - ') }}</bdi>
-                                                </button>
-                                            </form>
-                                        @endforeach
-                                    </div>
-                                </div>
-                            @endif
-
-                            <div class="wb-dropdown wb-dropdown-end" data-wb-navbar-more hidden>
-                                <button type="button" class="wb-btn wb-btn--ghost wb-btn--neutral wb-user-menu-trigger wb-gap-1"
-                                    data-wb-toggle="dropdown" data-wb-target="#admin-navbar-more"
-                                    aria-controls="admin-navbar-more" aria-expanded="false"
-                                    aria-label="{{ $adminText('topbar.more_actions') }}"
-                                    data-wb-tooltip="{{ $adminText('topbar.more_actions') }}">
-                                    <span aria-hidden="true">⋯</span>
-                                    <span class="wb-btn-dot" data-wb-navbar-update-dot hidden aria-hidden="true"></span>
-                                    <i class="wb-icon wb-icon-chevron-down" aria-hidden="true"></i>
-                                </button>
-                                <div class="wb-dropdown-menu" id="admin-navbar-more" popover="manual" data-wb-navbar-more-menu></div>
-                            </div>
-                        </div>
-
-                        <div class="wb-user-menu wb-user-menu--compact wb-dropdown wb-dropdown-end">
-                            <button class="wb-btn wb-btn--ghost wb-btn--neutral wb-user-menu-trigger wb-gap-1" type="button" data-wb-toggle="dropdown" data-wb-target="#admin-user-menu" aria-controls="admin-user-menu" aria-expanded="false" data-wb-tooltip="{{ $adminText('topbar.user_menu') }}" aria-label="{{ $adminText('topbar.user_menu') }}">
-                                <span class="wb-avatar wb-avatar-sm" aria-hidden="true">{{ $userInitials }}</span>
-                                <i class="wb-icon wb-icon-chevron-down wb-user-menu-chevron" aria-hidden="true"></i>
-                            </button>
-
-                            <div class="wb-dropdown-menu" id="admin-user-menu">
-                                @if (Route::has('admin.profile.edit'))
-                                    <a href="{{ route('admin.profile.edit') }}" class="wb-dropdown-item"><i class="wb-icon wb-icon-user-round" aria-hidden="true"></i>{{ $adminText('topbar.profile') }}</a>
-                                    <hr class="wb-dropdown-divider">
-                                @endif
-                                <form class="wb-user-menu-form" method="POST" action="{{ route('webblocks.auth.logout') }}">
-                                    @csrf
-                                    <button type="submit" class="wb-dropdown-item wb-dropdown-item-danger" data-wb-action-label="{{ __('webblocks-cms::modal-submit.signing_out') }}"><i class="wb-icon wb-icon-log-out" aria-hidden="true"></i>{{ $adminText('topbar.logout') }}</button>
-                                </form>
-                            </div>
-                        </div>
-                    </div>
-                </header>
-
                 <main class="wb-dashboard-main">
                     <div class="wb-stack wb-stack-6">
                         <div data-wb-page-feedback hidden></div>

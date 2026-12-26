@@ -5,6 +5,13 @@ window.addEventListener('pageshow', function runSidebarChecks() {
     var trigger = document.querySelector('[data-wb-sidebar-desktop-toggle]');
     var icon = trigger.querySelector('.wb-icon-panel-left');
     var mobile = matchMedia('(max-width: 768px)').matches;
+    var header = document.querySelector('.wb-dashboard-header--split');
+    var brand = header.querySelector('.wb-dashboard-header-brand');
+    var content = document.querySelector('.wb-dashboard-body');
+    var backdrop = document.querySelector('[data-wb-sidebar-backdrop]');
+    var query = new URLSearchParams(location.search);
+    document.documentElement.dir = query.get('dir') === 'rtl' ? 'rtl' : 'ltr';
+    document.documentElement.dataset.mode = query.get('mode') === 'dark' ? 'dark' : 'light';
     var checks = 0;
     var saved = localStorage.getItem('wb-sidebar:webblocks-cms.admin.sidebar');
     var initialOpen = !mobile && !sidebar.classList.contains('is-collapsed');
@@ -19,13 +26,37 @@ window.addEventListener('pageshow', function runSidebarChecks() {
         check(sidebar.inert === !open && sidebar.getAttribute('aria-hidden') === String(!open), message + ': hidden navigation');
         check(mobile || (sidebar.getBoundingClientRect().width > 0) === open, message + ': desktop geometry');
     }
+    function rect(element) {
+        var box = element.getBoundingClientRect();
+        return [box.x, box.y, box.width, box.height];
+    }
+    function sameRect(element, before, message) {
+        check(rect(element).every(function (value, i) { return Math.abs(value - before[i]) < 1; }), message);
+    }
     try {
         state(initialOpen, 'Initial pageshow');
         WBSidebar.open(sidebar);
         state(true, 'Open');
+        var headerOpen = rect(header);
+        var brandOpen = rect(brand);
+        var triggerOpen = rect(trigger);
+        var contentOpen = content.getBoundingClientRect().width;
+        check(getComputedStyle(trigger).cursor === 'pointer', 'Toggle uses pointer cursor');
+        check(brand.getBoundingClientRect().width > 0, 'Brand remains visible');
+        if (mobile) {
+            check(Math.abs(sidebar.getBoundingClientRect().top - header.getBoundingClientRect().bottom) < 1, 'Mobile drawer starts below actual header');
+            check(Math.abs(backdrop.getBoundingClientRect().top - header.getBoundingClientRect().bottom) < 1, 'Mobile backdrop starts below actual header');
+        } else {
+            check(Math.abs(brand.getBoundingClientRect().width - sidebar.getBoundingClientRect().width) < 1, 'Brand and sidebar share width');
+        }
+        check(document.documentElement.scrollWidth <= innerWidth, 'No horizontal page overflow');
         var expandedMask = getComputedStyle(icon).maskImage;
         WBSidebar.close(sidebar);
         state(false, 'Close');
+        sameRect(header, headerOpen, 'Header geometry survives collapse');
+        sameRect(brand, brandOpen, 'Brand geometry survives collapse');
+        sameRect(trigger, triggerOpen, 'Toggle geometry survives collapse');
+        check(mobile || content.getBoundingClientRect().width > contentOpen, 'Desktop content receives released sidebar space');
         check(getComputedStyle(icon).maskImage === expandedMask, 'The approved arrowless panel outline stays unchanged');
         WBSidebar.open(sidebar);
         // Recreate the browser event after both open and closed states. The real

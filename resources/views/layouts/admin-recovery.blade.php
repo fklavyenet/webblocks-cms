@@ -25,20 +25,47 @@
     </head>
     <body data-wb-action-progress="false" class="wb-admin-dashboard-page" data-wb-action-feedback data-wb-action-label="{{ $translator->get('modal-submit.processing', $adminLocale) }}">
         {{-- Use CMS-owned chrome here. The normal admin layout resolves extension and site features. --}}
-        <div class="wb-dashboard-shell">
+        <div class="wb-dashboard-shell wb-dashboard-shell--header">
+            <header class="wb-dashboard-header wb-dashboard-header--split">
+                <a href="{{ route('admin.dashboard') }}" class="wb-navbar-brand wb-dashboard-header-brand" aria-label="{{ WebBlocks::name() }}">
+                    <x-webblocks-cms::brand-mark surface="sidebar" class="wb-sidebar-brand-logo" decorative="true" />
+                    <span class="wb-navbar-identity">
+                        <span class="wb-truncate">{{ WebBlocks::name() }}</span>
+                    </span>
+                </a>
+                <div class="wb-navbar wb-navbar-stacked wb-dashboard-header-navbar wb-admin-navbar">
+                    <div class="wb-navbar-row">
+                        <div class="wb-navbar-start">
+                            <button class="wb-navbar-toggle" data-wb-sidebar-desktop-toggle data-wb-sidebar-label-expanded="{{ $text('navigation.hide') }}" data-wb-sidebar-label-collapsed="{{ $text('navigation.show') }}" type="button" data-wb-toggle="sidebar" data-wb-target="#admin-sidebar"
+                                    aria-controls="admin-sidebar" aria-expanded="false" data-wb-tooltip="{{ $text('navigation.show') }}" data-wb-tooltip-placement="bottom" aria-label="{{ $text('navigation.show') }}">
+                                <i class="wb-icon wb-icon-panel-left wb-icon-lg" aria-hidden="true"></i>
+                            </button>
+                            <div class="wb-navbar-identity">
+                                <nav class="wb-breadcrumb" aria-label="{{ $text('page_layouts.breadcrumb') }}">
+                                    <ol class="wb-breadcrumb-list">
+                                        <li class="wb-breadcrumb-item">{{ $text('navigation.extensions') }}</li>
+                                        @if ($pluginsUrl)
+                                            <li class="wb-breadcrumb-item"><a class="wb-breadcrumb-link" href="{{ $pluginsUrl }}">{{ $text('navigation.plugins') }}</a></li>
+                                        @endif
+                                        <li class="wb-breadcrumb-item"><span class="wb-breadcrumb-current" aria-current="page">{{ $title }}</span></li>
+                                    </ol>
+                                </nav>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </header>
+
             <div class="wb-sidebar-backdrop" data-wb-sidebar-backdrop></div>
             <aside class="wb-sidebar" id="admin-sidebar" data-wb-sidebar-desktop="collapsible" data-wb-sidebar-storage="webblocks-cms.admin.sidebar">
-                <div class="wb-flex wb-items-center wb-border-bottom wb-px-4">
-                    <div class="wb-sidebar-brand wb-flex-1 wb-min-w-0 wb-border-0 wb-p-0">
-                        <x-webblocks-cms::brand-mark surface="sidebar" class="wb-sidebar-brand-logo" decorative="true" />
-                        <span class="wb-sidebar-brand-copy"><span class="wb-truncate">{{ WebBlocks::name() }}</span></span>
-                    </div>
-                    <button class="wb-btn wb-btn--ghost wb-btn--neutral wb-btn-icon wb-btn-sm wb-visible-mobile" type="button"
+                <div class="wb-flex wb-justify-end wb-p-2 wb-visible-mobile">
+                    <button class="wb-btn wb-btn--ghost wb-btn--neutral wb-btn-icon wb-btn-sm" type="button"
                             data-wb-toggle="sidebar" data-wb-target="#admin-sidebar" aria-controls="admin-sidebar"
                             aria-expanded="false" data-wb-tooltip="{{ $text('navigation.close') }}" aria-label="{{ $text('navigation.close') }}">
                         <i class="wb-icon wb-icon-x" aria-hidden="true"></i>
                     </button>
                 </div>
+
                 <nav class="wb-sidebar-nav" aria-label="{{ $text('navigation.aria') }}">
                     <details class="wb-nav-group" data-wb-nav-group open>
                         <summary class="wb-nav-group-toggle is-active">
@@ -63,23 +90,6 @@
             </aside>
 
             <div class="wb-dashboard-body">
-                <header class="wb-navbar wb-admin-navbar">
-                    <button class="wb-navbar-toggle" data-wb-sidebar-desktop-toggle data-wb-sidebar-label-expanded="{{ $text('navigation.hide') }}" data-wb-sidebar-label-collapsed="{{ $text('navigation.show') }}" type="button" data-wb-toggle="sidebar" data-wb-target="#admin-sidebar"
-                            aria-controls="admin-sidebar" aria-expanded="false" data-wb-tooltip="{{ $text('navigation.show') }}" data-wb-tooltip-placement="bottom" aria-label="{{ $text('navigation.show') }}">
-                        <i class="wb-icon wb-icon-panel-left wb-icon-lg" aria-hidden="true"></i>
-                    </button>
-                    <div class="wb-navbar-identity">
-                        <nav class="wb-breadcrumb" aria-label="{{ $text('page_layouts.breadcrumb') }}">
-                            <ol class="wb-breadcrumb-list">
-                                <li class="wb-breadcrumb-item">{{ $text('navigation.extensions') }}</li>
-                                @if ($pluginsUrl)
-                                    <li class="wb-breadcrumb-item"><a class="wb-breadcrumb-link" href="{{ $pluginsUrl }}">{{ $text('navigation.plugins') }}</a></li>
-                                @endif
-                                <li class="wb-breadcrumb-item"><span class="wb-breadcrumb-current" aria-current="page">{{ $title }}</span></li>
-                            </ol>
-                        </nav>
-                    </div>
-                </header>
                 <main class="wb-dashboard-main">
                     <div class="wb-stack wb-stack-4">
                         @yield('content')

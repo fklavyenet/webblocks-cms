@@ -1,5 +1,22 @@
 # Upgrading and Installation Topologies
 
+## 1.169.15: persistent administration header
+
+Use the normal package update and finalization procedure. WebBlocks UI is now
+pinned to v2.50.1. Manual upgrades must republish package assets and clear
+compiled views and application caches; the standard updater handles these steps.
+No database migration or content configuration change is required.
+
+Normal administration and extension recovery use the native brand-first header.
+The product mark/name, navbar controls and full-width divider retain their
+position when desktop navigation and its footer are hidden. The main content
+receives the released space. The existing browser preference is preserved.
+At 640 CSS px and below, the brand occupies a separate row; mobile navigation
+and its backdrop begin below the actual combined header height. The drawer
+retains its close button, Escape, backdrop and navigation-link closing. The
+static panel icon, localized Show/Hide names and shared keyboard/focus behavior
+remain under the UI controller. Public page layouts keep their current markup.
+
 ## 1.169.14: content-aware site SEO audit scope
 
 Use the normal package update and finalization procedure. No database migration
