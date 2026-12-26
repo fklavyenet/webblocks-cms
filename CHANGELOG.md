@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.169.19
+
+- Load published page-owned blocks and compatible Shared Slot assignment blocks as one public read graph. Share bounded relational settings, metadata and media reads across that graph; retain source ownership, publication filtering, independent render clones and native per-source loading for custom scopes or retrieved observers.
+- Load translation relationships for the actual block families, including declared plugin copy, and reuse the native block media aliases. Keep preview loading and explicitly loaded relation overrides intact.
+- Prefetch localized editorial links using only page translation identities and paths, with the existing published-page/site guards and suffix/mount rules. Avoid hydrating linked pages and their settings; custom page/translation scopes, retrieved observers and resolver subclasses retain the full-model path. Domain writes and subsequent requests refresh link projections.
+- Route ordinary CMS model attributes directly through Eloquent using pure code field metadata. Decode unchanged serialized block settings once per model instance, preserving defensive arrays, raw attribute replacement, refresh and unsaved clone changes.
+- Add combined page/Shared Slot, multilingual link, extension fallback, settings and HTTP profiling regressions. No database migration or WebBlocks UI pin change is required.
+
 ## 1.169.18
 
 - Share native current-schema table discovery across public CMS helpers within one request and connection. Preserve native handling of missing tables, qualified names, prefixes and unsupported drivers; schema changes, rollback and subsequent requests refresh these lookups.

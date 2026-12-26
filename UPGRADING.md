@@ -1,5 +1,24 @@
 # Upgrading and Installation Topologies
 
+## 1.169.19: combined public read graphs and lightweight links
+
+Use the normal package update and finalization procedure. No database migration,
+WebBlocks UI pin change or content configuration change is required. Manual
+updates must clear application caches and compiled views; the standard updater
+handles finalization.
+
+Public page and compatible Shared Slot blocks share relational read batches.
+Only relevant translation families are prefetched. Editorial link localization
+uses translation identity/path projections instead of hydrating complete linked
+pages. Custom query scopes and retrieved observers keep native loading paths;
+existing preview and loaded-relation overrides remain available. Native Eloquent
+attributes and changed settings retain their existing behavior.
+
+For performance comparisons, record bootstrap and page-handling queries
+separately, and report both first-render and warmed-cache behavior. Check
+multilingual links, Shared Slot compatibility, media, dynamic bindings, protected
+pages, revisions and unsaved preview edits as well as query counts and timing.
+
 ## 1.169.18: public CMS read consolidation
 
 Use the normal package update and finalization procedure. No database migration,

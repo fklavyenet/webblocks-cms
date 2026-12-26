@@ -298,6 +298,17 @@ class PageRouteResolver
       return $url;
     }
     [$authorLocale, $path, $suffix] = $source;
+    if ($this->canProjectLinks()) {
+      $identity = $this->linkIdentity($site, $authorLocale, $path);
+      $memo = app(RequestMemo::class);
+      if (! $memo->has('page.link-projection', $identity)) {
+        $this->primeSourceLinks($site, $authorLocale, [$path]);
+      }
+      $translations = $memo->remember('page.link-projection', $identity, fn () => null);
+      $translation = $translations?->firstWhere('locale_id', $targetLocale->id);
+
+      return $translation ? $this->applyLocalePrefix($this->canonicalPublicPath($translation), $targetLocale).$suffix : $url;
+    }
     $identity = [$site->getConnectionName(), $site->id, $authorLocale->id, $path];
     $memo = app(RequestMemo::class);
     if (! $memo->has('page.link-source', $identity)) {
@@ -372,6 +383,11 @@ class PageRouteResolver
 
   private function primeSourceLinks(Site $site, Locale $authorLocale, array $paths): void
   {
+    if ($this->canProjectLinks()) {
+      $this->primeLinkProjections($site, $authorLocale, $paths);
+
+      return;
+    }
     $memo = app(RequestMemo::class);
     $paths = array_values(array_filter(array_unique($paths), fn ($path) => ! $memo->has('page.link-source', [$site->getConnectionName(), $site->id, $authorLocale->id, $path])));
     foreach (array_chunk($paths, 100) as $chunk) {
@@ -389,6 +405,45 @@ class PageRouteResolver
         $translation = $translations->get($path);
         $translation?->page?->setRelation('site', $site);
         $memo->put('page.link-source', [$site->getConnectionName(), $site->id, $authorLocale->id, $path], $translation);
+      }
+    }
+  }
+
+  private function canProjectLinks(): bool
+  {
+    if (static::class !== self::class) {
+      return false;
+    }
+    foreach ([Page::class, PageTranslation::class] as $class) {
+      if ((new $class)->getGlobalScopes() !== [] || app('events')->hasListeners('eloquent.retrieved: '.$class)) {
+        return false;
+      }
+    }
+
+    return true;
+  }
+
+  private function linkIdentity(Site $site, Locale $authorLocale, string $path): array
+  {
+    $connection = $site->getConnection();
+
+    return [$connection->getName(), $connection->getDatabaseName(), $connection->getTablePrefix(), $site->id, $authorLocale->id, $path];
+  }
+
+  private function primeLinkProjections(Site $site, Locale $authorLocale, array $paths): void
+  {
+    $memo = app(RequestMemo::class);
+    $paths = array_values(array_filter(array_unique($paths), fn ($path) => ! $memo->has('page.link-projection', $this->linkIdentity($site, $authorLocale, $path))));
+    foreach (array_chunk($paths, 100) as $chunk) {
+      $sources = PageTranslation::query()->where('site_id', $site->id)->where('locale_id', $authorLocale->id)
+        ->whereIn('path', $chunk)->whereHas('page', fn ($query) => $query->where('site_id', $site->id)
+          ->whereNotIn('page_type', [Page::TYPE_SHARED_SLOT_SOURCE, Page::TYPE_SYSTEM])->where('status', 'published'))
+        ->get(['id', 'page_id', 'locale_id', 'path', 'slug'])->keyBy('path');
+      $translations = $sources->isEmpty() ? collect() : PageTranslation::query()->whereIn('page_id', $sources->pluck('page_id')->unique())
+        ->get(['id', 'page_id', 'locale_id', 'path', 'slug'])->groupBy('page_id');
+      foreach ($chunk as $path) {
+        $source = $sources->get($path);
+        $memo->put('page.link-projection', $this->linkIdentity($site, $authorLocale, $path), $source === null ? null : $translations->get($source->page_id, collect()));
       }
     }
   }

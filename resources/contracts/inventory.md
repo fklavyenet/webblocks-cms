@@ -2782,6 +2782,30 @@ cached by these optimizations.
 Application-reference writes retain native table existence probes so schema
 discovery does not prematurely flush bounded restore auxiliary-write batches.
 
+Public page-owned published blocks and compatible Shared Slot assignment blocks
+load through one read graph. Settings and metadata decoding use the combined
+block collection; media and translation relationships are fetched in batches for
+the actual block families, including declared plugin translation rows. Native
+block media aliases share their loaded collection while existing overrides stay
+authoritative. Shared source ownership, assignment order, draft filtering and
+independent translated render clones remain unchanged. Custom global scopes,
+retrieved observers or model subclasses retain native source loading. Preview
+relations retain the existing complete loading path.
+
+Localized editorial link prefetch reads only translation identities and paths;
+it does not hydrate linked page settings. Source lookup retains published-page,
+site and system/Shared Slot exclusions, locale fallback, mount, query and fragment
+rules. Custom page/translation scopes, retrieved observers and resolver subclasses
+retain the full-model path. Projections are request-local and follow the existing
+write, rollback and request invalidation; they do not cache access decisions.
+
+Ordinary CMS attributes use native Eloquent access without document/schema
+resolution. Only the closed code-owned document field registry selects the
+relational paths; cached registry metadata contains no model or database values.
+Serialized block settings decode once per unchanged model value. Returned arrays
+remain defensive, and clone edits, raw attribute replacement and refresh select
+the corresponding current value. No persistent render cache is introduced.
+
 Visitor page views prepare consent, identity, locale and time at the existing
 logging call. The HTTP render scope persists the prepared events after rendering
 and native session persistence, before the kernel returns its response. This

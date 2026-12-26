@@ -37,6 +37,11 @@ abstract class CmsModel extends Model
 
   public function setAttribute($key, $value)
   {
+    if (! isset($this->documentAttributeNames()[$key])) {
+      unset($this->relationalValueCache[$key]);
+
+      return parent::setAttribute($key, $value);
+    }
     $retired = is_string($key) && app(PersistentDocuments::class)->retired($this, $key);
     if ($retired && ! array_key_exists($key, $this->persistentOriginals)) {
       $this->persistentOriginals[$key] = $this->exists ? $this->getAttribute($key) : null;
@@ -85,6 +90,9 @@ abstract class CmsModel extends Model
     if (array_key_exists($key, $this->relationalValueCache)) {
       return $this->relationalValueCache[$key];
     }
+    if (! isset($this->documentAttributeNames()[$key])) {
+      return parent::getAttribute($key);
+    }
     $value = parent::getAttribute($key);
     if (! $this->persistentPrimed && in_array($key, PersistentFields::attributes($this), true)) {
       [$found, $canonical] = app(PersistentDocuments::class)->read($this, $key);
@@ -117,6 +125,19 @@ abstract class CmsModel extends Model
     }
 
     return $value;
+  }
+
+  /** Pure code metadata; never contains a database answer or model value. */
+  private function documentAttributeNames(): array
+  {
+    static $byClass = [];
+
+    return $byClass[static::class] ??= array_fill_keys(array_unique([
+      ...PersistentFields::attributes($this), ...SettingDefinitions::attributes($this),
+      ...($this instanceof Page || $this instanceof Block ? ['settings'] : []),
+      ...($this instanceof Site ? ['notification_settings'] : []),
+      ...($this instanceof CmsApiToken ? array_keys(TokenRelations::LISTS) : []),
+    ]), true);
   }
 
   private function relationalCompatibleValue(string $key, mixed $value): mixed

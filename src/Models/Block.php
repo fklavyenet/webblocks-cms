@@ -60,6 +60,10 @@ class Block extends CmsModel
 
   public const TOC_STANDARD_TITLE = 'On this page';
 
+  private ?string $decodedSettingsSource = null;
+
+  private array $decodedSettingsValue = [];
+
   protected $fillable = [
     'page_id',
     'parent_id',
@@ -2100,17 +2104,22 @@ class Block extends CmsModel
    */
   public function decodedSettings(): array
   {
-    if (is_array($this->settings)) {
-      return $this->settings;
+    $settings = $this->settings;
+    if (is_array($settings)) {
+      return $settings;
     }
 
-    if (! is_string($this->settings) || trim($this->settings) === '') {
+    if (! is_string($settings) || trim($settings) === '') {
       return [];
     }
 
-    $decoded = json_decode($this->settings, true);
+    if ($this->decodedSettingsSource !== $settings) {
+      $decoded = json_decode($settings, true);
+      $this->decodedSettingsSource = $settings;
+      $this->decodedSettingsValue = is_array($decoded) ? $decoded : [];
+    }
 
-    return is_array($decoded) ? $decoded : [];
+    return $this->decodedSettingsValue;
   }
 
   public function galleryMedia(): Collection
