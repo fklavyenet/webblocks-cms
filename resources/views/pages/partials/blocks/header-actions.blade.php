@@ -13,7 +13,7 @@
     $currentPage = $block->renderPage();
     $currentSite = $block->renderSite();
     $currentLocaleCode = $block->renderLocaleCode();
-    $availableLocales = ($showLanguageSwitcher && $currentSite) ? $currentSite->enabledLocales()->get() : collect();
+    $availableLocales = ($showLanguageSwitcher && $currentSite) ? app(\WebBlocks\Cms\Support\Locales\LocaleResolver::class)->enabledForSite($currentSite) : collect();
 
     // Each locale links to the current page's real translated path (e.g. the
     // ES link on /products goes to /es/productos), falling back to that

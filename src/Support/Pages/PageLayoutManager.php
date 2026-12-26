@@ -7,6 +7,7 @@ use WebBlocks\Cms\Models\Page;
 use WebBlocks\Cms\Models\PageLayout;
 use WebBlocks\Cms\Models\PageLayoutSlot;
 use WebBlocks\Cms\Models\SlotType;
+use WebBlocks\Cms\Support\Database\RequestSchema;
 use WebBlocks\Cms\Support\PublicRendering\RequestMemo;
 
 class PageLayoutManager
@@ -41,11 +42,17 @@ class PageLayoutManager
 
     $layout = app(RequestMemo::class)->remember('layout.graph', [
       ...$this->connectionIdentity(new PageLayout), $normalized, $includeInactive,
-    ], fn () => PageLayout::query()
-      ->when($this->slotsTableExists(), fn ($query) => $query->with(['layoutSlots.slotType']))
-      ->when(! $includeInactive, fn ($query) => $query->where('is_active', true))
-      ->where('handle', $normalized)
-      ->first());
+    ], function () use ($normalized, $includeInactive): ?PageLayout {
+      $layout = PageLayout::query()
+        ->when($this->slotsTableExists(), fn ($query) => $query->with('layoutSlots'))
+        ->when(! $includeInactive, fn ($query) => $query->where('is_active', true))
+        ->where('handle', $normalized)->first();
+      if ($layout?->relationLoaded('layoutSlots')) {
+        app(SlotTypeLookup::class)->hydrate($layout->layoutSlots);
+      }
+
+      return $layout;
+    });
 
     if ($layout === null) {
       return null;
@@ -101,7 +108,7 @@ class PageLayoutManager
   private function tableAvailable(PageLayout|PageLayoutSlot $model): bool
   {
     return app(RequestMemo::class)->remember('layout.schema', $this->connectionIdentity($model),
-      fn () => $model->getConnection()->getSchemaBuilder()->hasTable($model->getTable()));
+      fn () => app(RequestSchema::class)->hasTable($model->getTable(), $model->getConnection()));
   }
 
   private function slotTypeForSlug(string $slug): ?SlotType

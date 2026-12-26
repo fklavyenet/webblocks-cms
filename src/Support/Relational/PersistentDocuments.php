@@ -15,6 +15,8 @@ use WebBlocks\Cms\Models\BlockTextTranslation;
 use WebBlocks\Cms\Models\CmsApiToken;
 use WebBlocks\Cms\Models\CmsModel;
 use WebBlocks\Cms\Models\Page;
+use WebBlocks\Cms\Support\Database\RequestSchema;
+use WebBlocks\Cms\Support\PublicRendering\RequestMemo;
 use WebBlocks\Cms\Support\Revisions\RestoredBlockReads;
 use WebBlocks\Cms\Support\Revisions\RestoredIndexTargets;
 use WebBlocks\Cms\Support\Revisions\RevisionGraphStore;
@@ -232,13 +234,15 @@ class PersistentDocuments
 
   public function available(): bool
   {
-    return app()->bound('db.schema') && ($this->available ??= Schema::hasTable('wbcms_persistent_documents'));
+    return app()->bound('db.schema') && ($this->available ??= app(RequestSchema::class)->hasTable('wbcms_persistent_documents'));
   }
 
   public function clear(): void
   {
     $this->available = null;
     $this->retired = [];
+    app(RequestMemo::class)->forgetGroup('persistent.columns');
+    app(RequestSchema::class)->clear();
     app(RevisionGraphStore::class)->clear();
   }
 
@@ -247,9 +251,13 @@ class PersistentDocuments
     if (! $this->available() || ! in_array($attribute, [...PersistentFields::attributes($model), ...SettingDefinitions::attributes($model)], true)) {
       return false;
     }
-    $key = $model->getTable().'.'.$attribute;
+    $connection = Schema::getConnection();
+    $tableKey = serialize([$connection->getName(), $connection->getDatabaseName(), $connection->getTablePrefix(), $model->getTable()]);
+    $key = $tableKey.'.'.$attribute;
 
-    return $this->retired[$key] ??= ! Schema::hasColumn($model->getTable(), $attribute);
+    return $this->retired[$key] ??= ! in_array(strtolower($attribute), app(RequestMemo::class)->remember(
+      'persistent.columns', [$tableKey], fn () => array_map('strtolower', Schema::getColumnListing($model->getTable())),
+    ), true);
   }
 
   public static function tables(): array

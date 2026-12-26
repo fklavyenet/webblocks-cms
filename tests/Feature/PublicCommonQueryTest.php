@@ -123,7 +123,7 @@ class PublicCommonQueryTest extends TestCase
     $metadata = array_filter($queries, fn ($query) => str_contains($query['query'], 'wbcms_visitor_events')
       && (str_contains($query['query'], 'sqlite_master') || str_contains($query['query'], 'pragma_table_xinfo')));
     $this->assertCount(1, array_filter($metadata, fn ($query) => str_contains($query['query'], 'pragma_table_xinfo')));
-    $this->assertCount(3, $metadata);
+    $this->assertLessThanOrEqual(3, count($metadata));
     $event = VisitorEvent::query()->sole();
     $this->assertSame('basic', $event->tracking_mode);
     $this->assertNull($event->session_key);

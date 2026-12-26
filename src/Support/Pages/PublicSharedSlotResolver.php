@@ -33,6 +33,8 @@ class PublicSharedSlotResolver
       return collect();
     }
 
+    app(SlotTypeLookup::class)->hydrate($assignments->pluck('block')->filter());
+
     $assignments = $assignments
       ->filter(fn (SharedSlotBlock $assignment) => $assignment->block instanceof Block && $assignment->block->status === 'published')
       ->keyBy('id');
@@ -75,7 +77,6 @@ class PublicSharedSlotResolver
   {
     return [
       'block.blockType',
-      'block.slotType',
       'block.asset',
       'block.blockAssets.asset',
       'block.textTranslations',

@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.169.18
+
+- Share native current-schema table discovery across public CMS helpers within one request and connection. Preserve native handling of missing tables, qualified names, prefixes and unsupported drivers; schema changes, rollback and subsequent requests refresh these lookups.
+- Reuse enabled site locales across implicit/default connection names and header actions, and share independent Slot Type definitions between page, block, Shared Slot and layout graphs. Group retired document-column inspection by table while preserving explicit metadata resets.
+- Load renderer style definitions without editor-only labels and restrict navbar definitions to their block type. Keep editor catalogs and public CSS contracts intact. Combine same-connection installation seed checks using native bound EXISTS queries; retain fresh authorization, session and rate-limit reads and native fallbacks for custom query callbacks or connections.
+- Add query-budget, output, mutation, scope and connection regressions, plus a disposable MySQL-compatible schema verification command. No database migration or WebBlocks UI pin change is required.
+
 ## 1.169.17
 
 - Prepare visitor consent, identity, locale and event time at the existing page-view call, then persist the event at the end of the same HTTP render scope. Native session persistence and render-time helpers finish before the visitor insert invalidates request-local lookups. Preserve direct logger calls, nested scopes and renderer exception behavior without a background worker.

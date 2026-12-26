@@ -3,11 +3,11 @@
 namespace WebBlocks\Cms\Support\Sites;
 
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Schema;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use WebBlocks\Cms\Models\Site;
 use WebBlocks\Cms\Models\SiteDomain;
 use WebBlocks\Cms\Queries\SiteDomainQuery;
+use WebBlocks\Cms\Support\Database\RequestSchema;
 use WebBlocks\Cms\Support\PublicRendering\RequestMemo;
 
 class SiteResolver
@@ -80,7 +80,7 @@ class SiteResolver
   {
     $domain = $this->normalizeDomain($domain);
 
-    if ($domain === null || ! Schema::hasTable('wbcms_site_domains')) {
+    if ($domain === null || ! app(RequestSchema::class)->hasTable('wbcms_site_domains')) {
       return null;
     }
 
@@ -105,7 +105,7 @@ class SiteResolver
 
   private function resolveActiveSiteDomain(string $host): ?SiteDomain
   {
-    if (! Schema::hasTable('wbcms_site_domains')) {
+    if (! app(RequestSchema::class)->hasTable('wbcms_site_domains')) {
       return null;
     }
 

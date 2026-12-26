@@ -5,9 +5,9 @@ namespace WebBlocks\Cms\Support\Pages;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
-use Illuminate\Support\Facades\Schema;
 use WebBlocks\Cms\Models\Page;
 use WebBlocks\Cms\Models\PageAccessRule;
+use WebBlocks\Cms\Support\Database\RequestSchema;
 use WebBlocks\Cms\Support\Memberships\MemberDirectory;
 use WebBlocks\Cms\Support\Plugins\PluginServiceRegistry;
 use WebBlocks\Cms\Support\PublicRendering\RequestMemo;
@@ -47,7 +47,7 @@ class PublicPageAccess
 
   public function available(): bool
   {
-    return app(RequestMemo::class)->remember('page.access-schema', [], fn () => Schema::hasTable('wbcms_page_access_rules'));
+    return app(RequestMemo::class)->remember('page.access-schema', [], fn () => app(RequestSchema::class)->hasTable('wbcms_page_access_rules'));
   }
 
   private function ruleFor(Page $page): ?PageAccessRule

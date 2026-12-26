@@ -81,7 +81,11 @@ class LocaleResolver
       return $site->getRelation('enabledLocales');
     }
 
-    return app(RequestMemo::class)->remember('locale.site', [$site->getConnectionName(), $site->id], fn () => $site->enabledLocales()->get());
+    $connection = $site->getConnection();
+
+    return app(RequestMemo::class)->remember('locale.site', [
+      $connection->getName(), $connection->getDatabaseName(), $connection->getTablePrefix(), $site->id,
+    ], fn () => $site->enabledLocales()->get());
   }
 
   public function resolveReference(string|int|float|null $value): ?Locale

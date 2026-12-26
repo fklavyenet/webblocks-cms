@@ -6,9 +6,9 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Schema;
 use WebBlocks\Cms\Models\Block;
 use WebBlocks\Cms\Models\CmsModel;
+use WebBlocks\Cms\Support\Database\RequestSchema;
 
 class RelationalDocuments
 {
@@ -17,6 +17,7 @@ class RelationalDocuments
   public function clearAvailability(): void
   {
     $this->availability = [];
+    app(RequestSchema::class)->clear();
   }
 
   public function available(array $definition): bool
@@ -26,7 +27,7 @@ class RelationalDocuments
     }
     $name = $definition['table'];
 
-    return $this->availability[$name] ??= Schema::hasTable($name);
+    return $this->availability[$name] ??= app(RequestSchema::class)->hasTable($name);
   }
 
   public function decoded(mixed $value): mixed
@@ -187,7 +188,7 @@ class RelationalDocuments
 
   private function resolve(string $table, string $key, mixed $value): ?int
   {
-    return $value !== null && Schema::hasTable($table) ? DB::table($table)->where($key, $value)->value('id') : null;
+    return $value !== null && app(RequestSchema::class)->hasTable($table) ? DB::table($table)->where($key, $value)->value('id') : null;
   }
 
   private function wherePreservedPath($query, array $definition, string $ownerTable, string $path, mixed $value, bool $null): void

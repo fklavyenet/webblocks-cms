@@ -8,6 +8,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use WebBlocks\Cms\Models\Block;
 use WebBlocks\Cms\Models\CmsModel;
+use WebBlocks\Cms\Support\Database\RequestSchema;
 
 class StructuredSettings
 {
@@ -36,11 +37,12 @@ class StructuredSettings
       return false;
     }
 
-    return $this->available ??= Schema::hasTable('wbcms_setting_documents');
+    return $this->available ??= app(RequestSchema::class)->hasTable('wbcms_setting_documents');
   }
 
   public function clearAvailability(): void
   {
+    app(RequestSchema::class)->clear();
     $this->writeVersion++;
     $this->available = null;
     $this->columns = [];

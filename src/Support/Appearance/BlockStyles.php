@@ -203,7 +203,7 @@ final class BlockStyles
     if ($defaults === [] && $values === []) {
       return '';
     }
-    $fields = $this->catalog->fields();
+    $fields = $this->catalog->renderFields();
     $css = '';
     $records = [];
     $rules = [];

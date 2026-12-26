@@ -72,7 +72,7 @@ final class NavbarLogo
     if (! $site) {
       return false;
     }
-    $fields = app(BlockStyleCatalog::class)->fields($block->block_type_id)->whereIn('binding_key', array_keys(self::WIDTHS));
+    $fields = app(BlockStyleCatalog::class)->renderFields($block->block_type_id)->whereIn('binding_key', array_keys(self::WIDTHS));
     $values = app(BlockStyles::class)->values($site);
     foreach ($fields as $id => $field) {
       if (array_key_exists($id, $candidate) ? $candidate[$id] !== null : $values->has($id)) {
@@ -96,7 +96,7 @@ final class NavbarLogo
     if (! $site) {
       return 'existing';
     }
-    $field = app(BlockStyleCatalog::class)->fields($block->block_type_id)->firstWhere('binding_key', 'logo_position');
+    $field = app(BlockStyleCatalog::class)->renderFields($block->block_type_id)->firstWhere('binding_key', 'logo_position');
     if (! $field) {
       return 'existing';
     }

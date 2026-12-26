@@ -3,12 +3,12 @@
 namespace WebBlocks\Cms\Support\Consent;
 
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Schema;
 use WebBlocks\Cms\Models\Block;
 use WebBlocks\Cms\Models\ConsentService;
 use WebBlocks\Cms\Models\ConsentSetting;
 use WebBlocks\Cms\Models\Page;
 use WebBlocks\Cms\Models\Site;
+use WebBlocks\Cms\Support\Database\RequestSchema;
 use WebBlocks\Cms\Support\System\SystemSettings;
 use WebBlocks\Cms\Support\Translations\CmsTranslator;
 
@@ -31,7 +31,7 @@ final class ConsentConfiguration
     if (request()->attributes->get('cms.consent.schema')) {
       return true;
     }
-    $ready = Schema::hasTable('wbcms_consent_services');
+    $ready = app(RequestSchema::class)->hasTable('wbcms_consent_services');
     if ($ready) {
       request()->attributes->set('cms.consent.schema', true);
     }

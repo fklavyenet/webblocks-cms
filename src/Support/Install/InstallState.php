@@ -116,13 +116,22 @@ class InstallState
   private function coreSeeded(): bool
   {
     try {
-      return Site::query()->exists()
-        && Locale::query()->where('is_enabled', true)->exists()
-        && PageType::query()->exists()
-        && LayoutType::query()->exists()
-        && SlotType::query()->exists()
-        && BlockType::query()->exists()
-        && $this->installedVersionStore->storedVersion() !== null;
+      $queries = [Site::query(), Locale::query()->where('is_enabled', true), PageType::query(),
+        LayoutType::query(), SlotType::query(), BlockType::query()];
+      $queries = array_map(fn ($query) => $query->toBase(), $queries);
+      $connection = $queries[0]->getConnection();
+      if (collect($queries)->contains(fn ($query) => $query->getConnection() !== $connection || $query->beforeQueryCallbacks !== [])) {
+        $seeded = collect($queries)->every(fn ($query) => $query->exists());
+      } else {
+        $probe = $connection->query();
+        foreach ($queries as $index => $query) {
+          $probe->selectSub($query->getGrammar()->compileExists($query), 'seed_'.$index);
+          $probe->addBinding($query->getBindings(), 'select');
+        }
+        $seeded = collect((array) $probe->first())->every(fn ($value) => (bool) $value);
+      }
+
+      return $seeded && $this->installedVersionStore->storedVersion() !== null;
     } catch (Throwable) {
       return false;
     }

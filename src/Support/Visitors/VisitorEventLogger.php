@@ -9,6 +9,7 @@ use Illuminate\Support\Str;
 use Throwable;
 use WebBlocks\Cms\Models\Page;
 use WebBlocks\Cms\Models\VisitorEvent;
+use WebBlocks\Cms\Support\Database\RequestSchema;
 use WebBlocks\Cms\Support\PublicRendering\RequestMemo;
 use WebBlocks\Cms\Support\Sites\SiteDomainNormalizer;
 
@@ -322,7 +323,7 @@ class VisitorEventLogger
     $connection = Schema::getConnection();
     $columns = app(RequestMemo::class)->remember('visitor.event-columns', [
       $connection->getName(), $connection->getDatabaseName(), $connection->getTablePrefix(),
-    ], fn () => Schema::hasTable('wbcms_visitor_events') ? Schema::getColumnListing('wbcms_visitor_events') : []);
+    ], fn () => app(RequestSchema::class)->hasTable('wbcms_visitor_events') ? Schema::getColumnListing('wbcms_visitor_events') : []);
 
     return in_array($column, $columns, true);
   }

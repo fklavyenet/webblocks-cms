@@ -9,6 +9,7 @@ use Illuminate\Support\Facades\View;
 use WebBlocks\Cms\Models\Block;
 use WebBlocks\Cms\Models\BlockType;
 use WebBlocks\Cms\Support\Blocks\CoreBlockTypeCatalogSyncer;
+use WebBlocks\Cms\Support\Database\RequestSchema;
 use WebBlocks\Cms\Support\Plugins\PluginBlockCatalog;
 use WebBlocks\Cms\Support\PublicRendering\RequestMemo;
 use WebBlocks\Cms\Support\Translations\AdminLocaleResolver;
@@ -62,8 +63,8 @@ final class BlockStyleCatalog
 
   public function ready(): bool
   {
-    return app(RequestMemo::class)->remember('block-styles.schema', [], fn () => Schema::hasTable('wbcms_site_style_events')
-      && Schema::hasTable('wbcms_style_option_labels') && Schema::hasColumn('wbcms_style_properties', 'group_order'));
+    return app(RequestMemo::class)->remember('block-styles.schema', [], fn () => app(RequestSchema::class)->hasTable('wbcms_site_style_events')
+      && app(RequestSchema::class)->hasTable('wbcms_style_option_labels') && Schema::hasColumn('wbcms_style_properties', 'group_order'));
   }
 
   public function capabilities(string $slug): array
@@ -195,6 +196,41 @@ final class BlockStyleCatalog
           return $row;
         })->keyBy('context_id');
     })->when($typeId !== null, fn ($rows) => $rows->where('block_type_id', $typeId));
+  }
+
+  /** Renderer contracts need values and supported contexts, not editor labels. */
+  public function renderFields(?int $typeId = null): Collection
+  {
+    if (! $this->ready()) {
+      return collect();
+    }
+    $memo = app(RequestMemo::class);
+    if ($memo->has('block-styles.fields', [])) {
+      return $this->fields($typeId);
+    }
+
+    $connection = DB::connection();
+
+    return $memo->remember('block-styles.render-fields', [
+      $connection->getName(), $connection->getDatabaseName(), $connection->getTablePrefix(), $typeId,
+    ], function () use ($typeId): Collection {
+      $rows = DB::table('wbcms_style_contexts as contexts')->join('wbcms_style_properties as properties', 'properties.id', '=', 'contexts.property_id')
+        ->join('wbcms_block_types as types', 'types.id', '=', 'properties.block_type_id')->where('properties.is_enabled', true)->where('types.status', 'published')
+        ->when($typeId !== null, fn ($query) => $query->where('properties.block_type_id', $typeId))
+        ->orderBy('properties.group_order')->orderBy('properties.group_key')->orderBy('properties.sort_order')->orderBy('contexts.id')
+        ->get(['properties.*', 'contexts.id as context_id', 'contexts.mode', 'contexts.state', 'contexts.variant', 'contexts.viewport', 'types.slug'])
+        ->filter(fn ($row) => $this->supported($row));
+      $optionIds = $rows->where('value_kind', 'option')->pluck('id')->unique()->all();
+      $options = $optionIds === [] ? collect() : DB::table('wbcms_style_options')->whereIn('property_id', $optionIds)
+        ->orderBy('sort_order')->get()->groupBy('property_id');
+
+      return $rows->map(function ($row) use ($options) {
+        $row->options = ($options[$row->id] ?? collect())->all();
+        $row->labels = [];
+
+        return $row;
+      })->keyBy('context_id');
+    });
   }
 
   public function supported(object $row): bool

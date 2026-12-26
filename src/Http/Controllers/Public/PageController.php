@@ -12,6 +12,7 @@ use WebBlocks\Cms\Support\ContentSources\AutomaticPageRouter;
 use WebBlocks\Cms\Support\Pages\PageRouteResolver;
 use WebBlocks\Cms\Support\Pages\PublicPageAccess;
 use WebBlocks\Cms\Support\Pages\PublicPagePresenter;
+use WebBlocks\Cms\Support\Pages\SlotTypeLookup;
 use WebBlocks\Cms\Support\Visitors\VisitorEventLogger;
 use WebBlocks\Cms\WebBlocksCmsServiceProvider;
 
@@ -93,6 +94,9 @@ class PageController extends Controller
         ->orderBy('id'),
     ]);
 
+    app(SlotTypeLookup::class)->prime($page->slots->pluck('slotType'));
+    app(SlotTypeLookup::class)->hydrate($page->blocks);
+
     // All page-owned published blocks are already loaded in one ordered set.
     // Reuse those instances instead of hydrating every descendant again at each level.
     $children = $page->blocks->groupBy('parent_id');
@@ -118,7 +122,6 @@ class PageController extends Controller
   {
     return [
       'blockType',
-      'slotType',
       'asset',
       'blockAssets.asset',
       'textTranslations',

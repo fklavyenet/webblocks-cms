@@ -8,11 +8,11 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Schema;
 use Illuminate\Validation\ValidationException;
 use WebBlocks\Cms\Models\Page;
 use WebBlocks\Cms\Models\Site;
 use WebBlocks\Cms\Support\Appearance\BlockStyles;
+use WebBlocks\Cms\Support\Database\RequestSchema;
 use WebBlocks\Cms\Support\Extensions\ExtensionOperation;
 use WebBlocks\Cms\Support\PublicRendering\RequestMemo;
 use WebBlocks\Cms\Support\PublicRendering\SiteAssetResolver;
@@ -37,7 +37,7 @@ final class PublicThemes
 
   public function ready(): bool
   {
-    return $this->memo->remember('public-themes.schema', [], fn () => Schema::hasTable(self::CHANGES));
+    return $this->memo->remember('public-themes.schema', [], fn () => app(RequestSchema::class)->hasTable(self::CHANGES));
   }
 
   public function versions(int $perPage = 25, bool $packageManagement = false, string $search = ''): LengthAwarePaginator

@@ -4,11 +4,11 @@ namespace WebBlocks\Cms\Support\Appearance;
 
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Schema;
 use Illuminate\Validation\ValidationException;
 use WebBlocks\Cms\Models\Page;
 use WebBlocks\Cms\Models\Site;
 use WebBlocks\Cms\Models\SlotType;
+use WebBlocks\Cms\Support\Database\RequestSchema;
 use WebBlocks\Cms\Support\Pages\LayoutMarkup;
 use WebBlocks\Cms\Support\PublicRendering\RequestMemo;
 
@@ -21,7 +21,7 @@ final class SlotColors
 
   public function ready(): bool
   {
-    return app(RequestMemo::class)->remember('slot-colors.schema', [], fn () => Schema::hasTable(SlotColorSchema::TABLE));
+    return app(RequestMemo::class)->remember('slot-colors.schema', [], fn () => app(RequestSchema::class)->hasTable(SlotColorSchema::TABLE));
   }
 
   public function values(Site $site): array

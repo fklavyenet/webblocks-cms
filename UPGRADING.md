@@ -1,5 +1,19 @@
 # Upgrading and Installation Topologies
 
+## 1.169.18: public CMS read consolidation
+
+Use the normal package update and finalization procedure. No database migration,
+WebBlocks UI pin change or content configuration change is required. Clear
+compiled views and application caches after a manual update; the standard updater
+handles finalization.
+
+Public requests reuse current-schema table discovery, enabled site locales and
+Slot Type definitions, and omit editor labels from render-only style reads.
+Installation seed checks remain live database checks. Existing session and
+rate-limit freshness, publication, access rules, translations and visitor consent
+remain in force. Profile both the first render and warmed content caches, and
+verify rendered navigation, layout and styling as well as query counts.
+
 ## 1.169.15: persistent administration header
 
 Use the normal package update and finalization procedure. WebBlocks UI is now

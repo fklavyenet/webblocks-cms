@@ -2760,6 +2760,25 @@ uncached sources and normal previews keep their live resolution, and access
 policies still run before cached data is used. Site-locale discovery, native
 installation schema checks and theme style defaults share their matching reads.
 
+MySQL/MariaDB and SQLite table checks share a native table listing explicitly
+limited to the current schema and connection/prefix. Missing tables, qualified
+names and other drivers retain native existence checks. Explicit metadata resets,
+domain writes, DDL, rollback and a new request refresh the schema snapshot.
+Retired document attributes share request-local column inspection for their table,
+also cleared by the existing explicit metadata reset. Enabled site locales
+normalize the resolved connection identity and header actions reuse that lookup; loaded relation
+overrides remain authoritative.
+
+Page, block, Shared Slot and layout graphs reuse Slot Type definitions within
+the request, returning independent model copies and preserving loaded relation
+overrides. Render-only style reads omit editor property/option labels, filter
+type-specific contexts in SQL and retain the same supported values and generated
+CSS. Editor callers still receive the complete labelled catalog. Same-connection
+installation seed checks combine native bound EXISTS queries; custom query
+callbacks or distinct connections retain separate native checks. Installation
+results, authorization decisions, sessions and rate-limit counters are not
+cached by these optimizations.
+
 Visitor page views prepare consent, identity, locale and time at the existing
 logging call. The HTTP render scope persists the prepared events after rendering
 and native session persistence, before the kernel returns its response. This
