@@ -1,10 +1,11 @@
 /* The bypass link is revealed on keyboard focus in both CMS shells. */
 .wb-cms-skip-link {
     position: fixed;
-    inset-block-start: var(--wb-space-4);
-    inset-inline-start: var(--wb-space-4);
+    inset-block-start: 1rem;
+    inset-inline-start: 1rem;
     z-index: 10000;
-    transform: translateY(calc(-100% - var(--wb-space-8)));
+    transition: none;
+    transform: translateY(calc(-100% - 2rem));
 }
 .wb-cms-skip-link:focus {
     transform: none;

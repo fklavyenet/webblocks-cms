@@ -1,6 +1,6 @@
 document.addEventListener('DOMContentLoaded', async function () {
     var checks = 0;
-    var status = document.getElementById('test-status');
+    var status = document.getElementById('accessibility-test-status');
     function check(value, message) { if (!value) throw new Error(message); checks += 1; }
     try {
         await new Promise(function (resolve) { setTimeout(resolve, 120); });
@@ -8,6 +8,12 @@ document.addEventListener('DOMContentLoaded', async function () {
         var link = document.querySelector('[id^="contact-errors-"] a');
         link.click();
         check(document.activeElement.id === link.hash.slice(1), 'Error link focuses the invalid field.');
+        var bypass = document.querySelector('[data-fixture-bypass]');
+        check(bypass.getBoundingClientRect().bottom <= 0, 'Bypass is outside the viewport before focus.');
+        bypass.focus();
+        check(bypass.getBoundingClientRect().top >= 0, 'Focused bypass is visible.');
+        bypass.click();
+        check(document.activeElement.id === 'fixture-main', 'Bypass activation focuses main.');
         var editors = Array.from(document.querySelectorAll('[data-wb-gallery-items-editor]'));
         editors.forEach(function (editor, number) {
             function rows() { return Array.from(editor.querySelectorAll('[data-wb-gallery-item-row]')); }

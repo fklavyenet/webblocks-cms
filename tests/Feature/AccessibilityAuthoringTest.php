@@ -80,7 +80,7 @@ class AccessibilityAuthoringTest extends TestCase
       $this->assertStringContainsString('{count}', $label);
     }
     if ($fixture = getenv('WEBBLOCKS_ACCESSIBILITY_FIXTURE')) {
-      $html = '<!doctype html><html lang="en"><body><main class="wb-container wb-py-6"><h1>Synthetic CMS accessibility</h1><p id="test-status" role="status">Running…</p>'.$contactHtml.$galleryHtml.'</main></body></html>';
+      $html = '<!doctype html><html lang="en"><body><a class="wb-cms-skip-link wb-btn wb-btn-primary" href="#fixture-main" data-fixture-bypass>Skip to main content</a><main id="fixture-main" tabindex="-1" class="wb-container wb-py-6"><h1>Synthetic CMS accessibility</h1><p id="accessibility-test-status" role="status">Running…</p>'.$contactHtml.$galleryHtml.'</main></body></html>';
       $html = preg_replace('~<input[^>]*name="_token"[^>]*>~', '', $html);
       file_put_contents($fixture, $html);
     }
