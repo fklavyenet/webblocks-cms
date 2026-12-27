@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.169.21
+
+- Use the scalar setup-admission check in both installed-plugin registry passes. The executable-definition pass no longer reloads complete setup/rollback documents after the metadata pass has already checked the same version.
+- Add a regression that creates a real installed manifest and resolves the service provider's registry factory, checking active/absent plugins and the absence of full document reads. Preserve failed/running setup blocking and all existing native fallback paths. No database migration or WebBlocks UI pin change is required.
+
 ## 1.169.20
 
 - Share native request-local table discovery with installed-plugin activation and versioned navigation/page-list caches. Ordinary data writes invalidate domain values while preserving table answers; DDL, unknown statements, rollback and subsequent requests refresh schema state. Keep connection and prefix isolation and native missing-table fallbacks.

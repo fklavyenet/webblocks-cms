@@ -1475,7 +1475,7 @@ class WebBlocksCmsServiceProvider extends ServiceProvider
       foreach ($selected as $installed) {
         $handle = (string) ($installed['manifest']['handle'] ?? '');
         $enabledByConfig = $handle !== '' && (bool) config("webblocks-plugins.enabled.{$handle}", false);
-        $databaseReady = ! in_array($repository->setupResult($handle, (string) ($installed['manifest']['version'] ?? ''))['status'] ?? null, ['running', 'failed'], true);
+        $databaseReady = ! $repository->setupBlocksBoot($handle, (string) ($installed['manifest']['version'] ?? ''));
 
         $shouldLoad = $metadata->isActive($handle) && $databaseReady && ! $repository->isDisabled($handle) && ($installed['enabled'] || $enabledByConfig);
         try {

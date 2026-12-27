@@ -2782,8 +2782,9 @@ callbacks or distinct connections retain separate native checks. Installation
 results, authorization decisions, sessions and rate-limit counters are not
 cached by these optimizations.
 
-Native installed-plugin boot admission projects only the canonical top-level
-relational setup status and version-health scalars. Only `running` and `failed`
+Both the metadata and executable-definition passes of native installed-plugin
+registration use the same request-local admission check. Boot admission projects
+only the canonical top-level relational setup status and version-health scalars. Only `running` and `failed`
 setup status block admission, with native scalar-kind/preserved-text decoding.
 Setup details, previous-version state and legacy documents are not hydrated by
 this check; their full APIs remain available. Model scopes, retrieved observers,

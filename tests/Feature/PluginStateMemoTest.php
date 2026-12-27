@@ -10,6 +10,7 @@ use PHPUnit\Framework\Attributes\Test;
 use RuntimeException;
 use WebBlocks\Cms\Models\PluginLifecycle;
 use WebBlocks\Cms\Support\Plugins\InstalledPluginRepository;
+use WebBlocks\Cms\Support\Plugins\PluginRegistry;
 use WebBlocks\Cms\Support\PublicRendering\RequestMemo;
 use WebBlocks\Cms\Tests\TestCase;
 
@@ -245,6 +246,29 @@ class PluginStateMemoTest extends TestCase
     $repository = app(InstalledPluginRepository::class);
     $this->assertSame('failed', $repository->setupResult('example', '1.0.0')['status']);
     $this->assertTrue($repository->setupBlocksBoot('example', '1.0.0'));
+  }
+
+  #[Test]
+  public function real_installed_registry_registration_uses_only_status_in_both_passes(): void
+  {
+    $this->state();
+    $this->state('1.0.0');
+    File::put($this->root.'/example/1.0.0/webblocks-plugin.json', json_encode([
+      'handle' => 'example', 'label' => 'Synthetic example', 'version' => '1.0.0', 'provider' => '', 'required_cms_version' => '^1.92.1',
+    ], JSON_THROW_ON_ERROR));
+    app()->forgetInstance(PluginRegistry::class);
+    app(RequestMemo::class)->clear();
+    $queries = $this->queries(function (): void {
+      $registry = app(PluginRegistry::class);
+      $this->assertTrue($registry->isActive('example'));
+      $this->assertFalse($registry->isActive('absent'));
+      $this->assertTrue($registry->isActive('example'));
+    });
+    $documents = array_values(array_filter($queries, fn ($q) => preg_match('/from "wbcms_persistent_(documents|nodes|metadata)"/', $q['query'])));
+    if ($report = getenv('CMS_PLUGIN_REGISTRY_REPORT')) {
+      file_put_contents($report, json_encode(['queries' => count($queries), 'full_document_reads' => count($documents)], JSON_THROW_ON_ERROR)."\n", FILE_APPEND);
+    }
+    $this->assertSame([], $documents, 'Metadata registration and executable registration must share the scalar admission check.');
   }
 
   private function state(string $version = ''): PluginLifecycle
