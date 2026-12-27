@@ -2762,8 +2762,11 @@ installation schema checks and theme style defaults share their matching reads.
 
 MySQL/MariaDB and SQLite table checks share a native table listing explicitly
 limited to the current schema and connection/prefix. Missing tables, qualified
-names and other drivers retain native existence checks. Explicit metadata resets,
-domain writes, DDL, rollback and a new request refresh the schema snapshot.
+names and other drivers retain native existence checks. Installed-plugin and
+versioned navigation/page-list availability use the same request-local discovery.
+Ordinary data writes discard domain values while retaining table answers; explicit
+metadata resets, DDL, unknown SQL, rollback and a new request refresh the schema
+snapshot. Long-lived query-cache helpers do not retain availability across requests.
 Retired document attributes share request-local column inspection for their table,
 also cleared by the existing explicit metadata reset. Enabled site locales
 normalize the resolved connection identity and header actions reuse that lookup; loaded relation
@@ -2778,6 +2781,16 @@ installation seed checks combine native bound EXISTS queries; custom query
 callbacks or distinct connections retain separate native checks. Installation
 results, authorization decisions, sessions and rate-limit counters are not
 cached by these optimizations.
+
+Native installed-plugin boot admission projects only the canonical top-level
+relational setup status and version-health scalars. Only `running` and `failed`
+setup status block admission, with native scalar-kind/preserved-text decoding.
+Setup details, previous-version state and legacy documents are not hydrated by
+this check; their full APIs remain available. Model scopes, retrieved observers,
+repository overrides, historical file state and non-native document shapes retain
+the full decoding path. Emergency disable/runtime-failure files remain live;
+database writes and rollback invalidate status projections. This does not cache
+authorization, change plugin activation or extend content-source cache expiry.
 
 Application-reference writes retain native table existence probes so schema
 discovery does not prematurely flush bounded restore auxiliary-write batches.

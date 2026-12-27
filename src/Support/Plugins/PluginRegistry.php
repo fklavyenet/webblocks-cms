@@ -113,7 +113,7 @@ class PluginRegistry
       }
       $plugin = $this->plugins[$handle] ?? null;
       if ($plugin?->installPathValue() !== null && $plugin->versionText() !== null
-        && in_array(app(InstalledPluginRepository::class)->setupResult($handle, $plugin->versionText())['status'] ?? null, ['running', 'failed'], true)) {
+        && app(InstalledPluginRepository::class)->setupBlocksBoot($handle, $plugin->versionText())) {
         return false;
       }
       if ((bool) config("webblocks-plugins.enabled.{$handle}", false)) {

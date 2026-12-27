@@ -42,7 +42,7 @@ final class RequestSchema
   private function identity(Connection $connection): array
   {
     return [
-      $connection->getName(), $connection->getConfig('driver'),
+      app(RequestMemo::class)->connectionIdentity($connection), $connection->getName(), $connection->getConfig('driver'),
       $connection->getConfig('host'), $connection->getConfig('port'),
       $connection->getDatabaseName(), $connection->getTablePrefix(),
     ];

@@ -1,5 +1,25 @@
 # Upgrading and Installation Topologies
 
+## 1.169.20: plugin startup and request schema reuse
+
+Use the normal package update and finalization procedure. No database migration,
+WebBlocks UI pin change or content configuration change is required. Manual
+updates must clear application caches and compiled views; the standard updater
+handles finalization.
+
+Installed-plugin activation and versioned navigation/page-list caches share the
+request's native table discovery. Data writes still invalidate domain values,
+but do not invalidate table answers. DDL, unknown SQL, rollback, explicit metadata
+resets and a new request refresh schema state, including in long-lived workers.
+
+Native plugin boot admission reads only the canonical relational setup status
+and matching version-health scalars. Full setup details remain available through
+the existing API. Custom scopes, retrieved observers, repository overrides,
+historical files and non-native document shapes keep the full-model fallback.
+Check failed/running setup, emergency disable and recovery alongside activation
+and successful public rendering. Session persistence, atomic rate-limit counters,
+authorization, content-cache expiry and generation invalidation are unchanged.
+
 ## 1.169.19: combined public read graphs and lightweight links
 
 Use the normal package update and finalization procedure. No database migration,

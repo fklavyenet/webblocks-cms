@@ -7,9 +7,11 @@ use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\File;
 use RuntimeException;
 use WebBlocks\Cms\Models\PluginLifecycle;
+use WebBlocks\Cms\Support\Database\RequestSchema;
 use WebBlocks\Cms\Support\PublicRendering\RequestMemo;
 use WebBlocks\Cms\Support\Relational\PersistentDocuments;
 use WebBlocks\Cms\Support\Relational\PersistentSchema;
+use WebBlocks\Cms\Support\Relational\SettingScalar;
 
 class InstalledPluginRepository
 {
@@ -180,6 +182,59 @@ class InstalledPluginRepository
     $state = is_file($path) ? json_decode((string) file_get_contents($path), true) : null;
 
     return is_array($state['setup'] ?? null) ? $state['setup'] : [];
+  }
+
+  /** Read the native boot gate without hydrating setup details or rollback history. */
+  public function setupBlocksBoot(string $handle, string $version): bool
+  {
+    $this->assertValidCoordinates($handle, $version);
+    $model = new PluginLifecycle;
+    $query = $model->newQuery();
+    $schema = app(RequestSchema::class);
+    if (get_class($this) !== self::class
+      || PluginLifecycle::getEventDispatcher() !== app('events')
+      || (PluginLifecycle::getAllGlobalScopes()[PluginLifecycle::class] ?? []) !== []
+      || app('events')->hasListeners('eloquent.retrieved: '.PluginLifecycle::class)
+      || ! $this->stateTableExists()
+      || ! $schema->hasTable('wbcms_persistent_documents', $model->getConnection())
+      || ! $schema->hasTable('wbcms_persistent_nodes', $model->getConnection())
+      || ! $schema->hasTable('wbcms_persistent_metadata', $model->getConnection())) {
+      return in_array($this->setupResult($handle, $version)['status'] ?? null, ['running', 'failed'], true);
+    }
+
+    $state = app(RequestMemo::class)->remember('plugin.setup-status', $this->stateIdentity($handle, $version), function () use ($query, $handle, $version): ?object {
+      $rows = $query->where('wbcms_plugin_lifecycles.root_hash', $this->rootHash())
+        ->where('wbcms_plugin_lifecycles.handle', $handle)->where('wbcms_plugin_lifecycles.version', $version)
+        ->leftJoin('wbcms_persistent_documents as setup_document', fn ($join) => $join
+          ->on('setup_document.plugin_lifecycle_id', '=', 'wbcms_plugin_lifecycles.id')->where('setup_document.attribute', 'setup_result'))
+        ->leftJoin('wbcms_persistent_nodes as setup_root', fn ($join) => $join
+          ->on('setup_root.document_id', '=', 'setup_document.id')->where('setup_root.node_index', 0)->whereNull('setup_root.parent_index'))
+        ->leftJoin('wbcms_persistent_nodes as setup_status', fn ($join) => $join
+          ->on('setup_status.document_id', '=', 'setup_document.id')->where('setup_status.parent_index', 0)
+          ->where('setup_status.key_kind', 'string')->where('setup_status.key_text', 'status'))
+        ->leftJoin('wbcms_persistent_metadata as setup_metadata', fn ($join) => $join
+          ->on('setup_metadata.document_id', '=', 'setup_status.document_id')->where('setup_metadata.item_index', 0)
+          ->where('setup_status.kind', 'column')->where('setup_status.ref_table', 'persistent_metadata')
+          ->where('setup_status.ref_index', 0)->where('setup_status.ref_field', 'status'))
+        ->toBase()->limit(2)->get(['wbcms_plugin_lifecycles.id', 'enabled_version', 'disabled_at', 'failed_at',
+          'setup_document.id as setup_document_id', 'setup_document.format', 'setup_root.kind',
+          'setup_status.node_index as status_node_index', 'setup_metadata.document_id as status_document_id',
+          'setup_metadata.status', 'setup_metadata.status_kind', 'setup_metadata.status_text']);
+
+      // Non-native duplicate status/root rows must use the complete decoder.
+      return $rows->count() === 1 ? $rows->first() : null;
+    });
+    if ($state === null || $state->setup_document_id === null || $state->format !== 'value' || $state->kind !== 'array'
+      || ($state->status_node_index !== null && $state->status_document_id === null)) {
+      // Historical JSON/file state and unusual document shapes retain native decoding.
+      return in_array($this->setupResult($handle, $version)['status'] ?? null, ['running', 'failed'], true);
+    }
+    app(RequestMemo::class)->put('plugin.status', $this->stateIdentity($handle, $version), (object) [
+      'id' => $state->id, 'enabled_version' => $state->enabled_version,
+      'disabled_at' => $state->disabled_at, 'failed_at' => $state->failed_at,
+    ]);
+
+    return in_array(SettingScalar::unpack($state, 'status', 'text'), ['running', 'failed'], true);
   }
 
   public function disable(string $handle, bool $force = false): void
@@ -417,9 +472,7 @@ class InstalledPluginRepository
     $model = new PluginLifecycle;
     $connection = $model->getConnection();
 
-    return app(RequestMemo::class)->remember('plugin.state-schema', [
-      $connection->getName(), $connection->getDatabaseName(), $model->getTable(),
-    ], fn () => $connection->getSchemaBuilder()->hasTable($model->getTable()));
+    return app(RequestSchema::class)->hasTable($model->getTable(), $connection);
   }
 
   /** Scalar activation checks must not hydrate setup/rollback/legacy documents. */

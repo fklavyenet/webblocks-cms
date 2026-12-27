@@ -10,6 +10,7 @@ use PHPUnit\Framework\Attributes\Test;
 use RuntimeException;
 use WebBlocks\Cms\Models\PluginLifecycle;
 use WebBlocks\Cms\Support\Plugins\InstalledPluginRepository;
+use WebBlocks\Cms\Support\PublicRendering\RequestMemo;
 use WebBlocks\Cms\Tests\TestCase;
 
 class PluginStateMemoTest extends TestCase
@@ -128,6 +129,122 @@ class PluginStateMemoTest extends TestCase
     $fail = false;
     $this->assertFalse($repository->isDisabled('example'));
     $this->assertSame('1.0.0', $repository->enabledVersion('example'));
+  }
+
+  #[Test]
+  public function native_boot_gate_reads_only_status_and_reuses_version_health_without_loading_documents(): void
+  {
+    $state = $this->state('1.0.0');
+    $state->forceFill(['previous_state' => ['large' => array_fill(0, 100, 'Retained history')]])->save();
+    $repository = app(InstalledPluginRepository::class);
+    $queries = $this->queries(function () use ($repository): void {
+      for ($i = 0; $i < 25; $i++) {
+        $this->assertFalse($repository->setupBlocksBoot('example', '1.0.0'));
+        $this->assertFalse($repository->runtimeFailed('example', '1.0.0'));
+      }
+    });
+    $this->assertCount(1, array_filter($queries, fn ($q) => str_contains($q['query'], 'from "wbcms_plugin_lifecycles"')));
+    $this->assertCount(0, array_filter($queries, fn ($q) => preg_match('/from "wbcms_persistent_(documents|nodes|metadata)"/', $q['query'])));
+    $this->assertSame(['status' => 'success', 'details' => ['nested' => ['kept', 'intact']]], $repository->setupResult('example', '1.0.0'));
+    $this->assertCount(100, $state->fresh()->previous_state['large']);
+  }
+
+  #[Test]
+  public function boot_gate_matches_full_decoding_for_status_values_and_refreshes_after_raw_writes_and_rollback(): void
+  {
+    $state = $this->state('1.0.0');
+    $repository = app(InstalledPluginRepository::class);
+    foreach (['success', 'running', 'failed', '', null, false, 1, ['failed'], (object) ['value' => 'failed']] as $status) {
+      $state->forceFill(['setup_result' => ['status' => $status, 'details' => ['status' => 'failed']]])->save();
+      $this->assertSame(in_array($status, ['running', 'failed'], true), $repository->setupBlocksBoot('example', '1.0.0'));
+    }
+    $state->forceFill(['setup_result' => ['status' => 'success']])->save();
+    $this->assertFalse($repository->setupBlocksBoot('example', '1.0.0'));
+    $document = DB::table('wbcms_persistent_documents')->where('plugin_lifecycle_id', $state->id)->where('attribute', 'setup_result')->value('id');
+    DB::beginTransaction();
+    DB::table('wbcms_persistent_metadata')->where('document_id', $document)->update(['status' => 'failed']);
+    $this->assertTrue($repository->setupBlocksBoot('example', '1.0.0'));
+    DB::rollBack();
+    $this->assertFalse($repository->setupBlocksBoot('example', '1.0.0'));
+    app()->instance('request', Request::create('/another-request'));
+    $this->assertNotEmpty($this->queries(fn () => $repository->setupBlocksBoot('example', '1.0.0')));
+    $this->assertFalse($repository->setupBlocksBoot('example', '2.0.0'));
+  }
+
+  #[Test]
+  public function boot_gate_preserves_retrieved_observers_scopes_and_repository_overrides(): void
+  {
+    $this->state('1.0.0');
+    $repository = app(InstalledPluginRepository::class);
+    app('events')->listen('eloquent.retrieved: '.PluginLifecycle::class, function (PluginLifecycle $state): void {
+      $state->setup_result = ['status' => 'failed'];
+    });
+    try {
+      $this->assertTrue($repository->setupBlocksBoot('example', '1.0.0'));
+    } finally {
+      app('events')->forget('eloquent.retrieved: '.PluginLifecycle::class);
+      app(RequestMemo::class)->clear();
+    }
+    $scopes = PluginLifecycle::getAllGlobalScopes();
+    PluginLifecycle::addGlobalScope('hide-native', fn ($query) => $query->where('handle', 'other'));
+    try {
+      $this->assertFalse($repository->setupBlocksBoot('example', '1.0.0'));
+    } finally {
+      PluginLifecycle::setAllGlobalScopes($scopes);
+    }
+    $custom = new class extends InstalledPluginRepository
+    {
+      public function setupResult(string $handle, string $version): array
+      {
+        return ['status' => 'failed'];
+      }
+    };
+    $this->assertTrue($custom->setupBlocksBoot('example', '1.0.0'));
+  }
+
+  #[Test]
+  public function legacy_setup_files_are_reread_and_nested_status_does_not_block_boot(): void
+  {
+    $repository = app(InstalledPluginRepository::class);
+    $path = $this->root.'/example/1.0.0/setup.json';
+    $this->assertFalse($repository->setupBlocksBoot('example', '1.0.0'));
+    File::put($path, json_encode(['setup' => ['status' => 'running']]));
+    $this->assertTrue($repository->setupBlocksBoot('example', '1.0.0'));
+    File::put($path, json_encode(['setup' => ['status' => 'success']]));
+    $this->assertFalse($repository->setupBlocksBoot('example', '1.0.0'));
+    $state = $this->state('1.0.0');
+    $state->forceFill(['setup_result' => ['details' => ['status' => 'failed']]])->save();
+    $this->assertFalse($repository->setupBlocksBoot('example', '1.0.0'));
+    $this->assertFalse($repository->setupBlocksBoot('example', '1.0.0'));
+  }
+
+  #[Test]
+  public function boot_projection_uses_canonical_scalar_kinds_and_preserved_text(): void
+  {
+    $state = $this->state('1.0.0');
+    $repository = app(InstalledPluginRepository::class);
+    $document = DB::table('wbcms_persistent_documents')->where('plugin_lifecycle_id', $state->id)->where('attribute', 'setup_result')->value('id');
+    foreach ([['string', 'failed', true], [null, 'failed', false], ['null', null, false]] as [$kind, $text, $blocked]) {
+      DB::table('wbcms_persistent_metadata')->where('document_id', $document)->update(['status' => 'success', 'status_kind' => $kind, 'status_text' => $text]);
+      $this->assertSame($blocked, $repository->setupBlocksBoot('example', '1.0.0'));
+      $this->assertSame($blocked, in_array($repository->setupResult('example', '1.0.0')['status'] ?? null, ['running', 'failed'], true));
+    }
+  }
+
+  #[Test]
+  public function non_native_duplicate_status_nodes_use_full_decoding(): void
+  {
+    $state = $this->state('1.0.0');
+    $document = DB::table('wbcms_persistent_documents')->where('plugin_lifecycle_id', $state->id)->where('attribute', 'setup_result')->value('id');
+    $row = (array) DB::table('wbcms_persistent_nodes')->where('document_id', $document)->where('key_text', 'status')->first();
+    unset($row['id']);
+    DB::table('wbcms_persistent_nodes')->insert(array_replace($row, [
+      'node_index' => 999, 'ordinal' => 99, 'kind' => 'value', 'value' => 'failed', 'value_kind' => 'string',
+      'ref_table' => null, 'ref_index' => null, 'ref_field' => null,
+    ]));
+    $repository = app(InstalledPluginRepository::class);
+    $this->assertSame('failed', $repository->setupResult('example', '1.0.0')['status']);
+    $this->assertTrue($repository->setupBlocksBoot('example', '1.0.0'));
   }
 
   private function state(string $version = ''): PluginLifecycle

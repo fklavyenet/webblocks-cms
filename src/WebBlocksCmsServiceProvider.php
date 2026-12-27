@@ -1461,7 +1461,7 @@ class WebBlocksCmsServiceProvider extends ServiceProvider
         $manifest = $entry['manifest'];
         $handle = (string) $manifest['handle'];
         $configured[$handle] = ! $repository->isDisabled($handle)
-          && ! in_array($repository->setupResult($handle, (string) $manifest['version'])['status'] ?? null, ['running', 'failed'], true)
+          && ! $repository->setupBlocksBoot($handle, (string) $manifest['version'])
           && ($entry['enabled'] || (bool) config("webblocks-plugins.enabled.{$handle}", false));
       }
       $metadata = new PluginRegistry($configured, respectRecoveryMode: false);

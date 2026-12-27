@@ -24,6 +24,7 @@ use WebBlocks\Cms\Support\ContentSources\ContentSourceContext;
 use WebBlocks\Cms\Support\ContentSources\ContentSourceDefinition;
 use WebBlocks\Cms\Support\ContentSources\ContentSourceRuntime;
 use WebBlocks\Cms\Support\Database\RequestSchema;
+use WebBlocks\Cms\Support\Navigation\NavigationCache;
 use WebBlocks\Cms\Support\PublicRendering\RequestMemo;
 use WebBlocks\Cms\Support\Visitors\VisitorEventLogger;
 use WebBlocks\Cms\Tests\TestCase;
@@ -131,6 +132,72 @@ class PublicWarmLookupTest extends TestCase
     DB::rollBack();
     $this->assertTrue($schema->hasTable('synthetic_probe'));
     DB::purge('other-schema');
+  }
+
+  #[Test]
+  public function data_writes_preserve_schema_answers_but_discard_domain_values(): void
+  {
+    [$site] = $this->fixture();
+    $this->request();
+    $schema = app(RequestSchema::class);
+    $memo = app(RequestMemo::class);
+    $this->assertTrue($schema->hasTable('wbcms_pages'));
+    $this->assertFalse($schema->hasTable('missing-probe'));
+    foreach (['insert', 'update', 'delete'] as $operation) {
+      $memo->put('page.synthetic', [], 'stale');
+      if ($operation === 'insert') {
+        $id = DB::table('wbcms_pages')->insertGetId(['site_id' => $site->id, 'status' => 'draft']);
+      } elseif ($operation === 'update') {
+        DB::table('wbcms_pages')->where('id', $id)->update(['status' => 'published']);
+      } else {
+        DB::table('wbcms_pages')->where('id', $id)->delete();
+      }
+      $this->assertFalse($memo->has('page.synthetic', []));
+      $this->assertCount(0, $this->queries(function () use ($schema): void {
+        $this->assertTrue($schema->hasTable('wbcms_pages'));
+        $this->assertFalse($schema->hasTable('missing-probe'));
+      }));
+    }
+  }
+
+  #[Test]
+  public function purging_a_connection_does_not_reuse_its_old_schema_snapshot(): void
+  {
+    config()->set('database.connections.schema-reconnect', ['driver' => 'sqlite', 'database' => ':memory:', 'prefix' => '']);
+    $old = DB::connection('schema-reconnect');
+    $old->getSchemaBuilder()->create('reconnect_probe', fn ($table) => $table->id());
+    $lookup = app(RequestSchema::class);
+    $this->assertTrue($lookup->hasTable('reconnect_probe', $old));
+    DB::purge('schema-reconnect');
+    $this->assertFalse($lookup->hasTable('reconnect_probe', DB::connection('schema-reconnect')));
+    DB::purge('schema-reconnect');
+  }
+
+  #[Test]
+  public function long_lived_query_cache_refreshes_schema_after_changes_outside_its_connection_events(): void
+  {
+    $connection = DB::connection();
+    $cache = app(NavigationCache::class);
+    $this->request();
+    $loads = 0;
+    $load = function () use (&$loads) {
+      $loads++;
+
+      return collect();
+    };
+    $this->assertCount(0, $cache->remember($connection, ['synthetic'], $load));
+    $this->assertSame(1, $loads);
+    $events = $connection->getEventDispatcher();
+    try {
+      // Simulate schema maintenance from another process, invisible to this listener.
+      $connection->unsetEventDispatcher();
+      $connection->getSchemaBuilder()->drop(NavigationCache::TABLE);
+    } finally {
+      $connection->setEventDispatcher($events);
+    }
+    $this->request();
+    $this->assertCount(0, $cache->remember($connection, ['synthetic'], $load));
+    $this->assertSame(2, $loads);
   }
 
   #[Test]
