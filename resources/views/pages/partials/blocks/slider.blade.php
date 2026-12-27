@@ -22,6 +22,7 @@
     class="{{ $classes }}"
     data-wb-public-block-type="{{ $block->publicBlockTypeAttribute() }}" {{ $block->publicStyleAttributes() }}
     data-wb-slider
+    data-wb-slider-label="{{ app(\WebBlocks\Cms\Support\Translations\CmsTranslator::class)->get('accessibility.slide_label', $block->renderLocaleCode()) }}"
     data-wb-slider-autoplay="{{ $block->sliderBooleanSetting('autoplay', false) ? 'true' : 'false' }}"
     data-wb-slider-interval="{{ $block->sliderIntervalMs() }}"
     data-wb-slider-pause-on-hover="{{ $block->sliderBooleanSetting('pause_on_hover', true) ? 'true' : 'false' }}"

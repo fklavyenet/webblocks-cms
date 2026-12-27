@@ -27,3 +27,13 @@
         <input id="block_{{ $index }}_url" name="{{ $prefix }}[url]" class="wb-input" type="text" value="{{ old("{$prefix}.url", $block->url) }}">
     </div>
 </div>
+
+<div class="wb-field">
+    <label for="block_{{ $index }}_image_usage">{{ $adminTranslator->get('brand-media.usage_label', $adminLocale) }}</label>
+    <select id="block_{{ $index }}_image_usage" name="{{ $prefix }}[image_usage]" class="wb-select" aria-describedby="block_{{ $index }}_image_help">
+        @foreach (['content' => 'brand-media.usage_content', 'logo' => 'brand-media.usage_logo', 'decorative' => 'accessibility.decorative'] as $purpose => $key)
+            <option value="{{ $purpose }}" @selected(old("{$prefix}.image_usage", $block->setting('image_usage', 'content')) === $purpose)>{{ $adminTranslator->get($key, $adminLocale) }}</option>
+        @endforeach
+    </select>
+    <p id="block_{{ $index }}_image_help" class="wb-text-sm wb-text-muted">{{ $adminTranslator->get('accessibility.image_help', $adminLocale) }}</p>
+</div>

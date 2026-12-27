@@ -12,6 +12,7 @@ use WebBlocks\Cms\Support\WebBlocks;
 final class BrowserFixtureServer
 {
   private const SCENARIOS = [
+    'accessibility' => ['AccessibilityAuthoringTest', 'WEBBLOCKS_ACCESSIBILITY_FIXTURE', 'gallery_controls_and_contact_errors'],
     'feedback-controls' => ['BlockSettingsSchemaTest', 'WEBBLOCKS_FEEDBACK_CONTROLS_FIXTURE', 'feedback_controls_browser_fixture'],
     'sidebar' => ['AdminSidebarGroupingTest', 'WEBBLOCKS_SIDEBAR_FIXTURE', 'desktop_sidebar_toggle_and_preference'],
     'sidebar-recovery' => ['AdminSidebarGroupingTest', 'WEBBLOCKS_SIDEBAR_FIXTURE', 'desktop_sidebar_toggle_and_preference'],
@@ -112,6 +113,9 @@ final class BrowserFixtureServer
         $assets[] = '/cms/js/public/'.$script.'.js';
       }
     }
+    if ($scenario === 'accessibility') {
+      $assets[] = '/cms/js/admin/gallery-items.js';
+    }
     $script = match ($scenario) {
       'job-progress', 'jobs', 'seo-audit' => '/cms/js/admin/jobs.js',
       'sidebar', 'sidebar-recovery', 'accordion', 'filter-fields', 'consent-admin', 'system-picker', 'block-picker' => '/cms/js/admin/core.js',
@@ -153,6 +157,7 @@ final class BrowserFixtureServer
       $path === '/fixture-site.css' && $scenario === 'slot-colors' => $root.'/tests/Browser/slot-colors-site.css',
       $path === '/fixture.js' && in_array($scenario, ['sidebar', 'sidebar-recovery'], true) => $root.'/tests/Browser/sidebar-state-fixture.js',
       $path === '/fixture.js' && $scenario === 'feedback-controls' => $root.'/tests/Browser/feedback-controls-fixture.js',
+      $path === '/fixture.js' && $scenario === 'accessibility' => $root.'/tests/Browser/accessibility-fixture.js',
       $path === '/fixture.js' && $scenario === 'filter-fields' => $root.'/tests/Browser/filter-fields-fixture.js',
       $path === '/fixture.js' && $scenario === 'slot-colors' => $root.'/tests/Browser/slot-colors-fixture.js',
       $path === '/fixture.js' && $scenario === 'appearance' => $root.'/tests/Browser/appearance-fixture.js',
@@ -229,7 +234,7 @@ final class BrowserFixtureServer
       $head .= '<link rel="stylesheet" href="'.$css.'">';
     }
     $head .= '<script src="/cms/webblocks-ui/'.$version.'/webblocks-ui.js" defer></script>';
-    if (! in_array($scenario, ['appearance', 'appearance-site-user', 'slot-colors', 'parent', 'job-progress', 'update-progress', 'update-attention', 'retention', 'scheduler', 'health', 'consent', 'asset-picker', 'brand-media', 'adjacent-feedback'], true)) {
+    if (! in_array($scenario, ['accessibility', 'appearance', 'appearance-site-user', 'slot-colors', 'parent', 'job-progress', 'update-progress', 'update-attention', 'retention', 'scheduler', 'health', 'consent', 'asset-picker', 'brand-media', 'adjacent-feedback'], true)) {
       $script = match ($scenario) {
         'sidebar', 'sidebar-recovery', 'accordion', 'filter-fields', 'consent-admin', 'system-picker', 'block-picker', 'jobs', 'seo-audit' => 'core',
         'dirty-overlay' => 'core',
@@ -246,6 +251,9 @@ final class BrowserFixtureServer
     }
     if ($scenario === 'block-picker') {
       $head .= '<script src="/cms/js/admin/page-builder-modals.js" defer></script>';
+    }
+    if ($scenario === 'accessibility') {
+      $head .= '<link rel="stylesheet" href="/cms/css/public.css"><script src="/cms/js/admin/gallery-items.js" defer></script>';
     }
     if ($scenario === 'consent') {
       $head .= '<link rel="stylesheet" href="/cms/css/public.css">';

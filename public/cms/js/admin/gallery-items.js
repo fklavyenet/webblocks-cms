@@ -242,11 +242,18 @@
                 if (physicalFields.includes(field)) input.name = updatableNames[field];
             });
 
+            row.querySelectorAll('[data-wb-gallery-item-move]').forEach(function (button) {
+                var unavailable = button.dataset.wbGalleryItemMove === 'up' ? index === 0 : index === rows.length - 1;
+                button.setAttribute('aria-disabled', String(unavailable));
+            });
+
             if (indexLabel) {
                 indexLabel.textContent = String(index + 1);
             }
         });
 
+        var orderStatus = editor.querySelector('[data-wb-gallery-order-status]');
+        if (orderStatus) orderStatus.textContent = '';
         syncEditorCount(editor, rows.length);
         syncEditorStates(editor, rows.length);
         updateGalleryPreview(editor);
@@ -515,6 +522,24 @@
     });
 
     document.addEventListener('click', function (event) {
+        var moveButton = event.target.closest('[data-wb-gallery-item-move]');
+        if (moveButton) {
+            var row = moveButton.closest('[data-wb-gallery-item-row]');
+            var editor = moveButton.closest('[data-wb-gallery-items-editor]');
+            var rows = Array.from(editor.querySelectorAll('[data-wb-gallery-item-row]')).filter(function (item) { return !item.hidden; });
+            var index = rows.indexOf(row);
+            var destination = index + (moveButton.dataset.wbGalleryItemMove === 'up' ? -1 : 1);
+            if (destination < 0 || destination >= rows.length) return;
+            if (destination < index) row.parentNode.insertBefore(row, rows[destination]);
+            else row.parentNode.insertBefore(rows[destination], row);
+            syncEditor(editor);
+            moveButton.focus();
+            var status = editor.querySelector('[data-wb-gallery-order-status]');
+            if (status) status.textContent = (editor.dataset.wbGalleryMovedLabel || '')
+                .replace(':item', row.querySelector('[data-wb-gallery-item-title]').textContent.trim())
+                .replace(':position', String(destination + 1)).replace(':count', String(rows.length));
+            return;
+        }
         var removeButton = event.target.closest('[data-wb-gallery-item-remove]');
 
         if (!removeButton) {

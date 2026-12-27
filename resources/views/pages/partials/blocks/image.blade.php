@@ -13,8 +13,11 @@
     : null;
   $caption = trim((string) $block->boundPublicValue('title', $block->title ?? ''));
   $altText = trim((string) $block->boundPublicValue('subtitle', $block->subtitle ?? ''));
-  $fallbackAltText = trim((string) ($image?->alt_text ?: $image?->title ?: $caption ?: 'Image'));
-  $resolvedAltText = $altText !== '' ? $altText : $fallbackAltText;
+  $imageTranslator = app(\WebBlocks\Cms\Support\Translations\CmsTranslator::class);
+  $fallbackAltText = trim((string) ($image?->alt_text ?: $image?->title ?: $caption ?: $imageTranslator->get('accessibility.image', $block->renderLocaleCode())));
+  $descriptiveText = $altText !== '' ? $altText : $fallbackAltText;
+  $decorative = $block->setting('image_usage', 'content') === 'decorative';
+  $resolvedAltText = $decorative ? '' : $descriptiveText;
   $href = trim((string) $block->boundPublicValue('url', $block->url ?? ''));
   if (! ($cardMediaInteractive ?? true)) { $href = ''; }
   $linkAttributes = '';
@@ -51,6 +54,7 @@
     @if ($cardMediaFrame ?? false)<div class="wb-card-media-viewport">@endif
     @if ($href !== '' || $opensViewer)
       <a
+        @if ($decorative) aria-label="{{ $opensViewer ? $imageTranslator->get('accessibility.view_image', $block->renderLocaleCode(), ['image' => $descriptiveText]) : $descriptiveText }}" @endif
         @if ($opensViewer)
           href="{{ $fullImageSource }}"
           class="wb-gallery-trigger"

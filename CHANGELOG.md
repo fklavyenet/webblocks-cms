@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.170.0
+
+- Bundle WebBlocks UI 2.51.0 with corrected modal keyboard containment, tab semantics, control boundaries, tooltip hover/focus behavior and localized slider pagination labels.
+- Add an explicit Decorative image purpose to native Image editors and Internal Content API schemas. It renders empty image alt text, preserves stored descriptions and gives linked/viewer images an accessible action name. Content and Logo inheritance stay compatible, including translated edits, Shared Slot ownership and saved previews. The existing typed SQL purpose field is reused; no database migration is required.
+- Fix the Image viewer checkbox label by removing the duplicate hidden-input ID. Add named keyboard up/down gallery actions with focus retention, boundary states, synchronized submitted order and localized position announcements for existing, nested and newly added items.
+- Link all public contact-form errors to their fields, associate field descriptions and invalid states, and focus the targeted error summary after validation. Other forms on the page remain independent. Add focus-revealed skip links to the admin and public main content.
+- Update canonical accessibility contracts and image guidance, six built-in interface translations and the Russian language-pack source. Add persistence, API, preview, locale, real-template and browser regression coverage.
+
 ## 1.169.21
 
 - Use the scalar setup-admission check in both installed-plugin registry passes. The executable-definition pass no longer reloads complete setup/rollback documents after the metadata pass has already checked the same version.

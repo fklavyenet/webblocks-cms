@@ -1,3 +1,15 @@
+/* The bypass link is revealed on keyboard focus in both CMS shells. */
+.wb-cms-skip-link {
+    position: fixed;
+    inset-block-start: var(--wb-space-4);
+    inset-inline-start: var(--wb-space-4);
+    z-index: 10000;
+    transform: translateY(calc(-100% - var(--wb-space-8)));
+}
+.wb-cms-skip-link:focus {
+    transform: none;
+}
+
 /* A short page used to float its footer in the middle of the viewport. The
    public shell is a flex column and main absorbs the leftover height. Both
    selectors are code-owned classes -- the layout's own body class and

@@ -101,6 +101,7 @@ class PageRequest extends FormRequest
       'blocks.*.gallery_overlay_mode' => ['nullable', Rule::in(['none', 'gradient', 'solid'])],
       'blocks.*.gallery_lightbox_enabled' => ['nullable', 'boolean'],
       'blocks.*.gallery_viewer_title' => ['nullable', 'string', 'max:255'],
+      'blocks.*.image_usage' => ['nullable', Rule::in(['content', 'logo', 'decorative'])],
       'blocks.*.image_viewer_enabled' => ['nullable', 'boolean'],
       'blocks.*.image_viewer_group' => ['nullable', 'string', 'max:64', 'regex:/^[a-z0-9][a-z0-9_-]*$/'],
       'blocks.*.page_list_scope' => ['nullable', Rule::in(PageListSettings::scopes())],
@@ -222,6 +223,9 @@ class PageRequest extends FormRequest
 
         if (($blockType?->slug ?? null) === 'image') {
           $settings = $decodedSettings;
+          if (array_key_exists('image_usage', $block)) {
+            $settings['image_usage'] = $block['image_usage'];
+          }
           $settings['viewer_enabled'] = array_key_exists('image_viewer_enabled', $block)
             ? (bool) $block['image_viewer_enabled']
             : (bool) ($settings['viewer_enabled'] ?? false);
@@ -355,6 +359,7 @@ class PageRequest extends FormRequest
           $block['page_list_clickable_card'],
           $block['application_handle'],
           $block['application_settings'],
+          $block['image_usage'],
           $block['image_viewer_enabled'],
           $block['image_viewer_group'],
           $block['application_width'],

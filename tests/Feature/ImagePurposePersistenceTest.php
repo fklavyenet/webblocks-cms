@@ -5,9 +5,12 @@ namespace WebBlocks\Cms\Tests\Feature;
 use App\Models\User;
 use DOMDocument;
 use DOMXPath;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\ViewErrorBag;
 use PHPUnit\Framework\Attributes\DataProvider;
+use WebBlocks\Cms\Http\Controllers\InternalContentApi\InternalPageRenderController;
 use WebBlocks\Cms\Http\Middleware\RedirectIfNotInstalled;
 use WebBlocks\Cms\Models\Block;
 use WebBlocks\Cms\Models\BlockType;
@@ -128,17 +131,18 @@ class ImagePurposePersistenceTest extends TestCase
     $this->assertSame('Mavi sentetik dikdörtgen', $rows['tr']->alt_text);
   }
 
-  public function test_shared_slot_source_create_and_update_keep_logo_and_ownership(): void
+  #[DataProvider('imagePurposes')]
+  public function test_shared_slot_source_create_and_update_keep_purpose_and_ownership(string $purpose): void
   {
     $shared = SharedSlot::create(['site_id' => $this->page->site_id, 'name' => 'Synthetic shared region', 'handle' => 'synthetic-region', 'slot_name' => 'main', 'is_active' => true]);
     $consumer = $this->page->slots()->firstOrFail();
     $consumer->update(['source_type' => PageSlot::SOURCE_TYPE_SHARED_SLOT, 'shared_slot_id' => $shared->id]);
     $this->page = app(SharedSlotSourcePageManager::class)->ensureFor($shared);
     $this->slot = $this->page->slots()->with('slotType')->firstOrFail()->slotType;
-    $block = $this->createImage(['shared_slot_id' => $shared->id, 'image_usage' => 'logo', 'image_viewer_enabled' => '1', 'image_viewer_group' => 'shared']);
-    $this->assertSame('logo', $block->setting('image_usage'));
+    $block = $this->createImage(['shared_slot_id' => $shared->id, 'image_usage' => $purpose, 'image_viewer_enabled' => '1', 'image_viewer_group' => 'shared']);
+    $this->assertSame($purpose, $block->setting('image_usage'));
     $this->updateImage($block, ['shared_slot_id' => $shared->id, 'locale' => 'tr', 'title' => 'Ortak başlık']);
-    $this->assertSame('logo', $block->fresh()->setting('image_usage'));
+    $this->assertSame($purpose, $block->fresh()->setting('image_usage'));
     $this->assertTrue($block->fresh()->setting('viewer_enabled'));
     $this->assertSame('shared', $block->fresh()->setting('viewer_group'));
     $this->assertTrue($shared->blocks()->whereKey($block->id)->exists());
@@ -273,6 +277,73 @@ class ImagePurposePersistenceTest extends TestCase
     $this->putJson(route('admin.blocks.update', $block), $this->payload(['image_usage' => 'invalid']))->assertUnprocessable()->assertJsonValidationErrors('image_usage');
     $this->assertSame('content', $block->fresh()->setting('image_usage', 'content'));
     $this->assertSame($this->media->id, $block->fresh()->media_id);
+  }
+
+  public function test_decorative_purpose_persists_reopens_and_keeps_link_and_viewer_names(): void
+  {
+    $block = $this->createImage(['image_usage' => 'decorative']);
+    $documentId = DB::table('wbcms_setting_documents')->where('block_id', $block->id)->where('attribute', 'settings')->value('id');
+    $this->assertDatabaseHas('wbcms_block_media_settings', ['document_id' => $documentId, 'image_usage' => 'decorative']);
+    $response = $this->get(route('admin.pages.slots.blocks', ['page' => $this->page, 'slot' => $this->page->slots()->firstOrFail(), 'edit' => $block->id]))->assertOk();
+    $dom = new DOMDocument;
+    @$dom->loadHTML($response->getContent());
+    $xpath = new DOMXPath($dom);
+    $this->assertSame('decorative', $xpath->query('//select[@name="image_usage"]/option[@selected]')->item(0)->getAttribute('value'));
+    $this->assertSame(1, $xpath->query('//*[@id="image_viewer_enabled"]')->length);
+    $this->assertSame('checkbox', $xpath->query('//*[@id="image_viewer_enabled"]')->item(0)->getAttribute('type'));
+    $render = fn () => view('webblocks-cms::pages.partials.blocks.image', ['block' => app(BlockTranslationResolver::class)->resolve($block->fresh(), 'en')])->render();
+    $this->assertStringContainsString('alt=""', $render());
+    $this->updateImage($block, ['image_usage' => 'decorative', 'url' => '/studio', 'subtitle' => 'Visit the studio']);
+    $html = $render();
+    $this->assertStringContainsString('href="/studio"', $html);
+    $this->assertStringContainsString('aria-label="Visit the studio"', $html);
+    $this->assertStringContainsString('alt=""', $html);
+    $this->updateImage($block, ['image_usage' => 'decorative', 'url' => '', 'image_viewer_enabled' => '1']);
+    $this->assertStringContainsString('aria-label="View image: Blue synthetic rectangle"', $render());
+    $this->assertSame('Blue synthetic rectangle', $block->fresh()->imageTranslations()->sole()->alt_text);
+    $this->updateImage($block, ['locale' => 'tr', 'title' => 'Dekoratif görsel', 'image_usage' => 'content']);
+    $this->assertSame('decorative', $block->fresh()->setting('image_usage'));
+    $this->updateImage($block, ['image_usage' => 'content']);
+    $this->assertStringContainsString('alt="Blue synthetic rectangle"', $render());
+    $this->assertSame('draft', $this->page->fresh()->status);
+  }
+
+  public function test_api_accepts_decorative_purpose_and_keeps_it_after_translation_edits(): void
+  {
+    $token = app(CmsApiTokenIssuer::class)->issue('Synthetic writer', capabilities: ['content.read', 'content.apply'])->plainToken;
+    $response = $this->withToken($token)->postJson(route('internal-content-api.pages.slots.blocks.store', [$this->page, 'main', 'locale' => 'en']), ['type' => 'image', 'media_id' => $this->media->id, 'settings' => ['image_usage' => 'decorative'], 'translations' => ['subtitle' => 'Retained description']])->assertCreated();
+    $block = Block::findOrFail($response->json('block.id'));
+    $this->assertSame('decorative', $block->setting('image_usage'));
+    $this->patchJson(route('internal-content-api.blocks.update', $block), ['locale' => 'tr', 'translations' => ['subtitle' => 'Korunan açıklama']])->assertOk();
+    $this->assertSame('decorative', $block->fresh()->setting('image_usage'));
+    $this->patchJson(route('internal-content-api.blocks.update', $block), ['settings' => ['image_usage' => 'content']])->assertOk();
+    $this->assertSame('content', $block->fresh()->setting('image_usage'));
+  }
+
+  public static function imagePurposes(): array
+  {
+    return [['logo'], ['decorative']];
+  }
+
+  public function test_saved_decorative_preview_and_public_bypass_preserve_content(): void
+  {
+    $block = $this->createImage(['image_usage' => 'decorative']);
+    $before = $block->decodedSettings();
+    $preview = $this->postJson(route('admin.pages.editor.preview', $this->page), ['locale' => 'en', 'form_locale' => 'en', 'block_id' => $block->id, 'entries' => []])->assertOk();
+    $this->assertStringContainsString('alt=""', $preview->json('html'));
+    view()->share('errors', new ViewErrorBag);
+    $request = Request::create('/', 'GET', ['format' => 'html', 'locale' => 'en']);
+    $response = app(InternalPageRenderController::class)->show($request, $this->page);
+    $this->assertSame(200, $response->getStatusCode());
+    $dom = new DOMDocument;
+    @$dom->loadHTML($response->getContent());
+    $xpath = new DOMXPath($dom);
+    $links = $xpath->query('//a[contains(@class, "wb-cms-skip-link")]');
+    $this->assertSame(1, $links->length);
+    $target = ltrim($links->item(0)->getAttribute('href'), '#');
+    $this->assertNotSame('', $target);
+    $this->assertSame(1, $xpath->query('//*[@id="'.$target.'" and @tabindex="-1"]')->length);
+    $this->assertSame($before, $block->fresh()->decodedSettings());
   }
 
   private function payload(array $extra = []): array

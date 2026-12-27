@@ -1,5 +1,26 @@
 # Upgrading and Installation Topologies
 
+## 1.170.0: accessibility and explicit decorative images
+
+The package bundles WebBlocks UI 2.51.0. Publish the matching package assets
+through the normal CMS update/install flow so templates and runtime stay aligned.
+No database migration or content conversion is required by this release.
+
+Existing Content/Logo image descriptions keep their fallback behavior. To make
+an Image block decorative, select Image purpose → Decorative image in the default
+content editor, or set `settings.image_usage=decorative` through the Internal
+Content API. Empty contextual alt text on a Content/Logo image still inherits
+Media metadata. Stored descriptions survive a purpose change. The purpose is
+shared across locales; save it before checking Preview. Linked images require
+a destination description even when the image itself is decorative.
+
+Gallery editors gain keyboard Move up/Move down actions. Public contact forms
+link errors to their fields and focus the submitted form’s summary after a
+validation redirect. Admin/public shells reveal a skip-to-main link on focus.
+Existing custom templates must adopt the corresponding native markup if they
+replace these package views; upgrading the runtime cannot fix a host override.
+
+
 ## 1.169.21: complete native plugin startup reuse
 
 Use the normal package update and finalization procedure. No database migration,

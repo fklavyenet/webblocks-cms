@@ -72,7 +72,8 @@
   $renderOwnCard = (bool) ($renderOwnCard ?? false);
 @endphp
 
-<div class="wb-stack wb-gap-4" data-wb-gallery-items-editor data-wb-gallery-field-prefix="{{ $rootPrefix ?? '' }}">
+<div class="wb-stack wb-gap-4" data-wb-gallery-items-editor data-wb-gallery-field-prefix="{{ $rootPrefix ?? '' }}" data-wb-gallery-moved-label="{{ $adminTranslator->get('accessibility.moved', $adminLocale) }}">
+  <div class="wb-sr-only" role="status" aria-atomic="true" data-wb-gallery-order-status></div>
   <input type="hidden" name="{{ $rootPrefix ? $rootPrefix.'[gallery_items]' : 'gallery_items' }}" value="">
   @if ($renderOwnCard)
     <div class="wb-card wb-card-accent">
@@ -141,7 +142,7 @@
                         <button type="button" class="wb-action-btn" data-admin-sortable-handle data-wb-tooltip="{{ $adminText('drag_to_reorder') }}" aria-label="{{ $adminText('drag_to_reorder') }}">
                           <span aria-hidden="true">::</span>
                         </button>
-                        <span>{{ $galleryIndex + 1 }}</span>
+                        <span data-wb-gallery-item-index>{{ $galleryIndex + 1 }}</span>
                       </div>
                       <input type="hidden" name="{{ $rowFieldName($galleryIndex, 'sort_order') }}" value="{{ $galleryIndex }}" data-admin-sortable-order data-wb-gallery-field="sort_order">
                       <input type="hidden" name="{{ $rowFieldName($galleryIndex, 'media_id') }}" value="{{ $asset->id }}" data-wb-gallery-field="media_id">
@@ -176,7 +177,9 @@
                     </td>
                     <td>
                       <div class="wb-action-group">
-                        <button type="button" class="wb-action-btn wb-action-btn-edit" data-wb-toggle="modal" data-wb-target="#{{ $modalId }}" data-wb-gallery-edit-item data-wb-tooltip="{{ $adminText('edit_item_metadata') }}" aria-label="{{ $adminText('edit_item_metadata') }}">
+                        <button type="button" class="wb-action-btn" data-wb-gallery-item-move="up" aria-label="{{ $adminTranslator->get('accessibility.move_up', $adminLocale, ['item' => $itemLabel]) }}"><i class="wb-icon wb-icon-arrow-up" aria-hidden="true"></i></button>
+                    <button type="button" class="wb-action-btn" data-wb-gallery-item-move="down" aria-label="{{ $adminTranslator->get('accessibility.move_down', $adminLocale, ['item' => $itemLabel]) }}"><i class="wb-icon wb-icon-arrow-down" aria-hidden="true"></i></button>
+                    <button type="button" class="wb-action-btn wb-action-btn-edit" data-wb-toggle="modal" data-wb-target="#{{ $modalId }}" data-wb-gallery-edit-item data-wb-tooltip="{{ $adminText('edit_item_metadata') }}" aria-label="{{ $adminText('edit_item_metadata') }}">
                           <i class="wb-icon wb-icon-pencil" aria-hidden="true"></i>
                         </button>
                         <button type="button" class="wb-action-btn wb-action-btn-delete" data-wb-gallery-item-remove data-asset-id="{{ $asset->id }}" data-wb-tooltip="{{ $adminText('remove_item') }}" aria-label="{{ $adminText('remove_item') }}">
@@ -305,7 +308,7 @@
                     <button type="button" class="wb-action-btn" data-admin-sortable-handle data-wb-tooltip="{{ $adminText('drag_to_reorder') }}" aria-label="{{ $adminText('drag_to_reorder') }}">
                       <span aria-hidden="true">::</span>
                     </button>
-                    <span>{{ $galleryIndex + 1 }}</span>
+                    <span data-wb-gallery-item-index>{{ $galleryIndex + 1 }}</span>
                   </div>
                   <input type="hidden" name="{{ $rowFieldName($galleryIndex, 'sort_order') }}" value="{{ $galleryIndex }}" data-admin-sortable-order data-wb-gallery-field="sort_order">
                   <input type="hidden" name="{{ $rowFieldName($galleryIndex, 'media_id') }}" value="{{ $asset->id }}" data-wb-gallery-field="media_id">
@@ -340,6 +343,8 @@
                 </td>
                 <td>
                   <div class="wb-action-group">
+                    <button type="button" class="wb-action-btn" data-wb-gallery-item-move="up" aria-label="{{ $adminTranslator->get('accessibility.move_up', $adminLocale, ['item' => $itemLabel]) }}"><i class="wb-icon wb-icon-arrow-up" aria-hidden="true"></i></button>
+                    <button type="button" class="wb-action-btn" data-wb-gallery-item-move="down" aria-label="{{ $adminTranslator->get('accessibility.move_down', $adminLocale, ['item' => $itemLabel]) }}"><i class="wb-icon wb-icon-arrow-down" aria-hidden="true"></i></button>
                     <button type="button" class="wb-action-btn wb-action-btn-edit" data-wb-toggle="modal" data-wb-target="#{{ $modalId }}" data-wb-gallery-edit-item data-wb-tooltip="{{ $adminText('edit_item_metadata') }}" aria-label="{{ $adminText('edit_item_metadata') }}">
                       <i class="wb-icon wb-icon-pencil" aria-hidden="true"></i>
                     </button>
@@ -443,7 +448,9 @@
       </td>
       <td>
         <div class="wb-action-group">
-          <button type="button" class="wb-action-btn wb-action-btn-edit" data-wb-toggle="modal" data-wb-target="#__MODAL_ID__" data-wb-gallery-edit-item data-wb-tooltip="{{ $adminText('edit_item_metadata') }}" aria-label="{{ $adminText('edit_item_metadata') }}">
+          <button type="button" class="wb-action-btn" data-wb-gallery-item-move="up" aria-label="{{ $adminTranslator->get('accessibility.move_up', $adminLocale, ['item' => '__ITEM_LABEL__']) }}"><i class="wb-icon wb-icon-arrow-up" aria-hidden="true"></i></button>
+                    <button type="button" class="wb-action-btn" data-wb-gallery-item-move="down" aria-label="{{ $adminTranslator->get('accessibility.move_down', $adminLocale, ['item' => '__ITEM_LABEL__']) }}"><i class="wb-icon wb-icon-arrow-down" aria-hidden="true"></i></button>
+                    <button type="button" class="wb-action-btn wb-action-btn-edit" data-wb-toggle="modal" data-wb-target="#__MODAL_ID__" data-wb-gallery-edit-item data-wb-tooltip="{{ $adminText('edit_item_metadata') }}" aria-label="{{ $adminText('edit_item_metadata') }}">
             <i class="wb-icon wb-icon-pencil" aria-hidden="true"></i>
           </button>
           <button type="button" class="wb-action-btn wb-action-btn-delete" data-wb-gallery-item-remove data-asset-id="__MEDIA_ID__" data-wb-tooltip="{{ $adminText('remove_item') }}" aria-label="{{ $adminText('remove_item') }}">

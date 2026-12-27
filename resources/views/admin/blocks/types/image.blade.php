@@ -13,10 +13,12 @@
 
     <div class="wb-field">
         <label for="image_usage">{{ $adminTranslator->get('brand-media.usage_label', $adminLocale) }}</label>
-        <select id="image_usage" name="image_usage" class="wb-select">
+        <select id="image_usage" name="image_usage" aria-describedby="image-purpose-help" class="wb-select">
             <option value="content" @selected(old('image_usage', $block->setting('image_usage', 'content')) === 'content')>{{ $adminTranslator->get('brand-media.usage_content', $adminLocale) }}</option>
             <option value="logo" @selected(old('image_usage', $block->setting('image_usage', 'content')) === 'logo')>{{ $adminTranslator->get('brand-media.usage_logo', $adminLocale) }}</option>
+            <option value="decorative" @selected(old('image_usage', $block->setting('image_usage', 'content')) === 'decorative')>{{ $adminTranslator->get('accessibility.decorative', $adminLocale) }}</option>
         </select>
+        <p id="image-purpose-help" class="wb-text-sm wb-text-muted">{{ $adminTranslator->get('accessibility.image_help', $adminLocale) }}</p>
     </div>
 
     @include('webblocks-cms::admin.media.asset-picker-panel', [
@@ -59,7 +61,7 @@
 
     <div class="wb-stack wb-gap-2">
         <label class="wb-cluster wb-cluster-2 wb-items-center" for="image_viewer_enabled">
-            <input id="image_viewer_enabled" name="image_viewer_enabled" type="hidden" value="0">
+            <input name="image_viewer_enabled" type="hidden" value="0">
             <input id="image_viewer_enabled" name="image_viewer_enabled" type="checkbox" value="1" @checked((bool) old('image_viewer_enabled', $block->setting('viewer_enabled', false)))>
             <span>{{ $adminText('viewer_enabled_label') }}</span>
         </label>

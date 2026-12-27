@@ -23,6 +23,7 @@
     $consentLabelText = trim((string) ($block->consent_label ?? ''));
     $requiresConsent = (bool) $block->setting('consent_required', false);
     $consentUnavailable = $requiresConsent && $consentLabelText === '';
+    $fieldErrors = fn (string $field) => $hasTargetedErrors ? $errors->get($field) : [];
     $privacyNoticeUrl = app(\WebBlocks\Cms\Support\Contact\ContactPrivacyNotice::class)->url($block);
 @endphp
 
@@ -41,10 +42,22 @@
         @endif
 
         @if ($hasTargetedErrors)
-            <div class="wb-alert wb-alert-danger">
+            <div id="contact-errors-{{ $block->id }}" class="wb-alert wb-alert-danger" tabindex="-1" autofocus aria-labelledby="contact-errors-title-{{ $block->id }}">
                 <div>
-                    <div class="wb-alert-title">{{ $contactFormCopy['review'] }}</div>
-                    <div>{{ $errors->first() }}</div>
+                    <div id="contact-errors-title-{{ $block->id }}" class="wb-alert-title">{{ $contactFormCopy['review'] }}</div>
+                    <ul>
+                        @foreach ($errors->getMessages() as $field => $messages)
+                            @foreach ($messages as $message)
+                                <li>
+                                    @if (in_array($field, ['email', 'message'], true) || ($field === 'name' && $showName) || ($field === 'subject' && $showSubject) || ($field === 'consent' && $requiresConsent && ! $consentUnavailable))
+                                        <a class="wb-link" href="#contact-{{ $field }}-{{ $block->id }}">{{ $message }}</a>
+                                    @else
+                                        {{ $message }}
+                                    @endif
+                                </li>
+                            @endforeach
+                        @endforeach
+                    </ul>
                 </div>
             </div>
         @endif
@@ -66,46 +79,46 @@
                 @if ($showName)
                     <div class="wb-stack wb-gap-1">
                         <label for="contact-name-{{ $block->id }}" class="wb-label">{{ $contactFormCopy['name'] }}</label>
-                        <input dir="auto" id="contact-name-{{ $block->id }}" name="name" type="text" class="wb-input" value="{{ old('block_id') == $block->id ? old('name') : '' }}" maxlength="255" autocomplete="name" required>
-                        @if ((int) old('block_id') === $block->id)
-                            @foreach ($errors->get('name') as $message)
-                                <div class="wb-text-sm wb-text-danger">{{ $message }}</div>
-                            @endforeach
+                        <input dir="auto" id="contact-name-{{ $block->id }}" name="name" @if ($fieldErrors('name')) aria-invalid="true" aria-describedby="contact-name-errors-{{ $block->id }}" @endif type="text" class="wb-input" value="{{ old('block_id') == $block->id ? old('name') : '' }}" maxlength="255" autocomplete="name" required>
+                        @if ($fieldErrors('name'))
+                            <div id="contact-name-errors-{{ $block->id }}" class="wb-text-sm wb-text-danger">
+                                @foreach ($fieldErrors('name') as $message)<div>{{ $message }}</div>@endforeach
+                            </div>
                         @endif
                     </div>
                 @endif
 
                 <div class="wb-stack wb-gap-1">
                     <label for="contact-email-{{ $block->id }}" class="wb-label">{{ $contactFormCopy['email'] }}</label>
-                    <input dir="ltr" id="contact-email-{{ $block->id }}" name="email" type="email" class="wb-input" value="{{ old('block_id') == $block->id ? old('email') : '' }}" maxlength="255" autocomplete="email" required>
-                    @if ((int) old('block_id') === $block->id)
-                        @foreach ($errors->get('email') as $message)
-                            <div class="wb-text-sm wb-text-danger">{{ $message }}</div>
-                        @endforeach
-                    @endif
+                    <input dir="ltr" id="contact-email-{{ $block->id }}" name="email" @if ($fieldErrors('email')) aria-invalid="true" aria-describedby="contact-email-errors-{{ $block->id }}" @endif type="email" class="wb-input" value="{{ old('block_id') == $block->id ? old('email') : '' }}" maxlength="255" autocomplete="email" required>
+                    @if ($fieldErrors('email'))
+                            <div id="contact-email-errors-{{ $block->id }}" class="wb-text-sm wb-text-danger">
+                                @foreach ($fieldErrors('email') as $message)<div>{{ $message }}</div>@endforeach
+                            </div>
+                        @endif
                 </div>
             </div>
 
             @if ($showSubject)
                 <div class="wb-stack wb-gap-1">
                     <label for="contact-subject-{{ $block->id }}" class="wb-label">{{ $contactFormCopy['subject'] }}</label>
-                    <input dir="auto" id="contact-subject-{{ $block->id }}" name="subject" type="text" class="wb-input" value="{{ old('block_id') == $block->id ? old('subject') : '' }}" maxlength="255">
-                    @if ((int) old('block_id') === $block->id)
-                        @foreach ($errors->get('subject') as $message)
-                            <div class="wb-text-sm wb-text-danger">{{ $message }}</div>
-                        @endforeach
-                    @endif
+                    <input dir="auto" id="contact-subject-{{ $block->id }}" name="subject" @if ($fieldErrors('subject')) aria-invalid="true" aria-describedby="contact-subject-errors-{{ $block->id }}" @endif type="text" class="wb-input" value="{{ old('block_id') == $block->id ? old('subject') : '' }}" maxlength="255">
+                    @if ($fieldErrors('subject'))
+                            <div id="contact-subject-errors-{{ $block->id }}" class="wb-text-sm wb-text-danger">
+                                @foreach ($fieldErrors('subject') as $message)<div>{{ $message }}</div>@endforeach
+                            </div>
+                        @endif
                 </div>
             @endif
 
             <div class="wb-stack wb-gap-1">
                 <label for="contact-message-{{ $block->id }}" class="wb-label">{{ $contactFormCopy['message'] }}</label>
-                <textarea dir="auto" id="contact-message-{{ $block->id }}" name="message" class="wb-textarea" rows="7" required>{{ old('block_id') == $block->id ? old('message') : '' }}</textarea>
-                @if ((int) old('block_id') === $block->id)
-                    @foreach ($errors->get('message') as $message)
-                        <div class="wb-text-sm wb-text-danger">{{ $message }}</div>
-                    @endforeach
-                @endif
+                <textarea dir="auto" id="contact-message-{{ $block->id }}" name="message" @if ($fieldErrors('message')) aria-invalid="true" aria-describedby="contact-message-errors-{{ $block->id }}" @endif class="wb-textarea" rows="7" required>{{ old('block_id') == $block->id ? old('message') : '' }}</textarea>
+                @if ($fieldErrors('message'))
+                            <div id="contact-message-errors-{{ $block->id }}" class="wb-text-sm wb-text-danger">
+                                @foreach ($fieldErrors('message') as $message)<div>{{ $message }}</div>@endforeach
+                            </div>
+                        @endif
             </div>
 
             @if ($privacyNoticeUrl)
@@ -117,14 +130,14 @@
             @elseif ($requiresConsent)
                 <div class="wb-stack wb-gap-1">
                     <label class="wb-check">
-                        <input type="checkbox" name="consent" value="1" @checked(old('block_id') == $block->id && old('consent')) required>
+                        <input id="contact-consent-{{ $block->id }}" type="checkbox" name="consent" @if ($fieldErrors('consent')) aria-invalid="true" aria-describedby="contact-consent-errors-{{ $block->id }}" @endif value="1" @checked(old('block_id') == $block->id && old('consent')) required>
                         <span>{{ $consentLabelText }}</span>
                     </label>
-                    @if ((int) old('block_id') === $block->id)
-                        @foreach ($errors->get('consent') as $message)
-                            <div class="wb-text-sm wb-text-danger">{{ $message }}</div>
-                        @endforeach
-                    @endif
+                    @if ($fieldErrors('consent'))
+                            <div id="contact-consent-errors-{{ $block->id }}" class="wb-text-sm wb-text-danger">
+                                @foreach ($fieldErrors('consent') as $message)<div>{{ $message }}</div>@endforeach
+                            </div>
+                        @endif
                 </div>
             @endif
 

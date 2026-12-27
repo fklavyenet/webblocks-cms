@@ -1,5 +1,5 @@
 /*!
- * WebBlocks UI v2.50.1 (https://webblocksui.com/)
+ * WebBlocks UI v2.51.0 (https://webblocksui.com/)
  * Copyright 2026 WebBlocks UI
  * Licensed under MIT
  */
@@ -61,11 +61,17 @@
     'select:not([disabled])',
     'textarea:not([disabled])',
     'details > summary:first-of-type',
+    '[contenteditable]:not([contenteditable="false"])',
+    'audio[controls], video[controls], iframe',
     '[tabindex]:not([tabindex="-1"])'
   ].join(', ');
 
   function isTabbable(element) {
-    if (element.tabIndex < 0 || element.matches(':disabled') ||
+    var implicitEditor = element.isContentEditable && !element.hasAttribute('tabindex') &&
+      !(element.parentElement && element.parentElement.isContentEditable);
+    var implicitMedia = /^(AUDIO|VIDEO)$/.test(element.tagName) && element.controls &&
+      !element.hasAttribute('tabindex');
+    if ((!implicitEditor && !implicitMedia && element.tabIndex < 0) || element.matches(':disabled') ||
         element.closest('[inert], [hidden]')) return false;
 
     // Closed details can still expose descendant boxes in some engines. Only
@@ -3247,7 +3253,8 @@
       dot.className = 'wb-slider-dot';
       dot.type = 'button';
       dot.setAttribute('data-wb-slider-dot', String(index));
-      dot.setAttribute('aria-label', 'Show slide ' + (index + 1));
+      var label = state.root.getAttribute('data-wb-slider-label') || 'Show slide {index}';
+      dot.setAttribute('aria-label', label.replace(/\{index\}/g, String(index + 1)).replace(/\{count\}/g, String(state.slides.length)));
       state.parts.dots.appendChild(dot);
       state.generatedDots.push(dot);
     });
@@ -3780,123 +3787,148 @@
        <input type="hidden" name="active_tab" value="panel1" data-tab-field>
      </div>
 
-     The field's initial value is the host's responsibility (it should match
-     whichever panel is rendered .is-active on load); WBTabs only keeps it in
-     sync from that point on, the same way the rest of the widget never
-     initializes state that the server already rendered correctly.
+     Hosts render the initial active tab. WBTabs initializes missing semantics,
+     inactive visibility and roving focus without emitting a change event.
+     Authored IDs and labels are retained; nested groups keep independent state.
    ============================================================ */
 
 (function () {
   'use strict';
 
-  // Accept both wb-tabs-btn and wb-tab-item; both wb-tabs-panel and wb-tab-panel
-  var BTN_SEL   = '.wb-tabs-btn[data-wb-tab], .wb-tab-item[data-wb-tab]';
+  var BTN_SEL = '.wb-tabs-btn[data-wb-tab], .wb-tab-item[data-wb-tab]';
   var PANEL_SEL = '.wb-tabs-panel, .wb-tab-panel';
+  var sequence = 0;
 
-  function setPanelState(panel, isActive) {
-    panel.classList.toggle('is-active', isActive);
-    panel.hidden = !isActive;
-    panel.setAttribute('aria-hidden', isActive ? 'false' : 'true');
+  function owned(container, selector) {
+    return Array.from(container.querySelectorAll(selector)).filter(function (node) {
+      return node.closest('.wb-tabs') === container;
+    });
+  }
+
+  function missing(node, name, value) {
+    if (!node.hasAttribute(name)) node.setAttribute(name, value);
+  }
+
+  function pairs(container) {
+    var panels = owned(container, PANEL_SEL);
+    return owned(container, BTN_SEL).map(function (button) {
+      var panel = panels.find(function (item) { return item.id === button.getAttribute('data-wb-tab'); });
+      return panel ? { button: button, panel: panel } : null;
+    }).filter(Boolean);
+  }
+
+  function enabled(pair) {
+    return !pair.button.disabled && pair.button.getAttribute('aria-disabled') !== 'true';
+  }
+
+  function prepare(container) {
+    owned(container, '.wb-tabs-nav, .wb-tab-list').forEach(function (list) { missing(list, 'role', 'tablist'); });
+    var items = pairs(container);
+    items.forEach(function (pair) {
+      if (!pair.button.id) {
+        do { pair.button.id = 'wb-tab-' + (++sequence); } while (document.getElementById(pair.button.id) && document.getElementById(pair.button.id) !== pair.button);
+      }
+      missing(pair.button, 'role', 'tab');
+      missing(pair.button, 'aria-controls', pair.panel.id);
+      missing(pair.panel, 'role', 'tabpanel');
+      missing(pair.panel, 'aria-labelledby', pair.button.id);
+      missing(pair.panel, 'tabindex', '0');
+    });
+    return items;
+  }
+
+  function apply(container, items, selected) {
+    items.forEach(function (pair) {
+      var active = pair === selected;
+      pair.button.classList.toggle('is-active', active);
+      pair.button.setAttribute('aria-selected', active ? 'true' : 'false');
+      if (active) pair.button.removeAttribute('tabindex');
+      else pair.button.setAttribute('tabindex', '-1');
+      pair.panel.classList.toggle('is-active', active);
+      pair.panel.hidden = !active;
+      pair.panel.setAttribute('aria-hidden', active ? 'false' : 'true');
+    });
+    var selector = container.getAttribute('data-wb-tabs-field');
+    var field = selector ? container.querySelector(selector) : null;
+    if (field && field.closest('.wb-tabs') === container) field.value = selected.panel.id;
+  }
+
+  function init(container) {
+    if (!container) { document.querySelectorAll('.wb-tabs').forEach(init); return; }
+    var items = prepare(container);
+    var selected = items.find(function (pair) { return enabled(pair) && pair.button.classList.contains('is-active'); }) ||
+      items.find(function (pair) { return enabled(pair) && pair.button.getAttribute('aria-selected') === 'true'; }) ||
+      items.find(function (pair) { return enabled(pair) && pair.panel.classList.contains('is-active'); }) || items.find(enabled);
+    if (selected) apply(container, items, selected);
   }
 
   function activate(container, targetId) {
-    // Deactivate all tabs + panels in this container
-    container.querySelectorAll(BTN_SEL).forEach(function (btn) {
-      btn.classList.remove('is-active');
-      btn.setAttribute('aria-selected', 'false');
-      btn.setAttribute('tabindex', '-1');
-    });
-    container.querySelectorAll(PANEL_SEL).forEach(function (panel) {
-      setPanelState(panel, false);
-    });
-
-    // Activate target
-    var targetBtn = container.querySelector('[data-wb-tab="' + targetId + '"]');
-    var targetPanel = container.querySelector('#' + targetId);
-
-    if (targetBtn) {
-      targetBtn.classList.add('is-active');
-      targetBtn.setAttribute('aria-selected', 'true');
-      targetBtn.removeAttribute('tabindex');
-    }
-    if (targetPanel) {
-      setPanelState(targetPanel, true);
-    }
-
-    // Mirror into a host-declared form field, if any (data-wb-tabs-field).
-    var fieldSelector = container.getAttribute('data-wb-tabs-field');
-    if (fieldSelector) {
-      var field = container.querySelector(fieldSelector);
-      if (field) field.value = targetId;
-    }
-
-    // Emit event
+    var items = prepare(container);
+    var selected = items.find(function (pair) { return pair.panel.id === targetId && enabled(pair); });
+    if (!selected) return;
+    apply(container, items, selected);
     WBDom.emit(container, 'wb:tabs:change', { tabId: targetId });
   }
 
-  // ── Keyboard navigation ────────────────────────────────────
-
-  function handleKeydown(e, container) {
-    var btns = Array.from(container.querySelectorAll(BTN_SEL));
-    var idx  = btns.indexOf(document.activeElement);
-    if (idx === -1) return;
-
-    // The navigation row owns order; an individual label may use another direction.
+  function handleKeydown(event, container) {
+    var items = pairs(container).filter(enabled);
+    var buttons = items.map(function (pair) { return pair.button; });
+    var index = buttons.indexOf(document.activeElement);
+    if (index === -1) return;
     var list = document.activeElement.closest('.wb-tabs-nav, .wb-tab-list');
-    var rtl = getComputedStyle(list && container.contains(list) ? list : container).direction === 'rtl';
-    var forward = rtl ? 'ArrowLeft' : 'ArrowRight';
-    var backward = rtl ? 'ArrowRight' : 'ArrowLeft';
+    var rtl = getComputedStyle(list || container).direction === 'rtl';
     var next = null;
-    if (e.key === forward || e.key === 'ArrowDown') {
-      next = btns[(idx + 1) % btns.length];
-    } else if (e.key === backward || e.key === 'ArrowUp') {
-      next = btns[(idx - 1 + btns.length) % btns.length];
-    } else if (e.key === 'Home') {
-      next = btns[0];
-    } else if (e.key === 'End') {
-      next = btns[btns.length - 1];
-    }
-
+    if (event.key === (rtl ? 'ArrowLeft' : 'ArrowRight') || event.key === 'ArrowDown') next = buttons[(index + 1) % buttons.length];
+    else if (event.key === (rtl ? 'ArrowRight' : 'ArrowLeft') || event.key === 'ArrowUp') next = buttons[(index - 1 + buttons.length) % buttons.length];
+    else if (event.key === 'Home') next = buttons[0];
+    else if (event.key === 'End') next = buttons[buttons.length - 1];
     if (next) {
-      e.preventDefault();
+      event.preventDefault();
       next.focus();
       activate(container, next.getAttribute('data-wb-tab'));
     }
   }
 
-  // ── Event delegation ──────────────────────────────────────
-
-  document.addEventListener('click', function (e) {
-    var btn = e.target.closest('.wb-tabs-btn[data-wb-tab], .wb-tab-item[data-wb-tab]');
-    if (!btn) return;
-    var container = btn.closest('.wb-tabs');
+  document.addEventListener('click', function (event) {
+    var button = event.target.closest(BTN_SEL);
+    if (!button) return;
+    var container = button.closest('.wb-tabs');
     if (!container) return;
-    e.preventDefault();
-    activate(container, btn.getAttribute('data-wb-tab'));
+    event.preventDefault();
+    activate(container, button.getAttribute('data-wb-tab'));
+  });
+  document.addEventListener('keydown', function (event) {
+    var button = event.target.closest(BTN_SEL);
+    if (button && button.closest('.wb-tabs')) handleKeydown(event, button.closest('.wb-tabs'));
   });
 
-  document.addEventListener('keydown', function (e) {
-    var btn = e.target.closest('.wb-tabs-btn, .wb-tab-item');
-    if (!btn) return;
-    var container = btn.closest('.wb-tabs');
-    if (!container) return;
-    handleKeydown(e, container);
-  });
-
-  // ── Public API ─────────────────────────────────────────────
+  function ready() {
+    init();
+    new MutationObserver(function (records) {
+      var containers = new Set();
+      records.forEach(function (record) {
+        if (!record.addedNodes.length) return;
+        if (record.target.nodeType === 1 && record.target.closest('.wb-tabs')) containers.add(record.target.closest('.wb-tabs'));
+        record.addedNodes.forEach(function (node) {
+          if (node.nodeType !== 1) return;
+          if (node.matches('.wb-tabs')) containers.add(node);
+          node.querySelectorAll('.wb-tabs').forEach(function (group) { containers.add(group); });
+        });
+      });
+      containers.forEach(init);
+    }).observe(document.body, { childList: true, subtree: true });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', ready);
+  else ready();
 
   window.WBTabs = {
-    activate: function (containerEl, tabId) {
-      activate(containerEl, tabId);
-    },
+    init: init,
+    activate: activate,
     activateById: function (tabId) {
-      var btn = document.querySelector('[data-wb-tab="' + tabId + '"]');
-      if (!btn) return;
-      var container = btn.closest('[data-wb-tabs]');
-      if (container) activate(container, tabId);
+      var button = Array.from(document.querySelectorAll(BTN_SEL)).find(function (node) { return node.getAttribute('data-wb-tab') === tabId; });
+      if (button && button.closest('.wb-tabs')) activate(button.closest('.wb-tabs'), tabId);
     }
   };
-
 })();
 /* ============================================================
    WebBlocks UI — Table Sort (table-sort.js)
@@ -4792,6 +4824,8 @@
         } catch (error) { /* In-memory interaction still works. */ }
       }
     } else {
+      // A user action at the new mobile width wins over a pending resize debounce.
+      if (mobile.matches) viewportStates.set(sidebar, true);
       sidebar.classList.toggle('is-open', expanded);
       var backdrop = getBackdrop(sidebar);
       if (backdrop) backdrop.classList.toggle('is-open', expanded);
@@ -6273,150 +6307,119 @@
 (function () {
   'use strict';
 
-  var timers = new WeakMap ? new WeakMap() : null;
-  var activeTarget = null;
+  var activeTarget = null, pendingTarget = null, showTimer = null, hideTimer = null;
+  var hoveredTarget = null, focusedTarget = null, tooltipHovered = false, suppressedTarget = null;
   var tooltip = document.createElement('div');
-  var tooltipBody = document.createElement('div');
-  var tooltipArrow = document.createElement('div');
-  var instance;
-
+  var body = document.createElement('div');
+  var arrow = document.createElement('div');
   tooltip.className = 'wb-tooltip';
   tooltip.setAttribute('role', 'tooltip');
   tooltip.hidden = true;
+  body.className = 'wb-tooltip-body';
+  arrow.className = 'wb-tooltip-arrow';
+  tooltip.appendChild(body); tooltip.appendChild(arrow);
+  WBDom.overlay.ensureId(tooltip, 'tooltip');
 
-  tooltipBody.className = 'wb-tooltip-body';
-  tooltipArrow.className = 'wb-tooltip-arrow';
-
-  tooltip.appendChild(tooltipBody);
-  tooltip.appendChild(tooltipArrow);
-
-  instance = WBDom.overlay.create({
-    kind: 'tooltip',
-    group: 'tooltip',
-    layer: 'anchored',
-    element: tooltip,
-    panel: tooltip,
-    portal: true,
-    position: 'anchored',
-    placement: 'top-center',
-    offset: 8,
-    viewportPadding: 8,
-    autoFocus: false,
-    returnFocus: false,
-    manageExpanded: false,
-    manageControls: false,
-    outsideClose: false,
-    escapeClose: false,
-    interactive: false,
-    onToggle: function (isOpen) {
-      tooltip.hidden = !isOpen;
+  function cancelShow() { clearTimeout(showTimer); showTimer = null; pendingTarget = null; }
+  function cancelHide() { clearTimeout(hideTimer); hideTimer = null; }
+  function describe(target, add) {
+    var ids = (target.getAttribute('aria-describedby') || '').split(/\s+/).filter(Boolean).filter(function (id) { return id !== tooltip.id; });
+    if (add) ids.push(tooltip.id);
+    if (ids.length) target.setAttribute('aria-describedby', ids.join(' '));
+    else target.removeAttribute('aria-describedby');
+  }
+  var instance = WBDom.overlay.create({
+    kind: 'tooltip', group: 'tooltip', layer: 'anchored', element: tooltip, panel: tooltip,
+    portal: true, position: 'anchored', placement: 'top-center', offset: 8, viewportPadding: 8,
+    autoFocus: false, returnFocus: false, manageExpanded: false, manageControls: false,
+    outsideClose: false, escapeClose: true, interactive: true,
+    onToggle: function (open) { tooltip.hidden = !open; },
+    onAfterClose: function (_, reason) {
+      var target = activeTarget;
+      cancelHide();
+      if (target) {
+        describe(target, false);
+        if (reason === 'escape') suppressedTarget = target;
+        activeTarget = null;
+        WBDom.emit(target, 'wb:tooltip:hide');
+      }
+      tooltipHovered = false;
     }
   });
-
   WBDom.overlay.ensureLayer('anchored').appendChild(tooltip);
 
-  function getDelay(el) {
-    var d = parseInt(el.getAttribute('data-wb-tooltip-delay'), 10);
-    return isNaN(d) ? 0 : d;
-  }
-
-  function getPlacement(el) {
-    var placement = el.getAttribute('data-wb-tooltip-placement') || 'top';
-    if (placement === 'top' || placement === 'bottom') return placement + '-center';
-    if (placement === 'left' || placement === 'right') return placement + '-center';
-    return placement;
-  }
-
-  function clearTimer(el) {
-    if (!el || !timers) return;
-    clearTimeout(timers.get(el));
-    timers.delete(el);
-  }
-
-  function updateTooltipContent(el) {
-    tooltipBody.textContent = el.getAttribute('data-wb-tooltip') || '';
-    tooltip.classList.toggle('wb-tooltip-wrap', el.hasAttribute('data-wb-tooltip-wrap'));
-  }
-
-  // ── Programmatic show/hide ────────────────────────────────
-
-  function show(el) {
-    if (!el) return;
-    clearTimer(el);
-    activeTarget = el;
-    updateTooltipContent(el);
-    instance.trigger = el;
-    instance.placement = getPlacement(el);
+  function show(target) {
+    if (!target || !target.getAttribute('data-wb-tooltip')) return;
+    cancelShow(); cancelHide();
+    if (activeTarget && activeTarget !== target) hide(activeTarget);
+    activeTarget = target;
+    body.textContent = target.getAttribute('data-wb-tooltip');
+    tooltip.classList.toggle('wb-tooltip-wrap', target.hasAttribute('data-wb-tooltip-wrap'));
+    var placement = target.getAttribute('data-wb-tooltip-placement') || 'top';
+    instance.placement = /^(top|bottom|left|right)$/.test(placement) ? placement + '-center' : placement;
+    instance.trigger = target;
+    describe(target, true);
     WBDom.overlay.open(instance);
-    WBDom.emit(el, 'wb:tooltip:show');
+    WBDom.emit(target, 'wb:tooltip:show');
   }
-
-  function hide(el) {
-    if (el) clearTimer(el);
-    if (el && activeTarget && el !== activeTarget) return;
-    if (!activeTarget) return;
-    var target = activeTarget;
-    activeTarget = null;
-    WBDom.overlay.close(instance, 'tooltip-hide');
-    WBDom.emit(target, 'wb:tooltip:hide');
+  function hide(target) {
+    if (!target || pendingTarget === target) cancelShow();
+    if (target && activeTarget && target !== activeTarget) return;
+    cancelHide();
+    if (activeTarget) WBDom.overlay.close(instance, 'tooltip-hide');
   }
-
-  function hideAll() {
-    hide(activeTarget);
+  function releaseSuppression() {
+    if (suppressedTarget && hoveredTarget !== suppressedTarget && focusedTarget !== suppressedTarget) suppressedTarget = null;
   }
-
-  function scheduleShow(el) {
-    if (!el) return;
-
-    var delay = getDelay(el);
-    clearTimer(el);
-
-    if (delay <= 0) {
-      show(el);
-      return;
-    }
-
-    if (!timers) return;
-    timers.set(el, setTimeout(function () {
-      show(el);
-    }, delay));
+  function scheduleShow(target) {
+    cancelHide();
+    if (!target || target === suppressedTarget) return;
+    cancelShow();
+    var delay = parseInt(target.getAttribute('data-wb-tooltip-delay'), 10) || 0;
+    if (delay <= 0) { show(target); return; }
+    pendingTarget = target;
+    showTimer = setTimeout(function () {
+      if (target.isConnected && target !== suppressedTarget) show(target);
+    }, delay);
   }
-
-  // ── Delayed hover (optional enhancement) ─────────────────
-  // Only activates on elements with data-wb-tooltip-delay set.
-
-  document.addEventListener('mouseover', function (e) {
-    var el = e.target.closest('[data-wb-tooltip]');
-    if (!el || (e.relatedTarget && el.contains(e.relatedTarget))) return;
-    scheduleShow(el);
+  function scheduleHide() {
+    releaseSuppression();
+    if (pendingTarget && hoveredTarget !== pendingTarget && focusedTarget !== pendingTarget) cancelShow();
+    if (!activeTarget || hoveredTarget === activeTarget || focusedTarget === activeTarget || tooltipHovered) return;
+    cancelHide();
+    // Allow crossing the small anchor gap without requiring a precise pointer path.
+    hideTimer = setTimeout(function () { hide(activeTarget); }, 180);
+  }
+  document.addEventListener('mouseover', function (event) {
+    var target = event.target.closest('[data-wb-tooltip]');
+    if (!target || (event.relatedTarget && target.contains(event.relatedTarget))) return;
+    hoveredTarget = target; scheduleShow(target);
+  });
+  document.addEventListener('mouseout', function (event) {
+    var target = event.target.closest('[data-wb-tooltip]');
+    if (!target || (event.relatedTarget && target.contains(event.relatedTarget))) return;
+    if (hoveredTarget === target) hoveredTarget = null;
+    if (event.relatedTarget && tooltip.contains(event.relatedTarget)) tooltipHovered = true;
+    scheduleHide();
+  });
+  tooltip.addEventListener('mouseover', function () { tooltipHovered = true; cancelHide(); });
+  tooltip.addEventListener('mouseout', function (event) {
+    if (event.relatedTarget && tooltip.contains(event.relatedTarget)) return;
+    tooltipHovered = false; scheduleHide();
+  });
+  document.addEventListener('focusin', function (event) {
+    var target = event.target.closest('[data-wb-tooltip]');
+    if (!target) return;
+    focusedTarget = target; scheduleShow(target);
+  });
+  document.addEventListener('focusout', function (event) {
+    var target = event.target.closest('[data-wb-tooltip]');
+    if (!target || (event.relatedTarget && target.contains(event.relatedTarget))) return;
+    if (focusedTarget === target) focusedTarget = null;
+    scheduleHide();
   });
 
-  document.addEventListener('mouseout', function (e) {
-    var el = e.target.closest('[data-wb-tooltip]');
-    if (!el || (e.relatedTarget && el.contains(e.relatedTarget))) return;
-    hide(el);
-  });
-
-  document.addEventListener('focusin', function (e) {
-    var el = e.target.closest('[data-wb-tooltip]');
-    if (!el) return;
-    scheduleShow(el);
-  });
-
-  document.addEventListener('focusout', function (e) {
-    var el = e.target.closest('[data-wb-tooltip]');
-    if (!el || (e.relatedTarget && el.contains(e.relatedTarget))) return;
-    hide(el);
-  });
-
-  // ── Public API ────────────────────────────────────────────
-
-  window.WBTooltip = {
-    show:    show,
-    hide:    hide,
-    hideAll: hideAll
-  };
-
+  window.WBTooltip = { show: show, hide: hide, hideAll: function () { cancelShow(); hide(); } };
 })();
 /* ============================================================
    WebBlocks UI — Dismiss (dismiss.js)

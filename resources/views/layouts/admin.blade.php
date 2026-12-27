@@ -51,6 +51,7 @@
         @include('webblocks-cms::partials.feedback-styles')
     </head>
         <body data-wb-action-progress="false" data-wb-action-feedback data-wb-action-label="{{ $adminTranslator->get('modal-submit.processing', $adminLocale) }}" class="wb-admin-dashboard-page" data-wb-admin-login-url="{{ route('webblocks.auth.login') }}">
+        <a class="wb-cms-skip-link wb-btn wb-btn-primary" href="#wb-cms-admin-main">{{ $adminTranslator->get('accessibility.skip_content', $adminLocale) }}</a>
         @php
             $user = auth()->user();
             $userInitials = collect(preg_split('/\s+/', trim($user?->name ?? 'User')))
@@ -349,7 +350,7 @@
             </aside>
 
             <div class="wb-dashboard-body">
-                <main class="wb-dashboard-main">
+                <main id="wb-cms-admin-main" class="wb-dashboard-main" tabindex="-1">
                     <div class="wb-stack wb-stack-6">
                         <div data-wb-page-feedback hidden></div>
                         @yield('content')

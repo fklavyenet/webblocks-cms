@@ -1009,3 +1009,17 @@ and `PluginBlockStyleSample`; do not expand the mandatory block extension
 interface. Samples must be unsaved, site-scoped and free of external side effects.
 Undeclared plugins remain visible with a support explanation. Preserve retired
 values and fail unsupported transfers rather than silently dropping them.
+
+
+### Accessibility regression baseline
+
+Keep shared behavior in the pinned WebBlocks UI runtime. Preserve native labels,
+unique control IDs, authored descriptions and tab ownership. The CMS browser
+fixture `tests/Browser/accessibility-fixture.php` uses real templates and the
+vendored runtime; open it in the existing browser session. Its script covers
+contact-summary focus/field links and ordinary/nested/picker-added gallery moves.
+`AccessibilityAuthoringTest` and `ImagePurposePersistenceTest` cover error
+isolation, all built-in slider label templates and purpose save/reopen/API/
+translation/Shared Slot/preview paths. Preserve existing Content/Logo inheritance
+and named wrappers when rendering decorative images. Never infer decoration
+from an empty contextual description.

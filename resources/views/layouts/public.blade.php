@@ -10,6 +10,8 @@
             use WebBlocks\Cms\Support\WebBlocks;
 
         $publicTranslator = app(CmsTranslator::class);
+        $skipMainSlot = collect($slots ?? [])->firstWhere('slug', 'main');
+        $skipMainId = $skipMainSlot['wrapper']['attributes']['id'] ?? 'wb-cms-public-main';
         $publicText = static fn (string $key) => $publicTranslator->public($key, $publicLocaleCode ?? app()->getLocale());
         $cmsPublicCssPath = public_path('cms/css/public.css');
         $publicJsAssets = [
@@ -168,6 +170,9 @@
         @endif
     </head>
     <body class="{{ $publicBodyClass ?? 'wb-public-body' }}" data-wb-public-theme="{{ $publicThemePreset }}"@if ($themePackage) data-wb-theme-package="{{ $themePackage['handle'] }}" data-wb-theme-corners="{{ $themePackage['corners'] }}"@endif @if (isset($themePreview)) inert @endif>
+        @if (isset($page) && ($skipMainSlot !== null || ($systemPageRuntime ?? false)))
+            <a class="wb-cms-skip-link wb-btn wb-btn-primary" href="#{{ $skipMainId }}">{{ $publicTranslator->get('accessibility.skip_content', $publicLocaleCode ?? app()->getLocale()) }}</a>
+        @endif
         @if ($previewMode ?? false)
             <div class="wb-alert wb-alert-warning wb-m-0" role="status">
                 <strong>{{ $publicText('preview.title') }}</strong> - {{ $publicText('preview.body') }}
@@ -198,7 +203,7 @@
             }
             $systemContentRendered = false;
             $slotContentDirection = \WebBlocks\Cms\Support\Translations\LocaleDirection::for($publicLocaleCode ?? app()->getLocale());
-            $renderSlot = function (array $slot) use ($page, $publicShell, $slotContentDirection, $systemPageContent, &$systemContentRendered) {
+            $renderSlot = function (array $slot) use ($page, $publicShell, $slotContentDirection, $systemPageContent, &$systemContentRendered, $skipMainId) {
                 $wrapper = is_array($slot['wrapper'] ?? null) ? $slot['wrapper'] : [];
                 $tag = $wrapper['element'] ?? 'div';
                 if ($systemPageContent !== null && ($slot['slug'] ?? null) === 'main' && $tag === 'main' && preg_match('/<main(?:\s|>)/i', $systemPageContent)) {
@@ -209,6 +214,10 @@
                 $endHtml = $wrapper['end_html'] ?? null;
                 $afterHtml = $wrapper['after_html'] ?? null;
                 $slotAttributes = $wrapper['attributes'] ?? [];
+                if (($slot['slug'] ?? null) === 'main') {
+                    $slotAttributes['id'] ??= $skipMainId;
+                    $slotAttributes['tabindex'] ??= '-1';
+                }
                 if ($publicShell === 'columns' && in_array($slot['slug'] ?? null, ['sidebar-left', 'main', 'sidebar-right'], true)) {
                     // These catalog slot names describe physical sides. Their
                     // LTR layout axis must not change the content's direction.

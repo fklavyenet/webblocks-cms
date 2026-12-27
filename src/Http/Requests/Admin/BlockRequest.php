@@ -255,7 +255,7 @@ class BlockRequest extends FormRequest
       'logo_position' => [$isNavbarBrand ? 'nullable' : 'prohibited', Rule::in(['existing', 'left', 'center', 'right'])],
       'logo_width' => [$isNavbarBrand ? 'nullable' : 'prohibited', 'integer', 'min:32', 'max:1600'],
       'logo_mobile_width' => [$isNavbarBrand ? 'nullable' : 'prohibited', 'integer', 'min:32', 'max:600'],
-      'image_usage' => [$selectedBlockType?->slug === 'image' ? 'nullable' : 'prohibited', Rule::in(['content', 'logo'])],
+      'image_usage' => [$selectedBlockType?->slug === 'image' ? 'nullable' : 'prohibited', Rule::in(['content', 'logo', 'decorative'])],
       'image_viewer_enabled' => [$isImage ? 'nullable' : 'prohibited', 'boolean'],
       'image_viewer_group' => [$isImage ? 'nullable' : 'prohibited', 'string', 'max:64', 'regex:/^[a-z0-9][a-z0-9_-]*$/'],
       'feedback_appearance' => [($isAlert || $isButtonLink) ? 'nullable' : 'prohibited', Rule::in($isAlert ? ['soft'] : FeedbackControls::APPEARANCES)],

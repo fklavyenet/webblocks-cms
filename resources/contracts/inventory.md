@@ -986,7 +986,7 @@ Use `plain` for qualities, principles, benefits, process summaries, and other co
 | Contract area | Source-backed behavior |
 | --- | --- |
 | Editable content | Locale-owned image `alt_text` and `caption`; shared optional URL. Content plans and page/shared-slot block creation accept these native names, with `title` (caption) and `subtitle` (alt text) aliases; native names take precedence. Admin saves and existing-block PATCH preserve omitted image translation fields; an explicitly blank or null field clears only that locale's stored value. Clearing a caption removes the editorial figcaption; the existing Media/dynamic-source alt-text fallback still applies. Clearing editorial text does not remove bindings or their explicit fallback configuration. |
-| Settings and variants | `image_usage` defaults to `content`; opt-in `logo` uses a 1024×320 contain copy and WebP when available, retaining primary/mobile media ownership and the original viewer target. `viewer_enabled` opts an unlinked image into the CMS Gallery Viewer; `viewer_group` joins independently placed Image blocks into one browsable viewer set. Admin create/update preserves these settings for page and Shared Slot sources; translated caption/alt edits retain the shared purpose and viewer configuration. Disabling the viewer clears its group. Saved Logo settings remain in editor previews; unsaved `image_usage` is outside preview/recovery field capture. New logo selection failures roll back the save. Focal point and generated variants belong to the Media record. |
+| Settings and variants | `image_usage` defaults to `content`; opt-in `decorative` renders empty image alt text without clearing saved locale descriptions. Decorative linked images retain a named destination/viewer action. Opt-in `logo` uses a 1024×320 contain copy and WebP when available, retaining primary/mobile media ownership and the original viewer target. `viewer_enabled` opts an unlinked image into the CMS Gallery Viewer; `viewer_group` joins independently placed Image blocks into one browsable viewer set. Admin create/update preserves these settings for page and Shared Slot sources; translated caption/alt edits retain the shared purpose and viewer configuration. Disabling the viewer clears its group. Saved image-purpose settings remain in editor previews; unsaved `image_usage` is outside preview/recovery field capture. New logo selection failures roll back the save. Focal point and generated variants belong to the Media record. |
 | Children/media | Direct image `media_id`; no children. |
 | HTML | Root-owning `<figure class="wb-stack wb-gap-2">` with responsive `<img>` output, optional linked or `wb-gallery-trigger` image, and `<figcaption>`. Enabled groups register one existing gallery-viewer modal under the canonical overlay root. |
 | Example appearance | Product or editorial image with an editable caption. |
@@ -4825,7 +4825,7 @@ cropping or enlarging source pixels. Public heads, including the package 404,
 use the prepared sizes/types; existing unsupported selections retain their
 original-URL fallback. Navbar/Sidebar Brand keep the 1024×128 logo box. Generic
 Image blocks opt into the 1024×320 logo box through declared typed relational
-`image_usage` (`content` default, `logo` opt-in), including Shared Slot sources.
+`image_usage` (`content` default, `logo` or `decorative` opt-in), including Shared Slot sources.
 No automatic reclassification, original replacement or workflow transition occurs.
 
 The native picker adds purpose guidance, prepared light/dark previews, original
@@ -4924,3 +4924,33 @@ row; the drawer and backdrop start below the actual combined header, retaining
 one close control, Escape and navigation-link closing. No host height measurement
 or second sidebar controller exists. Existing public shell markup, authoring
 fields, stored content, permissions and native Shared Slot ownership are unchanged.
+
+
+## Accessibility behavior (1.170.0)
+
+The pinned WebBlocks UI 2.51.0 runtime supplies modal containment for implicit
+contenteditable controls, tab/tab-panel relationships and nested-group keyboard
+navigation, control boundary contrast, hoverable and dismissible tooltips, and
+templated slider pagination labels. CMS Slider supplies a localized template
+with literal `{index}` and `{count}` placeholders. Existing authored labels remain
+independent. These are bounded regression checks, not a full conformance claim.
+
+Image purpose distinguishes inherited Content/Logo descriptions, contextual
+locale alt text and explicit Decorative output. Native/default-locale editors
+and API writes accept `decorative`; translation-only edits retain the shared
+purpose. Existing typed live/revision purpose fields hold the choice. Empty
+Content/Logo alt text still inherits Media alt/title/caption; Decorative emits
+`alt=""` in the page and viewer while preserving named interactive wrappers.
+For linked images the editor must supply text describing the destination.
+The hidden viewer fallback has no ID; the checkbox retains its native label.
+
+Gallery item actions move up/down without dragging, retain keyboard focus and
+announce item/position/count. Boundary actions expose `aria-disabled` and do
+nothing. Both existing rows and picker-created rows synchronize visible indices,
+field names, saved order and nested prefixes. Pointer dragging remains available.
+
+Public contact validation presents all errors in a focused named summary,
+links visible fields, and sets `aria-invalid`/`aria-describedby` only on the
+submitted form's erroneous fields. Existing text errors and success status remain
+persistent. Admin and public shells reveal a skip-to-main link on focus; the
+public link preserves an existing main-slot ID and is omitted without a target.
