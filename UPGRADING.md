@@ -1,5 +1,19 @@
 # Upgrading and Installation Topologies
 
+## 1.169.21: complete native plugin startup reuse
+
+Use the normal package update and finalization procedure. No database migration,
+WebBlocks UI pin change or content configuration change is required. Manual
+updates must clear application caches and compiled views; the standard updater
+handles finalization.
+
+Both installed-plugin registry passes now use the same scalar setup-admission
+check. The executable-definition pass no longer reloads the full setup/rollback
+documents after metadata registration. Failed/running setup still blocks startup;
+custom scopes, retrieved observers, repository overrides and historical formats
+retain the existing full-decoder fallback. Check actual provider registration,
+not only direct repository calls, when measuring plugin startup.
+
 ## 1.169.20: plugin startup and request schema reuse
 
 Use the normal package update and finalization procedure. No database migration,
