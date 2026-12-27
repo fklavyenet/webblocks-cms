@@ -161,7 +161,12 @@ class SiteSeoAuditTest extends TestCase
       $this->assertNotNull($repair->action);
     }
     $this->withToken($this->token());
-    $this->getJson('/webadmin/api/sites/'.$this->site->id.'/seo-audits?locale=en')->assertOk()->assertJsonCount(9, 'links.data');
+    $response = $this->getJson('/webadmin/api/sites/'.$this->site->id.'/seo-audits?locale=en')->assertOk()->assertJsonCount(10, 'links.data');
+    // The shell bypass is recorded alongside the nine synthetic evidence rows.
+    $bypass = collect($response->json('links.data'))->firstWhere('text', 'Skip to main content');
+    $this->assertNotNull($bypass);
+    $this->assertSame('outside_scope', $bypass['state']);
+    $this->assertSame('rendered', $bypass['source']);
     $this->flushHeaders();
     $response = $this->actingAs($this->actor())->get('/webadmin/sites/'.$this->site->id.'/seo?locale=en&tab=links')->assertOk();
     $response->assertSee('SEO issues')->assertDontSee('Recorded links')->assertDontSee('data-wb-tabs', false)->assertDontSee('Private foreign page');
@@ -327,6 +332,9 @@ class SiteSeoAuditTest extends TestCase
     $audit = $this->finish(app(ManageSeoAudit::class)->start($this->site));
     $row = DB::table('wbcms_seo_audit_pages')->where('audit_id', $audit->id)->where('page_id', $source->id)->where('locale', 'en')->first();
     $links = DB::table('wbcms_seo_audit_links')->where('audit_page_id', $row->id)->orderBy('id')->get();
+    $bypass = $links->shift();
+    $this->assertSame('Skip to main content', $bypass->text);
+    $this->assertSame('outside_scope', $bypass->state);
     $this->assertSame(['ok', 'missing_page', 'unpublished_target', 'wrong_locale', 'old_url'], $links->pluck('state')->all());
     $this->assertSame($source->blocks()->first()->id, $links->first()->block_id);
     $this->assertSame('Target text', $links->first()->text);
@@ -350,6 +358,9 @@ class SiteSeoAuditTest extends TestCase
     $audit = $this->finish(app(ManageSeoAudit::class)->start($this->site));
     $row = DB::table('wbcms_seo_audit_pages')->where('audit_id', $audit->id)->where('page_id', $source->id)->where('locale', 'en')->first();
     $links = DB::table('wbcms_seo_audit_links')->where('audit_page_id', $row->id)->orderBy('id')->get();
+    $bypass = $links->shift();
+    $this->assertSame('Skip to main content', $bypass->text);
+    $this->assertSame('outside_scope', $bypass->state);
     $this->assertSame(['language_transition', 'language_transition', 'wrong_locale', 'wrong_locale', 'missing_page', 'unpublished_target', 'wrong_locale', 'ok', 'language_transition'], $links->pluck('state')->all());
     $this->assertNull($links->first()->suggested_url);
     $this->assertDatabaseHas('wbcms_seo_audit_links', ['audit_id' => $audit->id, 'navigation_item_id' => $navigation->id, 'source' => 'navigation_definition', 'state' => 'language_transition']);
