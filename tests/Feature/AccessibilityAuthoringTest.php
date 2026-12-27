@@ -4,15 +4,21 @@ namespace WebBlocks\Cms\Tests\Feature;
 
 use DOMDocument;
 use DOMXPath;
+use Illuminate\Support\Facades\File;
 use Illuminate\Support\MessageBag;
 use Illuminate\Support\ViewErrorBag;
+use WebBlocks\Cms\Http\Middleware\EnsureInstalled;
 use WebBlocks\Cms\Models\Block;
 use WebBlocks\Cms\Models\BlockMedia;
+use WebBlocks\Cms\Models\ContactMessage;
 use WebBlocks\Cms\Models\Locale;
 use WebBlocks\Cms\Models\Media;
 use WebBlocks\Cms\Models\Page;
+use WebBlocks\Cms\Models\PageSlot;
 use WebBlocks\Cms\Models\Site;
+use WebBlocks\Cms\Models\SlotType;
 use WebBlocks\Cms\Support\Blocks\BlockTranslationResolver;
+use WebBlocks\Cms\Support\Contact\ContactFormCheck;
 use WebBlocks\Cms\Support\Translations\CmsTranslator;
 use WebBlocks\Cms\Tests\TestCase;
 
@@ -56,11 +62,11 @@ class AccessibilityAuthoringTest extends TestCase
       $this->assertSame(1, $xpath->query('//*[@id="'.$control->getAttribute('aria-describedby').'"]')->length);
       $this->assertSame(1, $xpath->query('//a[@href="#'.$control->getAttribute('id').'"]')->length);
     }
-    $this->assertSame(1, $xpath->query('//*[@autofocus and @tabindex="-1"]')->length);
+    $this->assertSame(1, $xpath->query('//*[@data-wb-contact-error-summary and @tabindex="-1"]')->length);
     session()->flashInput(['block_id' => $form->id + 1]);
     $other = view('webblocks-cms::pages.partials.blocks.contact_form', ['block' => $resolved, 'page' => $page, 'errors' => $errors])->render();
     $this->assertStringNotContainsString('aria-invalid', $other);
-    $this->assertStringNotContainsString('autofocus', $other);
+    $this->assertStringNotContainsString('data-wb-contact-error-summary', $other);
     $dom = new DOMDocument;
     @$dom->loadHTML($galleryHtml);
     $xpath = new DOMXPath($dom);
@@ -79,10 +85,55 @@ class AccessibilityAuthoringTest extends TestCase
       $this->assertStringContainsString('{index}', $label);
       $this->assertStringContainsString('{count}', $label);
     }
+    $comparison = Block::create(['page_id' => $page->id, 'type' => 'contact_form', 'status' => 'draft']);
+    $comparisonHtml = view('webblocks-cms::pages.partials.blocks.contact_form', ['block' => app(BlockTranslationResolver::class)->resolve($comparison, 'en'), 'page' => $page, 'errors' => $errors])->render();
+    $searchHtml = view('webblocks-cms::search.partials.modal', ['publicLocaleCode' => 'en'])->render();
+    $searchDom = new DOMDocument;
+    @$searchDom->loadHTML($searchHtml);
+    $searchXpath = new DOMXPath($searchDom);
+    $this->assertSame(1, $searchXpath->query('//*[@data-wb-dismiss="modal"]')->length);
+    $this->assertSame(0, $searchXpath->query('//*[@id="wb-public-search-modal" and @hidden]')->length);
+    $this->assertStringNotContainsString('wb-overlay-layer', $searchHtml);
     if ($fixture = getenv('WEBBLOCKS_ACCESSIBILITY_FIXTURE')) {
-      $html = '<!doctype html><html lang="en"><body><a class="wb-cms-skip-link wb-btn wb-btn-primary" href="#fixture-main" data-fixture-bypass>Skip to main content</a><main id="fixture-main" tabindex="-1" class="wb-container wb-py-6"><h1>Synthetic CMS accessibility</h1><p id="accessibility-test-status" role="status">Running…</p>'.$contactHtml.$galleryHtml.'</main></body></html>';
+      $html = '<!doctype html><html lang="en"><body><a class="wb-cms-skip-link wb-btn wb-btn-primary" href="#fixture-main" data-fixture-bypass>Skip to main content</a><main id="fixture-main" tabindex="-1" class="wb-container wb-py-6"><h1>Synthetic CMS accessibility</h1><p id="accessibility-test-status" role="status">Running…</p>'.$contactHtml.$comparisonHtml.$galleryHtml.'<button id="fixture-search-open" data-wb-public-search-open>Open search</button><button id="fixture-search-second" data-wb-public-search-open>Second search opener</button><form data-wb-public-search-inline><label>Inline query<input name="q"></label><button id="fixture-inline-submit" type="submit">Find</button></form></main><div id="wb-overlay-root" class="wb-overlay-root">'.$searchHtml.'</div></body></html>';
       $html = preg_replace('~<input[^>]*name="_token"[^>]*>~', '', $html);
       file_put_contents($fixture, $html);
     }
+  }
+
+  public function test_real_validation_redirect_marks_only_the_submitted_forms_summary(): void
+  {
+    $publicPath = sys_get_temp_dir().'/cms-contact-focus-'.bin2hex(random_bytes(8));
+    $this->app->usePublicPath($publicPath);
+    File::ensureDirectoryExists(public_path('cms/js/public'));
+    File::copy(dirname(__DIR__, 2).'/public/cms/js/public/contact-form.js', public_path('cms/js/public/contact-form.js'));
+    $this->beforeApplicationDestroyed(fn () => File::deleteDirectory($publicPath));
+    $this->withoutMiddleware(EnsureInstalled::class);
+    config(['cms.multisite.unknown_host_fallback' => true]);
+    $locale = Locale::firstOrCreate(['code' => 'en'], ['name' => 'English', 'is_default' => true, 'is_enabled' => true]);
+    $site = Site::create(['name' => 'Synthetic focus site', 'handle' => 'focus-site', 'is_primary' => true]);
+    $site->locales()->sync([$locale->id => ['is_enabled' => true]]);
+    $page = Page::create(['site_id' => $site->id, 'slug' => 'focus', 'status' => 'published']);
+    $page->translations()->create(['locale_id' => $locale->id, 'name' => 'Focus', 'slug' => 'focus', 'path' => '/focus']);
+    $main = SlotType::firstOrCreate(['slug' => 'main'], ['name' => 'Main', 'status' => 'published']);
+    PageSlot::create(['page_id' => $page->id, 'slot_type_id' => $main->id]);
+    $forms = collect([0, 1])->map(fn () => Block::create(['page_id' => $page->id, 'slot_type_id' => $main->id, 'type' => 'contact_form', 'status' => 'published']));
+    $form = $forms->first();
+    $this->get('/focus')->assertOk()->assertDontSee('data-wb-contact-error-summary', false);
+    $this->post('/contact-messages', [
+      'block_id' => $form->id, 'page_id' => $page->id, 'source_url' => '/focus#old-location',
+      'name' => '   ', 'email' => 'synthetic@example.test', 'message' => '   ',
+      '_form_stamp' => app(ContactFormCheck::class)->issueStamp($form),
+    ])->assertRedirect('/focus#contact-form-'.$form->id)->assertSessionHasErrors(['name', 'message']);
+    $html = $this->get('/focus')->assertOk()->assertSee('cms/js/public/contact-form.js', false)->getContent();
+    $dom = new DOMDocument;
+    @$dom->loadHTML($html);
+    $xpath = new DOMXPath($dom);
+    $summaries = $xpath->query('//*[@data-wb-contact-error-summary]');
+    $this->assertCount(1, $summaries);
+    $this->assertSame('contact-errors-'.$form->id, $summaries->item(0)->getAttribute('id'));
+    $this->assertSame('0', (string) $xpath->query('//*[@id="contact-form-'.$forms->last()->id.'"]//*[@aria-invalid]')->length);
+    $this->assertSame(0, ContactMessage::count());
+    $this->get('/focus')->assertOk()->assertDontSee('data-wb-contact-error-summary', false);
   }
 }

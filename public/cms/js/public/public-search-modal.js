@@ -1,7 +1,6 @@
 (function () {
-  var ACTIVE_CLASS = 'is-open';
-  var BODY_LOCK_CLASS = 'wb-overlay-lock';
   var debounceTimer = null;
+  var focusFrame = null;
   var activeRequest = 0;
   var copy = {
     helper: 'Enter a search term to find published content for this site and locale.',
@@ -51,17 +50,7 @@
     return link;
   }
 
-  function setBodyLocked(locked) {
-    if (!document.body) {
-      return;
-    }
-
-    document.body.classList.toggle(BODY_LOCK_CLASS, locked);
-    document.body.style.overflow = locked ? 'hidden' : '';
-  }
-
   ready(function () {
-    var overlay = document.querySelector('[data-wb-public-search-overlay]');
     var modal = document.querySelector('[data-wb-public-search-modal]');
     var form = document.querySelector('[data-wb-public-search-form]');
     var input = document.querySelector('[data-wb-public-search-input]');
@@ -70,10 +59,9 @@
     var count = document.querySelector('[data-wb-public-search-count]');
     var message = document.querySelector('[data-wb-public-search-message]');
     var results = document.querySelector('[data-wb-public-search-results]');
-    var closeButtons = document.querySelectorAll('[data-wb-public-search-close]');
     var triggers = document.querySelectorAll('[data-wb-public-search-open]');
 
-    if (!overlay || !modal || !form || !input || !loading || !count || !message || !results) {
+    if (!window.WBModal || !modal || !form || !input || !loading || !count || !message || !results) {
       return;
     }
 
@@ -222,17 +210,7 @@
       }, 180);
     }
 
-    function setBackdropVisible(visible) {
-      var backdrop = overlay.querySelector('.wb-overlay-backdrop');
-
-      if (!backdrop) {
-        return;
-      }
-
-      backdrop.hidden = !visible;
-    }
-
-    function openModal(initialQuery, initialPathPrefix) {
+    function openModal(initialQuery, initialPathPrefix, opener) {
       window.clearTimeout(debounceTimer);
       activeRequest += 1;
       var pathPrefix = String(initialPathPrefix || '');
@@ -246,16 +224,19 @@
       clearResults();
       setCount('', false);
       setMessage('', false);
-      setBackdropVisible(true);
-      modal.hidden = false;
-      modal.classList.add(ACTIVE_CLASS);
-      setBodyLocked(true);
-
       input.value = String(initialQuery || '');
-      window.setTimeout(function () {
-        input.focus();
-        input.select();
-      }, 0);
+      if (window.WBModal.getActive() !== modal) {
+        window.WBModal.open(modal, opener || document.activeElement);
+      }
+      // Run after the shared manager's initial focus frame; keep its trap and
+      // return-focus policy, but start a search at the query rather than Close.
+      window.cancelAnimationFrame(focusFrame);
+      focusFrame = window.requestAnimationFrame(function () {
+        if (window.WBModal.getActive() === modal) {
+          input.focus();
+          input.select();
+        }
+      });
 
       if (input.value.trim()) {
         searchNow(input.value.trim());
@@ -266,22 +247,20 @@
       setMessage(helperText, true);
     }
 
-    function closeModal() {
+    // Shared modal controls own Escape, backdrop, focus containment and return.
+    modal.addEventListener('wb:modal:close', function () {
+      window.cancelAnimationFrame(focusFrame);
       window.clearTimeout(debounceTimer);
       activeRequest += 1;
-      setBackdropVisible(false);
-      modal.hidden = true;
-      modal.classList.remove(ACTIVE_CLASS);
-      setBodyLocked(false);
       setLoading(false);
-    }
+    });
 
     document.querySelectorAll('[data-wb-public-search-inline]').forEach(function (inlineForm) {
       inlineForm.addEventListener('submit', function (event) {
         event.preventDefault();
         var queryInput = inlineForm.querySelector('[name="q"]');
         var scopeInput = inlineForm.querySelector('[name="path_prefix"]');
-        openModal(queryInput ? queryInput.value : '', scopeInput ? scopeInput.value : '');
+        openModal(queryInput ? queryInput.value : '', scopeInput ? scopeInput.value : '', event.submitter || queryInput);
       });
     });
 
@@ -299,26 +278,8 @@
         event.preventDefault();
 
         var currentQuery = new URLSearchParams(window.location.search).get('q') || '';
-        openModal(currentQuery);
+        openModal(currentQuery, '', trigger);
       });
-    });
-
-    closeButtons.forEach(function (button) {
-      button.addEventListener('click', function () {
-        closeModal();
-      });
-    });
-
-    overlay.addEventListener('click', function (event) {
-      if (event.target === overlay) {
-        closeModal();
-      }
-    });
-
-    document.addEventListener('keydown', function (event) {
-      if (event.key === 'Escape' && !modal.hidden) {
-        closeModal();
-      }
     });
 
     input.addEventListener('input', function () {

@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.170.1
+
+- Use the pinned WebBlocks UI modal manager for public search. Keep Tab and Shift+Tab inside the dialog, restore focus to the current opener or initiating inline form control on close, and retain shared Escape, backdrop and scroll-lock behavior. Keep the query field focused after the shared opening frame; cancel pending focus and search work when closed.
+- Focus the submitted contact form's linked error summary after initial fragment navigation completes. Preserve focus already claimed by another control, keep other forms independent, and leave ordinary renders and persistent feedback unchanged.
+- Cover fragment-bearing validation redirects, field/error isolation, stable search focus, reopening, close controls and keyboard containment in HTTP and real-template browser regressions. Update upgrade guidance and canonical runtime/public documentation. No database migration or WebBlocks UI pin change is required.
+
 ## 1.170.0
 
 - Bundle WebBlocks UI 2.51.0 with corrected modal keyboard containment, tab semantics, control boundaries, tooltip hover/focus behavior and localized slider pagination labels.

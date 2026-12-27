@@ -115,6 +115,8 @@ final class BrowserFixtureServer
     }
     if ($scenario === 'accessibility') {
       $assets[] = '/cms/js/admin/gallery-items.js';
+      $assets[] = '/cms/js/public/contact-form.js';
+      $assets[] = '/cms/js/public/public-search-modal.js';
     }
     $script = match ($scenario) {
       'job-progress', 'jobs', 'seo-audit' => '/cms/js/admin/jobs.js',
@@ -253,7 +255,7 @@ final class BrowserFixtureServer
       $head .= '<script src="/cms/js/admin/page-builder-modals.js" defer></script>';
     }
     if ($scenario === 'accessibility') {
-      $head .= '<link rel="stylesheet" href="/cms/css/public.css"><script src="/cms/js/admin/gallery-items.js" defer></script>';
+      $head .= '<link rel="stylesheet" href="/cms/css/public.css"><script src="/cms/js/admin/gallery-items.js" defer></script><script src="/cms/js/public/contact-form.js" defer></script><script src="/cms/js/public/public-search-modal.js" defer></script>';
     }
     if ($scenario === 'consent') {
       $head .= '<link rel="stylesheet" href="/cms/css/public.css">';

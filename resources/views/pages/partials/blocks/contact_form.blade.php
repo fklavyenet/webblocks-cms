@@ -42,7 +42,7 @@
         @endif
 
         @if ($hasTargetedErrors)
-            <div id="contact-errors-{{ $block->id }}" class="wb-alert wb-alert-danger" tabindex="-1" autofocus aria-labelledby="contact-errors-title-{{ $block->id }}">
+            <div id="contact-errors-{{ $block->id }}" class="wb-alert wb-alert-danger" tabindex="-1" data-wb-contact-error-summary aria-labelledby="contact-errors-title-{{ $block->id }}">
                 <div>
                     <div id="contact-errors-title-{{ $block->id }}" class="wb-alert-title">{{ $contactFormCopy['review'] }}</div>
                     <ul>

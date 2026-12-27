@@ -1,5 +1,26 @@
 # Upgrading and Installation Topologies
 
+## 1.170.1: public search and validation focus
+
+Use the normal package update and finalization procedure. No database migration,
+content conversion or WebBlocks UI pin change is required. Manual upgrades must
+republish `webblocks-cms-assets` and clear compiled views/application caches so
+both the updated search markup and `cms/js/public/contact-form.js` are served.
+The standard updater handles asset publication and finalization.
+
+Public search now opens through the bundled UI's `WBModal` manager. It owns
+Tab/Shift+Tab containment, Escape/backdrop/close controls, scroll locking and
+return to the opener. The query field receives initial focus after the shared
+opening frame. Inline search retains its query and scope and returns focus to
+the form control that initiated the search; non-JavaScript fallback behavior remains available.
+
+The contact-form error summary uses `data-wb-contact-error-summary` and a narrow
+public script to focus after initial fragment navigation. Other controls that
+already acquired focus are preserved. Host overrides of the public layout or
+search/contact partials must adopt the updated package markup and asset include;
+an asset-only update cannot repair an overridden template. No custom focus trap
+should be added alongside the shared modal manager.
+
 ## 1.170.0: accessibility and explicit decorative images
 
 The package bundles WebBlocks UI 2.51.0. Publish the matching package assets

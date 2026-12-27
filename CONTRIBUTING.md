@@ -1023,3 +1023,19 @@ isolation, all built-in slider label templates and purpose save/reopen/API/
 translation/Shared Slot/preview paths. Preserve existing Content/Logo inheritance
 and named wrappers when rendering decorative images. Never infer decoration
 from an empty contextual description.
+
+
+From 1.170.1, repeat the accessibility fixture with an initial
+`#contact-form-2` fragment (the synthetic submitted form's ID). Wait for its
+visible PASS/FAIL result before manual keyboard actions. Initial fragment
+navigation can reset HTML autofocus; the contact script waits for load and the
+next rendering frame, then focuses only the server-marked error summary when
+another control has not acquired focus. Also verify an ordinary no-error page
+and preservation of user-claimed focus. The HTTP regression checks an actual
+invalid POST, redirect fragment, targeted error marker and absence of storage.
+
+Search uses `WBModal`; do not recreate Escape, focus trapping, backdrops or body
+locks in its adapter. Test stable query focus after the shared opening frame,
+Tab/Shift+Tab boundaries, Escape/close/backdrop return, different openers, inline
+submission, early close and hash entry. A synchronous assertion immediately
+after opening can miss the shared runtime's queued focus frame.

@@ -24,55 +24,50 @@
 @endphp
 
 @if ($publicSearchSearchPath && $publicSearchJsonPath)
-    <div class="wb-overlay-layer wb-overlay-layer--dialog" data-wb-public-search-overlay>
-        <div class="wb-overlay-backdrop" data-wb-public-search-close hidden></div>
-
-        <div
-            class="wb-modal wb-modal-lg"
-            id="wb-public-search-modal"
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="{{ $publicSearchTitleId }}"
-            aria-describedby="{{ $publicSearchDescriptionId }}"
-            data-wb-public-search-modal
-            hidden
-        >
-            <div class="wb-modal-dialog">
-                <div class="wb-modal-header">
-                    <div class="wb-stack wb-gap-1">
-                        <h2 class="wb-modal-title" id="{{ $publicSearchTitleId }}">{{ $publicTranslator->public('search.title', $publicSearchLocaleCode) }}</h2>
-                        <p class="wb-text-sm wb-text-muted" id="{{ $publicSearchDescriptionId }}" data-wb-public-search-description>{{ $publicSearchDescription }}</p>
-                    </div>
-
-                    <button type="button" class="wb-modal-close" data-wb-public-search-close aria-label="{{ $publicTranslator->public('search.close', $publicSearchLocaleCode) }}">
-                        <i class="wb-icon wb-icon-x" aria-hidden="true"></i>
-                    </button>
+    <div
+        class="wb-modal wb-modal-lg"
+        id="wb-public-search-modal"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="{{ $publicSearchTitleId }}"
+        aria-describedby="{{ $publicSearchDescriptionId }}"
+        data-wb-public-search-modal
+    >
+        <div class="wb-modal-dialog">
+            <div class="wb-modal-header">
+                <div class="wb-stack wb-gap-1">
+                    <h2 class="wb-modal-title" id="{{ $publicSearchTitleId }}">{{ $publicTranslator->public('search.title', $publicSearchLocaleCode) }}</h2>
+                    <p class="wb-text-sm wb-text-muted" id="{{ $publicSearchDescriptionId }}" data-wb-public-search-description>{{ $publicSearchDescription }}</p>
                 </div>
 
-                <div class="wb-modal-body wb-stack wb-gap-4">
-                    <form action="{{ $publicSearchSearchPath }}" method="GET" role="search" class="wb-stack wb-gap-4" data-wb-public-search-form data-search-path="{{ $publicSearchSearchPath }}" data-search-json-path="{{ $publicSearchJsonPath }}" data-search-copy="{{ $publicSearchCopyJson }}">
-                        <input type="hidden" name="cms_search" value="1">
-                        <input type="hidden" name="path_prefix" value="" disabled>
-                        <div class="wb-cluster wb-cluster-2 wb-items-end">
-                            <div class="wb-stack wb-gap-1 wb-flex-1">
-                                <label for="{{ $publicSearchInputId }}">{{ $publicTranslator->public('search.query_label', $publicSearchLocaleCode) }}</label>
-                                <input id="{{ $publicSearchInputId }}" type="search" name="q" class="wb-input" placeholder="{{ $publicTranslator->public('search.query_placeholder', $publicSearchLocaleCode) }}" autocomplete="off" data-wb-public-search-input>
-                            </div>
+                <button type="button" class="wb-modal-close" data-wb-dismiss="modal" aria-label="{{ $publicTranslator->public('search.close', $publicSearchLocaleCode) }}">
+                    <i class="wb-icon wb-icon-x" aria-hidden="true"></i>
+                </button>
+            </div>
 
-                            <button type="submit" class="wb-btn wb-btn-primary" data-wb-public-search-submit>{{ $publicTranslator->public('search.submit', $publicSearchLocaleCode) }}</button>
+            <div class="wb-modal-body wb-stack wb-gap-4">
+                <form action="{{ $publicSearchSearchPath }}" method="GET" role="search" class="wb-stack wb-gap-4" data-wb-public-search-form data-search-path="{{ $publicSearchSearchPath }}" data-search-json-path="{{ $publicSearchJsonPath }}" data-search-copy="{{ $publicSearchCopyJson }}">
+                    <input type="hidden" name="cms_search" value="1">
+                    <input type="hidden" name="path_prefix" value="" disabled>
+                    <div class="wb-cluster wb-cluster-2 wb-items-end">
+                        <div class="wb-stack wb-gap-1 wb-flex-1">
+                            <label for="{{ $publicSearchInputId }}">{{ $publicTranslator->public('search.query_label', $publicSearchLocaleCode) }}</label>
+                            <input id="{{ $publicSearchInputId }}" type="search" name="q" class="wb-input" placeholder="{{ $publicTranslator->public('search.query_placeholder', $publicSearchLocaleCode) }}" autocomplete="off" data-wb-public-search-input>
                         </div>
-                    </form>
 
-                    <div class="wb-stack wb-gap-2" data-wb-public-search-status>
-                        <p class="wb-text-sm wb-text-muted" data-wb-public-search-loading hidden>{{ $publicTranslator->public('search.loading', $publicSearchLocaleCode) }}</p>
-                        <p class="wb-text-sm wb-text-muted" data-wb-public-search-count hidden></p>
-                        <div class="wb-stack wb-gap-1 wb-text-sm wb-text-muted" data-wb-public-search-message>
-                            <div>{{ $publicSearchCopy['helper'] }}</div>
-                        </div>
+                        <button type="submit" class="wb-btn wb-btn-primary" data-wb-public-search-submit>{{ $publicTranslator->public('search.submit', $publicSearchLocaleCode) }}</button>
                     </div>
+                </form>
 
-                    <div class="wb-public-search-results" data-wb-public-search-results hidden></div>
+                <div class="wb-stack wb-gap-2" data-wb-public-search-status>
+                    <p class="wb-text-sm wb-text-muted" data-wb-public-search-loading hidden>{{ $publicTranslator->public('search.loading', $publicSearchLocaleCode) }}</p>
+                    <p class="wb-text-sm wb-text-muted" data-wb-public-search-count hidden></p>
+                    <div class="wb-stack wb-gap-1 wb-text-sm wb-text-muted" data-wb-public-search-message>
+                        <div>{{ $publicSearchCopy['helper'] }}</div>
+                    </div>
                 </div>
+
+                <div class="wb-public-search-results" data-wb-public-search-results hidden></div>
             </div>
         </div>
     </div>

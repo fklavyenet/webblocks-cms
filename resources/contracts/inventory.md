@@ -4951,6 +4951,19 @@ field names, saved order and nested prefixes. Pointer dragging remains available
 
 Public contact validation presents all errors in a focused named summary,
 links visible fields, and sets `aria-invalid`/`aria-describedby` only on the
-submitted form's erroneous fields. Existing text errors and success status remain
+submitted form's erroneous fields. From 1.170.1 its server-only
+`data-wb-contact-error-summary` marker is focused by `contact-form.js` after
+load and initial fragment navigation, preserving focus already held by another
+control. Ordinary renders and unsubmitted forms have no focus marker.
+Existing text errors and success status remain
 persistent. Admin and public shells reveal a skip-to-main link on focus; the
 public link preserves an existing main-slot ID and is omitted without a target.
+
+
+### Public search focus (1.170.1)
+
+Public search uses `WBModal` from the pinned UI for its existing named dialog.
+The shared manager owns keyboard containment, Escape/backdrop/dismissal, body
+scroll locking and focus return. CMS owns the query, current site/locale/path
+scope, safe results and request cancellation. Its query focus follows the shared
+opening frame and is canceled on close. Inline submissions retain their initiating form control as opener. No second overlay layer, backdrop or host focus trap is used.

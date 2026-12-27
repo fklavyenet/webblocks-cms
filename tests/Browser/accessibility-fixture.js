@@ -1,6 +1,7 @@
 document.addEventListener('DOMContentLoaded', async function () {
     var checks = 0;
     var status = document.getElementById('accessibility-test-status');
+    function frame() { return new Promise(function (resolve) { requestAnimationFrame(resolve); }); }
     function check(value, message) { if (!value) throw new Error(message); checks += 1; }
     try {
         await new Promise(function (resolve) { setTimeout(resolve, 120); });
@@ -47,6 +48,45 @@ document.addEventListener('DOMContentLoaded', async function () {
             document.dispatchEvent(new CustomEvent('wb:asset-picker-selection-removed', {detail: {root: root, assetId: 900 + number}}));
             check(rows().length === 3, 'Removal restores row count.');
         });
+        var modal = document.querySelector('[data-wb-public-search-modal]');
+        var opener = document.getElementById('fixture-search-open');
+        var second = document.getElementById('fixture-search-second');
+        var query = modal.querySelector('[data-wb-public-search-input]');
+        var close = modal.querySelector('[data-wb-dismiss="modal"]');
+        var submit = modal.querySelector('[data-wb-public-search-submit]');
+        opener.focus(); opener.click(); await frame();
+        check(document.activeElement === query && WBModal.getActive() === modal, 'Shared search modal opens with query focus.');
+        close.focus(); close.dispatchEvent(new KeyboardEvent('keydown', {key: 'Tab', shiftKey: true, bubbles: true, cancelable: true}));
+        check(document.activeElement === submit, 'Shift+Tab wraps inside search modal.');
+        submit.dispatchEvent(new KeyboardEvent('keydown', {key: 'Tab', bubbles: true, cancelable: true}));
+        check(document.activeElement === close, 'Tab wraps inside search modal.');
+        document.dispatchEvent(new KeyboardEvent('keydown', {key: 'Escape', bubbles: true, cancelable: true}));
+        check(WBModal.getActive() !== modal && document.activeElement === opener, 'Escape restores search opener.');
+        second.focus(); second.click(); await frame(); close.click();
+        check(document.activeElement === second, 'Close button restores the current opener after reopening.');
+        opener.focus(); opener.click(); await frame();
+        modal.click();
+        check(WBModal.getActive() !== modal && document.activeElement === opener, 'Backdrop uses shared close and focus return.');
+        var inlineSubmit = document.getElementById('fixture-inline-submit');
+        inlineSubmit.focus(); inlineSubmit.click(); await frame();
+        check(WBModal.getActive() === modal && document.activeElement === query, 'Inline search uses the same modal.');
+        close.click();
+        check(document.activeElement === inlineSubmit, 'Inline search restores its submitter.');
+        var inlineQuery = inlineSubmit.form.querySelector('[name="q"]');
+        inlineQuery.focus(); inlineSubmit.form.requestSubmit(inlineSubmit); await frame(); close.click();
+        check(document.activeElement === inlineQuery, 'Inline keyboard submission restores its focused query.');
+        check(!document.body.classList.contains('wb-overlay-lock'), 'Closing releases shared body lock.');
+        opener.focus(); opener.click(); close.click(); await frame();
+        check(document.activeElement === opener && WBModal.getActive() !== modal, 'Early close cancels pending query focus.');
+        var claimed = document.querySelector('[id^="contact-name-"]');
+        claimed.focus();
+        await new Promise(function (resolve, reject) {
+            var script = document.createElement('script');
+            script.src = '/cms/js/public/contact-form.js'; script.onload = resolve; script.onerror = reject;
+            document.body.appendChild(script);
+        });
+        await frame();
+        check(document.activeElement === claimed, 'Late contact initialization preserves user-claimed focus.');
         status.textContent = 'PASS: ' + checks + ' checks';
         status.dataset.result = 'passed';
     } catch (error) { status.textContent = 'FAIL after ' + checks + ': ' + error.message; status.dataset.result = 'failed'; }
