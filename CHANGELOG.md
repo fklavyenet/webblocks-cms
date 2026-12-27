@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.169.20
+
+- Share native request-local table discovery with installed-plugin activation and versioned navigation/page-list caches. Ordinary data writes invalidate domain values while preserving table answers; DDL, unknown statements, rollback and subsequent requests refresh schema state. Keep connection and prefix isolation and native missing-table fallbacks.
+- Check native plugin setup admission using a scalar relational status projection instead of hydrating setup details, previous versions and legacy documents. Reuse matching version-health fields; preserve canonical scalar kinds, emergency switches, failed/running setup blocking and database-write/rollback freshness. Custom model scopes, retrieved observers, repository overrides, historical files and unusual document shapes retain full decoding.
+- Refresh schema availability for long-lived query-cache helpers on each request, including changes made outside their connection events. Retain SQL-owned cache generations, transactional invalidation, cache-outage fallback, publication and access guards.
+- Add native plugin-start/HTTP profiles, schema and setup-state regressions, and a disposable prefixed MySQL-compatible SQL projection check. Native sessions, rate-limit counters and content-source expiry remain unchanged. No database migration or WebBlocks UI pin change is required.
+
 ## 1.169.19
 
 - Load published page-owned blocks and compatible Shared Slot assignment blocks as one public read graph. Share bounded relational settings, metadata and media reads across that graph; retain source ownership, publication filtering, independent render clones and native per-source loading for custom scopes or retrieved observers.

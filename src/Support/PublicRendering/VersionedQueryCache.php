@@ -7,8 +7,8 @@ use Illuminate\Database\Events\QueryExecuted;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Cache;
 use Throwable;
-use WeakMap;
 use WebBlocks\Cms\Support\Database\ContentVersionUpdates;
+use WebBlocks\Cms\Support\Database\RequestSchema;
 
 /** Disposable query data; SQL owns the generation, including during cache outages. */
 abstract class VersionedQueryCache
@@ -27,12 +27,7 @@ abstract class VersionedQueryCache
 
   abstract protected function cacheable(array $rows): bool;
 
-  private WeakMap $schemas;
-
-  public function __construct()
-  {
-    $this->schemas = new WeakMap;
-  }
+  public function __construct() {}
 
   public function onQuery(QueryExecuted $event): void
   {
@@ -41,10 +36,6 @@ abstract class VersionedQueryCache
       return;
     }
     if (str_contains($sql, $this->table())) {
-      if (preg_match('/\b(create|drop|alter)\b/i', $sql)) {
-        unset($this->schemas[$event->connection]);
-      }
-
       return;
     }
     $versions = app(ContentVersionUpdates::class);
@@ -114,6 +105,6 @@ abstract class VersionedQueryCache
 
   private function available(Connection $connection): bool
   {
-    return $this->schemas[$connection] ??= $connection->getSchemaBuilder()->hasTable($this->table());
+    return app(RequestSchema::class)->hasTable($this->table(), $connection);
   }
 }

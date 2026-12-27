@@ -53,6 +53,12 @@ table/view/case/prefix/qualified-name answers, DDL and request refresh, and boun
 installation EXISTS query results. It never loads a host environment or accepts
 an existing database. `--allow-mariadb` adds compatibility coverage only.
 
+`php tests/Support/check-plugin-boot-reads-mysql.php` uses the same
+`CMS_PUBLIC_READ_TEST_*` connection keys and disposable-database restriction. It
+checks the native setup-status projection with a table prefix, canonical scalar
+decoding, version-health reuse and DML/rollback refresh. Its optional
+`--allow-mariadb` mode is additional compatibility coverage.
+
 PHPUnit checks the rendered System Updates screen and serves its shared progress asset through the real route. These checks run in CI and the local pre-push hook without Node.js. They do not execute browser JavaScript.
 
 Ordinary SQLite in-memory tests reuse immutable fresh-schema fixtures within one PHP process, keyed by complete configuration, loaded providers and the migration/runtime/dependency source fingerprint. A bounded 32-entry pool restores schema and seed rows into a separate connection for every case; no transaction wrapper is added. Custom package-provider overrides and migration listeners, migration/restore opt-outs, bridge schemas, nonempty databases, other engines and ordinary `RefreshDatabase` retain real migrations. Migration and restore tests set `protected bool $cacheFreshDatabaseSchema = false`. Set `WEBBLOCKS_CMS_TEST_FRESH_SCHEMA_SCOPE=class` for the former class-local cache boundary, or `WEBBLOCKS_CMS_TEST_FRESH_SCHEMA_CACHE=0` for fully uncached setup. Process isolation remains independent; no disk fixture or database connection is shared.

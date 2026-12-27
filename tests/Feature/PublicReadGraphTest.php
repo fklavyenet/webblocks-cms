@@ -4,12 +4,16 @@ declare(strict_types=1);
 
 namespace WebBlocks\Cms\Tests\Feature;
 
+use Illuminate\Contracts\Http\Kernel;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\File;
 use WebBlocks\Cms\Models\Block;
 use WebBlocks\Cms\Models\BlockType;
 use WebBlocks\Cms\Models\Locale;
 use WebBlocks\Cms\Models\Page;
 use WebBlocks\Cms\Models\PageSlot;
+use WebBlocks\Cms\Models\PluginLifecycle;
 use WebBlocks\Cms\Models\SharedSlot;
 use WebBlocks\Cms\Models\SharedSlotBlock;
 use WebBlocks\Cms\Models\Site;
@@ -20,6 +24,7 @@ use WebBlocks\Cms\Support\Locales\LocaleResolver;
 use WebBlocks\Cms\Support\Pages\PageRouteResolver;
 use WebBlocks\Cms\Support\Pages\PublicPageReadGraph;
 use WebBlocks\Cms\Support\Pages\PublicSharedSlotResolver;
+use WebBlocks\Cms\Support\Plugins\InstalledPluginRepository;
 use WebBlocks\Cms\Support\PublicRendering\RequestMemo;
 use WebBlocks\Cms\Support\SharedSlots\SharedSlotSourcePageManager;
 use WebBlocks\Cms\Tests\TestCase;
@@ -209,6 +214,52 @@ class PublicReadGraphTest extends TestCase
         file_put_contents($report, json_encode(['queries' => count($queries), 'sql_ms' => array_sum(array_column($queries, 'time')), 'seconds' => microtime(true) - $started], JSON_THROW_ON_ERROR)."\n", FILE_APPEND);
       }
     });
+  }
+
+  public function test_installed_plugin_checks_and_full_http_profile(): void
+  {
+    $this->fixture();
+    $root = storage_path('framework/testing/runtime-read-profile');
+    File::ensureDirectoryExists($root);
+    config(['webblocks-plugins.install.root' => $root]);
+    foreach (['', '1.0.0'] as $version) {
+      PluginLifecycle::create([
+        'root_hash' => hash('sha256', realpath($root)), 'handle' => 'synthetic', 'version' => $version,
+        'enabled_version' => '1.0.0', 'setup_result' => ['status' => 'success', 'details' => ['complete' => true]],
+        'previous_state' => ['version' => '0.9.0'], 'legacy_state' => [],
+      ]);
+    }
+    $repository = app(InstalledPluginRepository::class);
+    $kernel = app(Kernel::class);
+    try {
+      for ($sample = 0; $sample < 6; $sample++) {
+        $request = Request::create('https://example.test/catalog');
+        app()->instance('request', $request);
+        $this->queries(function () use ($repository, $kernel, $request, $sample): void {
+          $start = microtime(true);
+          $this->assertSame('1.0.0', $repository->enabledVersion('synthetic'));
+          $this->assertFalse($repository->isDisabled('synthetic'));
+          $blocked = method_exists($repository, 'setupBlocksBoot') ? $repository->setupBlocksBoot('synthetic', '1.0.0')
+            : in_array($repository->setupResult('synthetic', '1.0.0')['status'] ?? null, ['running', 'failed'], true);
+          $this->assertFalse($blocked);
+          $this->assertFalse($repository->runtimeFailed('synthetic', '1.0.0'));
+          $pluginQueries = count(DB::getQueryLog());
+          $response = $kernel->handle($request);
+          $this->assertSame(200, $response->getStatusCode());
+          foreach (['Shared header', 'Shared footer', 'Visible catalogue'] as $text) {
+            $this->assertStringContainsString($text, $response->getContent());
+          }
+          if ($report = getenv('CMS_RUNTIME_QUERY_REPORT')) {
+            $queries = DB::getQueryLog();
+            file_put_contents($report, json_encode(['sample' => $sample, 'plugin_checks' => $pluginQueries,
+              'queries' => count($queries), 'sql_ms' => array_sum(array_column($queries, 'time')),
+              'seconds' => microtime(true) - $start], JSON_THROW_ON_ERROR)."\n", FILE_APPEND);
+          }
+        });
+      }
+    } finally {
+      File::deleteDirectory($root);
+    }
   }
 
   private function fixture(): array
