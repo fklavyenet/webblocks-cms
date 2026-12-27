@@ -1011,6 +1011,16 @@ Undeclared plugins remain visible with a support explanation. Preserve retired
 values and fail unsupported transfers rather than silently dropping them.
 
 
+### Time-dependent test assertions
+
+Freeze Laravel's test clock before asserting an exact elapsed second. Issuing
+and checking a timestamp in consecutive calls can cross a real clock-second
+boundary even on a fast runner. Cover boundary behavior separately with explicit
+clock travel, including the final microsecond of a second and the following
+second. Keep production time calculations and validation unchanged when fixing
+a test's uncontrolled-clock assumption; do not broaden assertions or add sleeps
+to hide the race.
+
 ### Accessibility regression baseline
 
 Keep shared behavior in the pinned WebBlocks UI runtime. Preserve native labels,

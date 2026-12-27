@@ -35,6 +35,8 @@ class PublicSubmissionProtectionTest extends TestCase
 
   public function test_proof_is_bound_to_the_surface_and_form(): void
   {
+    $this->freezeSecond();
+
     $proof = app(SubmissionProof::class);
     $stamp = $proof->issueStamp('contact', 10);
     $field = $proof->fieldName('contact', 10);
@@ -46,6 +48,18 @@ class PublicSubmissionProtectionTest extends TestCase
       $field => '',
     ], 'contact', 10));
     $this->assertTrue($proof->trapWasTriggered([], 'contact', 10));
+  }
+
+  public function test_proof_elapsed_seconds_advance_at_the_next_clock_second(): void
+  {
+    $issuedAt = now()->startOfSecond()->addMicroseconds(999999);
+    $this->travelTo($issuedAt);
+    $proof = app(SubmissionProof::class);
+    $stamp = $proof->issueStamp('contact', 10);
+
+    $this->assertSame(0, $proof->elapsedSeconds($stamp, 'contact', 10));
+    $this->travelTo($issuedAt->copy()->addMicrosecond());
+    $this->assertSame(1, $proof->elapsedSeconds($stamp, 'contact', 10));
   }
 
   public function test_commercial_outreach_is_quarantined_without_an_external_service(): void
