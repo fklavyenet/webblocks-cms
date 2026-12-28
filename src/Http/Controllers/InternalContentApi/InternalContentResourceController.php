@@ -15,6 +15,7 @@ use Illuminate\Validation\ValidationException;
 use WebBlocks\Cms\Actions\Blocks\BatchUpdateBlockContent;
 use WebBlocks\Cms\Actions\Blocks\MutatePageBlocks;
 use WebBlocks\Cms\Actions\Blocks\PatchGalleryItems;
+use WebBlocks\Cms\Actions\Blocks\SetBlockImage;
 use WebBlocks\Cms\Actions\Blocks\SetBlockMobileMedia;
 use WebBlocks\Cms\Actions\Blocks\UpdateBlockContent;
 use WebBlocks\Cms\Actions\Locales\SaveLocale;
@@ -39,6 +40,7 @@ use WebBlocks\Cms\Support\Blocks\BlockDeletionManager;
 use WebBlocks\Cms\Support\Blocks\BlockLinkUrl;
 use WebBlocks\Cms\Support\Blocks\BlockTranslationRegistry;
 use WebBlocks\Cms\Support\Blocks\BlockTranslationWriter;
+use WebBlocks\Cms\Support\Blocks\DarkLogo;
 use WebBlocks\Cms\Support\Blocks\PageBlockStructure;
 use WebBlocks\Cms\Support\BlockTypes\BlockSettingsValidator;
 use WebBlocks\Cms\Support\BlockTypes\BlockTypeApiAuthoringPolicy;
@@ -102,7 +104,7 @@ class InternalContentResourceController extends Controller
     $sites = Site::query()
       ->when(request()->attributes->has('cms_api_allowed_site_ids'), fn ($query) => $query->whereIn('id', request()->attributes->get('cms_api_allowed_site_ids')))
       ->with([
-        'faviconMedia',
+        'faviconMedia', 'darkFaviconMedia',
         'locales' => fn ($query) => $query->orderByDesc('is_default')->orderBy('name'),
         'socialImageMedia',
       ])
@@ -366,6 +368,7 @@ class InternalContentResourceController extends Controller
           'content_collection or settings.content_collection',
           'media_id or asset_id for navbar-brand/sidebar-brand logo media',
           'media_id or asset_id for hero/section/card/cta/content_header/slide background media',
+          'dark_logo_media_id for navbar-brand and sidebar-brand (null clears)',
           'mobile_media_id for slide/image/hero/section/card/cta/content_header/link-list-item; null clears the mobile override',
           'settings.url',
           'settings.target',
@@ -1250,6 +1253,13 @@ class InternalContentResourceController extends Controller
       }
     }
 
+    $logoValidator = Validator::make($request->only('dark_logo_media_id'), [
+      'dark_logo_media_id' => DarkLogo::rules($type, $request->attributes->get('cms_api_user')),
+    ]);
+    if ($logoValidator->fails()) {
+      return $this->validationError('dark_logo_media_id', $logoValidator->errors()->first('dark_logo_media_id'));
+    }
+
     $mobileMediaValidator = Validator::make(
       $request->only('mobile_media_id'),
       ['mobile_media_id' => BlockMobileMediaRequest::rulesForType($type)],
@@ -1370,6 +1380,10 @@ class InternalContentResourceController extends Controller
       if ($updates !== []) {
         $block->fill($updates);
         $block->save();
+      }
+
+      if ($request->has('dark_logo_media_id')) {
+        app(SetBlockImage::class)->execute($block, DarkLogo::ROLE, $request->integer('dark_logo_media_id') ?: null);
       }
 
       if ($request->has('mobile_media_id')) {

@@ -25,6 +25,7 @@ use WebBlocks\Cms\Support\Blocks\BlockMediaCompatibility;
 use WebBlocks\Cms\Support\Blocks\BlockTranslationRegistry;
 use WebBlocks\Cms\Support\Blocks\BlockTranslationWriter;
 use WebBlocks\Cms\Support\Blocks\CardMedia;
+use WebBlocks\Cms\Support\Blocks\DarkLogo;
 use WebBlocks\Cms\Support\Blocks\FeedbackControls;
 use WebBlocks\Cms\Support\Blocks\MobileBlockMedia;
 use WebBlocks\Cms\Support\Blocks\MobileContentOrder;
@@ -337,6 +338,7 @@ class BlockRequest extends FormRequest
       'content_collection_empty_behavior' => [$supportsContentCollection ? 'nullable' : 'prohibited', Rule::in(['hide_template', 'keep_template'])],
       'content_collection_error_behavior' => [$supportsContentCollection ? 'nullable' : 'prohibited', Rule::in(['hide_template', 'keep_template'])],
       'media_id' => ['nullable', 'integer', 'exists:wbcms_media,id'],
+      'dark_logo_media_id' => DarkLogo::rules($selectedBlockType?->slug, $this->user()),
       'mobile_media_id' => BlockMobileMediaRequest::rulesForType($selectedBlockType?->slug),
       'asset_id' => ['nullable', 'integer', 'exists:wbcms_media,id'],
       'gallery_media_ids' => ['nullable', 'array'],
@@ -1138,6 +1140,12 @@ class BlockRequest extends FormRequest
       'attachment' => $attachmentAssetId ? [$attachmentAssetId] : [],
     ];
     $selectedType = BlockType::query()->find($data['block_type_id'] ?? null)?->slug;
+
+    if (DarkLogo::supports($selectedType)) {
+      $darkLogo = $this->has('dark_logo_media_id') ? ($data['dark_logo_media_id'] ?? null) : $existingBlock?->darkLogoMedia()?->id;
+      $data['_block_media'][DarkLogo::ROLE] = $darkLogo ? [(int) $darkLogo] : [];
+    }
+    unset($data['dark_logo_media_id']);
 
     if (MobileBlockMedia::supports($selectedType)) {
       $mobileMediaId = $this->has('mobile_media_id')

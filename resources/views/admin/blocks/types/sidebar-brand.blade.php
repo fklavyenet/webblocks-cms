@@ -18,7 +18,7 @@
     </div>
 
     <div class="wb-stack wb-gap-1">
-        <label>{{ $adminText('logo_label') }}</label>
+        <label for="asset_id_open">{{ $adminTranslator->get('brand-media.light_logo', $adminLocale) }}</label>
         @include('webblocks-cms::admin.media.asset-picker-panel', [
             'name' => 'sidebar-brand-logo',
             'inputId' => 'asset_id',
@@ -31,6 +31,22 @@
             'purpose' => 'logo',
         ])
         <span>{{ $adminText('logo_help') }}</span>
+    </div>
+
+    <div class="wb-stack wb-gap-1">
+        <label for="dark_logo_media_id_open">{{ $adminTranslator->get('brand-media.dark_logo', $adminLocale) }}</label>
+        @include('webblocks-cms::admin.media.asset-picker-panel', [
+            'name' => 'sidebar-brand-dark-logo',
+            'inputId' => 'dark_logo_media_id',
+            'fieldName' => 'dark_logo_media_id',
+            'selectedAsset' => $selectedDarkLogo ?? null,
+            'buttonLabel' => $adminText('choose_media'),
+            'replaceLabel' => $adminText('replace_logo'),
+            'clearLabel' => $adminText('remove'),
+            'accept' => 'image',
+            'purpose' => 'logo',
+        ])
+        <span class="wb-text-sm wb-text-muted">{{ $adminTranslator->get('brand-media.theme_fallback', $adminLocale) }}</span>
     </div>
 
     <div class="wb-grid wb-grid-2">

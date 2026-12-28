@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.171.0
+
+- Select separate light and dark images in Navbar Brand, Sidebar Brand and site favicon settings. Single selections work in both themes. Logos follow page mode and tab icons follow the browser. The internal content API and site transfers carry the optional selections.
+- Run the normal package migrations to add the nullable site favicon reference. Existing logo and favicon choices remain valid.
+- Align CMS product marks and adaptive browser icons with Ocean blue (`#118AB2` on light surfaces and `#4CC9F0` on dark surfaces).
+
 ## 1.170.1
 
 - Use the pinned WebBlocks UI modal manager for public search. Keep Tab and Shift+Tab inside the dialog, restore focus to the current opener or initiating inline form control on close, and retain shared Escape, backdrop and scroll-lock behavior. Keep the query field focused after the shared opening frame; cancel pending focus and search work when closed.

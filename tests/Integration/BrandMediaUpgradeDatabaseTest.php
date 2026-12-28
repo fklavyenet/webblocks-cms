@@ -20,7 +20,7 @@ class BrandMediaUpgradeDatabaseTest extends TestCase
     }
     $database = 'wb_brand_upgrade_'.bin2hex(random_bytes(6));
     $original = config('database.default');
-    $connection = ['driver' => 'mysql', 'unix_socket' => $socket, 'host' => 'localhost', 'database' => '', 'username' => 'root', 'password' => '', 'charset' => 'utf8mb4', 'collation' => 'utf8mb4_unicode_ci', 'prefix' => '', 'strict' => true];
+    $connection = ['driver' => 'mysql', 'unix_socket' => $socket, 'host' => 'localhost', 'database' => '', 'username' => getenv('WEBBLOCKS_CMS_BRAND_TEST_MYSQL_USER') ?: 'root', 'password' => '', 'charset' => 'utf8mb4', 'collation' => 'utf8mb4_unicode_ci', 'prefix' => '', 'strict' => true];
     config(['database.connections.brand_admin' => $connection]);
     $admin = DB::connection('brand_admin');
     $admin->statement('CREATE DATABASE `'.$database.'` CHARACTER SET utf8mb4');
@@ -95,8 +95,30 @@ class BrandMediaUpgradeDatabaseTest extends TestCase
         $this->assertSame(1452, $error->errorInfo[1]);
         }
       }
+      Schema::create('wbcms_media', fn (Blueprint $table) => $table->id());
+      DB::table('wbcms_media')->insert(['id' => 1]);
+      foreach (['fresh', 'updates'] as $track) {
+        Schema::create('wbcms_sites', function (Blueprint $table): void {
+          $table->id();
+          $table->unsignedBigInteger('favicon_media_id')->nullable();
+        });
+        DB::table('wbcms_sites')->insert(['id' => 1, 'favicon_media_id' => 1]);
+        $icons = require dirname(__DIR__, 2).'/database/migrations/'.$track.'/2026_12_28_200000_add_dark_site_favicon.php';
+        $icons->up();
+        $this->assertNull(DB::table('wbcms_sites')->value('dark_favicon_media_id'));
+        DB::table('wbcms_media')->insert(['id' => 2]);
+        DB::table('wbcms_sites')->update(['dark_favicon_media_id' => 2]);
+        Schema::table('wbcms_sites', fn (Blueprint $table) => $table->dropForeign('wb_site_dark_icon_fk'));
+        $icons->up();
+        $icons->up();
+        $this->assertSame(2, DB::table('wbcms_sites')->value('dark_favicon_media_id'));
+        DB::table('wbcms_media')->where('id', 2)->delete();
+        $this->assertNull(DB::table('wbcms_sites')->value('dark_favicon_media_id'));
+        $this->assertSame(1, DB::table('wbcms_sites')->value('favicon_media_id'));
+        Schema::drop('wbcms_sites');
+      }
       if ($path = getenv('WEBBLOCKS_CMS_BRAND_TEST_RECEIPT')) {
-      file_put_contents($path, json_encode(['engine' => $engine, 'scope' => 'brand media live/snapshot migration tables', 'fresh' => true, 'upgrade' => true, 'partial_ddl_retry' => true, 'typed_values_preserved' => true, 'foreign_keys_preserved' => true], JSON_PRETTY_PRINT)."\n");
+      file_put_contents($path, json_encode(['engine' => $engine, 'scope' => 'brand media live/snapshot migration tables and site icons', 'fresh' => true, 'upgrade' => true, 'partial_ddl_retry' => true, 'typed_values_preserved' => true, 'foreign_keys_preserved' => true], JSON_PRETTY_PRINT)."\n");
       }
     } finally {
       config(['database.default' => $original]);

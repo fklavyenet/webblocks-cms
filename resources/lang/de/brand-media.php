@@ -1,6 +1,12 @@
 <?php
 
 return [
+  'light_logo' => 'Logo für das helle Design',
+  'dark_logo' => 'Logo für das dunkle Design',
+  'light_favicon' => 'Favicon für das helle Design',
+  'dark_favicon' => 'Favicon für das dunkle Design',
+  'theme_fallback' => 'Optional. Wenn Sie nur ein Bild auswählen, wird es für beide Designs verwendet.',
+  'browser_theme' => 'Das Favicon richtet sich nach dem Farbschema des Browsers.',
   'help_logo' => 'Wählen Sie ein scharfes Logo als PNG, JPEG oder WebP. Das CMS erstellt kleinere Kopien, erhält die Transparenz und bewahrt das Original auf. Die Vorlage sollte mindestens doppelt so groß wie die Anzeige sein.',
   'help_favicon' => 'Wählen Sie Ihr Symbol oder Logo. Das CMS passt das gesamte Bild ohne Zuschnitt in quadratische PNG-Symbole ein (16, 32, 48 und 180 px). Eine quadratische Vorlage mit mindestens 180 × 180 px eignet sich am besten.',
   'preparing' => 'Bild wird vorbereitet…',

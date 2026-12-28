@@ -153,7 +153,7 @@ class SiteController extends Controller
       return redirect()->route('admin.appearance.index', ['site' => $site->id]);
     }
 
-    $site->loadMissing(['locales', 'faviconAsset', 'socialImageAsset', 'siteDomains', 'siteVariables']);
+    $site->loadMissing(['locales', 'faviconAsset', 'darkFaviconMedia', 'socialImageAsset', 'siteDomains', 'siteVariables']);
 
     $deleteReport = $this->siteDeleteService->inspect($site);
     $canManageSiteSettings = $this->authorization->canMutateSiteSettings(request()->user(), $site);

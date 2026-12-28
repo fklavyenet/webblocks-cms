@@ -1,5 +1,19 @@
 # Upgrading and Installation Topologies
 
+## 1.171.0: light and dark brand images
+
+Use the standard update and finalization flow. Manual installations must run
+the package migrations, republish webblocks-cms-assets and clear application
+and compiled view caches. The migration adds the optional dark_favicon_media_id
+reference to wbcms_sites. An interrupted migration can run again. Existing
+block media rows support the dark_logo role. No content conversion is required.
+
+Existing images remain the default in both themes. Set a second logo in
+Navbar Brand or Sidebar Brand and a second favicon in Site Branding as needed.
+Logos follow the page mode. Favicons follow the browser color scheme.
+Verify both choices before retiring any per-site image switching rules.
+No WebBlocks UI or Composer dependency update is required.
+
 ## 1.170.1: public search and validation focus
 
 Use the normal package update and finalization procedure. No database migration,

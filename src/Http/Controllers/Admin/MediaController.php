@@ -375,10 +375,11 @@ class MediaController extends Controller
           'blocks as direct_usage_count',
           'blockMedia as related_media_usage_count',
           'sitesUsingAsFavicon as favicon_usage_count',
+          'sitesUsingAsDarkFavicon as dark_favicon_usage_count',
           'sitesUsingAsSocialImage as social_image_usage_count',
           'pageTranslationsUsingAsOgImage as seo_usage_count',
         ])
-        ->orderByRaw('(direct_usage_count + related_media_usage_count + favicon_usage_count + social_image_usage_count + seo_usage_count) '.$direction)
+        ->orderByRaw('(direct_usage_count + related_media_usage_count + favicon_usage_count + dark_favicon_usage_count + social_image_usage_count + seo_usage_count) '.$direction)
         ->orderByRaw('case when '.$mediaTable.'.title is null or trim('.$mediaTable.'.title) = ? then 1 else 0 end asc', [''])
         ->orderBy($mediaTable.'.title', $direction)
         ->orderBy($mediaTable.'.filename', $direction)

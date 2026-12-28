@@ -19,6 +19,9 @@ class ProductIdentityAssetsTest extends TestCase
     $svg = file_get_contents($root.'favicon.svg');
     $this->assertStringContainsString('viewBox="0 0 32 32"', $svg);
     $this->assertStringContainsString('#118AB2', $svg);
+    $this->assertStringContainsString('#4CC9F0', $svg);
+    $this->assertStringContainsString('#4CC9F0', file_get_contents($root.'favicon-dark.svg'));
+    $this->assertStringContainsString('#4CC9F0', file_get_contents($root.'logo-mark-dark.svg'));
     $this->assertStringNotContainsString('var(', $svg);
     $ico = file_get_contents($root.'favicon.ico');
     $header = unpack('vreserved/vtype/vcount', substr($ico, 0, 6));

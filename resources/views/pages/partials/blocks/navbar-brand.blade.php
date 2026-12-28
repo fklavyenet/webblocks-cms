@@ -8,26 +8,27 @@
     $title = $block->stringValueOrNull($block->title) ?? $block->translatedTextFieldValue('title');
     $subtitle = $block->stringValueOrNull($block->subtitle) ?? $block->translatedTextFieldValue('subtitle');
     $logoSized = app(\WebBlocks\Cms\Support\Blocks\NavbarLogo::class)->hasSizing($block, $blockStyleCandidate ?? []);
-    $logoSources = app(\WebBlocks\Cms\Support\Media\PublicMediaSources::class)->forImage($block->asset, logo: true, largeLogo: $logoSized);
-    $logoUrl = $logoSources['url'];
+    $logos = app(\WebBlocks\Cms\Support\Media\PublicMediaSources::class)->brandLogos($block, $logoSized);
     $hasCopy = $title !== null || $subtitle !== null;
     $accessibleLabel = $block->navbarBrandAccessibleLabel();
     $logoAlt = $title ?? $accessibleLabel ?? '';
     $linkLabel = ! $hasCopy && $accessibleLabel ? $accessibleLabel : null;
 @endphp
 
-@if ($logoUrl !== null || $hasCopy)
+@if ($logos !== [] || $hasCopy)
     <a href="{{ $href }}" class="wb-navbar-brand" data-wb-cms-logo="{{ $block->id }}" @if ($logoSized) data-wb-cms-logo-sized @endif data-wb-public-block-type="{{ $block->publicBlockTypeAttribute() }}" {{ $block->publicStyleAttributes() }}@if ($linkLabel) aria-label="{{ $linkLabel }}"@endif @if ($target) target="_blank" rel="noopener noreferrer"@endif>
-        @if ($logoUrl !== null)
-            @if ($logoSources['webp'])
-                <picture class="wb-flex">
-                    <source type="image/webp" srcset="{{ $logoSources['webp'] }}">
+        @foreach ($logos as $mode => $logo)
+            @if (count($logos) > 1 || $logo['webp'])
+                <picture class="wb-flex" @if (count($logos) > 1) data-wb-brand-mode="{{ $mode }}" @endif>
             @endif
-            <img {{ $block->publicStyleAttributes('logo') }} src="{{ $logoUrl }}" @if ($block->asset?->width) width="{{ $block->asset->width }}" @endif @if ($block->asset?->height) height="{{ $block->asset->height }}" @endif decoding="async" alt="{{ $logoAlt }}">
-            @if ($logoSources['webp'])
+                @if ($logo['webp'])
+                    <source type="image/webp" srcset="{{ $logo['webp'] }}">
+                @endif
+                <img {{ $block->publicStyleAttributes('logo') }} src="{{ $logo['url'] }}" @if ($logo['media']?->width) width="{{ $logo['media']->width }}" @endif @if ($logo['media']?->height) height="{{ $logo['media']->height }}" @endif decoding="async" alt="{{ $logoAlt }}">
+            @if (count($logos) > 1 || $logo['webp'])
                 </picture>
             @endif
-        @endif
+        @endforeach
 
         @if ($hasCopy)
             <span class="wb-navbar-identity">

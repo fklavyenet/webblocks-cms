@@ -555,6 +555,7 @@ class PageController extends Controller
       'linkListItemBlockType' => $blockTypes->firstWhere('slug', 'link-list-item'),
       'slotModalSelectedAsset' => $modalState['selectedAsset'],
       'slotModalSelectedMobileAsset' => $modalState['selectedMobileAsset'],
+      'slotModalSelectedDarkLogo' => $modalState['selectedDarkLogo'],
       'slotModalSelectedGalleryAssets' => $modalState['selectedGalleryAssets'],
       'slotModalSelectedAttachmentAsset' => $modalState['selectedAttachmentAsset'],
       'expandedBlockIds' => $expandedBlockIds,
@@ -611,6 +612,7 @@ class PageController extends Controller
       'assetPickerFolders' => $needsAssetPicker ? $this->assetPickerFolders() : collect(),
       'slotModalSelectedAsset' => $modalState['selectedAsset'],
       'slotModalSelectedMobileAsset' => $modalState['selectedMobileAsset'],
+      'slotModalSelectedDarkLogo' => $modalState['selectedDarkLogo'],
       'slotModalSelectedGalleryAssets' => $modalState['selectedGalleryAssets'],
       'slotModalSelectedAttachmentAsset' => $modalState['selectedAttachmentAsset'],
       'slotParentBlocks' => $this->slotParentBlocks($resolvedBlocks, $modalState['block']),
@@ -990,6 +992,7 @@ class PageController extends Controller
         'selectedBlockType' => $selectedBlockType,
         'selectedAsset' => $this->resolveSelectedAsset(old('media_id', old('asset_id', $editingBlock->media_id))),
         'selectedMobileAsset' => $this->resolveSelectedAsset(old('mobile_media_id', $editingBlock->mobileMedia()?->id)),
+        'selectedDarkLogo' => $this->resolveSelectedAsset(old('dark_logo_media_id', $editingBlock->darkLogoMedia()?->id)),
         'selectedGalleryAssets' => $this->resolveGalleryAssets(old('gallery_media_ids', old('gallery_asset_ids', $editingBlock->galleryMediaIds()))),
         'selectedAttachmentAsset' => $this->resolveSelectedAsset(old('attachment_media_id', old('attachment_asset_id', $editingBlock->attachmentMedia()?->id))),
       ];
@@ -1005,6 +1008,7 @@ class PageController extends Controller
         'selectedBlockType' => null,
         'selectedAsset' => null,
         'selectedMobileAsset' => null,
+        'selectedDarkLogo' => null,
         'selectedGalleryAssets' => collect(),
         'selectedAttachmentAsset' => null,
       ];
@@ -1032,6 +1036,7 @@ class PageController extends Controller
       'selectedBlockType' => $selectedBlockType,
       'selectedAsset' => $this->resolveSelectedAsset(old('media_id', old('asset_id'))),
       'selectedMobileAsset' => $this->resolveSelectedAsset(old('mobile_media_id')),
+      'selectedDarkLogo' => $this->resolveSelectedAsset(old('dark_logo_media_id')),
       'selectedGalleryAssets' => $this->resolveGalleryAssets(old('gallery_media_ids', old('gallery_asset_ids', []))),
       'selectedAttachmentAsset' => $this->resolveSelectedAsset(old('attachment_media_id', old('attachment_asset_id'))),
     ];

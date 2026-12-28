@@ -26,6 +26,7 @@ use WebBlocks\Cms\Models\Site;
 use WebBlocks\Cms\Policies\SiteAssetPolicy;
 use WebBlocks\Cms\Support\InternalContentApi\InternalContentApiPresenter;
 use WebBlocks\Cms\Support\Locales\SiteLocaleSelection;
+use WebBlocks\Cms\Support\Media\BrandMedia;
 use WebBlocks\Cms\Support\Pages\PageLayoutSlotSyncer;
 use WebBlocks\Cms\Support\Sites\SiteAssetStore;
 use WebBlocks\Cms\Support\Sites\SiteAssetWriteException;
@@ -304,6 +305,7 @@ class InternalSiteController extends Controller
     $validator = Validator::make($request->all(), [
       'display_name' => ['sometimes', 'nullable', 'string', 'max:255'],
       'tagline' => ['sometimes', 'nullable', 'string', 'max:255'],
+      'dark_favicon_media_id' => BrandMedia::selectionRules($request->attributes->get('cms_api_user')),
       'favicon_media_id' => ['sometimes', 'nullable', 'integer', Rule::exists(Media::class, 'id')],
       'social_image_media_id' => ['sometimes', 'nullable', 'integer', Rule::exists(Media::class, 'id')],
       'brand_accent' => ['sometimes', 'nullable', 'string', 'max:7'],
@@ -382,7 +384,7 @@ class InternalSiteController extends Controller
 
     return response()->json([
       'ok' => true,
-      'site' => $this->presenter->site($site->fresh(['locales', 'faviconMedia', 'socialImageMedia'])),
+      'site' => $this->presenter->site($site->fresh(['locales', 'faviconMedia', 'darkFaviconMedia', 'socialImageMedia'])),
       'writes' => [['type' => 'site_branding', 'id' => $site->id]],
       'warnings' => [],
       'errors' => [],

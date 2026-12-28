@@ -87,6 +87,7 @@
                         'assetPickerFolders' => $assetPickerFolders,
                         'selectedAsset' => $slotModalSelectedAsset,
                         'selectedMobileAsset' => $slotModalSelectedMobileAsset ?? null,
+                        'selectedDarkLogo' => $slotModalSelectedDarkLogo ?? null,
                         'selectedGalleryAssets' => $slotModalSelectedGalleryAssets,
                         'selectedAttachmentAsset' => $slotModalSelectedAttachmentAsset,
                         'lockPage' => true,

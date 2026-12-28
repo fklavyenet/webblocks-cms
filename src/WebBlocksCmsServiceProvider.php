@@ -640,6 +640,7 @@ class WebBlocksCmsServiceProvider extends ServiceProvider
   public const PACKAGE_PUBLIC_ASSET_FILES = [
     'cms/brand/apple-touch-icon.png',
     'cms/brand/favicon.svg',
+    'cms/brand/favicon-dark.svg',
     'cms/brand/favicon.ico',
     'cms/brand/favicon-16x16.png',
     'cms/brand/favicon-32x32.png',
@@ -679,6 +680,7 @@ class WebBlocksCmsServiceProvider extends ServiceProvider
   public const ROOT_PUBLIC_ASSET_COMPATIBILITY_FILES = [
     'cms/brand/apple-touch-icon.png',
     'cms/brand/favicon.svg',
+    'cms/brand/favicon-dark.svg',
     'cms/brand/favicon.ico',
     'cms/brand/favicon-16x16.png',
     'cms/brand/favicon-32x32.png',

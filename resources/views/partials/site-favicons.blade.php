@@ -1,7 +1,23 @@
-@php($siteIcons = app(\WebBlocks\Cms\Support\Media\BrandMedia::class)->icons($faviconMedia ?? null))
-@if ($siteIcons !== [] && ! (($siteIcons[0]['name'] ?? '') === 'original'))
-    @foreach ($siteIcons as $siteIcon)
-        <link rel="{{ $siteIcon['name'] === 'apple-touch-icon' ? 'apple-touch-icon' : 'icon' }}" type="{{ $siteIcon['type'] }}" sizes="{{ $siteIcon['width'] }}x{{ $siteIcon['height'] }}" href="{{ $siteIcon['url'] }}">
+@php
+    $brandMedia = app(\WebBlocks\Cms\Support\Media\BrandMedia::class);
+    $lightIcons = $brandMedia->icons($faviconMedia ?? null);
+    $darkIcons = $brandMedia->icons($darkFaviconMedia ?? null);
+    $paired = $lightIcons && $darkIcons && $lightIcons !== $darkIcons;
+    $sets = $paired ? ['light' => $lightIcons, 'dark' => $darkIcons] : ['default' => $lightIcons ?: $darkIcons];
+@endphp
+@if ($lightIcons || $darkIcons)
+    @foreach ($sets as $mode => $icons)
+        @foreach ($icons as $icon)
+            @if ($icon['name'] === 'original')
+                <link rel="icon" type="{{ $icon['type'] }}" sizes="any" href="{{ $icon['url'] }}" @if ($paired) media="(prefers-color-scheme: {{ $mode }})" @endif>
+            @elseif ($icon['name'] === 'apple-touch-icon')
+                @if ($loop->parent->first)
+                    <link rel="apple-touch-icon" type="{{ $icon['type'] }}" sizes="180x180" href="{{ $icon['url'] }}">
+                @endif
+            @else
+                <link rel="icon" type="{{ $icon['type'] }}" sizes="{{ $icon['width'] }}x{{ $icon['height'] }}" href="{{ $icon['url'] }}" @if ($paired) media="(prefers-color-scheme: {{ $mode }})" @endif>
+            @endif
+        @endforeach
     @endforeach
 @elseif (($faviconUrl ?? '') !== '')
     <link rel="icon" href="{{ $faviconUrl }}">

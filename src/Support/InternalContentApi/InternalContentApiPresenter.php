@@ -41,7 +41,9 @@ class InternalContentApiPresenter
       'display_name' => $site->display_name,
       'tagline' => $site->tagline,
       'favicon_media_id' => $site->favicon_media_id,
+      'dark_favicon_media_id' => $site->dark_favicon_media_id,
       'favicon_media' => $site->relationLoaded('faviconMedia') && $site->faviconMedia ? $this->media($site->faviconMedia) : null,
+      'dark_favicon_media' => $site->relationLoaded('darkFaviconMedia') && $site->darkFaviconMedia ? $this->media($site->darkFaviconMedia) : null,
       'social_image_media_id' => $site->social_image_media_id,
       'social_image_media' => $site->relationLoaded('socialImageMedia') && $site->socialImageMedia ? $this->media($site->socialImageMedia) : null,
       'public_theme_preset' => $site->resolvedPublicThemePreset(),
@@ -299,6 +301,7 @@ class InternalContentApiPresenter
       'url' => $block->url,
       'media_id' => $block->media_id,
       'mobile_media_id' => $block->mobileMedia()?->id,
+      'dark_logo_media_id' => $block->darkLogoMedia()?->id,
       'mobile_media' => $block->mobileMedia() ? $this->media($block->mobileMedia()) : null,
       'media' => $block->relationLoaded('media') && $block->media ? $this->media($block->media) : null,
       'translations' => [

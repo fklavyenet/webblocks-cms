@@ -853,6 +853,22 @@ body.wb-gallery.wb-gallery-document-scope {
     text-underline-offset: .2em;
 }
 
+/* Only paired logos have a mode. A single selection works in both themes. */
+html:not([data-mode="dark"]) picture[data-wb-brand-mode="dark"],
+html[data-mode="dark"] picture[data-wb-brand-mode="light"] {
+    display: none !important;
+}
+@media (prefers-color-scheme: dark) {
+    html[data-mode="auto"] picture[data-wb-brand-mode="dark"],
+    html:not([data-mode]) picture[data-wb-brand-mode="dark"] {
+        display: flex !important;
+    }
+    html[data-mode="auto"] picture[data-wb-brand-mode="light"],
+    html:not([data-mode]) picture[data-wb-brand-mode="light"] {
+        display: none !important;
+    }
+}
+
 /* Logo measurements are opt-in. Unsized brands retain the pinned UI defaults. */
 .wb-navbar:has([data-wb-cms-logo-sized]) {
     height: auto;

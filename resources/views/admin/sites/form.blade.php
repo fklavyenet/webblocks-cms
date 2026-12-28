@@ -23,6 +23,9 @@
   $selectedFavicon = old('favicon_media_id', old('favicon_asset_id'))
     ? $assetPickerAssets->firstWhere('id', (int) old('favicon_media_id', old('favicon_asset_id')))
     : $site->faviconAsset;
+  $selectedDarkFavicon = session()->hasOldInput('dark_favicon_media_id')
+    ? $assetPickerAssets->firstWhere('id', (int) old('dark_favicon_media_id'))
+    : $site->darkFaviconMedia;
   $selectedSocialImage = old('social_image_media_id', old('social_image_asset_id'))
     ? $assetPickerAssets->firstWhere('id', (int) old('social_image_media_id', old('social_image_asset_id')))
     : $site->socialImageAsset;
@@ -210,12 +213,12 @@
 
                   <div class="wb-grid wb-grid-2 wb-gap-4">
                     <div class="wb-stack wb-gap-2 wb-field">
-                      <label @if ($canManageSiteSettings) for="favicon_media_id_open" @endif>{{ $adminText('favicon') }}</label>
+                      <label @if ($canManageSiteSettings) for="favicon_media_id_open" @endif>{{ $adminTranslator->get('brand-media.light_favicon', $adminLocale) }}</label>
                       @if ($canManageSiteSettings)
                         @include('webblocks-cms::admin.media.asset-picker-panel', [
                           'name' => 'site-favicon',
                           'purpose' => 'favicon',
-                          'title' => $adminText('favicon'),
+                          'title' => $adminTranslator->get('brand-media.light_favicon', $adminLocale),
                           'inputId' => 'favicon_media_id',
                           'fieldName' => 'favicon_media_id',
                           'selectedAsset' => $selectedFavicon,
@@ -234,6 +237,33 @@
                         </div>
                       @endif
                       <div class="wb-text-sm wb-text-muted">{{ $adminTranslator->get('brand-media.help_favicon', $adminLocale) }}</div>
+                    </div>
+
+                    <div class="wb-stack wb-gap-2 wb-field">
+                      <label @if ($canManageSiteSettings) for="dark_favicon_media_id_open" @endif>{{ $adminTranslator->get('brand-media.dark_favicon', $adminLocale) }}</label>
+                      @if ($canManageSiteSettings)
+                        @include('webblocks-cms::admin.media.asset-picker-panel', [
+                          'name' => 'site-dark-favicon',
+                          'purpose' => 'favicon',
+                          'title' => $adminTranslator->get('brand-media.dark_favicon', $adminLocale),
+                          'inputId' => 'dark_favicon_media_id',
+                          'fieldName' => 'dark_favicon_media_id',
+                          'selectedAsset' => $selectedDarkFavicon,
+                          'assetPickerAssets' => $assetPickerAssets,
+                          'assetPickerFolders' => $assetPickerFolders,
+                          'accept' => 'image',
+                          'buttonLabel' => $adminText('choose_favicon'),
+                          'replaceLabel' => $adminText('replace_favicon'),
+                          'clearLabel' => $adminText('remove_favicon'),
+                        ])
+                      @else
+                        <div class="wb-card wb-card-muted">
+                          <div class="wb-card-body wb-text-sm">
+                            {{ $selectedDarkFavicon?->original_name ?? $adminText('no_favicon_selected') }}
+                          </div>
+                        </div>
+                      @endif
+                      <div class="wb-text-sm wb-text-muted">{{ $adminTranslator->get('brand-media.theme_fallback', $adminLocale) }} {{ $adminTranslator->get('brand-media.browser_theme', $adminLocale) }}</div>
                     </div>
 
                     <div class="wb-stack wb-gap-2 wb-field">

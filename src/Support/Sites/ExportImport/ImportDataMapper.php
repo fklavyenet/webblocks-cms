@@ -646,6 +646,7 @@ class ImportDataMapper
 
     $site->forceFill(array_filter([
       'favicon_media_id' => $favicon,
+      'dark_favicon_media_id' => $assetMap[(int) ($siteData['dark_favicon_media_id'] ?? 0)] ?? null,
       'social_image_media_id' => $social,
     ], static fn ($value) => $value !== null))->save();
 

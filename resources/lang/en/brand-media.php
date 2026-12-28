@@ -1,6 +1,12 @@
 <?php
 
 return [
+  'light_logo' => 'Light theme logo',
+  'dark_logo' => 'Dark theme logo',
+  'light_favicon' => 'Light theme favicon',
+  'dark_favicon' => 'Dark theme favicon',
+  'theme_fallback' => 'Optional. If you select only one image, it will be used in both themes.',
+  'browser_theme' => 'The favicon follows the browser’s color scheme.',
   'help_logo' => 'Choose a clear PNG, JPEG or WebP logo. The CMS prepares smaller copies, preserves transparency and keeps the original. A source at least twice the displayed size works best.',
   'help_favicon' => 'Choose your symbol or logo. The CMS fits the whole image inside square PNG icons (16, 32, 48 and 180 px) without cropping. A square source of at least 180 × 180 px works best.',
   'preparing' => 'Preparing image…',

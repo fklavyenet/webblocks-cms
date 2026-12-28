@@ -179,6 +179,7 @@ class SitePromotionApplier
       'seo_description' => $siteData['seo_description'] ?? $targetSite->seo_description,
       'seo_keywords' => $siteData['seo_keywords'] ?? $targetSite->seo_keywords,
       'favicon_media_id' => $applyAssets ? ($assetMap[(int) ($siteData['favicon_media_id'] ?? 0)] ?? $targetSite->favicon_media_id) : $targetSite->favicon_media_id,
+      'dark_favicon_media_id' => $applyAssets ? ($assetMap[(int) ($siteData['dark_favicon_media_id'] ?? 0)] ?? $targetSite->dark_favicon_media_id) : $targetSite->dark_favicon_media_id,
       'social_image_media_id' => $applyAssets ? ($assetMap[(int) ($siteData['social_image_media_id'] ?? 0)] ?? $targetSite->social_image_media_id) : $targetSite->social_image_media_id,
     ]);
   }

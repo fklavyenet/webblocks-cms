@@ -9,6 +9,7 @@ use WebBlocks\Cms\Models\Media;
 use WebBlocks\Cms\Models\PageTranslation;
 use WebBlocks\Cms\Models\Site;
 use WebBlocks\Cms\Support\Access\CmsAuthorization;
+use WebBlocks\Cms\Support\Blocks\DarkLogo;
 use WebBlocks\Cms\Support\Blocks\MobileBlockMedia;
 use WebBlocks\Cms\Support\Translations\AdminLocaleResolver;
 use WebBlocks\Cms\Support\Translations\CmsTranslator;
@@ -137,17 +138,17 @@ class MediaUsageResolver
     return BlockMedia::query()
       ->with(['block.page.translations', 'block.blockType'])
       ->whereIn('media_id', $mediaIds)
-      ->where('role', MobileBlockMedia::ROLE)
+      ->whereIn('role', [MobileBlockMedia::ROLE, DarkLogo::ROLE])
       ->orderBy('id')
       ->get()
-      ->map(function (BlockMedia $blockMedia) use ($context): array {
+      ->map(function (BlockMedia $blockMedia) use ($context, $locale): array {
         $block = $blockMedia->block;
 
         return [
           'type' => 'Block',
           '_media_id' => $blockMedia->media_id,
           '_site_id' => $block?->page?->site_id,
-          'context' => $context,
+          'context' => $blockMedia->role === DarkLogo::ROLE ? app(CmsTranslator::class)->get('brand-media.dark_logo', $locale) : $context,
           'label' => $block?->title ?: $block?->typeName(),
           'admin_url' => $block ? route('admin.blocks.edit', $block) : null,
           'page_title' => $block?->page?->title,
@@ -160,12 +161,16 @@ class MediaUsageResolver
     return Site::query()
       ->where(function ($query) use ($mediaIds): void {
         $query->whereIn('favicon_media_id', $mediaIds)
+          ->orWhereIn('dark_favicon_media_id', $mediaIds)
           ->orWhereIn('social_image_media_id', $mediaIds);
       })
       ->orderBy('id')
       ->get()
       ->flatMap(function (Site $site) use ($mediaIds): array {
         $references = [['id' => (int) $site->favicon_media_id, 'context' => 'Site favicon']];
+        if ($site->dark_favicon_media_id) {
+          $references[] = ['id' => (int) $site->dark_favicon_media_id, 'context' => app(CmsTranslator::class)->get('brand-media.dark_favicon', app(AdminLocaleResolver::class)->locale())];
+        }
         if ((int) $site->social_image_media_id !== (int) $site->favicon_media_id) {
           $references[] = ['id' => (int) $site->social_image_media_id, 'context' => 'Site social image'];
         }

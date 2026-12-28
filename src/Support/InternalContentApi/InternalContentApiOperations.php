@@ -28,6 +28,7 @@ use WebBlocks\Cms\Support\Blocks\BlockComposition;
 use WebBlocks\Cms\Support\Blocks\BlockMediaCompatibility;
 use WebBlocks\Cms\Support\Blocks\BlockPayloadWriter;
 use WebBlocks\Cms\Support\Blocks\BlockTranslationRegistry;
+use WebBlocks\Cms\Support\Blocks\DarkLogo;
 use WebBlocks\Cms\Support\Blocks\ManagedCtaSynchronizer;
 use WebBlocks\Cms\Support\Blocks\MobileBlockMedia;
 use WebBlocks\Cms\Support\Blocks\PageBlockStructure;
@@ -981,6 +982,17 @@ class InternalContentApiOperations
         } else {
           $payload['media_id'] = (int) $media->id;
         }
+      }
+    }
+
+    if (array_key_exists('dark_logo_media_id', $block)) {
+      $validator = Validator::make($block, [
+        'dark_logo_media_id' => DarkLogo::rules($blockType->slug, request()->attributes->get('cms_api_user')),
+      ]);
+      if ($validator->fails()) {
+        $errors[] = $this->error($path.'.dark_logo_media_id', $validator->errors()->first('dark_logo_media_id'));
+      } elseif (! empty($block['dark_logo_media_id'])) {
+        $payload['_block_media'][DarkLogo::ROLE] = [(int) $block['dark_logo_media_id']];
       }
     }
 

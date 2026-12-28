@@ -80,6 +80,7 @@ class Site extends CmsModel
     'display_name',
     'tagline',
     'favicon_media_id',
+    'dark_favicon_media_id',
     'favicon_asset_id',
     'seo_title',
     'seo_description',
@@ -264,6 +265,11 @@ class Site extends CmsModel
     return $this->belongsToMany(Locale::class, CmsTable::name('site_locales'))
       ->withPivot('is_enabled')
       ->withTimestamps();
+  }
+
+  public function darkFaviconMedia(): BelongsTo
+  {
+    return $this->belongsTo(Media::class, 'dark_favicon_media_id');
   }
 
   public function faviconMedia(): BelongsTo

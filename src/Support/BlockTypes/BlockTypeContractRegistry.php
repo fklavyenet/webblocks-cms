@@ -7,6 +7,7 @@ use WebBlocks\Cms\Models\BlockType;
 use WebBlocks\Cms\Support\Appearance\BlockStyleCatalog;
 use WebBlocks\Cms\Support\Blocks\BlockTranslationRegistry;
 use WebBlocks\Cms\Support\Blocks\CoreBlockTypeCatalogSyncer;
+use WebBlocks\Cms\Support\Blocks\DarkLogo;
 use WebBlocks\Cms\Support\Blocks\MobileBlockMedia;
 use WebBlocks\Cms\Support\Plugins\PluginBlockCatalog;
 use WebBlocks\Cms\Support\Plugins\PluginBlockTypeDefinition;
@@ -53,6 +54,14 @@ class BlockTypeContractRegistry
     }
 
     $contract = $this->documentedContracts()[$slug];
+
+    if (DarkLogo::supports($slug)) {
+      $contract['admin_form_fields'][] = 'Dark logo (optional)';
+      $contract['shared_settings_fields'][] = 'dark_logo_media_id';
+      $contract['storage_fields'][] = 'block_media role dark_logo shared across locales';
+      $contract['media_relationship_fields'][] = 'Top-level dark_logo_media_id assigns a public image. Send null to clear the override.';
+      $contract['renderer_root_contract'] .= ' Dark mode uses the optional dark logo. A single logo is used in both modes.';
+    }
 
     if (MobileBlockMedia::supports($slug)) {
       $contract['admin_form_fields'][] = 'Mobile image (optional)';

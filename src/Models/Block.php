@@ -23,6 +23,7 @@ use WebBlocks\Cms\Support\Blocks\BlockCopyCatalog;
 use WebBlocks\Cms\Support\Blocks\BlockTranslationRegistry;
 use WebBlocks\Cms\Support\Blocks\BlockTranslationResolver;
 use WebBlocks\Cms\Support\Blocks\CardMedia;
+use WebBlocks\Cms\Support\Blocks\DarkLogo;
 use WebBlocks\Cms\Support\Blocks\FeedbackControls;
 use WebBlocks\Cms\Support\Blocks\HeaderAnchors;
 use WebBlocks\Cms\Support\Blocks\MobileBlockMedia;
@@ -1691,6 +1692,17 @@ class Block extends CmsModel
   public function supportsMobileMedia(): bool
   {
     return MobileBlockMedia::supports($this->typeSlug());
+  }
+
+  public function darkLogoMedia(): ?Media
+  {
+    if ((! $this->exists && ! $this->relationLoaded('blockAssets')) || ! DarkLogo::supports($this->typeSlug())) {
+      return null;
+    }
+
+    $media = $this->blockAssets->firstWhere('role', DarkLogo::ROLE)?->asset;
+
+    return $media?->isImage() && $media->visibility === 'public' ? $media : null;
   }
 
   public function mobileMedia(): ?Media

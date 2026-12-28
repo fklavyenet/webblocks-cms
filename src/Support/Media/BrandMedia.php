@@ -2,10 +2,13 @@
 
 namespace WebBlocks\Cms\Support\Media;
 
+use App\Models\User;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\ValidationException;
 use WebBlocks\Cms\Models\Block;
 use WebBlocks\Cms\Models\Media;
+use WebBlocks\Cms\Support\Blocks\DarkLogo;
+use WebBlocks\Cms\Support\Users\AdminAuthorization;
 
 /** Derived files only: original media records and editorial bindings never change. */
 final class BrandMedia
@@ -90,6 +93,19 @@ final class BrandMedia
     }
   }
 
+  public static function selectionRules(?User $actor): array
+  {
+    return ['sometimes', 'bail', 'nullable', 'integer', static function ($attribute, $value, $fail) use ($actor): void {
+      $query = Media::query()->where('kind', Media::KIND_IMAGE)->where('visibility', 'public');
+      if ($actor) {
+        $query = app(AdminAuthorization::class)->scopeMediaForUser($query, $actor);
+      }
+      if (! $query->whereKey($value)->exists()) {
+        $fail(__('webblocks-cms::brand-media.failed'));
+      }
+    }];
+  }
+
   public function validateSelection(?Media $media, string $purpose, string $field): void
   {
     if (! $media) {
@@ -112,6 +128,12 @@ final class BrandMedia
     if ($purpose && $block->media_id && (! $before || (int) $before->media_id !== (int) $block->media_id
       || $before->setting('image_usage', 'content') !== $block->setting('image_usage', 'content'))) {
       $this->validateSelection(Media::find($block->media_id), $purpose, 'asset_id');
+    }
+    if ($block->exists && DarkLogo::supports($block->typeSlug())) {
+      $darkLogo = $block->fresh()->darkLogoMedia();
+      if ($darkLogo && $before?->darkLogoMedia()?->id !== $darkLogo->id) {
+        $this->validateSelection($darkLogo, 'logo', 'dark_logo_media_id');
+      }
     }
     if ($purpose && $block->exists && $block->supportsMobileMedia()) {
       $mobile = $block->fresh()->mobileMedia();

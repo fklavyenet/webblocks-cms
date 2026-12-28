@@ -22,7 +22,15 @@
  * in webblocks-ui v2.16.2 yet (tracked upstream); remove once the UI defines it.
  */
 .wb-auth-brand-mark-on-surface {
-    color: var(--wb-accent);
+    color: #118AB2;
+}
+html[data-mode="dark"] .wb-auth-brand-mark-on-surface {
+    color: #4CC9F0;
+}
+@media (prefers-color-scheme: dark) {
+    html[data-mode="auto"] .wb-auth-brand-mark-on-surface {
+        color: #4CC9F0;
+    }
 }
 
 .wb-mcp-consent .wb-auth-header-subtitle,

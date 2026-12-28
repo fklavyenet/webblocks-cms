@@ -277,6 +277,24 @@ BLADE, ['media' => $media, 'assetPickerAssets' => collect([$media])]);
     }
   }
 
+  public function test_site_icons_follow_browser_theme_with_a_single_touch_icon(): void
+  {
+    $light = $this->image(400, 200);
+    $dark = $light->replicate();
+    $dark->path = 'media/dark.png';
+    Storage::disk('public')->copy($light->path, $dark->path);
+    $dark->save();
+    $html = view('webblocks-cms::partials.site-favicons', ['faviconMedia' => $light, 'darkFaviconMedia' => $dark])->render();
+    $this->assertSame(3, substr_count($html, 'media="(prefers-color-scheme: dark)"'));
+    $this->assertSame(3, substr_count($html, 'media="(prefers-color-scheme: light)"'));
+    $this->assertSame(1, substr_count($html, 'rel="apple-touch-icon"'));
+    $this->assertStringContainsString('/transforms/'.$dark->id.'/', $html);
+    $dark->update(['visibility' => 'private']);
+    $html = view('webblocks-cms::partials.site-favicons', ['faviconMedia' => $light, 'darkFaviconMedia' => $dark])->render();
+    $this->assertStringNotContainsString('prefers-color-scheme', $html);
+    $this->assertSame(3, substr_count($html, 'rel="icon"'));
+  }
+
   private function image(int $width, int $height): Media
   {
     if (! function_exists('imagecreatetruecolor')) {

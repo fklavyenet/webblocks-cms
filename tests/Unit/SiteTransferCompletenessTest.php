@@ -41,6 +41,7 @@ class SiteTransferCompletenessTest extends TestCase
       'display_name',
       'tagline',
       'favicon_media_id',
+      'dark_favicon_media_id',
       'social_image_media_id',
       'seo_title',
       'seo_description',

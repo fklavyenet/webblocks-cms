@@ -211,6 +211,10 @@ class BlockController extends Controller
     $selectedMobileAsset = $mobileMediaId
       ? $this->authorization->scopeMediaForUser(Media::query(), $request->user())->find($mobileMediaId)
       : null;
+    $darkLogoMediaId = old('dark_logo_media_id', $block->darkLogoMedia()?->id);
+    $selectedDarkLogo = $darkLogoMediaId
+      ? $this->authorization->scopeMediaForUser(Media::query(), $request->user())->find($darkLogoMediaId)
+      : null;
     $selectedGalleryAssets = $block->galleryAssets();
     $selectedAttachmentAsset = $block->attachmentAsset();
     $selectedBlockType = $this->selectedBlockType($request, $block, $blockTypes);
@@ -234,6 +238,7 @@ class BlockController extends Controller
       'assetPickerFolders' => $this->assetPickerFolders(),
       'selectedAsset' => $selectedAsset,
       'selectedMobileAsset' => $selectedMobileAsset,
+      'selectedDarkLogo' => $selectedDarkLogo,
       'selectedGalleryAssets' => $selectedGalleryAssets,
       'selectedAttachmentAsset' => $selectedAttachmentAsset,
       'selectedBlockType' => $selectedBlockType,
@@ -338,6 +343,10 @@ class BlockController extends Controller
     $selectedMobileAsset = $mobileMediaId
       ? $this->authorization->scopeMediaForUser(Media::query(), $request->user())->find($mobileMediaId)
       : null;
+    $darkLogoMediaId = old('dark_logo_media_id', $block->darkLogoMedia()?->id);
+    $selectedDarkLogo = $darkLogoMediaId
+      ? $this->authorization->scopeMediaForUser(Media::query(), $request->user())->find($darkLogoMediaId)
+      : null;
     $selectedGalleryAssets = $block->galleryAssets();
     $selectedAttachmentAsset = $block->attachmentAsset();
     $selectedBlockType = $this->selectedBlockType($request, $block, $blockTypes);
@@ -362,6 +371,7 @@ class BlockController extends Controller
       'assetPickerFolders' => $this->assetPickerFolders(),
       'selectedAsset' => $selectedAsset,
       'selectedMobileAsset' => $selectedMobileAsset,
+      'selectedDarkLogo' => $selectedDarkLogo,
       'selectedGalleryAssets' => $selectedGalleryAssets,
       'selectedAttachmentAsset' => $selectedAttachmentAsset,
       'selectedBlockType' => $selectedBlockType,

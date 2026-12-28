@@ -57,6 +57,7 @@ class MediaUsageFilter
       ['table' => 'wbcms_blocks', 'column' => 'media_id'],
       ['table' => 'wbcms_block_media', 'column' => 'media_id'],
       ['table' => 'wbcms_sites', 'column' => 'favicon_media_id'],
+      ['table' => 'wbcms_sites', 'column' => 'dark_favicon_media_id'],
       ['table' => 'wbcms_sites', 'column' => 'social_image_media_id'],
       ['table' => 'wbcms_page_translations', 'column' => 'og_image_media_id'],
     ])

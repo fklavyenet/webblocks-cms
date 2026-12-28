@@ -1,4 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" role="img" aria-label="WebBlocks CMS">
+  <style>
+    @media (prefers-color-scheme: dark) { g { stroke: #4CC9F0; } }
+  </style>
   <g fill="none" stroke="#118AB2" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
     <rect x="5" y="5" width="22" height="22" rx="4"/>
     <path d="M5 11H27M5 21H27M12 11V21M20 11V21"/>

@@ -1,6 +1,12 @@
 <?php
 
 return [
+  'light_logo' => 'Logo per il tema chiaro',
+  'dark_logo' => 'Logo per il tema scuro',
+  'light_favicon' => 'Favicon per il tema chiaro',
+  'dark_favicon' => 'Favicon per il tema scuro',
+  'theme_fallback' => 'Facoltativo. Se selezioni una sola immagine, verrà usata per entrambi i temi.',
+  'browser_theme' => 'La favicon segue lo schema di colori del browser.',
   'help_logo' => 'Scegli un logo nitido in PNG, JPEG o WebP. Il CMS crea copie più piccole, mantiene la trasparenza e conserva l’originale. Per risultati ottimali, usa un’immagine grande almeno il doppio delle dimensioni di visualizzazione.',
   'help_favicon' => 'Scegli il simbolo o il logo. Il CMS adatta l’immagine intera a icone PNG quadrate (16, 32, 48 e 180 px), senza ritagliarla. L’ideale è un originale quadrato di almeno 180 × 180 px.',
   'preparing' => 'Preparazione dell’immagine…',

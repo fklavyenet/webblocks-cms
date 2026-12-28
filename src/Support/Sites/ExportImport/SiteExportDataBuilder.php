@@ -104,6 +104,8 @@ class SiteExportDataBuilder
       ? $allSitePublicAssets
       : $allSitePublicAssets->filter(fn (array $asset): bool => str_starts_with((string) ($asset['sub_path'] ?? ''), 'applications/'))->values();
     $assetIds = DB::table('wbcms_blocks')->whereIn('page_id', $blockPageIds)->select('media_id')
+      ->union(DB::table('wbcms_sites')->where('id', $site->id)->select('favicon_media_id'))
+      ->union(DB::table('wbcms_sites')->where('id', $site->id)->select('dark_favicon_media_id'))
       ->union(DB::table('wbcms_block_media')->whereIn('block_id', $blockIds)->select('media_id'))
       ->union(DB::table('wbcms_page_translations')->whereIn('page_id', $pageIds)->select('og_image_media_id'));
     $assets = $includesMedia ? $read(Media::query()->whereIn('id', $assetIds)->orderBy('id')) : collect();
@@ -135,6 +137,7 @@ class SiteExportDataBuilder
         'display_name' => $site->display_name,
         'tagline' => $site->tagline,
         'favicon_media_id' => $site->favicon_media_id,
+        'dark_favicon_media_id' => $site->dark_favicon_media_id,
         'social_image_media_id' => $site->social_image_media_id,
         'seo_title' => $site->seo_title,
         'seo_description' => $site->seo_description,

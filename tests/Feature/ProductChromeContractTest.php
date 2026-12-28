@@ -189,7 +189,7 @@ class ProductChromeContractTest extends TestCase
   private function assertFavicons(string $html): void
   {
     $xpath = $this->document($html);
-    foreach (['favicon.svg' => ['image/svg+xml', 'any'], 'favicon-16x16.png' => ['image/png', '16x16'], 'favicon-32x32.png' => ['image/png', '32x32'], 'favicon.ico' => ['image/x-icon', '16x16 32x32 48x48'], 'apple-touch-icon.png' => ['image/png', '180x180']] as $file => [$type, $size]) {
+    foreach (['favicon.svg' => ['image/svg+xml', 'any'], 'favicon-dark.svg' => ['image/svg+xml', 'any'], 'favicon-16x16.png' => ['image/png', '16x16'], 'favicon-32x32.png' => ['image/png', '32x32'], 'favicon.ico' => ['image/x-icon', '16x16 32x32 48x48'], 'apple-touch-icon.png' => ['image/png', '180x180']] as $file => [$type, $size]) {
       $url = WebBlocks::faviconUrl($file);
       $this->assertSame(1, $xpath->query('//link[@href="'.$url.'"][@type="'.$type.'"][@sizes="'.$size.'"]')->length, $file);
     }

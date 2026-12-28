@@ -370,7 +370,7 @@ final class CmsResourcePolicy
       abort(403);
       }
     }
-    $sites = $sites->merge($media->sitesUsingAsFavicon()->pluck('id'))->merge($media->sitesUsingAsSocialImage()->pluck('id'))->filter()->unique();
+    $sites = $sites->merge($media->sitesUsingAsFavicon()->pluck('id'))->merge($media->sitesUsingAsDarkFavicon()->pluck('id'))->merge($media->sitesUsingAsSocialImage()->pluck('id'))->filter()->unique();
     foreach ($sites as $siteId) {
       abort_unless($this->acl->allows($user, $permission, $siteId) && (! $moving || $this->acl->allows($user, 'cms.media.move', $siteId)), 403);
     }

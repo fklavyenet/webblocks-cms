@@ -11,6 +11,7 @@ use WebBlocks\Cms\Models\Site;
 use WebBlocks\Cms\Models\SiteDomain;
 use WebBlocks\Cms\Support\InternalContentApi\NativeManagementResponse;
 use WebBlocks\Cms\Support\Locales\SiteLocaleAssignments;
+use WebBlocks\Cms\Support\Media\BrandMedia;
 use WebBlocks\Cms\Support\SiteNotifications\SiteNotificationPolicy;
 use WebBlocks\Cms\Support\Sites\SiteDomainNormalizer;
 use WebBlocks\Cms\Support\Sites\SiteHandle;
@@ -64,7 +65,9 @@ class SiteRequest extends FormRequest
       'seo_description' => trim((string) $this->input('seo_description')),
       'seo_keywords' => trim((string) $this->input('seo_keywords')),
       'public_theme_preset' => strtolower(trim((string) $this->input('public_theme_preset', Site::PUBLIC_THEME_CANVAS))) ?: Site::PUBLIC_THEME_CANVAS,
-      'favicon_media_id' => $user ? $authorization->normalizeAllowedMediaId($user, $this->integer('favicon_media_id') ?: $this->integer('favicon_asset_id') ?: null) : null,
+      'favicon_media_id' => $site && ! $this->hasAny(['favicon_media_id', 'favicon_asset_id'])
+        ? $site->favicon_media_id
+        : ($user ? $authorization->normalizeAllowedMediaId($user, $this->integer('favicon_media_id') ?: $this->integer('favicon_asset_id') ?: null) : null),
       'social_image_media_id' => $user ? $authorization->normalizeAllowedMediaId($user, $this->integer('social_image_media_id') ?: $this->integer('social_image_asset_id') ?: null) : null,
       'brand_accent' => BrandPalette::normalizeColour($this->input('brand_accent')),
       'brand_accent_secondary' => BrandPalette::normalizeColour($this->input('brand_accent_secondary')),
@@ -98,6 +101,7 @@ class SiteRequest extends FormRequest
       'is_primary' => ['nullable', 'boolean'],
       'display_name' => ['nullable', 'string', 'max:255'],
       'tagline' => ['nullable', 'string', 'max:255'],
+      'dark_favicon_media_id' => BrandMedia::selectionRules($this->user()),
       'favicon_media_id' => ['nullable', 'integer', Rule::exists(Media::class, 'id')],
       'contact_recipient_email' => SiteSettingsFields::CONTACT_RECIPIENT_RULES,
       // Blank means "follow the install-wide system timezone", so this stays

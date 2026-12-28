@@ -1,6 +1,12 @@
 <?php
 
 return [
+  'light_logo' => 'Açık tema logosu',
+  'dark_logo' => 'Koyu tema logosu',
+  'light_favicon' => 'Açık tema faviconu',
+  'dark_favicon' => 'Koyu tema faviconu',
+  'theme_fallback' => 'İsteğe bağlı. Tek bir görsel seçerseniz her iki temada da o görsel kullanılır.',
+  'browser_theme' => 'Favicon, tarayıcının renk tercihine göre değişir.',
   'help_logo' => 'Net bir PNG, JPEG veya WebP logo seçin. CMS daha küçük kopyalar üretir, şeffaflığı ve özgün dosyayı korur. Gösterim boyutunun en az iki katı bir kaynak en iyi sonucu verir.',
   'help_favicon' => 'Sembolünüzü veya logonuzu seçin. CMS, görseli kırpmadan kare PNG simgelerine (16, 32, 48 ve 180 piksel) sığdırır. En az 180 × 180 piksellik kare bir kaynak en iyi sonucu verir.',
   'preparing' => 'Görsel hazırlanıyor…',

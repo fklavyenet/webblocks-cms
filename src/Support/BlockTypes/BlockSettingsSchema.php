@@ -116,7 +116,7 @@ final class BlockSettingsSchema
     $fields = [];
     foreach ($rules as $key => $rule) {
       $closed = BlockSettingsPatchPolicy::closedFor($type)[$key] ?? null;
-      $relation = in_array($key, ['media_id', 'asset_id', 'mobile_media_id', 'gallery_items', 'gallery_media_ids', 'gallery_asset_ids'], true);
+      $relation = in_array($key, ['media_id', 'asset_id', 'mobile_media_id', 'dark_logo_media_id', 'gallery_items', 'gallery_media_ids', 'gallery_asset_ids'], true);
       $closed = $relation ? 'use_media_relationship_fields' : $closed;
       if ($type === 'contact_form' && in_array($key, ['submit_label', 'success_message', 'consent_label'], true)) {
         $closed = 'use_translations';

@@ -67,7 +67,7 @@ class BlockPayloadWriter
     $before = $isCreating ? null : clone $block;
     if ($before) {
     $before->settings = $before->decodedSettings();
-    if ($before->supportsMobileMedia()) {
+    if ($before->supportsMobileMedia() || DarkLogo::supports($before->typeSlug())) {
     $before->loadMissing('blockAssets.asset');
     }
     }

@@ -2,11 +2,28 @@
 
 namespace WebBlocks\Cms\Support\Media;
 
+use WebBlocks\Cms\Models\Block;
 use WebBlocks\Cms\Models\Media;
 
 final class PublicMediaSources
 {
   public function __construct(private readonly MediaTransformService $transforms) {}
+
+  public function brandLogos(Block $block, bool $largeLogo = false): array
+  {
+    $logos = [];
+    foreach (['light' => $block->asset, 'dark' => $block->darkLogoMedia()] as $mode => $media) {
+      if (! $media || ($mode === 'dark' && $media->is($block->asset))) {
+        continue;
+      }
+      $sources = $this->forImage($media, logo: true, largeLogo: $largeLogo);
+      if ($sources['url'] !== null) {
+        $logos[$mode] = ['media' => $media] + $sources;
+      }
+    }
+
+    return $logos;
+  }
 
   public function forImage(?Media $media, bool $logo = false, bool $largeLogo = false): array
   {

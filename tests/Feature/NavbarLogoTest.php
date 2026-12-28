@@ -6,6 +6,7 @@ use App\Models\User;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Facades\Storage;
 use WebBlocks\Cms\Actions\Sites\SaveSiteBlockStyles;
 use WebBlocks\Cms\Http\Middleware\EnsureInstalled;
 use WebBlocks\Cms\Models\Block;
@@ -63,6 +64,73 @@ class NavbarLogoTest extends TestCase
     $this->brand = $this->block('navbar-brand', $navbar, ['media_id' => $media->id, 'title' => 'Northstar Studio']);
     $this->block('navbar-navigation', $navbar);
     $this->block('header-actions', $navbar);
+  }
+
+  private function darkImage(): Media
+  {
+    $disk = Storage::fake('public');
+    $disk->put('synthetic/dark.svg', '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 42 21"></svg>');
+
+    return Media::create(['disk' => 'public', 'path' => 'synthetic/dark.svg', 'filename' => 'dark.svg', 'extension' => 'svg',
+      'mime_type' => 'image/svg+xml', 'kind' => 'image', 'visibility' => 'public', 'width' => 42, 'height' => 21]);
+  }
+
+  public function test_dark_logo_is_a_shared_media_reference_and_single_image_falls_back(): void
+  {
+    $dark = $this->darkImage();
+    $token = app(CmsApiTokenIssuer::class)->issue('Logo settings', $this->actor(), ['content.apply'], allowedSiteIds: [$this->site->id])->plainToken;
+    $this->withToken($token);
+    $url = '/webadmin/api/blocks/'.$this->brand->id;
+    $this->patchJson($url, ['dark_logo_media_id' => $dark->id])->assertOk()->assertJsonPath('block.dark_logo_media_id', $dark->id);
+    $this->patchJson($url, ['settings' => ['logo_width' => 192]])->assertOk();
+    $html = $this->publicHtml();
+    $this->assertStringContainsString('data-wb-brand-mode="dark"', $html);
+    $this->assertStringContainsString('data-wb-brand-mode="light"', $html);
+    $this->assertStringContainsString($dark->url(), $html);
+    $this->assertStringContainsString('width="42"', $html);
+    $this->assertSame($dark->id, $this->brand->fresh()->darkLogoMedia()?->id);
+    $this->patchJson('/webadmin/api/blocks/'.$this->brand->parent_id, ['dark_logo_media_id' => $dark->id])->assertUnprocessable();
+    $this->patchJson($url, ['media_id' => null])->assertOk();
+    $this->assertStringContainsString($dark->url(), $this->publicHtml());
+    $this->assertStringNotContainsString('data-wb-brand-mode=', $this->publicHtml());
+    $this->patchJson($url, ['dark_logo_media_id' => null])->assertOk();
+    $this->assertNull($this->brand->fresh()->darkLogoMedia());
+    $dark->update(['visibility' => 'private']);
+    $this->patchJson($url, ['dark_logo_media_id' => $dark->id])->assertUnprocessable();
+  }
+
+  public function test_sidebar_brand_renders_both_images_and_keeps_single_logo_markup_on_clear(): void
+  {
+    $dark = $this->darkImage();
+    $sidebar = $this->block('sidebar-brand', null, ['media_id' => $this->brand->media_id]);
+    $token = app(CmsApiTokenIssuer::class)->issue('Sidebar logos', $this->actor(), ['content.apply'], allowedSiteIds: [$this->site->id])->plainToken;
+    $this->withToken($token);
+    $url = '/webadmin/api/blocks/'.$sidebar->id;
+    $this->patchJson($url, ['dark_logo_media_id' => $dark->id])->assertOk();
+    $render = fn () => view('webblocks-cms::pages.partials.blocks.sidebar-brand', ['block' => $sidebar->fresh()])->render();
+    $html = $render();
+    $this->assertStringContainsString('data-wb-brand-mode="light"', $html);
+    $this->assertStringContainsString('data-wb-brand-mode="dark"', $html);
+    $this->assertStringContainsString($dark->url(), $html);
+    $this->patchJson($url, ['dark_logo_media_id' => null])->assertOk();
+    $this->assertStringNotContainsString('<picture', $render());
+    $this->assertStringContainsString($this->brand->asset->url(), $render());
+  }
+
+  public function test_dark_favicon_is_independent_and_survives_unrelated_branding_edits(): void
+  {
+    $dark = $this->darkImage();
+    $token = app(CmsApiTokenIssuer::class)->issue('Favicon settings', $this->actor(), ['site-settings.write'], allowedSiteIds: [$this->site->id])->plainToken;
+    $this->withToken($token);
+    $url = '/webadmin/api/sites/'.$this->site->id.'/branding';
+    $this->patchJson($url, ['dark_favicon_media_id' => $dark->id])->assertOk()->assertJsonPath('site.dark_favicon_media_id', $dark->id);
+    $this->patchJson($url, ['tagline' => 'Synthetic'])->assertOk();
+    $this->assertTrue($this->site->fresh()->darkFaviconMedia->is($dark));
+    $this->assertStringContainsString($dark->url(), $this->publicHtml());
+    $this->patchJson($url, ['dark_favicon_media_id' => null])->assertOk();
+    $this->assertNull($this->site->fresh()->darkFaviconMedia);
+    $dark->update(['visibility' => 'private']);
+    $this->patchJson($url, ['dark_favicon_media_id' => $dark->id])->assertUnprocessable();
   }
 
   private function block(string $slug, ?Block $parent = null, array $extra = []): Block
@@ -267,17 +335,19 @@ class NavbarLogoTest extends TestCase
 
   public function test_editor_saves_shared_logo_settings_and_translation_only_edits_preserve_them(): void
   {
+    $dark = $this->darkImage();
     $this->actingAs($this->actor());
     $this->get(route('admin.pages.slots.blocks', ['page' => $this->page, 'slot' => $this->page->slots()->first(), 'edit' => $this->brand->id]))
-      ->assertOk()->assertSee('name="logo_width"', false)->assertSee('name="logo_position"', false);
+      ->assertOk()->assertSee('name="logo_width"', false)->assertSee('name="dark_logo_media_id"', false)->assertSee('name="logo_position"', false);
     $base = ['page_id' => $this->page->id, 'slot_type_id' => $this->brand->slot_type_id, 'block_type_id' => $this->brand->block_type_id,
       'parent_id' => $this->brand->parent_id, 'status' => 'published', 'sort_order' => 0, 'asset_id' => $this->brand->media_id];
-    $this->put(route('admin.blocks.update', $this->brand), $base + ['locale' => 'en', 'title' => 'Studio identity', 'logo_width' => 610, 'logo_mobile_width' => 140, 'logo_position' => 'right'])->assertSessionHasNoErrors();
+    $this->put(route('admin.blocks.update', $this->brand), $base + ['dark_logo_media_id' => $dark->id, 'locale' => 'en', 'title' => 'Studio identity', 'logo_width' => 610, 'logo_mobile_width' => 140, 'logo_position' => 'right'])->assertSessionHasNoErrors();
     $this->assertSame(610, $this->brand->fresh()->setting('logo_width'));
     $this->assertSame('right', $this->brand->fresh()->setting('logo_position'));
     $this->put(route('admin.blocks.update', $this->brand), $base + ['locale' => 'en', 'title' => 'Updated identity'])->assertSessionHasNoErrors();
     $this->assertSame(140, $this->brand->fresh()->setting('logo_mobile_width'));
     $this->put(route('admin.blocks.update', $this->brand), $base + ['locale' => 'en', 'title' => 'Updated identity', 'logo_width' => '', 'logo_position' => ''])->assertSessionHasNoErrors();
+    $this->assertSame($dark->id, $this->brand->fresh()->darkLogoMedia()?->id);
     $this->assertNull($this->brand->fresh()->setting('logo_width'));
     $this->assertSame('existing', app(NavbarLogo::class)->position($this->brand->fresh()));
   }

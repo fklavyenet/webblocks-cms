@@ -421,7 +421,15 @@ body.wb-admin-dashboard-page {
 }
 
 svg.wb-sidebar-brand-logo {
-    color: var(--wb-accent);
+    color: #118AB2;
+}
+html[data-mode="dark"] svg.wb-sidebar-brand-logo {
+    color: #4CC9F0;
+}
+@media (prefers-color-scheme: dark) {
+    html[data-mode="auto"] svg.wb-sidebar-brand-logo {
+        color: #4CC9F0;
+    }
 }
 
 /* Keep the sidebar footer in place while only navigation scrolls. */

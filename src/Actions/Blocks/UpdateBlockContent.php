@@ -6,6 +6,7 @@ use App\Models\User;
 use Closure;
 use WebBlocks\Cms\Models\Block;
 use WebBlocks\Cms\Models\Page;
+use WebBlocks\Cms\Support\Blocks\DarkLogo;
 use WebBlocks\Cms\Support\Media\BrandMedia;
 
 final class UpdateBlockContent
@@ -18,7 +19,7 @@ final class UpdateBlockContent
       abort_unless($locked->page_id === $block->page_id, 409);
       $before = clone $locked;
       $before->settings = $before->decodedSettings();
-      if ($before->supportsMobileMedia()) {
+      if ($before->supportsMobileMedia() || DarkLogo::supports($before->typeSlug())) {
       $before->loadMissing('blockAssets.asset');
       }
       $write($locked);

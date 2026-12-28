@@ -32,6 +32,7 @@ class Media extends CmsModel
     'blocks.page' => 'site_id',
     'blockMedia.block.page' => 'site_id',
     'sitesUsingAsFavicon' => 'id',
+    'sitesUsingAsDarkFavicon' => 'id',
     'sitesUsingAsSocialImage' => 'id',
     'pageTranslationsUsingAsOgImage.page' => 'site_id',
   ];
@@ -82,6 +83,11 @@ class Media extends CmsModel
   public function blockAssets(): HasMany
   {
     return $this->blockMedia();
+  }
+
+  public function sitesUsingAsDarkFavicon(): HasMany
+  {
+    return $this->hasMany(Site::class, 'dark_favicon_media_id');
   }
 
   public function sitesUsingAsFavicon(): HasMany
