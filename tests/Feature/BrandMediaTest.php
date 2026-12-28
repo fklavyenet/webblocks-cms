@@ -3,13 +3,17 @@
 namespace WebBlocks\Cms\Tests\Feature;
 
 use App\Models\User;
+use Illuminate\Http\Request;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Routing\Route;
 use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\ValidationException;
 use WebBlocks\Cms\Actions\Blocks\UpdateBlockContent;
 use WebBlocks\Cms\Actions\Sites\SaveSite;
+use WebBlocks\Cms\Http\Controllers\InternalContentApi\InternalPageRenderController;
+use WebBlocks\Cms\Http\Controllers\Public\PageController;
 use WebBlocks\Cms\Models\Block;
 use WebBlocks\Cms\Models\CmsRole;
 use WebBlocks\Cms\Models\Locale;
@@ -275,6 +279,53 @@ BLADE, ['media' => $media, 'assetPickerAssets' => collect([$media])]);
     if ($fixture = getenv('WEBBLOCKS_BRAND_MEDIA_FIXTURE')) {
     file_put_contents($fixture, $html);
     }
+  }
+
+  public function test_public_page_and_api_preview_use_the_owning_sites_favicon_pair(): void
+  {
+    $light = $this->image(512, 512);
+    $dark = $light->replicate();
+    $dark->path = 'media/dark.png';
+    Storage::disk('public')->copy($light->path, $dark->path);
+    $dark->save();
+
+    $en = Locale::create(['code' => 'en', 'name' => 'English', 'is_default' => true, 'is_enabled' => true]);
+    $tr = Locale::create(['code' => 'tr', 'name' => 'Türkçe', 'is_enabled' => true]);
+    $site = Site::create(['name' => 'Studio', 'handle' => 'studio', 'domain' => 'studio.example.test', 'is_primary' => true,
+      'favicon_media_id' => $light->id, 'dark_favicon_media_id' => $dark->id]);
+    $site->locales()->sync([$en->id => ['is_enabled' => true], $tr->id => ['is_enabled' => true]]);
+    $page = Page::create(['site_id' => $site->id, 'title' => 'Page', 'slug' => 'page', 'status' => 'published', 'published_at' => now()]);
+    $page->translations()->create(['locale_id' => $tr->id, 'name' => 'Sayfa', 'slug' => 'sayfa', 'path' => '/sayfa']);
+
+    $request = Request::create('https://studio.example.test/tr/sayfa');
+    $route = new Route('GET', '{locale}/{path}', []);
+    $route->bind($request)->setParameter('locale', 'tr');
+    $request->setRouteResolver(fn () => $route);
+    app()->instance('request', $request);
+    $public = app(PageController::class)->show($request, 'tr', 'sayfa')->render();
+    $preview = app(InternalPageRenderController::class)->show(Request::create('/webadmin/api/pages/'.$page->id.'/render', 'GET', ['locale' => 'tr']), $page->fresh())->getData(true);
+    $head = view('webblocks-cms::partials.head-meta', [
+      'hreflangPage' => $page, 'hreflangSite' => $site, 'faviconUrl' => $light->url(),
+    ])->render();
+
+    foreach (['public' => $public, 'preview' => $preview['html'], 'head' => $head] as $context => $html) {
+      $this->assertSame(6, substr_count($html, 'rel="icon"'), $context);
+      $this->assertSame(1, substr_count($html, 'rel="apple-touch-icon"'), $context);
+      foreach (['light' => $light, 'dark' => $dark] as $mode => $media) {
+        foreach ([16, 32, 48] as $size) {
+          $this->assertMatchesRegularExpression('~<link rel="icon"[^>]+sizes="'.$size.'x'.$size.'"[^>]+/transforms/'.$media->id.'/[^>]+media="\(prefers-color-scheme: '.$mode.'\)"~', $html);
+        }
+      }
+    }
+
+    $other = Site::create(['name' => 'Other', 'handle' => 'other', 'favicon_media_id' => $light->id]);
+    $single = view('webblocks-cms::partials.head-meta', ['faviconSite' => $other, 'darkFaviconMedia' => $dark])->render();
+    $this->assertSame(3, substr_count($single, 'rel="icon"'));
+    $this->assertStringNotContainsString('prefers-color-scheme', $single);
+    $this->assertStringNotContainsString('/transforms/'.$dark->id.'/', $single);
+
+    $admin = view('webblocks-cms::partials.head-meta', ['page' => $page, 'site' => $site])->render();
+    $this->assertStringNotContainsString('/transforms/', $admin);
   }
 
   public function test_site_icons_follow_browser_theme_with_a_single_touch_icon(): void

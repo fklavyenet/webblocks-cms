@@ -41,7 +41,16 @@
         <link rel="alternate" hreflang="{{ $hreflangCode }}" href="{{ $hreflangUrl }}">
     @endforeach
 @endif
-@include('webblocks-cms::partials.site-favicons')
+@php
+    // Older public layouts pass the owning site for alternates and only a favicon URL.
+    // Admin and guest views can inherit unrelated $page and $site variables.
+    $iconSite = $faviconSite ?? $hreflangSite ?? null;
+@endphp
+@include('webblocks-cms::partials.site-favicons', [
+    'faviconMedia' => $iconSite ? $iconSite->faviconAsset : ($faviconMedia ?? null),
+    'darkFaviconMedia' => $iconSite ? $iconSite->darkFaviconMedia : ($darkFaviconMedia ?? null),
+    'faviconUrl' => $faviconUrl,
+])
 @if ($ogTitle !== '')
     <meta property="og:title" content="{{ $ogTitle }}">
 @endif

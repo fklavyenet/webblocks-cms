@@ -637,6 +637,9 @@ use the same revision rule. A site's selected public favicon still takes
 precedence on its public pages. From CMS 1.171.0, the optional `dark_favicon_media_id` on
 `wbcms_sites` pairs with `favicon_media_id`. The browser selects tab icons
 via `prefers-color-scheme`. The Apple touch icon uses the default selection.
+Public pages and previews resolve both selections from the owning site,
+including when a layout supplies only a default icon URL alongside the site.
+A pair of PNGs produces 16, 32 and 48 px icons for each browser color scheme.
 Navbar and sidebar brand blocks pair `media_id` with the top-level
 `dark_logo_media_id` (the `dark_logo` block media role). Public logos follow
 explicit page mode or the system preference in auto mode. A single selection

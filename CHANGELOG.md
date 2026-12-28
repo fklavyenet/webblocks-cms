@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.171.1
+
+- Restore light and dark browser icons on public pages and previews when the layout passes the site and only a default favicon URL. The shared head now resolves both media selections from the owning site.
+- Keep a single Apple touch icon and the existing fallback for sites with a single icon. No schema or dependency changes are required.
+
 ## 1.171.0
 
 - Select separate light and dark images in Navbar Brand, Sidebar Brand and site favicon settings. Single selections work in both themes. Logos follow page mode and tab icons follow the browser. The internal content API and site transfers carry the optional selections.

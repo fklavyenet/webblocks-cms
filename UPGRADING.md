@@ -1,5 +1,14 @@
 # Upgrading and Installation Topologies
 
+## 1.171.1 — Public favicon rendering
+
+Apply the standard patch update. Manual installs should clear compiled Blade
+views after updating. No migration or media reselection is required.
+For a site with two PNG favicons, check the page head for 16, 32 and 48 px
+links per browser color scheme and a single Apple touch icon. Remove any
+temporary favicon links from the site's custom head only after confirming
+the generated links. Keep other head metadata intact.
+
 ## 1.171.0: light and dark brand images
 
 Use the standard update and finalization flow. Manual installations must run

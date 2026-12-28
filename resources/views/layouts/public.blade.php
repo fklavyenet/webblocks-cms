@@ -93,6 +93,7 @@
             'metaDescription' => $publicMeta['meta_description'] ?? null,
             'metaKeywords' => $publicMeta['meta_keywords'] ?? null,
             'faviconUrl' => $publicMeta['favicon_url'] ?? null,
+            'faviconSite' => $resolvedSite,
             'faviconMedia' => $resolvedSite?->faviconAsset,
             'darkFaviconMedia' => $resolvedSite?->darkFaviconMedia,
             'ogTitle' => $publicMeta['og_title'] ?? null,
