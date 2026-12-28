@@ -36,6 +36,9 @@
 
     <div class="wb-stack wb-gap-1">
         <label for="subtitle">{{ $adminText('footer_text') }}</label>
-        <input dir="{{ isset($activeLocale) ? \WebBlocks\Cms\Support\Translations\LocaleDirection::for($activeLocale->code) : 'auto' }}" id="subtitle" name="subtitle" class="wb-input" type="text" value="{{ old('subtitle', $block->subtitle) }}" placeholder="WebBlocks UI v2.4.4">
+        <input dir="{{ isset($activeLocale) ? \WebBlocks\Cms\Support\Translations\LocaleDirection::for($activeLocale->code) : 'auto' }}" id="subtitle" name="subtitle" class="wb-input" type="text" value="{{ old('subtitle', $block->subtitle) }}" placeholder="WebBlocks UI {{ \WebBlocks\Cms\Support\WebBlocks::uiVersion() }}" list="wb-sidebar-footer-options">
+        <datalist id="wb-sidebar-footer-options">
+            <option value="{{ \WebBlocks\Cms\Support\WebBlocks::UI_CREDIT_TOKEN }}" label="WebBlocks UI · fklavye.net"></option>
+        </datalist>
     </div>
 </div>

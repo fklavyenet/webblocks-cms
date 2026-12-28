@@ -113,6 +113,16 @@ class BrandPaletteTest extends TestCase
   }
 
   #[Test]
+  public function sidebar_links_read_against_their_actual_surfaces(): void
+  {
+    $palette = BrandPalette::fromFields(['brand_accent' => '#118ab2', 'brand_accent_secondary' => '#4cc9f0', 'brand_surface' => '#f4fafc']);
+    foreach ([$palette->lightTokens(), $palette->darkTokens()] as $tokens) {
+      $this->assertGreaterThanOrEqual(4.5, $this->contrast($tokens['--wb-public-sidebar-active-text'], $tokens['--wb-public-accent-soft']));
+      $this->assertGreaterThanOrEqual(4.5, $this->contrast($tokens['--wb-public-accent-text'], $tokens['--wb-public-surface']));
+    }
+  }
+
+  #[Test]
   public function an_inverse_pair_is_available_for_filled_bands(): void
   {
     $tokens = $this->configuredPalette()->lightTokens();

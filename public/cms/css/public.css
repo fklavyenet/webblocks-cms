@@ -362,8 +362,18 @@ html[data-mode="dark"] body[data-wb-public-theme="graphite"] {
 
 /* Deliberate host theming choice: body text links use the contrast-safe
    accent-text tone instead of the raw accent that shipped `a` rules use. */
-:is(body[data-wb-public-theme], [data-wb-public-theme-preview]) a:not(.wb-btn):not(.wb-navbar-link):not(.wb-dropdown-item):not(.wb-sidebar-link):not(.wb-error-brand-link) {
+:is(body[data-wb-public-theme], [data-wb-public-theme-preview]) a:not(.wb-btn):not(.wb-navbar-link):not(.wb-dropdown-item):not(.wb-sidebar-link):not(.wb-error-brand-link):not(.wb-sidebar-brand) {
     color: var(--wb-public-accent-text);
+}
+
+/* Retain the default link tone while allowing the Sidebar Brand block's
+   per-mode Appearance settings to win in both previews and public pages. */
+:where(body[data-wb-public-theme], [data-wb-public-theme-preview]) a.wb-sidebar-brand {
+    color: var(--wb-public-accent-text);
+}
+
+:where(body[data-wb-public-theme], [data-wb-public-theme-preview]) .wb-sidebar-link.is-active {
+    color: var(--wb-public-sidebar-active-text, var(--wb-primary));
 }
 
 

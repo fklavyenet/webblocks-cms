@@ -645,6 +645,14 @@ Navbar and sidebar brand blocks pair `media_id` with the top-level
 explicit page mode or the system preference in auto mode. A single selection
 covers both modes. Neither field requires per-site CSS or JavaScript.
 
+From 1.172.0, Sidebar Brand uses the theme link tone by default and respects
+Appearance text overrides per mode, including system preference in auto mode.
+For Sidebar Footer, the exact translated subtitle `{{ webblocks.ui_credit }}`
+opts into the bundled WebBlocks UI version and a localized developer link to
+https://fklavye.net on a separate line. This is a footer preset, independent
+of user-defined site variables. Other subtitles remain escaped plain text.
+The title, callout content and variant are independent of this choice.
+
 Normal main-slot rendering provides:
 
 ```html

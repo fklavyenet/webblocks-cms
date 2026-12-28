@@ -1,5 +1,14 @@
 # Upgrading and Installation Topologies
 
+## 1.172.0 — Sidebar appearance and optional UI credit
+
+Use the standard update and finalization flow. For manual upgrades, republish
+`webblocks-cms-assets` and clear compiled views. No schema or dependency changes
+are required. Check existing Sidebar Brand text overrides in both modes.
+To follow the bundled UI version, set the entire Sidebar Footer text to
+`{{ webblocks.ui_credit }}` in the relevant translations. This displays the UI
+version and a developer link. Existing site variables retain their own values.
+
 ## 1.171.1 — Public favicon rendering
 
 Apply the standard patch update. Manual installs should clear compiled Blade

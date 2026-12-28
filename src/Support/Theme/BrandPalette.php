@@ -92,6 +92,7 @@ class BrandPalette
       $tokens['--wb-public-accent-soft'] = self::mix($accent, $base, 0.14);
       $tokens['--wb-public-accent-softer'] = self::mix($accent, $base, 0.07);
       $tokens['--wb-public-accent-text'] = self::ensureContrast($accent, $base);
+      $tokens['--wb-public-sidebar-active-text'] = self::ensureContrast($accent, $tokens['--wb-public-accent-soft']);
       $tokens['--wb-public-tone-brand'] = $accent;
       $tokens['--wb-public-accent-ring-rgb'] = self::rgbChannels($accent);
     }
@@ -161,7 +162,9 @@ class BrandPalette
       $tokens['--wb-public-accent-soft'] = self::mix($darkAccent, $pageBg, 0.18);
       $tokens['--wb-public-accent-softer'] = self::mix($darkAccent, $pageBg, 0.10);
       $tokens['--wb-public-accent-border'] = self::mix($darkAccent, $pageBg, 0.35);
-      $tokens['--wb-public-accent-text'] = $darkAccent;
+      // A link may sit on the raised sidebar or its selected row, not just the page.
+      $tokens['--wb-public-accent-text'] = self::ensureContrast($darkAccent, $tokens['--wb-public-surface'], $target);
+      $tokens['--wb-public-sidebar-active-text'] = self::ensureContrast($darkAccent, $tokens['--wb-public-accent-soft'], $target);
       $tokens['--wb-public-tone-brand'] = $darkAccent;
       $tokens['--wb-public-accent-ring-rgb'] = self::rgbChannels($darkAccent);
     }

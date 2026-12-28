@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.172.0
+
+- Honor Sidebar Brand text colors selected in Appearance in light, dark and automatic modes. Derive readable link colors for raised dark surfaces and selected sidebar rows from the site palette.
+- Choose `{{ webblocks.ui_credit }}` in Sidebar Footer to display the bundled WebBlocks UI version and a localized link to the developer. Existing text and site variables remain unchanged.
+
 ## 1.171.1
 
 - Restore light and dark browser icons on public pages and previews when the layout passes the site and only a default favicon URL. The shared head now resolves both media selections from the owning site.

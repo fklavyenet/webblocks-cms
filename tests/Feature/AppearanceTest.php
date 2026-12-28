@@ -8,6 +8,7 @@ use Illuminate\Support\Facades\Schema;
 use Symfony\Component\HttpKernel\Exception\HttpException;
 use WebBlocks\Cms\Actions\Sites\SaveSiteBlockStyles;
 use WebBlocks\Cms\Http\Middleware\EnsureInstalled;
+use WebBlocks\Cms\Models\Block;
 use WebBlocks\Cms\Models\BlockType;
 use WebBlocks\Cms\Models\Locale;
 use WebBlocks\Cms\Models\Site;
@@ -21,6 +22,7 @@ use WebBlocks\Cms\Support\InternalApiTokens\CmsApiTokenIssuer;
 use WebBlocks\Cms\Support\PublicRendering\RequestMemo;
 use WebBlocks\Cms\Support\Sites\SiteCloneOptions;
 use WebBlocks\Cms\Support\Sites\SiteCloneService;
+use WebBlocks\Cms\Support\WebBlocks;
 use WebBlocks\Cms\Tests\Support\MaintenanceTestUser;
 use WebBlocks\Cms\Tests\TestCase;
 
@@ -42,6 +44,51 @@ final class AppearanceTest extends TestCase
   protected function defineDatabaseMigrations(): void
   {
     $this->loadMigrationsFrom(dirname(__DIR__, 2).'/database/migrations/fresh');
+  }
+
+  public function test_sidebar_brand_colours_override_the_default_link_in_each_mode(): void
+  {
+    app(CoreBlockTypeCatalogSyncer::class)->sync();
+    AppearanceSchema::ensure();
+    $site = Site::query()->create(['name' => 'Docs', 'handle' => 'docs']);
+    $type = BlockType::query()->where('slug', 'sidebar-brand')->firstOrFail();
+    $fields = app(BlockStyleCatalog::class)->fields($type->id);
+    $values = [];
+    foreach (['light' => '#118ab2', 'dark' => '#4cc9f0'] as $mode => $colour) {
+      $field = $fields->first(fn ($r) => $r->property_key === 'root.text' && $r->mode === $mode && $r->state === 'normal' && $r->viewport === 'all');
+      $values[$field->context_id] = $colour;
+    }
+    $styles = app(BlockStyles::class);
+    app(SaveSiteBlockStyles::class)->execute($site, $type, $values, 0, $styles->dependencies($site), null);
+    $css = $styles->css($site);
+    foreach (['light' => '#118ab2', 'dark' => '#4cc9f0'] as $mode => $colour) {
+      $this->assertStringContainsString('data-mode="'.$mode.'"', $css);
+      $this->assertStringContainsString('prefers-color-scheme:'.$mode, $css);
+      $this->assertStringContainsString('[data-wb-style="sidebar-brand.root"]{color:'.$colour, $css);
+    }
+    $public = file_get_contents(dirname(__DIR__, 2).'/public/cms/css/public.css');
+    $this->assertStringContainsString(':not(.wb-sidebar-brand)', $public);
+    $this->assertStringContainsString(':where(body[data-wb-public-theme], [data-wb-public-theme-preview]) a.wb-sidebar-brand', $public);
+  }
+
+  public function test_sidebar_credit_is_opt_in_localized_and_uses_the_bundled_ui_version(): void
+  {
+    $block = new Block;
+    $block->forceFill(['type' => 'sidebar-footer', 'title' => 'Notice', 'content' => 'Details', 'subtitle' => '{{ webblocks.ui_credit }}']);
+    $render = fn () => view('webblocks-cms::pages.partials.blocks.sidebar-footer', ['block' => $block])->render();
+    foreach (['en' => 'Developed by', 'tr' => 'tarafından geliştirilmiştir', 'es' => 'Desarrollado por', 'fr' => 'Développé par', 'de' => 'Entwickelt von', 'it' => 'Sviluppato da'] as $locale => $label) {
+      $block->requested_locale_code = $locale;
+      $html = $render();
+      $this->assertStringContainsString('WebBlocks UI '.WebBlocks::UI_VERSION, $html);
+      $this->assertStringContainsString('href="https://fklavye.net" target="_blank" rel="noopener noreferrer"', $html);
+      $this->assertStringContainsString($label, $html);
+      $this->assertStringContainsString('Notice', $html);
+      $this->assertStringContainsString('Details', $html);
+      $this->assertStringNotContainsString(':company', $html);
+    }
+    $block->subtitle = '<b>Other</b> {{ webblocks.ui_credit }}';
+    $this->assertStringContainsString('&lt;b&gt;Other&lt;/b&gt; {{ webblocks.ui_credit }}', $render());
+    $this->assertStringNotContainsString('fklavye.net', $render());
   }
 
   public function test_catalog_is_relational_retryable_and_passive_reads_do_not_write(): void
