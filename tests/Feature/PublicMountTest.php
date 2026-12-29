@@ -41,6 +41,26 @@ class PublicMountTest extends TestCase
   }
 
   #[Test]
+  public function maintenance_covers_published_pages_and_aliases_only_within_the_selected_site_mount(): void
+  {
+    [$open, $en] = $this->site('open.test', true);
+    [$paused] = $this->site('paused.test');
+    $paused->siteDomains()->create(['domain' => 'alias.test', 'redirect_to_primary' => true]);
+    $this->page($open, $en, '/about');
+    $published = $this->page($paused, $en, '/about');
+    $paused->update(['maintenance_mode' => true]);
+
+    $this->get('https://paused.test/wb/about')->assertStatus(503)->assertSee('paused.test')->assertDontSee('About /about');
+    $this->get('https://alias.test/wb/de/about')->assertStatus(503)->assertSee('Wir sind bald wieder da');
+    $this->get('https://open.test/wb/about')->assertOk()->assertViewHas('page', fn ($page) => $page->site_id === $open->id);
+    $this->get('https://open.test/wb/de/missing')->assertNotFound()
+      ->assertSee('lang="de"', false)->assertSee('href="/wb/de" class="wb-btn', false);
+    $this->get('https://paused.test/settings')->assertOk()->assertSee('host:settings');
+    $paused->update(['maintenance_mode' => false]);
+    $this->get('https://paused.test/wb/about')->assertOk()->assertViewHas('page', fn ($page) => $page->id === $published->id);
+  }
+
+  #[Test]
   public function mounted_content_and_generated_urls_share_one_mount_without_changing_identity(): void
   {
     [$site, $english, $german] = $this->site('mounted.test', true);

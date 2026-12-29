@@ -16,10 +16,7 @@
 
     try {
         $localeResolver = app(\WebBlocks\Cms\Support\Locales\LocaleResolver::class);
-        $firstSegment = (string) ($notFoundRequest->segments()[0] ?? '');
-        $notFoundLocale = ($firstSegment !== '' ? $localeResolver->enabled($firstSegment, $notFoundSite) : null)
-            ?? $localeResolver->default();
-        $notFoundLocaleCode = $notFoundLocale->code;
+        $notFoundLocaleCode = $localeResolver->forError($notFoundRequest, $notFoundSite)->code;
     } catch (\Throwable) {
         $notFoundLocaleCode = null;
     }
@@ -58,7 +55,7 @@
     }
 @endphp
 <!DOCTYPE html>
-<html lang="{{ str_replace('_', '-', $notFoundLocaleCode ?? app()->getLocale()) }}" data-wb-cms-direction dir="{{ \WebBlocks\Cms\Support\Translations\LocaleDirection::for($notFoundLocaleCode ?? app()->getLocale()) }}">
+<html data-mode="auto" lang="{{ str_replace('_', '-', $notFoundLocaleCode ?? app()->getLocale()) }}" data-wb-cms-direction dir="{{ \WebBlocks\Cms\Support\Translations\LocaleDirection::for($notFoundLocaleCode ?? app()->getLocale()) }}">
     <head>
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -78,21 +75,12 @@
         @if ($notFoundSiteCssPath)
             <link rel="stylesheet" href="{{ $notFoundSiteCssPath }}">
         @endif
+        <link rel="stylesheet" href="{{ WebBlocks::iconsCssUrl() }}">
+        <script src="{{ WebBlocks::uiJsUrl() }}" defer></script>
     </head>
     <body class="wb-public-body" data-wb-public-theme="{{ $notFoundThemePreset }}">
-        <div class="wb-error-shell">
-            <main class="wb-stack wb-gap-3" style="max-width: 32rem;">
-                @if ($notFoundSiteName !== '')
-                    <p class="wb-error-brand"><a href="{{ $notFoundHomePath }}" class="wb-error-brand-link">{{ $notFoundSiteName }}</a></p>
-                @endif
-                <div class="wb-error-code" aria-hidden="true">404</div>
-                <span class="wb-eyebrow">{{ $notFoundText('eyebrow') }}</span>
-                <h1>{{ $notFoundText('title') }}</h1>
-                <p>{{ $notFoundText('body') }}</p>
-                <p>
-                    <a href="{{ $notFoundHomePath }}" class="wb-btn wb-btn--solid wb-btn--primary">{{ $notFoundText('cta') }}</a>
-                </p>
-            </main>
-        </div>
+        @include('webblocks-cms::errors.message', [
+            'code' => 404, 'text' => $notFoundText, 'brand' => $notFoundSiteName, 'destination' => $notFoundHomePath,
+        ])
     </body>
 </html>

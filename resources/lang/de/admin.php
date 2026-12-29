@@ -2730,6 +2730,8 @@ $translations = [
     ],
   ],
   'site_form' => [
+    'maintenance_mode' => 'Wartungsmodus',
+    'maintenance_help' => 'Nach dem Speichern sehen Besucher dieser Website die Wartungsseite. Der Verwaltungsbereich und die anderen Websites bleiben erreichbar.',
     'create_title' => 'Website hinzufügen',
     'edit_title' => 'Website bearbeiten: :name',
     'description' => 'Halten Sie technische Site-Einrichtung getrennt von öffentlichem Branding, Sprachzuordnung, SEO-Fallbacks und wiederverwendbaren Site-Variablen für öffentliche Inhalte.',

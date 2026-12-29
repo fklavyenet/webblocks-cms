@@ -4,6 +4,7 @@
     <div class="wb-auth-shell">
         <section class="wb-auth-card" aria-labelledby="panel-not-found-title">
             <header class="wb-auth-header">
+                @include('webblocks-cms::errors.landscape', ['maintenance' => false])
                 <h1 id="panel-not-found-title" class="wb-auth-header-title">{{ $title }}</h1>
                 <p class="wb-auth-header-subtitle">{{ __('webblocks-cms::admin-feedback.not_found.body') }}</p>
             </header>

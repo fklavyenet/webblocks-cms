@@ -44,14 +44,14 @@ return [
   'errors' => [
     'maintenance' => [
       'eyebrow' => 'Manutenzione programmata',
-      'title' => 'Stiamo effettuando una breve manutenzione',
-      'body' => 'Stiamo aggiornando il nostro sito. Riprova tra poco.',
+      'title' => 'Torniamo presto',
+      'body' => 'Stiamo migliorando il sito. Grazie per la pazienza. Riprova tra poco.',
       'cta' => 'Riprova',
     ],
     'not_found' => [
       'eyebrow' => 'Non trovata',
-      'title' => 'Questa pagina non esiste',
-      'body' => 'La pagina che cerchi potrebbe essere stata spostata o non essere mai esistita. Torna alla home page per continuare a navigare.',
+      'title' => 'Non abbiamo trovato questa pagina',
+      'body' => 'L’indirizzo potrebbe essere cambiato. Puoi proseguire dalla pagina iniziale.',
       'cta' => 'Torna alla home page',
     ],
   ],

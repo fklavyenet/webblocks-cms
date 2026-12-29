@@ -20,6 +20,6 @@ return [
   'help' => 'Le schermate di sistema usano il design pubblicato. Preparare una bozza non modifica la schermata pubblica. Indirizzi e operazioni restano gestiti dalla funzionalità.',
   'editor_help' => 'Questa è una pagina di sistema. Gestisci qui layout, slot condivisi e contenuti circostanti. Il contenuto funzionale segue il contenuto redatto in Main e non può essere rimosso modificando i blocchi. Questa pagina non ha un indirizzo pubblico indipendente.',
   'preview' => 'Il modulo o risultato della funzionalità appare qui durante il funzionamento. Questa anteprima non contiene dati di clienti, account o pagamenti.',
-  'maintenance_help' => 'Il design di manutenzione pubblicato del sito principale viene generato prima degli aggiornamenti del CMS. Il codice HTML salvato funziona senza applicazione o database. Gli altri siti condividono questa risposta di manutenzione globale.',
+  'maintenance_help' => 'Dopo la pubblicazione, attiva la modalità manutenzione nelle impostazioni del sito per mostrare questa pagina. Durante gli aggiornamenti del CMS, tutti i siti usano la pagina di manutenzione pubblicata del sito principale.',
   'feature_intro' => 'Consulta le informazioni seguenti.',
 ];

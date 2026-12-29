@@ -20,6 +20,6 @@ return [
   'help' => 'System screens use the published page design. Preparing a draft does not change the live screen. Their addresses and processing remain managed by the feature.',
   'editor_help' => 'This is a system page. Manage its layout, shared slots and surrounding content here. The screen’s functional content appears after the authored content in Main; it cannot be removed by editing blocks. This page has no independent public slug.',
   'preview' => 'The feature’s form or result appears here at runtime. This preview contains no customer, account or payment data.',
-  'maintenance_help' => 'The published maintenance design of the primary site is rendered before CMS updates. Its saved HTML works without the application or database. Other sites share this installation-wide maintenance response.',
+  'maintenance_help' => 'Turn on maintenance mode in site settings to show this design on this site once published. During CMS updates, all sites share the primary site’s published maintenance design.',
   'feature_intro' => 'Please review the information below.',
 ];

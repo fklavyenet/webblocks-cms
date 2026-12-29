@@ -3,6 +3,7 @@
 namespace WebBlocks\Cms\Support\Plugins;
 
 use Illuminate\Support\Facades\Route;
+use WebBlocks\Cms\Http\Middleware\CheckSiteMaintenance;
 
 /**
  * Mounts enabled plugins' own public route files under a reserved public
@@ -81,7 +82,7 @@ class PluginPublicRouteRegistrar
   public function registerPublicRoutesFor(PluginDefinition $plugin): void
   {
     if ($plugin->publicRouteDefinitions() !== []) {
-      Route::middleware(self::GROUP_MIDDLEWARE)
+      Route::middleware([...self::GROUP_MIDDLEWARE, CheckSiteMaintenance::class])
         ->prefix(ltrim($plugin->publicRoutePrefix(), '/'))
         ->name($plugin->publicRouteNamePrefix().'.')
         ->group(function () use ($plugin) {

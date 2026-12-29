@@ -2729,6 +2729,8 @@ $translations = [
     ],
   ],
   'site_form' => [
+    'maintenance_mode' => 'Mode maintenance',
+    'maintenance_help' => 'Une fois les modifications enregistrées, les visiteurs de ce site verront la page de maintenance. Le panneau d’administration et les autres sites resteront accessibles.',
     'create_title' => 'Ajouter un site',
     'edit_title' => 'Modifier le site : :name',
     'description' => 'Gardez la configuration technique du site distincte de l\'image de marque publique, de l\'affectation des langues, des valeurs SEO de repli et des variables de site réutilisables pour le contenu public.',

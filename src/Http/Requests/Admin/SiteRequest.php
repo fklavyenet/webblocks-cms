@@ -45,7 +45,7 @@ class SiteRequest extends FormRequest
 
     // Appearance has its own form. An unrelated site edit must preserve omitted fields.
     $appearance = [];
-    foreach (['public_theme_preset', 'brand_accent', 'brand_accent_secondary', 'brand_surface', 'brand_text', 'brand_font_heading', 'brand_font_body'] as $field) {
+    foreach (['brand_accent', 'brand_accent_secondary', 'brand_surface', 'brand_text', 'brand_font_heading', 'brand_font_body'] as $field) {
       if ($site && ! $this->has($field)) {
         $appearance[$field] = $site->{$field};
       }
@@ -64,7 +64,9 @@ class SiteRequest extends FormRequest
       'seo_title' => trim((string) $this->input('seo_title')),
       'seo_description' => trim((string) $this->input('seo_description')),
       'seo_keywords' => trim((string) $this->input('seo_keywords')),
-      'public_theme_preset' => strtolower(trim((string) $this->input('public_theme_preset', Site::PUBLIC_THEME_CANVAS))) ?: Site::PUBLIC_THEME_CANVAS,
+      ...(! $site || $this->has('public_theme_preset') ? [
+        'public_theme_preset' => strtolower(trim((string) $this->input('public_theme_preset'))) ?: Site::PUBLIC_THEME_CANVAS,
+      ] : []),
       'favicon_media_id' => $site && ! $this->hasAny(['favicon_media_id', 'favicon_asset_id'])
         ? $site->favicon_media_id
         : ($user ? $authorization->normalizeAllowedMediaId($user, $this->integer('favicon_media_id') ?: $this->integer('favicon_asset_id') ?: null) : null),
@@ -99,6 +101,7 @@ class SiteRequest extends FormRequest
       'handle' => ['required', 'string', 'max:255', 'regex:'.SiteHandle::validationPattern(), Rule::unique(Site::class, 'handle')->ignore($site?->id)],
       'domain' => ['nullable', 'string', 'max:255', Rule::unique(SiteDomain::class, 'domain')->ignore($site?->primaryDomain()?->id)],
       'is_primary' => ['nullable', 'boolean'],
+      'maintenance_mode' => ['sometimes', 'boolean'],
       'display_name' => ['nullable', 'string', 'max:255'],
       'tagline' => ['nullable', 'string', 'max:255'],
       'dark_favicon_media_id' => BrandMedia::selectionRules($this->user()),
@@ -108,7 +111,7 @@ class SiteRequest extends FormRequest
       // optional; anything present must be a timezone the system offers.
       'timezone' => ['nullable', 'string', Rule::in(array_keys(app(SystemSettings::class)->timezoneOptions()))],
       ...SiteSettingsFields::seoRules(),
-      'public_theme_preset' => ['required', 'string', Rule::in(Site::PUBLIC_THEME_PRESETS)],
+      'public_theme_preset' => ['sometimes', 'required', 'string', Rule::in(Site::PUBLIC_THEME_PRESETS)],
       // Raw operator-authored markup for the public <head>. Same cap as the API endpoint.
       'custom_head_html' => SiteSettingsFields::CUSTOM_HEAD_RULES,
       'social_image_media_id' => ['nullable', 'integer', Rule::exists(Media::class, 'id')],

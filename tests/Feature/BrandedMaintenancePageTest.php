@@ -21,12 +21,12 @@ class BrandedMaintenancePageTest extends TestCase
   public static function locales(): array
   {
     return [
-      ['en', 'We are carrying out a brief update', 'Try again'],
-      ['tr', 'Kısa bir bakım yapıyoruz', 'Yeniden dene'],
-      ['de', 'Wir führen eine kurze Wartung durch', 'Erneut versuchen'],
-      ['fr', 'Une courte maintenance est en cours', 'Réessayer'],
-      ['es', 'Estamos realizando un breve mantenimiento', 'Volver a intentar'],
-      ['it', 'Stiamo effettuando una breve manutenzione', 'Riprova'],
+      ['en', 'We’ll be back soon', 'Try again'],
+      ['tr', 'Birazdan buradayız', 'Yeniden dene'],
+      ['de', 'Wir sind bald wieder da', 'Erneut versuchen'],
+      ['fr', 'Nous revenons bientôt', 'Réessayer'],
+      ['es', 'Volvemos enseguida', 'Volver a intentar'],
+      ['it', 'Torniamo presto', 'Riprova'],
     ];
   }
 
@@ -44,6 +44,8 @@ class BrandedMaintenancePageTest extends TestCase
     $this->assertStringContainsString($title, $html);
     $this->assertStringContainsString($cta, $html);
     $this->assertStringContainsString('wb-error-shell', $html);
+    $this->assertStringContainsString('data-mode="auto"', $html);
+    $this->assertStringContainsString('/cms/images/error-503.webp', $html);
     $this->assertStringContainsString('data-wb-public-theme="canvas"', $html);
     $this->assertStringContainsString('/cms/css/public.css', $html);
     $this->assertStringContainsString('<a href="" class="wb-btn wb-btn--solid wb-btn--primary">', $html);
@@ -69,14 +71,14 @@ class BrandedMaintenancePageTest extends TestCase
     try {
       $this->artisan('down', ['--render' => CmsUpdateMaintenance::VIEW, '--retry' => CmsUpdateMaintenance::RETRY_AFTER, '--status' => 503])->assertSuccessful();
       $this->get('/tr/example?from=visitor')->assertStatus(503)->assertHeader('Retry-After', '60')
-        ->assertSee('Kısa bir bakım yapıyoruz')->assertSee('Yeniden dene');
+        ->assertSee('Birazdan buradayız')->assertSee('Yeniden dene');
       $jsonRequest = $this->getJson('/example')->assertStatus(503)->assertHeader('Retry-After', '60');
       // Laravel 12 returns its pre-rendered maintenance HTML even for JSON
       // requests. Laravel 13 negotiates JSON after the application boots.
       if (str_starts_with((string) $jsonRequest->headers->get('Content-Type'), 'application/json')) {
         $jsonRequest->assertJsonStructure(['message'])->assertDontSee('wb-error-shell');
       } else {
-        $jsonRequest->assertSee('wb-error-shell')->assertSee('Kısa bir bakım yapıyoruz');
+        $jsonRequest->assertSee('wb-error-shell')->assertSee('Birazdan buradayız');
       }
 
       // Execute Laravel's generated entry point in a fresh process with no
@@ -88,7 +90,7 @@ class BrandedMaintenancePageTest extends TestCase
       $process = new Process([PHP_BINARY, '-r', $script]);
       $process->mustRun();
       $this->assertSame('503', $process->getErrorOutput());
-      $this->assertStringContainsString('Kısa bir bakım yapıyoruz', $process->getOutput());
+      $this->assertStringContainsString('Birazdan buradayız', $process->getOutput());
       $this->assertStringContainsString('href=""', $process->getOutput());
     } finally {
       $this->artisan('up')->assertSuccessful();

@@ -5,6 +5,7 @@ namespace WebBlocks\Cms\Support\Plugins;
 use Illuminate\Support\Facades\Route;
 use WebBlocks\Cms\Http\Controllers\Admin\PluginRouteFallbackController;
 use WebBlocks\Cms\Http\Controllers\Admin\PluginSettingsController;
+use WebBlocks\Cms\Http\Middleware\CheckSiteMaintenance;
 use WebBlocks\Cms\Http\Middleware\GuardPluginSetup;
 use WebBlocks\Cms\Http\Middleware\ServeCmsPageBeforeRedirectCatchAll;
 use WebBlocks\Cms\Http\Middleware\UseAdminLocale;
@@ -150,7 +151,7 @@ class PluginRouteRegistrar
       'webblocksRedirectManagerPath',
       '^(?!(?:'.implode('|', $reservedPrefixes).')(?:/|$)).+',
     );
-    $redirectManagerRoute->middleware(ServeCmsPageBeforeRedirectCatchAll::class);
+    $redirectManagerRoute->middleware([CheckSiteMaintenance::class, ServeCmsPageBeforeRedirectCatchAll::class]);
   }
 
   private function registerDefaultSettingsRoute(PluginDefinition $plugin): void

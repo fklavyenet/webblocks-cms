@@ -2945,6 +2945,8 @@ return [
     ],
   ],
   'site_form' => [
+    'maintenance_mode' => 'Maintenance mode',
+    'maintenance_help' => 'After you save, visitors to this site will see the maintenance page. The admin panel and other sites stay available.',
     'create_title' => 'Add site',
     'edit_title' => 'Edit site: :name',
     'description' => 'Keep technical site setup separate from public branding, locale assignment, SEO fallbacks, and reusable site variables for public content.',

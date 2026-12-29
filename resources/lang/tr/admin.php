@@ -2729,6 +2729,8 @@ $translations = [
     ],
   ],
   'site_form' => [
+    'maintenance_mode' => 'Bakım modu',
+    'maintenance_help' => 'Kaydettiğinizde bu sitenin ziyaretçileri bakım ekranını görür. Yönetim paneline ve diğer sitelere erişim açık kalır.',
     'create_title' => 'Site ekle',
     'edit_title' => 'Site düzenle: :name',
     'description' => 'Teknik site kurulumunu public markalama, dil ataması, SEO fallbackleri ve public içerik için yeniden kullanılabilir site değişkenlerinden ayrı tutun.',

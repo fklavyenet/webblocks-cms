@@ -25,6 +25,7 @@ class CommentEntryController extends Controller
   {
     $payload = $request->payload();
     $block = Block::query()->with(['blockType', 'page.site'])->findOrFail($payload['block_id']);
+    abort_if($block->page?->site?->maintenance_mode, 503, '', ['Retry-After' => '60', 'Cache-Control' => 'no-store']);
 
     abort_unless($block->typeSlug() === 'comments', 404);
     abort_unless($block->status === 'published', 404);

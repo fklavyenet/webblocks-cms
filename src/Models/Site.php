@@ -77,6 +77,7 @@ class Site extends CmsModel
     'handle',
     'domain',
     'is_primary',
+    'maintenance_mode',
     'display_name',
     'tagline',
     'favicon_media_id',
@@ -104,6 +105,7 @@ class Site extends CmsModel
   {
     return [
       'is_primary' => 'boolean',
+      'maintenance_mode' => 'boolean',
       'notification_settings' => 'array',
     ];
   }

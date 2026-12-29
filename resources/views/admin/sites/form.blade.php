@@ -144,6 +144,17 @@
                     <input type="checkbox" name="is_primary" value="1" @checked(old('is_primary', $site->is_primary)) @disabled($isReadOnly)>
                     <span>{{ $adminText('primary') }}</span>
                   </label>
+
+                  <div class="wb-field wb-stack wb-stack-2">
+                    <input type="hidden" name="maintenance_mode" value="0" @disabled($isReadOnly)>
+                    <label class="wb-switch" for="site_maintenance">
+                      <input id="site_maintenance" type="checkbox" name="maintenance_mode" value="1"
+                        aria-describedby="site_maintenance_help" @checked(old('maintenance_mode', $site->maintenance_mode)) @disabled($isReadOnly)>
+                      <span class="wb-switch-track" aria-hidden="true"></span>
+                      <span>{{ $adminText('maintenance_mode') }}</span>
+                    </label>
+                    <div class="wb-text-sm wb-text-muted" id="site_maintenance_help">{{ $adminText('maintenance_help') }}</div>
+                  </div>
                 </div>
               </div>
             </div>

@@ -20,6 +20,6 @@ return [
   'help' => 'Sistem ekranları yayımlanmış sayfa tasarımını kullanır. Taslak hazırlamak canlı ekranı değiştirmez. Adresleri ve işlemleri ilgili özellik yönetir.',
   'editor_help' => 'Bu bir sistem sayfasıdır. Layout, ortak slotlar ve çevreleyen içeriği buradan yönetin. İşlevsel içerik Main slotundaki yazılmış içeriğin ardından görünür; blokları düzenleyerek kaldırılamaz. Bu sayfanın bağımsız bir public adresi yoktur.',
   'preview' => 'İlgili özelliğin formu veya sonucu çalışırken burada görünür. Bu önizleme müşteri, hesap veya ödeme verisi içermez.',
-  'maintenance_help' => 'Birincil sitenin yayımlanmış bakım tasarımı CMS güncellemelerinden önce render edilir. Kaydedilen HTML, uygulama ve veritabanı olmadan çalışır. Diğer siteler de bu kurulum geneli bakım yanıtını paylaşır.',
+  'maintenance_help' => 'Bu tasarımı yayımladıktan sonra site ayarlarından bakım modunu açarak bu sitede gösterebilirsiniz. CMS güncellemelerinde tüm sitelerde birincil sitenin yayımlanmış bakım tasarımı kullanılır.',
   'feature_intro' => 'Lütfen aşağıdaki bilgileri inceleyin.',
 ];

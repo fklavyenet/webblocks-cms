@@ -44,14 +44,14 @@ return [
   'errors' => [
     'maintenance' => [
       'eyebrow' => 'Geplante Wartung',
-      'title' => 'Wir führen eine kurze Wartung durch',
-      'body' => 'Wir aktualisieren gerade unsere Website. Bitte versuchen Sie es in Kürze erneut.',
+      'title' => 'Wir sind bald wieder da',
+      'body' => 'Wir verbessern gerade unsere Website. Danke für Ihre Geduld. Bitte versuchen Sie es gleich noch einmal.',
       'cta' => 'Erneut versuchen',
     ],
     'not_found' => [
       'eyebrow' => 'Nicht gefunden',
-      'title' => 'Diese Seite existiert nicht',
-      'body' => 'Die gesuchte Seite wurde möglicherweise verschoben oder hat nie existiert. Kehre zur Startseite zurück, um weiterzustöbern.',
+      'title' => 'Wir konnten diese Seite nicht finden',
+      'body' => 'Die Adresse hat sich vielleicht geändert. Auf der Startseite geht es weiter.',
       'cta' => 'Zur Startseite',
     ],
   ],

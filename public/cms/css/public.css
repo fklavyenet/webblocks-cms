@@ -377,35 +377,79 @@ html[data-mode="dark"] body[data-wb-public-theme="graphite"] {
 }
 
 
-/* Branded error shell (404 and update maintenance). These pages render outside
-   the public layout and need their own viewport-height centering. */
+/* Standalone visitor errors also render before the CMS can boot. */
 .wb-error-shell {
-    min-height: 100vh;
+    --error-paper: #fff9f1;
+    --error-heading: #192f48;
+    --error-body: #425366;
+    flex: 1;
+    min-block-size: 100vh;
     min-block-size: 100dvh;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 2rem;
+    display: grid;
+    place-items: center;
+    padding: clamp(1rem, 3vw, 2rem);
     text-align: center;
+    background: var(--error-paper);
+    color: var(--error-body);
 }
 
-.wb-error-code {
-    font-size: 5rem;
-    font-weight: 700;
-    line-height: 1;
-    opacity: 0.35;
-    margin-bottom: 0.5rem;
+html[data-mode="dark"] .wb-error-shell {
+    --error-paper: #142233;
+    --error-heading: #fff6e8;
+    --error-body: #cedae6;
+}
+
+@media (prefers-color-scheme: dark) {
+    html[data-mode="auto"] .wb-error-shell {
+        --error-paper: #142233;
+        --error-heading: #fff6e8;
+        --error-body: #cedae6;
+    }
 }
 
 .wb-error-content {
-    max-inline-size: 32rem;
+    inline-size: min(100%, 50rem, 90svh);
+    min-inline-size: 0;
+    align-items: center;
+    overflow-wrap: anywhere;
+}
+
+.wb-error-landscape {
     inline-size: 100%;
+    block-size: auto;
+}
+
+.wb-error-content h1 {
+    color: var(--error-heading);
+    font-size: clamp(1.875rem, 5vw, 3.25rem);
+    font-weight: 800;
+    letter-spacing: -.035em;
+    line-height: 1.12;
+    text-wrap: balance;
+}
+
+.wb-error-description {
+    max-inline-size: 44ch;
+    line-height: 1.55;
+    font-size: clamp(1rem, 2vw, 1.25rem);
+    text-wrap: balance;
+    margin-block-end: .5rem;
+}
+
+html[data-mode] .wb-error-content .wb-btn.wb-btn--primary {
+    --wb-btn-on-solid: #fff;
+    --wb-btn-solid: #087c71;
+    --wb-btn-solid-hover: #06695f;
+    --wb-btn-solid-active: #05544c;
+    padding: .875rem 1.5rem;
+    border-radius: 1rem;
+    font-size: 1.125rem;
+    font-weight: 650;
 }
 
 .wb-error-brand {
     font-weight: 600;
-    letter-spacing: 0.01em;
-    margin-bottom: 1.5rem;
+    letter-spacing: .01em;
 }
 
 .wb-error-brand-link {

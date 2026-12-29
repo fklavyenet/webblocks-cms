@@ -2729,6 +2729,8 @@ $translations = [
     ],
   ],
   'site_form' => [
+    'maintenance_mode' => 'Modo de mantenimiento',
+    'maintenance_help' => 'Al guardar, los visitantes de este sitio verán la página de mantenimiento. El panel de administración y los demás sitios seguirán disponibles.',
     'create_title' => 'Añadir sitio',
     'edit_title' => 'Editar sitio: :name',
     'description' => 'Mantén la configuración técnica del sitio separada de la marca pública, la asignación de idiomas, los valores SEO de reserva y las variables de sitio reutilizables para el contenido público.',

@@ -56,8 +56,9 @@ class BrandedNotFoundPageTest extends TestCase
 
     $response->assertNotFound();
     $response->assertSee('wb-error-code', escape: false);
+    $response->assertSee('data-mode="auto"', false)->assertSee('webblocks-ui.js')->assertSee('/cms/images/error-404.webp');
     $response->assertSee('data-wb-public-theme', escape: false);
-    $response->assertSee('This page does not exist');
+    $response->assertSee('We couldn’t find this page');
     $response->assertSee('noindex, nofollow', escape: false);
     // The brand line names the site and links home.
     $response->assertSee('class="wb-error-brand-link">Test</a>', escape: false);
@@ -74,7 +75,7 @@ class BrandedNotFoundPageTest extends TestCase
     $response = $this->get('/tr/boyle-bir-sayfa-yok');
 
     $response->assertNotFound();
-    $response->assertSee('Bu sayfa mevcut değil');
+    $response->assertSee('Bu sayfayı bulamadık');
     $response->assertSee('lang="tr"', escape: false);
     // Both the brand line and the CTA point at the Turkish home.
     $response->assertSee('<a href="/tr" class="wb-error-brand-link">', escape: false);

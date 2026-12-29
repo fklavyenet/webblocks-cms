@@ -4,6 +4,7 @@
     <div class="wb-auth-shell">
         <section class="wb-auth-card" aria-labelledby="panel-error-title">
             <header class="wb-auth-header">
+                @include('webblocks-cms::errors.landscape', ['maintenance' => false])
                 <h1 id="panel-error-title" class="wb-auth-header-title">{{ $title }}</h1>
                 <p class="wb-auth-header-subtitle">{{ $body }}</p>
             </header>

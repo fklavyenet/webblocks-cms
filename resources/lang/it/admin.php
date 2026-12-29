@@ -2728,6 +2728,8 @@ $translations = [
     ],
   ],
   'site_form' => [
+    'maintenance_mode' => 'Modalità manutenzione',
+    'maintenance_help' => 'Dopo il salvataggio, i visitatori di questo sito vedranno la pagina di manutenzione. Il pannello di amministrazione e gli altri siti resteranno accessibili.',
     'create_title' => 'Aggiungi sito',
     'edit_title' => 'Modifica sito: :name',
     'description' => 'Mantieni la configurazione tecnica del sito separata da branding pubblico, assegnazione delle lingue, fallback SEO e variabili del sito riutilizzabili per i contenuti pubblici.',

@@ -37,6 +37,7 @@ class InternalContentApiPresenter
       'handle' => $site->handle,
       'name' => $site->name,
       'is_primary' => (bool) $site->is_primary,
+      'maintenance_mode' => (bool) $site->maintenance_mode,
       'primary_domain' => $site->canonicalDomain(),
       'display_name' => $site->display_name,
       'tagline' => $site->tagline,

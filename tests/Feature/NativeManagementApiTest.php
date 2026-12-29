@@ -223,7 +223,9 @@ class NativeManagementApiTest extends TestCase
     $en = Locale::firstOrCreate(['code' => 'en'], ['name' => 'English', 'is_enabled' => true, 'is_default' => true]);
     $data = ['name' => 'Synthetic site', 'handle' => 'synthetic-source', 'locale_ids' => [$en->id]];
     $id = $this->postJson('/webadmin/api/sites', $data)->assertCreated()->json('site.id');
-    $this->putJson("/webadmin/api/sites/$id", array_replace($data, ['name' => 'Updated synthetic']))->assertOk()->assertJsonPath('site.name', 'Updated synthetic');
+    $this->putJson("/webadmin/api/sites/$id", array_replace($data, ['name' => 'Updated synthetic', 'maintenance_mode' => true]))
+      ->assertOk()->assertJsonPath('site.name', 'Updated synthetic')->assertJsonPath('site.maintenance_mode', true);
+    $this->putJson("/webadmin/api/sites/$id", $data)->assertOk()->assertJsonPath('site.maintenance_mode', true);
     $this->putJson("/webadmin/api/sites/$id", $data + ['domain' => 'restricted.example.test'])->assertForbidden()->assertJsonPath('code', 'domains_write_capability_required');
     $before = Site::count();
     $this->withHeader('X-WebBlocks-Confirm', '1')->postJson('/webadmin/api/sites/clone', ['source_site_id' => $id, 'target_identifier' => 'synthetic-target', 'dry_run' => true])

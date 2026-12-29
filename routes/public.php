@@ -18,6 +18,7 @@ use WebBlocks\Cms\Http\Controllers\Public\PublicSearchController;
 use WebBlocks\Cms\Http\Controllers\Public\RobotsController;
 use WebBlocks\Cms\Http\Controllers\Public\SitemapController;
 use WebBlocks\Cms\Http\Middleware\AddCmsIdentificationHeader;
+use WebBlocks\Cms\Http\Middleware\CheckSiteMaintenance;
 use WebBlocks\Cms\Http\Middleware\ProtectConsentResponse;
 use WebBlocks\Cms\Http\Middleware\ProtectPublicSearchEntry;
 use WebBlocks\Cms\Models\Locale;
@@ -27,11 +28,12 @@ use WebBlocks\Cms\WebBlocksCmsServiceProvider;
 
 $publicMount = app(PublicMount::class);
 
-$publicPageMiddleware = ['web', 'install.required', AddCmsIdentificationHeader::class];
+$assetMiddleware = ['web', 'install.required', AddCmsIdentificationHeader::class];
+$publicPageMiddleware = [...$assetMiddleware, CheckSiteMaintenance::class];
 $publicContentMiddleware = [...$publicPageMiddleware, ProtectPublicSearchEntry::class, ProtectConsentResponse::class, 'throttle:cms-public-pages'];
 $publicSearchMiddleware = [...$publicPageMiddleware, ProtectConsentResponse::class, 'throttle:cms-public-search'];
 
-Route::middleware($publicPageMiddleware)
+Route::middleware($assetMiddleware)
   ->get('/cms/plugins/{plugin}/{path}', PluginAssetController::class)
   ->where('plugin', '[a-z0-9][a-z0-9]*(?:-[a-z0-9]+)*')
   ->where('path', '.+')
@@ -42,7 +44,7 @@ Route::middleware($publicPageMiddleware)
   ->where('application', '[a-z0-9](?:[a-z0-9-]{0,62}[a-z0-9])?')
   ->name('embedded-applications.entry');
 
-Route::middleware($publicPageMiddleware)
+Route::middleware($assetMiddleware)
   ->get('/webblocks-applications/{application}/{version}/{path}', EmbeddedApplicationPackageController::class)
   ->where('application', '[a-z0-9](?:[a-z0-9-]{0,62}[a-z0-9])?')
   ->where('version', '[0-9A-Za-z][0-9A-Za-z._-]{0,63}')
@@ -50,7 +52,7 @@ Route::middleware($publicPageMiddleware)
   ->name('embedded-applications.package');
 
 if (config(WebBlocksCmsServiceProvider::PACKAGE_PUBLIC_STATUS_ROUTE_LOADING_CONFIG, false)) {
-  Route::middleware($publicPageMiddleware)
+  Route::middleware($assetMiddleware)
     ->get(WebBlocksCmsServiceProvider::PACKAGE_PUBLIC_ROUTE_PATH, PackagePublicStatusController::class)
     ->name(WebBlocksCmsServiceProvider::PACKAGE_PUBLIC_ROUTE_NAME);
 }
@@ -114,15 +116,15 @@ Route::middleware(['web', 'install.required', 'throttle:internal-content-api', '
     $siteDomainRoutes();
   });
 
-Route::middleware(['web', 'install.required'])->post('/contact-messages', [ContactMessageController::class, 'store'])
+Route::middleware(['web', 'install.required', CheckSiteMaintenance::class])->post('/contact-messages', [ContactMessageController::class, 'store'])
   ->middleware('throttle:contact-form-submissions')
   ->name('contact-messages.store');
 
-Route::middleware(['web', 'install.required'])->post('/content-ratings', [ContentRatingController::class, 'store'])
+Route::middleware(['web', 'install.required', CheckSiteMaintenance::class])->post('/content-ratings', [ContentRatingController::class, 'store'])
   ->middleware('throttle:engagement-ratings')
   ->name('content-ratings.store');
 
-Route::middleware(['web', 'install.required'])->post('/comment-entries', [CommentEntryController::class, 'store'])
+Route::middleware(['web', 'install.required', CheckSiteMaintenance::class])->post('/comment-entries', [CommentEntryController::class, 'store'])
   ->middleware('throttle:engagement-comments')
   ->name('comment-entries.store');
 
@@ -133,7 +135,7 @@ Route::middleware($publicContentMiddleware)->group(function () use ($publicMount
   Route::post($publicMount->path('/{locale}/privacy-consent/preferences'), [PublicConsentPreferencesController::class, 'store'])->where('locale', Locale::routePattern())->name('public.privacy-consent.localized-preferences-save');
 });
 
-Route::middleware(['web', 'install.required'])->prefix('privacy-consent')->name('public.privacy-consent.')->group(function () {
+Route::middleware(['web', 'install.required', CheckSiteMaintenance::class])->prefix('privacy-consent')->name('public.privacy-consent.')->group(function () {
   Route::post('/sites/{site}', [PublicConsentController::class, 'sync'])->name('site-sync');
   Route::post('/sync', [PublicPrivacyConsentController::class, 'sync'])->name('sync');
 });

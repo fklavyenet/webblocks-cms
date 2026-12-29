@@ -277,7 +277,7 @@ class AdminUpdateOperationTest extends TestCase
     try {
       $this->artisan('down', ['--render' => CmsUpdateMaintenance::VIEW, '--retry' => 60])->assertSuccessful();
       $this->getJson('/arbitrary-public-path')->assertStatus(503)->assertHeader('Retry-After', '60');
-      $this->get('/arbitrary-public-path')->assertStatus(503)->assertHeader('Retry-After', '60')->assertSee('We are carrying out a brief update');
+      $this->get('/arbitrary-public-path')->assertStatus(503)->assertHeader('Retry-After', '60')->assertSee('We’ll be back soon');
       $this->getJson(route('admin.system.updates.indicator'))->assertUnauthorized();
       $this->getJson(route('admin.system.updates.index'))->assertStatus(503);
       $down = json_decode(file_get_contents(storage_path('framework/down')), true);

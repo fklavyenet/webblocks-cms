@@ -20,6 +20,6 @@ return [
   'help' => 'Systemansichten verwenden das veröffentlichte Seitendesign. Ein Entwurf ändert die Liveansicht nicht. Adressen und Verarbeitung verwaltet die jeweilige Funktion.',
   'editor_help' => 'Dies ist eine Systemseite. Verwalte hier Layout, gemeinsame Slots und umgebende Inhalte. Der funktionale Inhalt folgt dem verfassten Inhalt in Main und lässt sich nicht durch Bearbeiten von Blöcken entfernen. Diese Seite hat keine eigene öffentliche Adresse.',
   'preview' => 'Hier erscheint zur Laufzeit das Formular oder Ergebnis der Funktion. Diese Vorschau enthält keine Kunden-, Konto- oder Zahlungsdaten.',
-  'maintenance_help' => 'Das veröffentlichte Wartungsdesign der primären Website wird vor CMS-Updates gerendert. Das gespeicherte HTML funktioniert ohne Anwendung oder Datenbank. Andere Websites teilen diese installationsweite Wartungsantwort.',
+  'maintenance_help' => 'Nach der Veröffentlichung können Sie dieses Design über den Wartungsmodus in den Website-Einstellungen anzeigen. Bei CMS-Updates verwenden alle Websites das veröffentlichte Wartungsdesign der primären Website.',
   'feature_intro' => 'Bitte prüfen Sie die folgenden Informationen.',
 ];

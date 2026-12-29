@@ -24,6 +24,7 @@ use WebBlocks\Cms\Support\Blocks\CoreBlockTypeCatalogSyncer;
 use WebBlocks\Cms\Support\Catalog\CoreLayoutCatalogSyncer;
 use WebBlocks\Cms\Support\Pages\PageIndexState;
 use WebBlocks\Cms\Support\Plugins\PluginDefinition;
+use WebBlocks\Cms\Support\Plugins\PluginPublicRouteRegistrar;
 use WebBlocks\Cms\Support\Plugins\PluginRegistry;
 use WebBlocks\Cms\Support\Search\SearchablePageResolver;
 use WebBlocks\Cms\Support\SharedSlots\SharedSlotSourcePageManager;
@@ -165,7 +166,7 @@ class SystemPagesTest extends TestCase
     $this->marker($page, 'Custom error introduction');
     $page->blocks()->update(['status' => 'published']);
     $page->update(['status' => Page::STATUS_PUBLISHED]);
-    $this->get('/missing-after-publish')->assertNotFound()->assertSee('Custom error introduction')->assertSee('This page does not exist')->assertHeader('X-Robots-Tag', 'noindex, nofollow');
+    $this->get('/missing-after-publish')->assertNotFound()->assertSee('Custom error introduction')->assertSee('We couldn’t find this page')->assertHeader('X-Robots-Tag', 'noindex, nofollow');
     $this->get('/'.$page->slug)->assertNotFound();
     $this->assertFalse(app(SearchablePageResolver::class)->shouldIndex($page));
     $this->assertFalse(app(SearchablePageResolver::class)->query($this->site)->whereKey($page->id)->exists());
@@ -270,6 +271,57 @@ class SystemPagesTest extends TestCase
   }
 
   #[Test]
+  public function site_maintenance_is_reversible_and_never_takes_the_panel_or_another_site_offline(): void
+  {
+    $tr = Locale::firstOrCreate(['code' => 'tr'], ['name' => 'Türkçe', 'is_enabled' => true]);
+    $this->site->locales()->syncWithoutDetaching([$tr->id => ['is_enabled' => true]]);
+    $other = Site::create(['name' => 'Open', 'handle' => 'open', 'domain' => 'open.test']);
+    $url = route('admin.sites.update', $this->site);
+    $data = ['name' => $this->site->name, 'handle' => $this->site->handle, 'is_primary' => 1,
+      'locale_ids' => $this->site->locales()->pluck('wbcms_locales.id')->all()];
+    $this->putJson($url, [...$data, 'maintenance_mode' => 'invalid'])->assertUnprocessable()->assertJsonValidationErrors('maintenance_mode');
+    $this->assertFalse($this->site->fresh()->maintenance_mode);
+    $this->put($url, [...$data, 'maintenance_mode' => '1'])->assertRedirect()->assertSessionHasNoErrors();
+    $this->put($url, $data)->assertRedirect()->assertSessionHasNoErrors();
+    $this->assertTrue($this->site->fresh()->maintenance_mode);
+    $this->assertNull($this->site->fresh()->public_theme_preset);
+    $this->get(route('admin.sites.edit', $this->site))->assertOk()->assertSee('id="site_maintenance"', false);
+    $this->get('/tr/example')->assertStatus(503)->assertSee('Birazdan buradayız')
+      ->assertSee('data-mode="auto"', false)->assertSee('webblocks-ui.js')->assertSee('/cms/images/error-503.webp')
+      ->assertHeader('Retry-After', '60')->assertHeaderContains('Cache-Control', 'no-store');
+    $this->get('/')->assertStatus(503)->assertSee('We’ll be back soon');
+    $this->get('/sitemap.xml')->assertStatus(503);
+    $this->get('/search.json')->assertStatus(503)->assertJsonStructure(['message']);
+    $this->postJson('/contact-messages')->assertStatus(503)->assertJsonStructure(['message']);
+    $this->get('http://open.test/robots.txt')->assertOk();
+    $this->assertFalse($other->fresh()->maintenance_mode);
+    $this->assertFalse(app()->isDownForMaintenance());
+    $this->put($url, [...$data, 'maintenance_mode' => '0'])->assertRedirect()->assertSessionHasNoErrors();
+    $this->get('/robots.txt')->assertOk();
+    $this->get('/missing')->assertNotFound();
+  }
+
+  #[Test]
+  public function visitor_maintenance_does_not_consume_the_update_snapshot_or_block_webhooks(): void
+  {
+    $page = $this->prepare('core:error-503');
+    $this->marker($page, 'Local announcement');
+    $this->site->update(['maintenance_mode' => true]);
+    $plugin = PluginDefinition::make('synthetic')->label('Synthetic')->version('1.0.0')
+      ->publicRoutes(fn () => Route::get('/shop', fn () => 'Shop open'))
+      ->webhookRoutes(fn () => Route::post('/hook', fn () => 'Received'));
+    app(PluginPublicRouteRegistrar::class)->registerPublicRoutesFor($plugin);
+    file_put_contents(SystemPageRenderer::maintenancePath(), 'Global maintenance');
+    auth()->logout();
+    $this->get('/')->assertStatus(503)->assertSee('wb-error-shell')->assertDontSee('Global maintenance')->assertDontSee('Local announcement');
+    $page->update(['status' => 'published']);
+    $this->get('/plugins/synthetic/shop')->assertStatus(503)->assertSee('Local announcement')->assertDontSee('Shop open');
+    $this->post('/plugins/synthetic/hook')->assertOk()->assertSee('Received');
+    $this->get('/missing')->assertStatus(503)->assertSee('Local announcement')->assertDontSee('Global maintenance');
+    $this->assertSame('Global maintenance', file_get_contents(SystemPageRenderer::maintenancePath()));
+  }
+
+  #[Test]
   public function maintenance_is_rendered_before_shutdown_and_read_without_database_access(): void
   {
     $page = $this->prepare('core:error-503');
@@ -287,9 +339,10 @@ class SystemPagesTest extends TestCase
     $this->assertStringNotContainsString('wbCookiePreferences', $html);
     $page->update(['status' => 'archived']);
     CmsUpdateMaintenance::arguments();
-    $this->assertFileDoesNotExist(SystemPageRenderer::maintenancePath());
-
     $html = view(CmsUpdateMaintenance::VIEW)->render();
+    $this->assertStringNotContainsString('Synthetic maintenance announcement', $html);
+    $this->assertStringContainsString('/cms/images/error-503.webp', $html);
+    $this->assertStringNotContainsString('<script', $html);
     foreach (['favicon.svg', 'favicon-16x16.png', 'favicon-32x32.png'] as $filename) {
       $path = '/cms/brand/'.$filename;
       $hash = substr(hash_file('sha256', dirname(__DIR__, 2).'/public'.$path), 0, 12);
@@ -310,11 +363,11 @@ class SystemPagesTest extends TestCase
     $this->assertNull($hero->getRawOriginal('content'));
     $main = $page->slots()->where('slot_type_id', $hero->slot_type_id)->firstOrFail();
     $edit = route('admin.pages.slots.blocks', [$page, $main, 'edit' => $hero->id, 'locale' => 'en']);
-    $this->get($edit)->assertOk()->assertSee('value="This page does not exist"', false)
-      ->assertSee('The page you are looking for may have moved or never existed.');
+    $this->get($edit)->assertOk()->assertSee('value="We couldn’t find this page"', false)
+      ->assertSee('The link may have changed. You can start again from the homepage.');
     $count = Block::count();
     $this->get('/webadmin/pages/'.$page->id.'/preview')->assertOk()
-      ->assertSee('This page does not exist')->assertSee('Back to homepage')
+      ->assertSee('We couldn’t find this page')->assertSee('Back to homepage')
       ->assertDontSee('The feature’s form or result appears here');
     $this->assertSame($count, Block::count());
     $this->put(route('admin.blocks.update', $hero), [
@@ -327,7 +380,7 @@ class SystemPagesTest extends TestCase
     $page->blocks()->update(['status' => 'published']);
     $page->update(['status' => 'published']);
     $response = $this->get('/missing-edited-error')->assertNotFound()->assertSee('Our edited error title')
-      ->assertSee('Our edited explanation')->assertSee('Return to our home')->assertDontSee('This page does not exist');
+      ->assertSee('Our edited explanation')->assertSee('Return to our home')->assertDontSee('We couldn’t find this page');
     $this->assertSame(1, substr_count($response->getContent(), 'Our edited error title</h1>'));
   }
 
@@ -337,7 +390,7 @@ class SystemPagesTest extends TestCase
     $page = $this->prepare('core:error-404');
     $page->blocks()->delete();
     $this->get('/webadmin/pages/'.$page->id.'/preview')->assertOk()
-      ->assertDontSee('This page does not exist')->assertDontSee('Back to homepage');
+      ->assertDontSee('We couldn’t find this page')->assertDontSee('Back to homepage');
     $this->assertSame(0, $page->blocks()->count());
   }
 
@@ -357,7 +410,7 @@ class SystemPagesTest extends TestCase
   {
     $page = $this->prepare('core:error-503');
     $this->get('/webadmin/pages/'.$page->id.'/preview')->assertOk()
-      ->assertSee('We are carrying out a brief update')->assertSee('We are updating our website.')
+      ->assertSee('We’ll be back soon')->assertSee('We’re making a few improvements.')
       ->assertDontSee('The feature’s form or result appears here');
     $this->assertFalse(app()->isDownForMaintenance());
     $page->blocks()->where('type', 'hero')->firstOrFail()->textTranslations()->firstOrFail()->update(['title' => 'Our maintenance announcement']);
@@ -366,7 +419,7 @@ class SystemPagesTest extends TestCase
     CmsUpdateMaintenance::arguments();
     $html = file_get_contents(SystemPageRenderer::maintenancePath());
     $this->assertStringContainsString('Our maintenance announcement', $html);
-    $this->assertStringNotContainsString('We are carrying out a brief update', $html);
+    $this->assertStringNotContainsString('We’ll be back soon', $html);
   }
 
   #[Test]

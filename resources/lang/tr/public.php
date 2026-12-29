@@ -44,14 +44,14 @@ return [
   'errors' => [
     'maintenance' => [
       'eyebrow' => 'Planlı bakım',
-      'title' => 'Kısa bir bakım yapıyoruz',
-      'body' => 'Şu anda sitemizi güncelliyoruz. Lütfen birazdan yeniden deneyin.',
+      'title' => 'Birazdan buradayız',
+      'body' => 'Sitemizde birkaç düzenleme yapıyoruz. Beklediğiniz için teşekkürler. Biraz sonra tekrar deneyebilirsiniz.',
       'cta' => 'Yeniden dene',
     ],
     'not_found' => [
       'eyebrow' => 'Bulunamadı',
-      'title' => 'Bu sayfa mevcut değil',
-      'body' => 'Aradığınız sayfa taşınmış veya hiç var olmamış olabilir. Göz atmaya ana sayfadan devam edebilirsiniz.',
+      'title' => 'Bu sayfayı bulamadık',
+      'body' => 'Sayfanın adresi değişmiş olabilir. Ana sayfadan devam edebilirsiniz.',
       'cta' => 'Ana sayfaya dön',
     ],
   ],

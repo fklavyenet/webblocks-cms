@@ -20,6 +20,6 @@ return [
   'help' => 'Las pantallas del sistema usan el diseño publicado. Preparar un borrador no cambia la pantalla pública. La función gestiona sus direcciones y operaciones.',
   'editor_help' => 'Esta es una página del sistema. Gestiona aquí el diseño, los slots compartidos y el contenido que la rodea. El contenido funcional aparece después del contenido redactado en Main y no se puede eliminar editando bloques. Esta página no tiene una dirección pública independiente.',
   'preview' => 'El formulario o resultado de la función aparece aquí durante su uso. Esta vista previa no contiene datos de clientes, cuentas o pagos.',
-  'maintenance_help' => 'El diseño de mantenimiento publicado del sitio principal se genera antes de actualizar el CMS. El HTML guardado funciona sin la aplicación ni la base de datos. Los demás sitios comparten esta respuesta de mantenimiento global.',
+  'maintenance_help' => 'Una vez publicado el diseño, activa el modo de mantenimiento en los ajustes del sitio para mostrarlo. Durante las actualizaciones del CMS, todos los sitios usan el diseño de mantenimiento publicado del sitio principal.',
   'feature_intro' => 'Revise la información que aparece a continuación.',
 ];

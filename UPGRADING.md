@@ -1,5 +1,17 @@
 # Upgrading and Installation Topologies
 
+## 1.172.3 — Site maintenance and illustrated error pages
+
+Use the standard update and finalization flow. For manual upgrades, run the
+package migrations, republish `webblocks-cms-assets` with `--force` and clear
+cached routes and compiled views. The new `wbcms_sites.maintenance_mode`
+column defaults to false. No dependency or WebBlocks UI pin change is required.
+
+Enable **Maintenance mode** in the selected site's **Site** tab. Turn it off
+there to restore visitor access. A published custom 404 or 503 design keeps
+priority over the new built-in screen. Installation updates still use a single
+prepared maintenance page across domains.
+
 ## 1.172.2 — Installation ID in Runtime information
 
 Use the standard update and finalization flow. For manual upgrades, clear the

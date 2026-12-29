@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.172.3
+
+- Pause one site in Sites → Site settings → Site while keeping the administration panel and other sites available. Visitors receive HTTP 503 with retry guidance until maintenance is turned off.
+- Refresh the built-in 404 and maintenance screens with illustrated WebBlocks UI layouts. Match the requested language even under a public mount and honor the visitor's light, dark or automatic mode. Published custom designs retain priority.
+- Run the package migrations and refresh public assets, cached routes and compiled views after a manual upgrade. Existing sites stay open by default.
+
 ## 1.172.2
 
 - Show the installation ID with a copy control under System → Settings → Runtime information. Remove the separate Installation screen, its panel actions and the Updates link. Existing installation management and approved Publisher history repair remain available through the API and CLI.

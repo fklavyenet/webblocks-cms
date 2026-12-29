@@ -6,6 +6,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
 use WebBlocks\Cms\Models\Locale;
 use WebBlocks\Cms\Models\Site;
+use WebBlocks\Cms\Support\Pages\PublicMount;
 use WebBlocks\Cms\Support\PublicRendering\RequestMemo;
 use WebBlocks\Cms\Support\Revisions\RestoreLookups;
 use WebBlocks\Cms\Support\System\SystemSettings;
@@ -26,6 +27,15 @@ class LocaleResolver
     }
 
     return $this->enabled($code, $site) ?? $this->default();
+  }
+
+  /** A missing page can reach the renderer without a matched locale route. */
+  public function forError(Request $request, ?Site $site): Locale
+  {
+    $path = app(PublicMount::class)->unmount($request->getPathInfo());
+    $segment = explode('/', trim((string) $path, '/'), 2)[0];
+
+    return $this->enabled((string) ($request->route('locale') ?? $segment), $site) ?? $this->default();
   }
 
   public function default(): Locale

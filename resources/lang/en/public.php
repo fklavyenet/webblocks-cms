@@ -44,14 +44,14 @@ return [
   'errors' => [
     'maintenance' => [
       'eyebrow' => 'Scheduled maintenance',
-      'title' => 'We are carrying out a brief update',
-      'body' => 'We are updating our website. Please try again shortly.',
+      'title' => 'We’ll be back soon',
+      'body' => 'We’re making a few improvements. Thanks for your patience. Please try again in a little while.',
       'cta' => 'Try again',
     ],
     'not_found' => [
       'eyebrow' => 'Not found',
-      'title' => 'This page does not exist',
-      'body' => 'The page you are looking for may have moved or never existed. Head back to the homepage to keep browsing.',
+      'title' => 'We couldn’t find this page',
+      'body' => 'The link may have changed. You can start again from the homepage.',
       'cta' => 'Back to homepage',
     ],
   ],

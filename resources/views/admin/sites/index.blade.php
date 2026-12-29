@@ -83,6 +83,9 @@
                                 </strong></td>
                                 <td>
                                     <span class="wb-status-pill {{ $site->is_primary ? 'wb-status-info' : 'wb-status-pending' }}">{{ $site->is_primary ? $adminText('sites.primary') : $adminText('sites.standard') }}</span>
+                                    @if ($site->maintenance_mode)
+                                        <span class="wb-status-pill wb-status-pending">{{ $adminText('site_form.maintenance_mode') }}</span>
+                                    @endif
                                 </td>
                                 <td>
                                     <div class="wb-stack wb-gap-1">

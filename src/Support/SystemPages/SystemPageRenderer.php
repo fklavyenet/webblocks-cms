@@ -11,7 +11,6 @@ use WebBlocks\Cms\Models\Site;
 use WebBlocks\Cms\Models\SystemPage;
 use WebBlocks\Cms\Support\Locales\LocaleResolver;
 use WebBlocks\Cms\Support\Pages\PageRouteResolver;
-use WebBlocks\Cms\Support\Pages\PublicMount;
 use WebBlocks\Cms\Support\Pages\PublicPageAccess;
 use WebBlocks\Cms\Support\Pages\PublicPagePresenter;
 
@@ -117,11 +116,7 @@ final class SystemPageRenderer
     try {
       $routes = app(PageRouteResolver::class);
       $site = $routes->currentSite($request);
-      $locales = app(LocaleResolver::class);
-      $prefix = app(PublicMount::class)->prefix();
-      $path = $prefix !== '' && str_starts_with($request->getPathInfo(), $prefix.'/') ? substr($request->getPathInfo(), strlen($prefix)) : $request->getPathInfo();
-      $segment = explode('/', trim($path, '/'))[0] ?? '';
-      $locale = $locales->enabled($segment, $site) ?? $locales->default();
+      $locale = app(LocaleResolver::class)->forError($request, $site);
       $page = $this->design($site, 'core:error-404');
       if (! $page || ! app(PublicPageAccess::class)->allows($page, $request)) {
         return null;
@@ -146,25 +141,39 @@ final class SystemPageRenderer
     return storage_path('framework/webblocks-maintenance.html');
   }
 
+  public function maintenance(Site $site, string $locale): ?string
+  {
+    try {
+      $page = $this->design($site, 'core:error-503');
+      if (! $page || app(PublicPageAccess::class)->protected($page)) {
+        return null;
+      }
+
+      $data = $this->data($page, $locale);
+
+      return $data['systemPageHasContent'] ? view('webblocks-cms::errors.system', [
+        ...$data,
+        'publicLocaleCode' => $locale, 'systemMaintenance' => true,
+      ])->render() : null;
+    } catch (Throwable) {
+      // A broken design must never expose the requested content.
+      return null;
+    }
+  }
+
   /** Derived HTML, prepared while the application is healthy; never an authority. */
   public function prepareMaintenance(): void
   {
     $html = null;
     try {
       $site = Site::primary();
-      $page = $site ? $this->design($site, 'core:error-503') : null;
-      if ($page && ! app(PublicPageAccess::class)->protected($page)) {
+      if ($site) {
         $locale = app(LocaleResolver::class)->default()->code;
-        $data = $this->data($page, $locale);
-        if ($data['systemPageHasContent']) {
-          $html = view('webblocks-cms::errors.system', [
-            ...$data,
-            'publicLocaleCode' => $locale, 'systemMaintenance' => true,
-          ])->render();
-        }
+        $html = $this->maintenance($site, $locale)
+          ?? view('webblocks-cms::errors.503', ['maintenanceLocale' => $locale])->render();
       }
     } catch (Throwable) {
-      // The built-in static template remains available when design rendering fails.
+      // The built-in static template remains available when the database is unavailable.
     }
     $path = self::maintenancePath();
     if ($html === null) {

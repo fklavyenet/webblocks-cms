@@ -75,7 +75,7 @@ final class NativeManagementSchemas
     $fields = ['confirm_delete' => ['type' => 'boolean', 'const' => true]];
     $required = ['confirm_delete'];
     } elseif (in_array($name, ['sites.store', 'sites.update'], true)) {
-      $fields = ['name' => $s, 'handle' => $s, 'domain' => $s, 'is_primary' => $b, 'locale_ids' => $ids, 'display_name' => $s,
+      $fields = ['name' => $s, 'handle' => $s, 'domain' => $s, 'is_primary' => $b, 'maintenance_mode' => $b, 'locale_ids' => $ids, 'display_name' => $s,
         'tagline' => $s, 'favicon_media_id' => $i, 'dark_favicon_media_id' => $i, 'social_image_media_id' => $i, 'contact_recipient_email' => $s,
         'timezone' => $s, 'seo_title' => $s, 'seo_description' => $s, 'seo_keywords' => $s, 'custom_head_html' => $s,
         'public_theme_preset' => $s, 'brand_accent' => $s, 'brand_accent_secondary' => $s, 'brand_surface' => $s,
