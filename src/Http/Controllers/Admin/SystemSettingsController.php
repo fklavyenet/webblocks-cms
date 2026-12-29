@@ -17,6 +17,7 @@ use WebBlocks\Cms\Policies\LogFormatPolicy;
 use WebBlocks\Cms\Policies\VerificationEmailPolicy;
 use WebBlocks\Cms\Queries\AntispamSettingsQuery;
 use WebBlocks\Cms\Support\Auth\TwoFactorAuthentication;
+use WebBlocks\Cms\Support\Installation\InstallationIdentityRepository;
 use WebBlocks\Cms\Support\InternalContentApi\NativeManagementResponse as Native;
 use WebBlocks\Cms\Support\Logging\LogFormatSettings;
 use WebBlocks\Cms\Support\Mail\CmsMailSettingsResolver;
@@ -91,6 +92,7 @@ class SystemSettingsController extends Controller
       'verificationLocaleOptions' => $verificationLocaleOptions,
       'timezoneOptions' => $this->systemSettings->timezoneOptions(),
       'installedVersionDisplay' => $this->installedVersionStore->displayVersion(),
+      'installationId' => app(InstallationIdentityRepository::class)->id(),
       'environment' => app()->environment(),
     ]);
   }

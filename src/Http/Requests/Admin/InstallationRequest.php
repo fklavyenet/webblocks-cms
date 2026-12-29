@@ -27,8 +27,6 @@ final class InstallationRequest extends FormRequest
   {
     // Migration authorizations must never be flashed as old input.
     $message = __('webblocks-cms::installation.conflict');
-    throw new HttpResponseException(($this->expectsJson() || $this->routeIs('internal-content-api.*'))
-      ? response()->json(['ok' => false, 'code' => 'installation_invalid', 'message' => $message], 422)
-      : redirect()->route('admin.system.installation.show')->withErrors(['installation' => $message]));
+    throw new HttpResponseException(response()->json(['ok' => false, 'code' => 'installation_invalid', 'message' => $message], 422));
   }
 }

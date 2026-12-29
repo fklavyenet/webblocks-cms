@@ -32,11 +32,14 @@ Legacy renderer compatibility does not make an unpublished handle available for 
 
 ## Installation identity and lifecycle
 
-**System updates → Installation** shows the CMS-owned canonical UUID, environment
-role, identity state, adoption date, service registration references and
-acknowledged delivery state. Service references grant no access by themselves. All sites
-in one CMS share this identity. Reading the screen, API, or CLI never creates an
-identity. Telemetry preferences and service credentials are independent.
+From CMS 1.172.2, **System → Settings → Runtime information** shows the CMS-owned canonical
+installation UUID in a read-only table with a localized copy control. All sites
+in one CMS share this identity. A missing UUID is shown as not recorded, without
+a copy control. Reading Settings, the API, or CLI never creates an identity.
+The separate Installation screen, its panel mutation routes, the Updates link
+and the Publisher history form are removed. Explicit installation management
+and exceptional approved Publisher history repair remain available through the
+existing API and CLI. Telemetry preferences and service credentials are independent.
 
 A successful fresh installation creates one UUID in relational storage. An
 upgrade adopts the valid historical `telemetry.installation_id` UUID first,

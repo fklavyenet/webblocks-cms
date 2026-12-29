@@ -684,10 +684,6 @@ Route::middleware(['web', 'install.required', UseCmsAuthenticationRedirect::clas
       Route::get('system/settings/antispam/sites/{site}', [ContactAntispamController::class, 'edit'])->name('system.settings.antispam.sites.edit');
       Route::put('system/settings/antispam/sites/{site}', [ContactAntispamController::class, 'update'])->name('system.settings.antispam.sites.update');
       Route::get('system/scheduler', [SystemHealthController::class, 'scheduler'])->name('system.scheduler.index');
-      Route::get('system/installation', [InstallationController::class, 'show'])->name('system.installation.show');
-      foreach (['adopt', 'resolve', 'preview', 'complete', 'cleanup'] as $operation) {
-        Route::post('system/installation/'.$operation, [InstallationController::class, 'update'])->defaults('operation', $operation)->middleware('throttle:6,1')->name('system.installation.'.$operation);
-      }
       Route::get('system/health', [SystemHealthController::class, 'index'])->name('system.health.index');
       Route::post('dashboard/health', [SystemHealthController::class, 'checkDashboard'])->middleware('throttle:6,1')->name('dashboard.health.check');
       Route::get('system/diagnostics', [SystemDiagnosticReportController::class, 'index'])->name('system.diagnostics.index');

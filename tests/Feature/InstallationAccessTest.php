@@ -3,12 +3,13 @@
 namespace WebBlocks\Cms\Tests\Feature;
 
 use App\Models\User;
+use DOMDocument;
+use DOMXPath;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Str;
 use WebBlocks\Cms\Actions\Installation\AdoptInstallationIdentity;
-use WebBlocks\Cms\Http\Controllers\Admin\InstallationController;
 use WebBlocks\Cms\Models\CmsApiToken;
 use WebBlocks\Cms\Support\Installation\InstallationHistoryClient;
 use WebBlocks\Cms\Support\Installation\InstallationIdentityRepository;
@@ -28,11 +29,6 @@ class InstallationAccessTest extends TestCase
   protected function defineDatabaseMigrations(): void
   {
     $this->loadMigrationsFrom(dirname(__DIR__, 2).'/database/migrations/fresh');
-  }
-
-  protected function defineRoutes($router): void
-  {
-    Route::get('/test-installation', [InstallationController::class, 'show']);
   }
 
   protected function setUp(): void
@@ -85,15 +81,52 @@ class InstallationAccessTest extends TestCase
     $this->assertNotSame($id, $clone);
   }
 
-  public function test_panel_uses_native_table_copy_control_and_the_same_read_only_uuid(): void
+  public function test_runtime_information_shows_the_same_read_only_uuid_with_native_copy_feedback(): void
   {
     $actor = $this->cmsActor((new User)->forceFill(['name' => 'Synthetic Operator', 'role' => 'super_admin', 'is_active' => true]), []);
     $this->actingAs($actor);
+    $this->withoutMiddleware('install.required');
     $id = app(AdoptInstallationIdentity::class)->execute();
     $before = DB::table('wbcms_system_settings')->get()->toArray();
-    $this->get('/test-installation')->assertOk()->assertSee($id)->assertSee('data-wb-copy', false)->assertSee('wb-table-key')->assertDontSee('<fieldset', false);
+    $response = $this->get(route('admin.system.settings.edit', ['tab' => 'runtime']))->assertOk()->assertSee($id)
+      ->assertDontSee('Publisher history')->assertDontSee('<fieldset', false);
+    $dom = new DOMDocument;
+    @$dom->loadHTML($response->getContent());
+    $xpath = new DOMXPath($dom);
+    $panel = '//*[@id="system-settings-runtime-panel" and contains(@class,"is-active")]';
+    $this->assertSame(1, $xpath->query($panel.'//table//tr/th[@scope="row"]/following-sibling::td//*[@id="installation-uuid" and @dir="ltr"]')->length);
+    $this->assertSame(1, $xpath->query($panel.'//button[@data-wb-copy and @data-wb-target="#installation-uuid" and @data-wb-copy-status="#installation-copy-status"]')->length);
+    $this->assertSame(1, $xpath->query($panel.'//*[@id="installation-copy-status" and @role="status" and @aria-live="polite"]')->length);
     $this->assertEquals($before, DB::table('wbcms_system_settings')->get()->toArray());
     $this->artisan('webblocks:installation')->expectsOutputToContain($id)->assertSuccessful();
+  }
+
+  public function test_runtime_information_does_not_create_a_missing_identity_or_offer_to_copy_it(): void
+  {
+    $actor = $this->cmsActor((new User)->forceFill(['name' => 'Synthetic Operator', 'role' => 'super_admin', 'is_active' => true]), []);
+    $this->actingAs($actor)->withoutMiddleware('install.required');
+    $before = DB::table('wbcms_system_settings')->get()->toArray();
+    $this->get(route('admin.system.settings.edit', ['tab' => 'runtime']))->assertOk()
+      ->assertSee('id="installation-uuid">Not recorded</bdi>', false)
+      ->assertDontSee('data-wb-target="#installation-uuid"', false);
+    $this->assertEquals($before, DB::table('wbcms_system_settings')->get()->toArray());
+  }
+
+  public function test_the_separate_installation_panel_and_its_mutation_routes_are_retired(): void
+  {
+    foreach (['show', 'adopt', 'resolve', 'preview', 'complete', 'cleanup'] as $operation) {
+      $this->assertFalse(Route::has('admin.system.installation.'.$operation));
+      $this->assertTrue(Route::has('internal-content-api.installation.'.$operation));
+    }
+    $retired = array_filter(Route::getRoutes()->getRoutes(), fn ($route) => str_starts_with($route->uri(), 'webadmin/system/installation'));
+    $this->assertSame([], $retired);
+  }
+
+  public function test_invalid_history_authorization_returns_json_without_flashing_credentials(): void
+  {
+    $this->token(['installation.manage']);
+    $this->post('/webadmin/api/installation/complete', ['request_id' => (string) Str::uuid(), 'authorization' => 'synthetic-invalid-authorization'])
+      ->assertUnprocessable()->assertJsonPath('code', 'installation_invalid')->assertSessionMissing('_old_input');
   }
 
   public function test_history_completion_requires_readback_without_a_local_ledger(): void

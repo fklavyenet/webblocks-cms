@@ -27,8 +27,6 @@
 @extends('webblocks-cms::layouts.admin', ['title' => $adminText('updates.title'), 'heading' => $adminText('updates.title')])
 
 @section('content')
-    <p><a class="wb-link" href="{{ route('admin.system.installation.show') }}">{{ __('webblocks-cms::installation.title') }}</a></p>
-
   @php
     $check = $report['version'] ?? [];
     $installedVersion = $report['installed_version'] ?? ($check['installed_version'] ?? '');

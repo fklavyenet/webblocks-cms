@@ -7,6 +7,7 @@
     $adminTranslator = app(CmsTranslator::class);
     $adminText = static fn (string $key, array $replace = []) => $adminTranslator->admin($key, $adminLocale, $replace);
     $systemText = static fn (string $key, array $replace = []) => $adminTranslator->admin('system_settings.'.$key, $adminLocale, $replace);
+    $installationText = static fn (string $key) => $adminTranslator->get('installation.'.$key, $adminLocale);
     $systemTabs = [
         'general' => $systemText('general'),
         'project' => $systemText('project_identity'),
@@ -304,6 +305,21 @@
                 <div class="wb-table-wrap">
                     <table class="wb-table wb-table-sm wb-table-striped wb-table-break wb-cms-detail-table" aria-label="{{ $systemText('runtime_information') }}">
                         <tbody>
+                            <tr>
+                                <th scope="row" class="wb-table-key wb-table-wrap-text">
+                                    {{ $installationText('installation_id') }}
+                                    <span class="wb-block wb-text-sm wb-text-muted">{{ $installationText('identity_help') }}</span>
+                                </th>
+                                <td class="wb-table-wrap-text">
+                                    <div class="wb-cluster wb-action-feedback">
+                                        <bdi dir="ltr" id="installation-uuid">{{ $installationId ?? $installationText('not_recorded') }}</bdi>
+                                        @if ($installationId)
+                                            <button class="wb-btn wb-btn-sm wb-btn--outline wb-btn--neutral" type="button" data-wb-copy data-wb-target="#installation-uuid" data-wb-action-feedback="adjacent" data-wb-copy-status="#installation-copy-status" data-wb-copy-success="{{ $installationText('copied') }}" data-wb-copy-error="{{ $installationText('copy_failed') }}">{{ $installationText('copy') }}</button>
+                                            <span class="wb-action-result" id="installation-copy-status" role="status" aria-live="polite"></span>
+                                        @endif
+                                    </div>
+                                </td>
+                            </tr>
                             <tr>
                                 <th scope="row">
                                     {{ $systemText('application_version') }}

@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.172.2
+
+- Show the installation ID with a copy control under System → Settings → Runtime information. Remove the separate Installation screen, its panel actions and the Updates link. Existing installation management and approved Publisher history repair remain available through the API and CLI.
+- Clear cached routes and compiled views after manual upgrades; the standard updater handles finalization. No database migration, public asset publication or WebBlocks UI version change is required.
+
 ## 1.172.1
 
 - Bundle WebBlocks UI 2.52.1, including focused error-field contrast, route navigation semantics and optional visible choice-card controls. Sidebar UI credits follow the updated runtime automatically.

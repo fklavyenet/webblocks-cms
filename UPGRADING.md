@@ -1,5 +1,18 @@
 # Upgrading and Installation Topologies
 
+## 1.172.2 — Installation ID in Runtime information
+
+Use the standard update and finalization flow. For manual upgrades, clear the
+route cache and compiled views so the new Settings row and retired panel routes
+take effect. No database migration, public asset publication, dependency update
+or WebBlocks UI pin change is required.
+
+View and copy the existing installation ID under **System → Settings → Runtime
+information**. The separate Installation screen, its panel actions and the
+Updates link are removed. Existing installation management and exceptional
+approved Publisher history repair remain available through the API and CLI.
+The saved UUID, reporting preferences and service credentials are preserved.
+
 ## 1.172.1 — WebBlocks UI 2.52.1
 
 Use the standard update and finalization flow to publish the versioned UI assets.

@@ -2,6 +2,7 @@
 
 namespace WebBlocks\Cms\Http\Controllers\Admin;
 
+use Illuminate\Http\JsonResponse;
 use Throwable;
 use WebBlocks\Cms\Actions\Installation\AdoptInstallationIdentity;
 use WebBlocks\Cms\Actions\Installation\CleanupInstallationIdentitySources;
@@ -12,16 +13,14 @@ use WebBlocks\Cms\Support\Installation\InstallationIdentityRepository;
 
 final class InstallationController
 {
-  public function show(InstallationRequest $request, InstallationIdentityRepository $identity): mixed
+  public function show(InstallationRequest $request, InstallationIdentityRepository $identity): JsonResponse
   {
     $status = $identity->status();
 
-    return ($request->expectsJson() || $request->routeIs('internal-content-api.*'))
-      ? response()->json(['ok' => true, 'data' => $status])->header('Cache-Control', 'private, no-store')
-      : response()->view('webblocks-cms::admin.system.installation', ['installation' => $status])->header('Cache-Control', 'private, no-store');
+    return response()->json(['ok' => true, 'data' => $status])->header('Cache-Control', 'private, no-store');
   }
 
-  public function update(InstallationRequest $request): mixed
+  public function update(InstallationRequest $request): JsonResponse
   {
     try {
       $operation = $request->route('operation');
@@ -37,15 +36,10 @@ final class InstallationController
       if ($operation === 'adopt' && $data['installation_id'] === null) {
       throw new \RuntimeException;
       }
-      if ($request->expectsJson() || $request->routeIs('internal-content-api.*')) {
-        return response()->json(['ok' => true, 'data' => $data])->header('Cache-Control', 'private, no-store');
-      }
 
-      return redirect()->route('admin.system.installation.show')->with('status', __('webblocks-cms::installation.saved'));
+      return response()->json(['ok' => true, 'data' => $data])->header('Cache-Control', 'private, no-store');
     } catch (Throwable) {
-      return ($request->expectsJson() || $request->routeIs('internal-content-api.*'))
-        ? response()->json(['ok' => false, 'code' => 'installation_unconfirmed'], 409)
-        : redirect()->route('admin.system.installation.show')->withErrors(['installation' => __($request->route('operation') === 'complete' ? 'webblocks-cms::installation.migration_unconfirmed' : 'webblocks-cms::installation.conflict')]);
+      return response()->json(['ok' => false, 'code' => 'installation_unconfirmed'], 409);
     }
   }
 }

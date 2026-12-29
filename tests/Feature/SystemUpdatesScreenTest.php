@@ -42,6 +42,13 @@ class SystemUpdatesScreenTest extends TestCase
   }
 
   #[Test]
+  public function installation_identity_is_no_longer_linked_from_the_updates_screen(): void
+  {
+    $html = $this->renderScreen($this->updateAvailableReport(), collect());
+    $this->assertSame(0, $this->xpath($html)->query('//a[contains(@href,"/system/installation")]')->length);
+  }
+
+  #[Test]
   public function shared_confirmation_labels_name_the_operation_without_treating_every_post_as_deletion(): void
   {
     foreach ([['DELETE', null, 'deleting'], ['POST', null, 'applying'], ['POST', 'restoring', 'restoring']] as [$method, $pendingOperation, $label]) {
