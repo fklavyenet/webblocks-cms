@@ -55,7 +55,7 @@ class BrandedNotFoundPageTest extends TestCase
     $response = $this->get('/no-such-page');
 
     $response->assertNotFound();
-    $response->assertSee('wb-error-code', escape: false);
+    $response->assertSee('wb-error-shell', escape: false);
     $response->assertSee('data-mode="auto"', false)->assertSee('webblocks-ui.js')->assertSee('/cms/images/error-404.webp');
     $response->assertSee('data-wb-public-theme', escape: false);
     $response->assertSee('We couldn’t find this page');
@@ -91,7 +91,7 @@ class BrandedNotFoundPageTest extends TestCase
 
     $response->assertNotFound();
     $response->assertHeader('Content-Type', 'application/json');
-    $this->assertStringNotContainsString('wb-error-code', $response->getContent());
+    $this->assertStringNotContainsString('wb-error-shell', $response->getContent());
   }
 
   #[Test]
@@ -107,7 +107,7 @@ class BrandedNotFoundPageTest extends TestCase
 
       $response->assertNotFound();
       $response->assertSee('HOST APP OWNS THIS 404');
-      $this->assertStringNotContainsString('wb-error-code', $response->getContent());
+      $this->assertStringNotContainsString('wb-error-shell', $response->getContent());
     } finally {
       File::delete($appErrorsDir.'/404.blade.php');
     }

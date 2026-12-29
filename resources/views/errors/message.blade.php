@@ -14,6 +14,6 @@
         <p class="wb-error-description">{{ $text('body') }}</p>
         {{-- The empty 503 link retries this URL, including its query, even in pre-rendered HTML. --}}
         <p><a href="{{ $destination }}" class="wb-btn wb-btn--solid wb-btn--primary"><i class="wb-icon {{ $code === 503 ? 'wb-icon-refresh-cw' : 'wb-icon-home' }}" aria-hidden="true"></i>{{ $text('cta') }}</a></p>
-        <small class="wb-error-code wb-sr-only">{{ $text('eyebrow') }} · {{ $code }}</small>
+        <small class="wb-sr-only">{{ $text('eyebrow') }} · {{ $code }}</small>
     </main>
 </div>
