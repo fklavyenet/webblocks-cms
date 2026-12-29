@@ -1,5 +1,12 @@
 # Upgrading and Installation Topologies
 
+## 1.172.1 — WebBlocks UI 2.52.1
+
+Use the standard update and finalization flow to publish the versioned UI assets.
+Manual upgrades must republish `webblocks-cms-assets` and clear compiled views.
+No schema or PHP dependency changes are required. Sidebar Footer UI credits
+automatically show v2.52.1. Existing choice cards retain their presentation.
+
 ## 1.172.0 — Sidebar appearance and optional UI credit
 
 Use the standard update and finalization flow. For manual upgrades, republish

@@ -10,9 +10,9 @@ final class WebBlocks
 
   public const HANDLE = 'webblocks-cms';
 
-  public const VERSION = '1.172.0';
+  public const VERSION = '1.172.1';
 
-  public const UI_VERSION = 'v2.51.0';
+  public const UI_VERSION = 'v2.52.1';
 
   public const UI_CREDIT_TOKEN = '{{ webblocks.ui_credit }}';
 

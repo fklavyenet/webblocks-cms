@@ -1,5 +1,5 @@
 /*!
- * WebBlocks UI v2.51.0 (https://webblocksui.com/)
+ * WebBlocks UI v2.52.1 (https://webblocksui.com/)
  * Copyright 2026 WebBlocks UI
  * Licensed under MIT
  */
@@ -3822,8 +3822,9 @@
   }
 
   function prepare(container) {
-    owned(container, '.wb-tabs-nav, .wb-tab-list').forEach(function (list) { missing(list, 'role', 'tablist'); });
     var items = pairs(container);
+    if (!items.length) return items;
+    owned(container, '.wb-tabs-nav, .wb-tab-list').forEach(function (list) { missing(list, 'role', 'tablist'); });
     items.forEach(function (pair) {
       if (!pair.button.id) {
         do { pair.button.id = 'wb-tab-' + (++sequence); } while (document.getElementById(pair.button.id) && document.getElementById(pair.button.id) !== pair.button);

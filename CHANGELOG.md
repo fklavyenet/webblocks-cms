@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.172.1
+
+- Bundle WebBlocks UI 2.52.1, including focused error-field contrast, route navigation semantics and optional visible choice-card controls. Sidebar UI credits follow the updated runtime automatically.
+
 ## 1.172.0
 
 - Honor Sidebar Brand text colors selected in Appearance in light, dark and automatic modes. Derive readable link colors for raised dark surfaces and selected sidebar rows from the site palette.

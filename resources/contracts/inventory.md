@@ -4945,7 +4945,12 @@ fields, stored content, permissions and native Shared Slot ownership are unchang
 
 ## Accessibility behavior (1.170.0)
 
-The pinned WebBlocks UI 2.51.0 runtime supplies modal containment for implicit
+WebBlocks UI 2.52.1 keeps route links styled as tabs in their original navigation
+role when there are no paired in-page controls and panels. Error borders use
+the shared control error token, including on focus. The visible choice-card
+control is opt-in. Existing cards and stored block settings are unchanged.
+
+The bundled runtime supplies modal containment for implicit
 contenteditable controls, tab/tab-panel relationships and nested-group keyboard
 navigation, control boundary contrast, hoverable and dismissible tooltips, and
 templated slider pagination labels. CMS Slider supplies a localized template
