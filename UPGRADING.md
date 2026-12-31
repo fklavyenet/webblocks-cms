@@ -1,5 +1,16 @@
 # Upgrading and Installation Topologies
 
+## 1.172.6 — Media upload validation
+
+Use the standard update and finalization flow. Upgrades from 1.172.5 require
+no migration, asset refresh or configuration change. Follow the earlier
+instructions for any skipped versions.
+
+To check the fix, choose a file above its CMS limit but within the PHP and
+proxy limits. The Media Library and asset picker should show the limit in
+the open dialog without reloading. A server rejection with HTTP 413 still
+has its own message.
+
 ## 1.172.5 — Sitemap generation and collection URLs
 
 Run normal update finalization. For a manual upgrade, clear compiled views

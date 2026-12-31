@@ -3,6 +3,7 @@
 namespace WebBlocks\Cms\Tests\Feature;
 
 use App\Models\User;
+use Illuminate\Contracts\Debug\ExceptionHandler;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\Facades\Http;
@@ -126,6 +127,29 @@ BLADE, ['layout' => $mode]);
     $this->postJson(route('admin.media.store'), ['file' => $file])
       ->assertUnprocessable()->assertJsonPath('errors.file.0', __('webblocks-cms::modal-submit.upload_too_large'));
     $this->assertDatabaseEmpty('wbcms_media');
+  }
+
+  public function test_library_and_picker_receive_size_errors_even_when_the_host_redirects_web_validation(): void
+  {
+    app(ExceptionHandler::class)->shouldRenderJsonWhen(fn ($request) => $request->is('api/*'));
+    app(SystemSettings::class)->save([MediaUploadLimits::KEYS['image'] => 3, SystemSettings::ADMIN_LOCALE => 'tr']);
+    $form = route('admin.media.index', ['modal' => 'upload-asset']);
+    $url = route('admin.media.store');
+    $message = trans('webblocks-cms::admin.media_index.too_large', ['limit' => 3], 'tr');
+    $file = UploadedFile::fake()->create('oversize.png', 3072, 'image/png');
+    $file->sizeToReport++;
+
+    foreach ([['_media_modal' => 'upload-asset'], ['picker_kind' => 'image']] as $fields) {
+      $this->from($form)->post($url, ['file' => $file, 'title' => 'Keep me'] + $fields, ['Accept' => 'application/json'])
+        ->assertUnprocessable()->assertHeaderMissing('Location')
+        ->assertJsonPath('errors.file.0', $message)
+        ->assertSessionMissing('errors')->assertSessionMissing('_old_input');
+    }
+
+    $this->assertDatabaseEmpty('wbcms_media');
+    $this->assertSame([], Storage::disk('public')->allFiles());
+    $this->from($form)->post($url, ['file' => $file, '_media_modal' => 'upload-asset', 'title' => 'Keep me'])
+      ->assertRedirect($form)->assertSessionHasErrors(['file' => $message])->assertSessionHasInput('title', 'Keep me');
   }
 
   public function test_remote_import_allows_a_valid_file_and_keeps_a_lower_transport_limit(): void

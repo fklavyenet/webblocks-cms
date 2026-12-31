@@ -77,6 +77,14 @@ document.addEventListener('DOMContentLoaded', function () {
             check(library.elements.title.value === 'Keep this title' && library.elements.file.files.length === 1, 'Library metadata and file survive rejection');
             library.elements.file.dispatchEvent(new Event('change'));
             check(notice.hidden, 'Selecting a replacement clears the size notice');
+            var validation = library.querySelector('[data-wb-upload-failure]');
+            submit.click();
+            var oversized = requests.shift();
+            check(oversized.options.headers.Accept === 'application/json', 'Library requests JSON validation feedback');
+            oversized.resolve(Response.json({errors: {file: ['File exceeds 8 MiB.']}}, {status: 422}));
+            await wait();
+            check(!validation.hidden && validation.textContent === 'File exceeds 8 MiB.' && document.activeElement === validation, 'Library shows and focuses the file limit without a reload');
+            check(notice.hidden && !WBActionFeedback.isPending(library) && !requests.length && library.elements.title.value === 'Keep this title' && library.elements.file.files[0].name === 'synthetic.txt', 'Validation retains the selected file and title without retrying');
             submit.click();
             requests.shift().resolve({status: 422, json: async function () { return {errors: {title: ['Shorten your title']}}; }});
             await wait();

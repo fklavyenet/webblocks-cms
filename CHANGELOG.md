@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.172.6
+
+- The Media Library and asset picker now show the configured file size limit in the open upload dialog when a file exceeds it. This also works on installations that normally redirect after a validation error. The selected file and entered details stay in place without a page reload.
+- Upload limits and server-level HTTP 413 handling are unchanged. Upgrading from 1.172.5 requires no migration or asset refresh.
+
 ## 1.172.5
 
 - Generate multilingual sitemaps with fewer database queries. The CMS now loads shared URL and design data in batches and checks route candidates by path. It still checks current publication, access and redirect rules.
