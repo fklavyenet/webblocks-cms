@@ -87,6 +87,8 @@ class MediaMetadataLimitsTest extends TestCase
       ->assertUnprocessable()->assertJsonValidationErrors('caption');
     $this->post('/webadmin/api/media', ['file' => $file, 'description' => $tooLong], $headers)
       ->assertUnprocessable()->assertJsonPath('errors.0.path', 'description');
+    $this->post('/webadmin/api/media', ['file' => UploadedFile::fake()->create('oversize.png', 8193, 'image/png')], $headers)
+      ->assertUnprocessable()->assertJsonPath('errors.0.path', 'file');
     $remote = ['source_url' => 'https://media.example.test/photo.png', 'description' => $tooLong];
     $this->postJson(route('admin.media.fetch'), $remote)->assertUnprocessable()->assertJsonValidationErrors('description');
     $this->postJson('/webadmin/api/media/fetch', $remote, $headers)->assertUnprocessable()->assertJsonPath('errors.0.path', 'description');
@@ -112,6 +114,11 @@ class MediaMetadataLimitsTest extends TestCase
     $disk->put($oldPath, 'Original file');
     $url = '/webadmin/api/media/'.$media->id.'/replace';
     $headers = $this->apiHeaders('media.replace');
+
+    $this->post($url, ['file' => UploadedFile::fake()->create('oversize.png', 8193, 'image/png')], $headers)
+      ->assertUnprocessable()->assertJsonPath('errors.0.path', 'file');
+    $this->assertSame('Original file', $disk->get($oldPath));
+    $this->assertSame($oldPath, $media->fresh()->path);
 
     $this->post($url, ['file' => UploadedFile::fake()->image('replacement.png'), 'caption' => str_repeat('a', 2001)], $headers)
       ->assertUnprocessable()->assertJsonPath('errors.0.path', 'caption');

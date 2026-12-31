@@ -45,7 +45,12 @@ class MediaUploader
   public function storeFile(UploadedFile $file): array
   {
     $mimeType = $file->getMimeType();
-    $extension = strtolower($file->getClientOriginalExtension() ?: $file->extension() ?: '');
+    $extension = match ($mimeType) {
+      'audio/mpeg' => 'mp3',
+      'audio/ogg' => 'ogg',
+      'audio/wav', 'audio/x-wav' => 'wav',
+      default => strtolower($file->getClientOriginalExtension() ?: $file->extension() ?: ''),
+    };
     $kind = MediaKindResolver::resolve($mimeType, $extension);
     $disk = 'public';
     $directory = 'media/'.MediaKindResolver::directoryFor($kind);

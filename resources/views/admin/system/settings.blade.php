@@ -12,6 +12,7 @@
         'general' => $systemText('general'),
         'project' => $systemText('project_identity'),
         'appearance' => $systemText('panel_appearance'),
+        ...($mediaLimits !== null ? ['media' => $adminText('media_index.limits_title')] : []),
         'mail' => $systemText('mail'),
         'privacy' => $systemText('privacy'),
         'security' => $systemText('security'),
@@ -170,6 +171,11 @@
                         @include('webblocks-cms::admin.system.partials.panel-appearance')
                     </div>
 
+                    @if ($mediaLimits !== null)
+                    <div class="wb-tabs-panel {{ $systemTab === 'media' ? 'is-active' : '' }}" id="system-settings-media-panel">
+                        @include('webblocks-cms::admin.system.partials.media-limits')
+                    </div>
+                    @endif
                     <div class="wb-tabs-panel {{ $systemTab === 'mail' ? 'is-active' : '' }}" id="system-settings-mail-panel">
         <div class="wb-card wb-card-muted">
             <div class="wb-card-header wb-cluster wb-cluster-between wb-cluster-2 wb-flex-wrap">

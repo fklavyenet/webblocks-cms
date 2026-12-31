@@ -53,6 +53,10 @@ class MediaKindResolver
       return Media::KIND_VIDEO;
     }
 
+    if (str_starts_with($mimeType, 'audio/')) {
+      return Media::KIND_OTHER;
+    }
+
     if (in_array($mimeType, self::DOCUMENT_MIME_TYPES, true) || in_array($extension, self::DOCUMENT_EXTENSIONS, true)) {
       return Media::KIND_DOCUMENT;
     }

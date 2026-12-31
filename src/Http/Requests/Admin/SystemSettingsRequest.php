@@ -8,13 +8,19 @@ use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use WebBlocks\Cms\Models\Locale;
 use WebBlocks\Cms\Policies\LogFormatPolicy;
+use WebBlocks\Cms\Policies\MediaUploadLimitsPolicy;
 use WebBlocks\Cms\Support\Mail\CmsMailSettingsResolver;
+use WebBlocks\Cms\Support\Media\MediaUploadLimits;
 use WebBlocks\Cms\Support\System\SystemSettings;
 
 class SystemSettingsRequest extends FormRequest
 {
   public function authorize(): bool
   {
+    if ($this->input('section') === 'media') {
+      return ! $this->routeIs('internal-content-api.*') && app(MediaUploadLimitsPolicy::class)->update($this->user());
+    }
+
     if ($this->input('section') === 'logging') {
       return app(LogFormatPolicy::class)->update($this->user());
     }
@@ -53,10 +59,13 @@ class SystemSettingsRequest extends FormRequest
     $customSmtpRequired = Rule::requiredIf($custom && $this->input('cms_mail_mailer') === 'smtp');
 
     $sectionRules = [
-      'section' => ['required', Rule::in(['general', 'project', 'mail', 'mail_mode', 'mail_custom', 'privacy', 'logging', 'assets'])],
+      'section' => ['required', Rule::in(['general', 'project', 'mail', 'mail_mode', 'mail_custom', 'privacy', 'logging', 'assets', 'media'])],
     ];
 
     return match ($this->input('section')) {
+      'media' => $sectionRules + array_fill_keys(array_keys(MediaUploadLimits::KEYS), [
+        'bail', 'required', 'integer', 'between:'.MediaUploadLimits::MIN_MIB.','.MediaUploadLimits::MAX_MIB,
+      ]),
       'assets' => $sectionRules + ['site_asset_history_limit' => ['required', 'integer', 'min:1', 'max:1000']],
       'logging' => $sectionRules + ['log_format' => ['required', 'string', Rule::in(['compact', 'full'])]],
       'general' => $sectionRules + [
@@ -128,8 +137,28 @@ class SystemSettingsRequest extends FormRequest
       ])));
   }
 
+  public function messages(): array
+  {
+    if ($this->input('section') !== 'media') {
+      return [];
+    }
+
+    $message = __('webblocks-cms::admin.media_index.invalid_limit', ['min' => MediaUploadLimits::MIN_MIB, 'max' => MediaUploadLimits::MAX_MIB]);
+
+    return ['required' => $message, 'integer' => $message, 'between' => $message];
+  }
+
   public function settingsPayload(): array
   {
+    if ($this->validated('section') === 'media') {
+      $values = [];
+      foreach (MediaUploadLimits::KEYS as $type => $key) {
+        $values[$key] = (int) $this->validated($type);
+      }
+
+      return $values;
+    }
+
     if ($this->validated('section') === 'assets') {
       return [SystemSettings::SITE_ASSET_HISTORY_LIMIT => $this->validated('site_asset_history_limit')];
     }

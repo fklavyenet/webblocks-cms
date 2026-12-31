@@ -451,16 +451,27 @@
                         </a>
                     </div>
 
-                    <form method="POST" action="{{ route('admin.media.store') }}" data-wb-action-progress="false" data-wb-action-label="{{ __('webblocks-cms::modal-submit.uploading') }}" enctype="multipart/form-data" class="wb-stack wb-gap-4">
+                    <form method="POST" action="{{ route('admin.media.store') }}" data-wb-media-upload data-wb-action-progress="false" data-wb-action-label="{{ __('webblocks-cms::modal-submit.uploading') }}" enctype="multipart/form-data" class="wb-stack wb-gap-4">
                         @csrf
                         <input type="hidden" name="_media_modal" value="upload-asset">
 
                         <div class="wb-modal-body wb-stack wb-gap-4">
+                            <div data-wb-upload-size-error role="alert" tabindex="-1" hidden>
+                                <div class="wb-alert wb-alert--soft wb-alert-danger wb-cluster wb-gap-3">
+                                    <img src="/cms/images/error-413.webp" width="160" height="90" loading="lazy" alt="">
+                                    <div class="wb-stack wb-stack-1 wb-flex-1">
+                                        <strong>{{ __('webblocks-cms::modal-submit.too_large_title') }} <span class="wb-sr-only">413</span></strong>
+                                        <span>{{ __('webblocks-cms::modal-submit.upload_too_large') }}</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <p class="wb-alert wb-alert--soft wb-alert-danger" data-wb-upload-failure data-rejected="{{ __('webblocks-cms::modal-submit.upload_rejected') }}" data-unknown="{{ __('webblocks-cms::modal-submit.unknown') }}" role="alert" tabindex="-1" hidden></p>
                             <div class="wb-grid wb-grid-2">
                                 <div class="wb-stack wb-gap-1">
                                     <label for="file">{{ $adminText('file') }}</label>
-                                    <input id="file" name="file" type="file" class="wb-file" required>
+                                    <input id="file" name="file" type="file" aria-describedby="media-upload-limits" class="wb-file" required>
                                     <span>{{ $adminText('accepted_file_types') }}</span>
+                                    @include('webblocks-cms::admin.media.upload-limits', ['hintId' => 'media-upload-limits'])
                                 </div>
 
                                 <div class="wb-stack wb-gap-1">
@@ -543,8 +554,9 @@
                             <div class="wb-grid wb-grid-2">
                                 <div class="wb-stack wb-gap-1">
                                     <label for="source_url">{{ $adminText('remote_url') }}</label>
-                                    <input id="source_url" name="source_url" type="url" class="wb-input" value="{{ old('source_url') }}" placeholder="https://example.com/image.jpg" required dir="ltr">
+                                    <input id="source_url" name="source_url" aria-describedby="media-fetch-limits" type="url" class="wb-input" value="{{ old('source_url') }}" placeholder="https://example.com/image.jpg" required dir="ltr">
                                     <span>{{ $adminText('remote_url_help') }}</span>
+                                    @include('webblocks-cms::admin.media.upload-limits', ['hintId' => 'media-fetch-limits'])
                                 </div>
 
                                 <div class="wb-stack wb-gap-1">
@@ -656,6 +668,9 @@
 @endpush
 
 @push('scripts')
+    @if ($showUploadModal && is_file(public_path('cms/js/admin/media-upload.js')))
+        <script src="{{ asset('cms/js/admin/media-upload.js') }}?v={{ filemtime(public_path('cms/js/admin/media-upload.js')) }}" defer></script>
+    @endif
     @php($bulkActionsJsPath = public_path('cms/js/admin/listing-bulk-actions.js'))
     @if (is_file($bulkActionsJsPath))
         <script src="{{ asset('cms/js/admin/listing-bulk-actions.js') }}?v={{ filemtime($bulkActionsJsPath) }}" defer></script>

@@ -30,6 +30,7 @@ $root = dirname(__DIR__, 2);
 $version = WebBlocks::UI_VERSION;
 $path = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH);
 $assets = [
+  '/cms/js/admin/media-upload.js' => $root.'/public/cms/js/admin/media-upload.js',
   '/fixture.js' => $root.'/tests/Browser/action-feedback-fixture.js',
   '/cms/js/admin/core.js' => $root.'/public/cms/js/admin/core.js',
   '/cms/js/admin-sortable-list.js' => $root.'/public/cms/js/admin-sortable-list.js',
@@ -60,10 +61,18 @@ header('Content-Type: text/html; charset=UTF-8');
 <script src="/cms/webblocks-ui/<?= $version ?>/webblocks-ui.js" defer></script>
 <script src="/cms/js/admin/core.js" defer></script><script src="/cms/js/admin/asset-picker.js" defer data-wb-i18n-choose-file-before-upload="Choose a file"></script>
 <script src="/cms/js/admin-sortable-list.js" defer></script><script src="/cms/js/admin/block-list-actions.js" defer></script>
+<script src="/cms/js/admin/media-upload.js" defer></script>
 <script src="/fixture.js?scenario=action-feedback" defer></script></head>
 <body data-wb-action-progress="false" data-wb-action-feedback data-wb-action-label="<?= htmlspecialchars($copy['processing']) ?>">
 <main class="wb-container wb-py-6 wb-stack wb-stack-4"><h1>CMS media upload acceptance</h1>
 <button class="wb-btn wb-btn-primary" id="run-tests">Run media tests</button><output id="test-status">Ready</output>
+<form method="post" action="/synthetic-library" data-wb-media-upload enctype="multipart/form-data">
+<input type="file" name="file" aria-label="Library file" required>
+<input name="title" value="Keep this title" aria-label="Library title">
+<div role="alert" data-wb-upload-size-error tabindex="-1" hidden><?= htmlspecialchars($copy['upload_too_large']) ?></div>
+<p role="alert" data-wb-upload-failure data-unknown="<?= htmlspecialchars($copy['unknown']) ?>" data-rejected="<?= htmlspecialchars($copy['upload_rejected']) ?>" tabindex="-1" hidden></p>
+<button type="submit" class="wb-btn wb-btn--solid wb-btn--primary">Upload to library</button>
+</form>
 <ul data-admin-sortable-list data-admin-sortable-mode="slot-blocks" data-admin-sortable-reorder-url="/synthetic-reorder" data-wb-action-label="Saving…" data-wb-reorder-saved="Saved order" data-wb-reorder-unknown="Check saved order before retrying">
 <li data-admin-sortable-item data-block-id="1">First <button type="button" class="wb-btn wb-btn-icon" aria-label="Move first down" data-wb-slot-block-move="down"><i class="wb-icon wb-icon-arrow-down" aria-hidden="true"></i></button></li>
 <li data-admin-sortable-item data-block-id="2">Second</li></ul>
@@ -81,7 +90,7 @@ header('Content-Type: text/html; charset=UTF-8');
 <div class="wb-modal-body wb-stack wb-stack-3"><label for="file">File</label><input type="file" id="file" class="wb-file" data-wb-picker-upload-input>
 <label for="title">Title</label><input id="title" value="Synthetic file" class="wb-input" data-wb-picker-upload-title>
 <p data-wb-picker-upload-status role="status">Select a file</p>
-<p class="wb-alert wb-alert-danger" data-wb-picker-upload-error data-rejected="<?= htmlspecialchars($copy['upload_rejected']) ?>" data-unknown="<?= htmlspecialchars($copy['unknown']) ?>" role="alert" hidden></p>
+<p class="wb-alert wb-alert-danger" data-wb-picker-upload-error data-too-large="<?= htmlspecialchars($copy['upload_too_large']) ?>" data-rejected="<?= htmlspecialchars($copy['upload_rejected']) ?>" data-unknown="<?= htmlspecialchars($copy['unknown']) ?>" role="alert" hidden></p>
 <button class="wb-btn wb-btn-secondary" type="button" data-wb-picker-upload-submit="/synthetic-upload">Upload</button></div>
 <div class="wb-modal-footer"><button class="wb-btn wb-btn-secondary" type="button" data-wb-action-dismiss data-wb-picker-apply>Apply</button></div></div>
 </dialog></div></body></html>

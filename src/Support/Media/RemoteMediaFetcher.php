@@ -7,6 +7,7 @@ use GuzzleHttp\Psr7\UriResolver;
 use Illuminate\Http\Client\Response;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Str;
 use RuntimeException;
 use Symfony\Component\Mime\MimeTypes;
@@ -49,6 +50,12 @@ class RemoteMediaFetcher
     );
 
     try {
+      // The response header is only a first check. Validate the downloaded bytes too.
+      $validator = Validator::make(['file' => $uploadedFile], ['file' => MediaUploadRules::file()]);
+      if ($validator->fails()) {
+        throw new RuntimeException($validator->errors()->first('file'));
+      }
+
       return $this->mediaUploader->upload($uploadedFile, $data, $uploadedBy);
     } finally {
       @unlink($temporaryPath);
@@ -212,6 +219,8 @@ class RemoteMediaFetcher
 
   private function maxBytes(): int
   {
-    return max(1, (int) config('webblocks-cms.media.remote_fetch.max_kilobytes', 51200)) * 1024;
+    $transportLimit = max(1, (int) config('webblocks-cms.media.remote_fetch.max_kilobytes', 51200)) * 1024;
+
+    return min($transportLimit, max(app(MediaUploadLimits::class)->values()) * MediaUploadLimits::MIB);
   }
 }

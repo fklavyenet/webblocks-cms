@@ -20,7 +20,7 @@ final class MediaUploadRules
 
   public static function file(): array
   {
-    return ['required', 'file', 'max:51200', 'mimetypes:'.MediaMimeTypes::rule()];
+    return ['bail', 'required', 'file', 'mimetypes:'.MediaMimeTypes::rule(), app(MediaUploadLimits::class)];
   }
 
   public static function metadata(?Media $media = null, array $input = []): array

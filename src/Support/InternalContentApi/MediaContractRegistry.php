@@ -5,6 +5,7 @@ namespace WebBlocks\Cms\Support\InternalContentApi;
 use Illuminate\Routing\Route;
 use Illuminate\Routing\Router;
 use Illuminate\Support\Str;
+use WebBlocks\Cms\Support\Media\MediaUploadLimits;
 use WebBlocks\Cms\Support\Media\MediaUploadRules;
 
 /**
@@ -95,6 +96,7 @@ class MediaContractRegistry
       'write_scope' => $this->writeScope(),
       'supported_update_fields' => array_keys(MediaUploadRules::METADATA_LIMITS),
       'metadata_max_lengths' => MediaUploadRules::METADATA_LIMITS,
+      'upload_limits_mib' => app(MediaUploadLimits::class)->values(),
       'supported_operations' => $supported,
       'unsupported_operations' => array_values($unsupported),
       'operations_source' => 'Derived from the registered internal API route table, the same source openapi.json describes. supported_operations and unsupported_operations are disjoint by construction.',

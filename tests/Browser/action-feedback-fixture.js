@@ -48,9 +48,15 @@ document.addEventListener('DOMContentLoaded', function () {
                 await wait();
                 check(!WBActionFeedback.isPending(modal) && button.textContent === 'Upload', 'Request failure releases transient feedback: ' + code);
                 check(title.disabled === disabled && !file.disabled && file.files[0].name === 'synthetic.txt', 'Prior disabled state and file selection survive: ' + code);
-                check(!failure.hidden && failure.textContent === (code === 500 ? failure.dataset.unknown : failure.dataset.rejected), 'Persistent rejected/unknown outcome: ' + code);
+                check(!failure.hidden && failure.textContent === (code === 500 ? failure.dataset.unknown : code === 413 ? failure.dataset.tooLarge : failure.dataset.rejected), 'Persistent rejected/unknown outcome: ' + code);
             }
             title.disabled = false;
+            button.click();
+            requests.shift().resolve({status: 422, json: async function () {
+                return {errors: {file: ['File exceeds 8 MiB.']}};
+            }});
+            await wait();
+            check(!failure.hidden && failure.textContent === 'File exceeds 8 MiB.', 'Picker displays the configured file limit');
             button.click();
             requests.shift().reject(new TypeError('Synthetic offline'));
             await wait();
@@ -59,6 +65,22 @@ document.addEventListener('DOMContentLoaded', function () {
             modal.querySelector('[data-wb-dismiss="modal"]').click();
             check(!modal.open, 'Overlay closes normally after request ends');
             await wait();
+            var library = document.querySelector('[data-wb-media-upload]');
+            var notice = library.querySelector('[data-wb-upload-size-error]');
+            var submit = library.querySelector('button');
+            library.elements.file.files = transfer.files;
+            submit.click(); submit.click();
+            check(requests.length === 1 && requests[0].options.body.get('title') === 'Keep this title', 'Library sends the complete form once');
+            requests.shift().resolve(new Response('<h1>413</h1>', {status: 413}));
+            await wait();
+            check(!notice.hidden && document.activeElement === notice && !WBActionFeedback.isPending(library), 'Upstream HTML 413 focuses the size notice and releases the form');
+            check(library.elements.title.value === 'Keep this title' && library.elements.file.files.length === 1, 'Library metadata and file survive rejection');
+            library.elements.file.dispatchEvent(new Event('change'));
+            check(notice.hidden, 'Selecting a replacement clears the size notice');
+            submit.click();
+            requests.shift().resolve({status: 422, json: async function () { return {errors: {title: ['Shorten your title']}}; }});
+            await wait();
+            check(library.querySelector('[data-wb-upload-failure]').textContent === 'Shorten your title', 'Field validation remains distinct from upload size errors');
             var list = document.querySelector('[data-admin-sortable-list]');
             var move = list.querySelector('button');
             move.click(); move.click();
