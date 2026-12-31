@@ -62,6 +62,21 @@ class PublicDiscoveryTest extends TestCase
   }
 
   #[Test]
+  public function route_candidates_preserve_order_and_decoded_segments(): void
+  {
+    $site = $this->site();
+    $policy = app(PublicRouteDiscovery::class);
+    Route::get('/{language}/manual', fn () => 'manual')->where('language', 'es');
+    Route::redirect('/es/manual', '/elsewhere', 301);
+    Route::redirect('/manual/{chapter}', '/elsewhere', 301);
+    Route::redirect('/{language}/intro', '/elsewhere', 301)->where('language', 'it');
+    $this->assertFalse($policy->redirects('https://discovery.test/es/manual', $site));
+    $this->assertTrue($policy->redirects('https://discovery.test/%6Danual/install', $site));
+    $this->assertTrue($policy->redirects('https://discovery.test/it/intro', $site));
+    $this->assertFalse($policy->redirects('https://discovery.test/de/intro', $site));
+  }
+
+  #[Test]
   public function inspecting_alternates_does_not_rebind_the_live_route_or_dispatch_unknown_controllers(): void
   {
     $site = $this->site();

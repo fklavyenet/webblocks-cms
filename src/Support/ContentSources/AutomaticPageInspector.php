@@ -6,6 +6,7 @@ use Illuminate\Contracts\Auth\Authenticatable;
 use Illuminate\Support\Arr;
 use Throwable;
 use WebBlocks\Cms\Models\AutomaticPageRule;
+use WebBlocks\Cms\Models\Page;
 use WebBlocks\Cms\Models\PageTranslation;
 use WebBlocks\Cms\Support\Pages\PagePath;
 use WebBlocks\Cms\Support\Pages\PageRouteResolver;
@@ -43,6 +44,24 @@ final class AutomaticPageInspector
     if (! $config) {
       return ['status' => 'unavailable', 'records' => [], 'locales' => []];
     }
+
+    return $this->inspect($rule, $page, $config, $key, $actor, $preview);
+  }
+
+  /** Resolve the public design and permissions once for this catalogue traversal only. */
+  public function sitemapReader(AutomaticPageRule $rule): \Closure
+  {
+    $page = $this->design->page($rule);
+    $config = $page ? $this->sources->find($rule->source_handle, $rule->site, null, $page, false) : null;
+    if (! $config) {
+      throw new \RuntimeException('Publication catalogue unavailable.');
+    }
+
+    return fn (string $key): array => $this->inspect($rule, $page, $config, $key, null, false, true);
+  }
+
+  private function inspect(AutomaticPageRule $rule, Page $page, array $config, string $key, ?Authenticatable $actor, bool $preview, bool $sitemap = false): array
+  {
     $records = [];
     $states = [];
     foreach (ContentSourceContract::languages() as $locale) {
@@ -76,9 +95,9 @@ final class AutomaticPageInspector
       $status = 'incomplete';
     }
     $slug = $status === 'available' ? reset($slugs) : null;
-    $conflicts = $slug ? PageTranslation::query()->where('site_id', $rule->site_id)->where('path', $rule->base_path.'/'.$slug)->distinct()->pluck('page_id')->all() : [];
+    $conflicts = ! $sitemap && $slug ? PageTranslation::query()->where('site_id', $rule->site_id)->where('path', $rule->base_path.'/'.$slug)->distinct()->pluck('page_id')->all() : [];
 
-      return ['status' => $status, 'records' => $records, 'locales' => $states, 'slug' => $slug, 'conflicts' => $conflicts, 'configuration' => $config];
+    return ['status' => $status, 'records' => $records, 'locales' => $states, 'slug' => $slug, 'conflicts' => $conflicts, 'configuration' => $config];
   }
 
   public function url(AutomaticPageRule $rule, string $slug, string $locale): string

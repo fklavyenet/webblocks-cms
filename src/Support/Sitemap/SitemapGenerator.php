@@ -16,7 +16,7 @@ use WebBlocks\Cms\Models\SiteDomain;
 use WebBlocks\Cms\Models\SiteLocale;
 use WebBlocks\Cms\Support\ContentSources\AutomaticPageCatalogue;
 use WebBlocks\Cms\Support\ContentSources\AutomaticPageDesign;
-use WebBlocks\Cms\Support\ContentSources\AutomaticPageInspector;
+use WebBlocks\Cms\Support\Pages\PagePath;
 use WebBlocks\Cms\Support\Pages\PageRouteResolver;
 use WebBlocks\Cms\Support\Pages\PublicPageAccess;
 use WebBlocks\Cms\Support\Pages\PublicPageDiscovery;
@@ -65,46 +65,49 @@ class SitemapGenerator
       return $this->discoverableEntries($native, $site);
     }
     $rules = AutomaticPageRule::query()->where('site_id', $site->id)->where('status', 'active')->get();
-    $native = $native->reject(function ($entry) use ($rules, $site) {
-      foreach ($rules as $rule) {
-        foreach ($site->enabledLocales()->get() as $locale) {
-          if (str_starts_with($entry['loc'], rtrim($this->pageRouteResolver->homeUrl($locale->code, $site), '/').$rule->base_path.'/')) {
-            return true;
-          }
-        }
-      }
-
-      return false;
-    });
+    $homes = $site->enabledLocales()->get()->mapWithKeys(fn ($locale) => [
+      $locale->code => rtrim($this->pageRouteResolver->homeUrl($locale->code, $site), '/'),
+    ]);
+    $prefixes = $rules->flatMap(fn ($rule) => $homes->values()->map(fn ($home) => $home.$rule->base_path.'/'));
+    $native = $native->reject(fn ($entry) => $prefixes->contains(fn ($prefix) => str_starts_with($entry['loc'], $prefix)));
+    $seen = $native->pluck('loc')->flip();
+    $discovery = app(PublicPageDiscovery::class);
+    $access = app(PublicPageAccess::class);
     foreach ($rules as $rule) {
       try {
-        $records = app(AutomaticPageCatalogue::class)->records($rule);
+        $slugs = app(AutomaticPageCatalogue::class)->sitemapSlugs($rule);
       } catch (\Throwable $exception) {
         report($exception);
         abort(503);
       }
-      foreach ($records as $key => $record) {
-        $adoption = AutomaticPageAdoption::query()->where('automatic_page_rule_id', $rule->id)->where('record_key', $key)->first();
-        $design = $adoption ? Page::query()->visibleInAdmin()->where('site_id', $site->id)->find($adoption->page_id) : app(AutomaticPageDesign::class)->page($rule);
-        if (! $design || ! app(PublicPageDiscovery::class)->indexable($design)) {
-        continue;
+      $adoptions = AutomaticPageAdoption::query()->where('automatic_page_rule_id', $rule->id)->pluck('page_id', 'record_key');
+      $adopted = Page::query()->visibleInAdmin()->where('site_id', $site->id)
+        ->whereIntegerInRaw('id', $adoptions->values()->all())
+        ->when($access->available(), fn ($query) => $query->with('accessRule'))->get()->keyBy('id');
+      $access->primeRules($adopted);
+      $template = app(AutomaticPageDesign::class)->page($rule);
+      $indexable = $template && $discovery->indexable($template);
+      foreach ($slugs as $key => $slug) {
+        if ($adoptions->has($key)) {
+          $design = $adopted->get($adoptions->get($key));
+          if (! $design || ! $discovery->indexable($design)) {
+            continue;
+          }
+        } elseif (! $indexable) {
+          continue;
         }
-        $alternates = [];
-        foreach ($site->enabledLocales()->get() as $locale) {
-          $alternates[$locale->code] = app(AutomaticPageInspector::class)->url($rule, $record['slug'], $locale->code);
-        }
-        $urls = $alternates;
-        $default = $site->enabledLocales()->where('is_default', true)->first();
-        if ($default && isset($alternates[$default->code])) {
-        $alternates['x-default'] = $alternates[$default->code];
-        }
-        foreach ($urls as $url) {
-          $native->push(['loc' => $url, 'lastmod' => null, 'alternates' => $alternates]);
+        $path = PagePath::canonicalize($rule->base_path.'/'.$slug);
+        $alternates = $homes->map(fn ($home) => $home.$path)->all();
+        foreach ($alternates as $url) {
+          if (! $seen->has($url)) {
+            $native->push(['loc' => $url, 'lastmod' => null, 'alternates' => $alternates]);
+            $seen->put($url, true);
+          }
         }
       }
     }
 
-    return $this->discoverableEntries($native->unique('loc')->values(), $site);
+    return $this->discoverableEntries($native->values(), $site);
   }
 
   /** Apply live route knowledge after the native cache, including both loc and hreflang. */

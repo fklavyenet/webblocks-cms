@@ -20,9 +20,30 @@ class PublicRouteDiscovery
     $request = Request::create($url, 'GET');
     $router = app(Router::class);
     $collection = $router->getRoutes();
-    $routes = app(RequestMemo::class)->remember('discovery.routes', [spl_object_id($collection), count($collection->getRoutes())], function () use ($collection) {
+    $memo = app(RequestMemo::class);
+    $identity = [spl_object_id($collection), count($collection->getRoutes())];
+    // Omit only routes whose first literal segment cannot match. Keep dynamic
+    // and fallback candidates in their original order, including host routes.
+    [$literal, $dynamic] = $memo->remember('discovery.routes', $identity, function () use ($collection) {
+      $literal = $dynamic = [];
+      foreach ($collection->getRoutes() as $index => $route) {
+        $segment = explode('/', $route->uri(), 2)[0];
+        if (preg_match('/^[a-zA-Z0-9_-]+$/D', $segment)) {
+          $literal[$segment][$index] = $route;
+        } else {
+          $dynamic[$index] = $route;
+        }
+      }
+
+      return [$literal, $dynamic];
+    });
+    $segment = explode('/', ltrim(rawurldecode($request->getPathInfo()), '/'), 2)[0];
+    $bucket = isset($literal[$segment]) ? $segment : null;
+    $routes = $memo->remember('discovery.candidates', [...$identity, $bucket], function () use ($literal, $dynamic, $bucket) {
+      $candidates = $dynamic + ($literal[$bucket] ?? []);
+      ksort($candidates);
       $copy = new RouteCollection;
-      foreach ($collection->getRoutes() as $route) {
+      foreach ($candidates as $route) {
         $copy->add(clone $route);
       }
 

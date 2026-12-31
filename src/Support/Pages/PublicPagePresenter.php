@@ -12,6 +12,7 @@ use WebBlocks\Cms\Models\PageSlot;
 use WebBlocks\Cms\Support\Applications\ApplicationAssetCollector;
 use WebBlocks\Cms\Support\Blocks\BlockTranslationResolver;
 use WebBlocks\Cms\Support\Contact\ContactPrivacyNotice;
+use WebBlocks\Cms\Support\ContentSources\ContentCollectionRenderer;
 use WebBlocks\Cms\Support\PublicRendering\SlotWrapperResolver;
 
 class PublicPagePresenter
@@ -108,13 +109,23 @@ class PublicPagePresenter
       $this->pageRouteResolver->primeLocalizedUrls($urls, $page->site);
     }
 
+    $meta = $this->publicMeta($page);
+    if (! $preview && $meta['canonical_url']) {
+      $query = app(ContentCollectionRenderer::class)->paginationQuery($slots);
+      if ($query !== '') {
+        $meta['canonical_url'] .= '?'.$query;
+        $meta['og_url'] = $meta['canonical_url'];
+        $meta['pagination_query'] = $query;
+      }
+    }
+
     return [
       'page' => $page,
       'slots' => $slots,
       'headPageAssets' => $this->pageAssetRenderer->headAssetsFor($page),
       'bodyEndPageAssets' => $this->pageAssetRenderer->bodyEndAssetsFor($page),
       'applicationAssets' => $applicationAssets,
-      'publicMeta' => $this->publicMeta($page),
+      'publicMeta' => $meta,
       'publicLocaleCode' => $page->currentTranslation?->locale?->code,
       'publicBodyClass' => collect([
         'wb-public-body',

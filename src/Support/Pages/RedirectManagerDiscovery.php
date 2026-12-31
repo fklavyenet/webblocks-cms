@@ -33,14 +33,6 @@ class RedirectManagerDiscovery implements PublicRouteDiscoveryProvider
     if ($position === false) {
       return false;
     }
-    $bridge = array_search(ServeCmsPageBeforeRedirectCatchAll::class, $middleware, true);
-    if ($bridge !== false && $bridge < $position) {
-      $cmsPath = (string) $request->route('webblocksRedirectManagerPath', '');
-      if ($cmsPath !== '' && (app(PageRouteResolver::class)->findPublishedPageByPath($request, $cmsPath)
-        || app(AutomaticPageRouter::class)->ownsPath($request, $cmsPath))) {
-        return false;
-      }
-    }
     $path = '/'.trim($request->path(), '/');
     foreach (['admin', 'api', 'webadmin', 'cms', 'storage', 'assets', 'static', 'build', 'vendor', 'webblocks-ui'] as $prefix) {
       if ($path === '/'.$prefix || str_starts_with($path, '/'.$prefix.'/')) {
@@ -87,6 +79,15 @@ class RedirectManagerDiscovery implements PublicRouteDiscoveryProvider
       && ($path !== '/' || ($row->scope_type ?? 'global') !== 'global'));
     if (! $redirect) {
       return false;
+    }
+    // Only a matching redirect needs a page or automatic-rule precedence check.
+    $bridge = array_search(ServeCmsPageBeforeRedirectCatchAll::class, $middleware, true);
+    if ($bridge !== false && $bridge < $position) {
+      $cmsPath = (string) $request->route('webblocksRedirectManagerPath', '');
+      if ($cmsPath !== '' && (app(PageRouteResolver::class)->findPublishedPageByPath($request, $cmsPath)
+        || app(AutomaticPageRouter::class)->ownsPath($request, $cmsPath))) {
+        return false;
+      }
     }
     $target = (string) $redirect->target_url;
     $targetPath = '/'.trim((string) (parse_url($target, PHP_URL_PATH) ?: '/'), '/');

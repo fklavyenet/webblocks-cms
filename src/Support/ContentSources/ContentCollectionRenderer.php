@@ -23,9 +23,59 @@ class ContentCollectionRenderer
       ->values();
   }
 
+  /** Resolve requested collections before the head and reuse the same window in the body. */
+  public function paginationQuery(Collection $slots): string
+  {
+    $requested = [];
+    foreach (request()->query() as $key => $value) {
+      if (preg_match('/^wb_collection_[1-9][0-9]*_page$/D', $key)
+        && is_scalar($value) && filter_var($value, FILTER_VALIDATE_INT, ['options' => ['min_range' => 2]]) !== false) {
+        $requested[$key] = (int) $value;
+      }
+    }
+    if ($requested === []) {
+      return '';
+    }
+    $pages = [];
+    foreach ($slots as $slot) {
+      $this->collectPages($slot['blocks'], $requested, $pages);
+    }
+    ksort($pages);
+
+    return http_build_query($pages, '', '&', PHP_QUERY_RFC3986);
+  }
+
+  private function collectPages(Collection $blocks, array $requested, array &$pages): void
+  {
+    foreach ($blocks as $block) {
+      $key = 'wb_collection_'.$block->getKey().'_page';
+      if (isset($requested[$key]) && ($block->setting('content_collection')['paginate'] ?? false) === true
+        && $block->typeSlug() !== 'slider') {
+        $block->setAttribute('content_source_pagination', null);
+        $children = $this->children($block);
+        $block->setRelation('preparedCollectionChildren', $children);
+        $current = $block->getAttribute('content_source_pagination')['current_page'] ?? 1;
+        if ($current === $requested[$key]) {
+          $pages[$key] = $current;
+        }
+      } else {
+        $children = $block->relationLoaded('children') ? $block->getRelation('children') : null;
+      }
+      if ($children instanceof Collection) {
+        $this->collectPages($children, $requested, $pages);
+      }
+    }
+  }
+
   /** @return Collection<int, Block> */
   public function children(Block $container): Collection
   {
+    if ($container->relationLoaded('preparedCollectionChildren')) {
+      $children = $container->getRelation('preparedCollectionChildren');
+      $container->unsetRelation('preparedCollectionChildren');
+
+      return $children;
+    }
     $children = $container->children->values();
     $configuration = $container->setting('content_collection');
 

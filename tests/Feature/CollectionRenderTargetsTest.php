@@ -209,6 +209,13 @@ class CollectionRenderTargetsTest extends TestCase
     foreach ([false, true] as $preview) {
       $html = $this->render($page->fresh(), $locale, $preview);
       $this->assertPaginationCopy($html, $copy);
+      $head = $this->xpath($html);
+      $canonical = $head->evaluate('string(//link[@rel="canonical"]/@href)');
+      $this->assertSame($preview ? null : 'wb_collection_'.$loop->id.'_page=2', parse_url($canonical, PHP_URL_QUERY));
+      $this->assertSame($canonical, $head->evaluate('string(//meta[@property="og:url"]/@content)'));
+      foreach ($head->query('//link[@hreflang]') as $alternate) {
+        $this->assertSame(parse_url($canonical, PHP_URL_QUERY), parse_url($alternate->getAttribute('href'), PHP_URL_QUERY));
+      }
       $xpath = $this->xpath($html);
       $links = $xpath->query('//nav[@class="wb-pagination"]/a');
       $this->assertCount(2, $links);
@@ -217,6 +224,21 @@ class CollectionRenderTargetsTest extends TestCase
         $this->assertSame([$locale, 'yes', (string) ($index === 0 ? 1 : 3)], [$query['locale'], $query['retained'], $query['wb_collection_'.$loop->id.'_page']]);
       }
       $this->assertSame($adminLocale, app()->getLocale());
+    }
+  }
+
+  #[Test]
+  public function canonical_excludes_unknown_non_paginated_and_invalid_windows(): void
+  {
+    [$page, $slot] = $this->fixture();
+    [$loop] = $this->loop($page, $slot);
+    [$other] = $this->loop($page, $slot);
+    $loop->update(['settings' => ['content_collection' => [...$loop->setting('content_collection'), 'paginate' => true, 'per_page' => 1]]]);
+    foreach ([1, 0, '2abc', -1, 999] as $requested) {
+      request()->query->replace(['wb_collection_'.$loop->id.'_page' => $requested, 'wb_collection_'.$other->id.'_page' => 2,
+        'wb_collection_999999_page' => 2, 'wba_service' => 3, 'utm_source' => 'example']);
+      $head = $this->xpath($this->render($page->fresh(), 'es', false));
+      $this->assertStringEndsWith('/es/releases', $head->evaluate('string(//link[@rel="canonical"]/@href)'));
     }
   }
 

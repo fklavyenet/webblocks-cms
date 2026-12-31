@@ -102,6 +102,7 @@
             'ogUrl' => $publicMeta['og_url'] ?? null,
             'ogSiteName' => $publicMeta['og_site_name'] ?? null,
             'hreflangPage' => $page ?? null,
+            'hreflangPagination' => $publicMeta['pagination_query'] ?? '',
             'hreflangSite' => $resolvedSite,
             'hreflangAutomaticRule' => $publicAutomaticRule ?? null,
             'hreflangPreview' => (bool) ($previewMode ?? false),

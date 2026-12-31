@@ -38,7 +38,7 @@
         $hreflangLinks = count($hreflangUrls) > 1 ? $hreflangDiscovery->alternates($hreflangUrls, $hreflangSite) : [];
     @endphp
     @foreach ($hreflangLinks as $hreflangCode => $hreflangUrl)
-        <link rel="alternate" hreflang="{{ $hreflangCode }}" href="{{ $hreflangUrl }}">
+        <link rel="alternate" hreflang="{{ $hreflangCode }}" href="{{ $hreflangUrl }}{{ !empty($hreflangPagination) ? '?'.$hreflangPagination : '' }}">
     @endforeach
 @endif
 @php

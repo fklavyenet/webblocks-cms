@@ -12,6 +12,19 @@ final class AutomaticPageCatalogue
   public function records(AutomaticPageRule $rule, ?Authenticatable $actor = null, bool $preview = false): array
   {
     $inspector = app(AutomaticPageInspector::class);
+
+    return $this->collect($rule, $actor, $preview, fn (string $key) => $inspector->record($rule, $key, $actor, $preview));
+  }
+
+  /** Keep only slugs in memory while still validating every language and identity. */
+  public function sitemapSlugs(AutomaticPageRule $rule): array
+  {
+    return $this->collect($rule, null, false, app(AutomaticPageInspector::class)->sitemapReader($rule), true);
+  }
+
+  private function collect(AutomaticPageRule $rule, ?Authenticatable $actor, bool $preview, \Closure $read, bool $slugsOnly = false): array
+  {
+    $inspector = app(AutomaticPageInspector::class);
     $cursor = null;
     $cursors = [];
     $records = [];
@@ -23,11 +36,11 @@ final class AutomaticPageCatalogue
       }
       foreach ($result['page']->entries as $entry) {
         $key = $entry['key'];
-        $record = $inspector->record($rule, $key, $actor, $preview);
+        $record = $read($key);
         if (isset($records[$key]) || $record['status'] !== 'available' || isset($slugs[$record['slug']])) {
           throw new RuntimeException('Invalid or incomplete publication catalogue.');
         }
-        $records[$key] = $record;
+        $records[$key] = $slugsOnly ? $record['slug'] : $record;
         $slugs[$record['slug']] = true;
       }
       $cursor = $result['page']->nextCursor;

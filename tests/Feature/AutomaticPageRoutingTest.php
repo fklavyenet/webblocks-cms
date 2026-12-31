@@ -6,6 +6,7 @@ use App\Models\User;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Foundation\Auth\User as BaseUser;
 use Illuminate\Pagination\Paginator;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Validation\ValidationException;
 use PHPUnit\Framework\Attributes\Test;
@@ -197,6 +198,25 @@ class AutomaticPageRoutingTest extends TestCase
     $this->assertStringNotContainsString('/library/second', $generator->sitemap($site));
     RoutingPublicationFixture::$mode = 'ready';
     $this->assertStringContainsString('/library/second', $generator->sitemap($site));
+  }
+
+  #[Test]
+  public function sitemap_query_cost_is_bounded_across_automatic_records(): void
+  {
+    [$site, , $rule] = $this->prepared();
+    $this->activate($rule);
+    $generator = app(SitemapGenerator::class);
+    $generator->sitemap($site);
+    $counts = [];
+    foreach (['ready' => 12, 'ten_records' => 60] as $mode => $expected) {
+      RoutingPublicationFixture::$mode = $mode;
+      DB::enableQueryLog();
+      DB::flushQueryLog();
+      $this->assertSame($expected, substr_count($generator->sitemap($site), '<loc>'));
+      $counts[] = count(DB::getQueryLog());
+      DB::disableQueryLog();
+    }
+    $this->assertLessThanOrEqual($counts[0] + 1, $counts[1]);
   }
 
   #[Test]
