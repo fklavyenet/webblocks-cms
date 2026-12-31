@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.172.5
+
+- Generate multilingual sitemaps with fewer database queries. The CMS now loads shared URL and design data in batches and checks route candidates by path. It still checks current publication, access and redirect rules.
+- Give each valid collection page after the first its own canonical, Open Graph and alternate language URLs. The first page keeps the base address. Tracking parameters and unrelated filters stay out of these URLs.
+- Clear compiled views after a manual upgrade. No database migration or configuration change is required.
+
 ## 1.172.4
 
 - Set per-file limits under System → Settings → Media upload limits. The new defaults apply on upgrade and on fresh installations. Images allow 8 MiB, documents 16 MiB, and audio and video 32 MiB each. Existing files are unchanged.

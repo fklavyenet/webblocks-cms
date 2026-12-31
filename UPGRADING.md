@@ -1,5 +1,17 @@
 # Upgrading and Installation Topologies
 
+## 1.172.5 — Sitemap generation and collection URLs
+
+Run normal update finalization. For a manual upgrade, clear compiled views
+with `php artisan view:clear`. No new migrations, public assets or dependencies
+are required for this patch. Follow the earlier upgrade steps for any skipped
+versions.
+
+Check the sitemap and page two of a published paginated collection. The
+canonical URL should retain the collection page parameter. Page one should
+still point to the base URL. Existing sitemap and collection links continue
+to work without changes to the site configuration.
+
 ## 1.172.4 — Media upload limits and HTTP 413
 
 Use the standard update and finalization flow. For manual upgrades, republish

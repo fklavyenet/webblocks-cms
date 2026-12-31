@@ -2604,10 +2604,18 @@ their separate noindex behavior and transient record identities.
 Known effective redirects are checked after the native entry cache and removed
 from both `loc` and hreflang. Remaining language sets are rebuilt together;
 x-default appears only when the default language remains and at least two
-languages qualify. A single eligible language has no alternate cluster. Canonical
-URL generation and public delivery are unchanged; external redirect destinations
-are not imported into this site's sitemap. Enabled-language values participate
-in the cache fingerprint, including same-second pivot changes.
+languages qualify. A single eligible language has no alternate cluster. External
+redirect destinations stay outside this site's sitemap. Enabled-language
+values participate in the cache fingerprint, including same-second pivot
+changes. Each sitemap build batches design and adoption lookups and validates
+current automatic records in all supported languages.
+
+On public pages with paginated collections, canonical, Open Graph and
+hreflang URLs retain the matching `wb_collection_{block_id}_page` parameters
+for resolved pages after page one. The CMS orders these parameters by name.
+Page one, unrelated query parameters and requests outside the resolved page
+range do not add a pagination parameter. Preview metadata keeps its existing
+behavior. Authors do not need to configure canonical links for each page.
 
 `PublicRouteDiscovery` matches cloned Laravel route metadata without binding the
 live request, constructing controllers, dispatching middleware, making HTTP
