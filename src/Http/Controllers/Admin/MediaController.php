@@ -279,6 +279,10 @@ class MediaController extends Controller
     $media = $this->mediaUploader->upload($request->file('file'), $request->validated(), $request->user()?->id);
 
     if ($request->expectsJson()) {
+      if ($request->input('_media_modal') === 'upload-asset') {
+        $request->session()->flash('status', __('webblocks-cms::admin-feedback.media.uploaded'));
+      }
+
       return response()->json(['uploaded' => true, 'media' => $media->pickerPayload()], 201);
     }
 

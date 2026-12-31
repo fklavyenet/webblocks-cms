@@ -14,6 +14,7 @@ use WebBlocks\Cms\Http\Requests\Admin\SystemSettingsRequest;
 use WebBlocks\Cms\Models\CmsRole;
 use WebBlocks\Cms\Policies\ContactAntispamPolicy;
 use WebBlocks\Cms\Policies\LogFormatPolicy;
+use WebBlocks\Cms\Policies\MediaUploadLimitsPolicy;
 use WebBlocks\Cms\Policies\VerificationEmailPolicy;
 use WebBlocks\Cms\Queries\AntispamSettingsQuery;
 use WebBlocks\Cms\Support\Auth\TwoFactorAuthentication;
@@ -24,6 +25,7 @@ use WebBlocks\Cms\Support\Mail\CmsMailSettingsResolver;
 use WebBlocks\Cms\Support\Mail\CmsTestEmailSender;
 use WebBlocks\Cms\Support\Mail\VerificationEmailTemplates;
 use WebBlocks\Cms\Support\Mcp\McpConfiguration;
+use WebBlocks\Cms\Support\Media\MediaUploadLimits;
 use WebBlocks\Cms\Support\System\InstalledVersionStore;
 use WebBlocks\Cms\Support\System\RequestSecuritySettings;
 use WebBlocks\Cms\Support\System\SystemSettings;
@@ -79,6 +81,7 @@ class SystemSettingsController extends Controller
       'verificationTemplates' => $canManageVerificationEmail ? app(VerificationEmailTemplates::class)->templates($verificationLocale) : [],
       'canManageAntispam' => app(ContactAntispamPolicy::class)->installation(request()->user()),
       ...(app(ContactAntispamPolicy::class)->installation(request()->user()) ? app(AntispamSettingsQuery::class)->forInstallation() : []),
+      'mediaLimits' => app(MediaUploadLimitsPolicy::class)->update(request()->user()) ? app(MediaUploadLimits::class)->values() : null,
       'canManageLogFormat' => app(LogFormatPolicy::class)->update(request()->user()),
       'twoFactorAvailable' => app(TwoFactorAuthentication::class)->available(),
       'twoFactorPolicy' => app(TwoFactorAuthentication::class)->available() ? app(TwoFactorAuthentication::class)->policy() : [],
@@ -116,6 +119,13 @@ class SystemSettingsController extends Controller
       $pending = $request->validated('cms_mail_pending_mode');
 
       return $section === 'mail_custom' && $pending ? $response->withInput(['cms_mail_pending_mode' => $pending]) : $response;
+    }
+
+    if ($section === 'media') {
+      DB::transaction(fn () => $this->systemSettings->save($request->settingsPayload()));
+
+      return redirect()->route('admin.system.settings.edit', ['tab' => 'media'])
+        ->with('status', __('webblocks-cms::admin.media_index.limits_saved'));
     }
 
     $this->systemSettings->save($request->settingsPayload());

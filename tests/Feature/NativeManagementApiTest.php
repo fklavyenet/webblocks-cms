@@ -309,6 +309,7 @@ class NativeManagementApiTest extends TestCase
     $this->putJson('/webadmin/api/system/settings', ['section' => 'project', 'project_name' => 'Synthetic project'])->assertOk()->assertJsonPath('ok', true);
     $this->getJson('/webadmin/api/system/settings')->assertOk()->assertJsonPath('settings.project_name', 'Synthetic project')->assertJsonMissingPath('two_factor');
     $this->putJson('/webadmin/api/system/settings', ['section' => 'general', 'timezone' => 'invalid'])->assertUnprocessable();
+    $this->putJson('/webadmin/api/system/settings', ['section' => 'media', 'image' => 1, 'document' => 2, 'audio' => 3, 'video' => 4])->assertForbidden();
     $this->putJson('/webadmin/api/system/settings', ['section' => 'mail_mode', 'cms_mail_mode' => 'env'])->assertUnprocessable()->assertJsonPath('code', 'settings_section_capability_mismatch');
   }
 

@@ -1,5 +1,26 @@
 # Upgrading and Installation Topologies
 
+## 1.172.4 — Media upload limits and HTTP 413
+
+Use the standard update and finalization flow. For manual upgrades, republish
+`webblocks-cms-assets` with `--force` and clear compiled views. No migration,
+dependency change or WebBlocks UI update is required.
+
+The previous 50 MiB media limit is replaced on upgrade. New uploads and
+replacements default to 8 MiB per image, 16 MiB per document (including ZIP
+and text files), 32 MiB per audio file and 32 MiB per video. Existing media
+remains available. A Super admin can set each limit from 1 to 64 MiB under
+**System → Settings → Media upload limits** for all sites in the installation.
+If workflows depend on the previous limit, set the relevant categories to
+50 MiB before resuming uploads. API clients can read the current limits in
+`media_library.upload_limits_mib` in the content contract.
+
+Remote imports now validate the downloaded content as well as the response
+type. The separate remote download cap still applies. Check PHP file and
+POST limits and allow space for multipart overhead at each proxy. CMS settings
+do not change these server limits. A proxy can return HTTP 413 before the CMS
+can render its own page.
+
 ## 1.172.3 — Site maintenance and illustrated error pages
 
 Use the standard update and finalization flow. For manual upgrades, run the

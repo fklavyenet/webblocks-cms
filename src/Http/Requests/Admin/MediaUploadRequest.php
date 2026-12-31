@@ -3,6 +3,7 @@
 namespace WebBlocks\Cms\Http\Requests\Admin;
 
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Validation\Rule;
 use WebBlocks\Cms\Support\Media\MediaUploadRules;
 
@@ -24,7 +25,11 @@ class MediaUploadRequest extends FormRequest
 
   public function messages(): array
   {
+    $file = $this->file('file');
+    $tooLarge = $file instanceof UploadedFile && in_array($file->getError(), [UPLOAD_ERR_INI_SIZE, UPLOAD_ERR_FORM_SIZE], true);
+
     return [
+      ...($tooLarge ? ['file.uploaded' => __('webblocks-cms::modal-submit.upload_too_large')] : []),
       'file.required' => __('webblocks-cms::admin-feedback.validation.media_file_required'),
       'file.mimetypes' => __('webblocks-cms::admin-feedback.validation.media_file_type'),
     ];

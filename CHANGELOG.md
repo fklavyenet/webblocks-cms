@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.172.4
+
+- Set per-file limits under System → Settings → Media upload limits. The new defaults apply on upgrade and on fresh installations. Images allow 8 MiB, documents 16 MiB, and audio and video 32 MiB each. Existing files are unchanged.
+- Show the limits before upload and explain oversized files in the Media Library and asset picker. CMS pages now include an illustrated HTTP 413 response. A proxy may still return its own error page.
+- Apply the same limits to API uploads, replacements and remote imports using the detected file type. Add MP3, Ogg audio and WAV support.
+- For manual upgrades, refresh public assets and clear compiled views. Check PHP and proxy limits separately. No database migration is required.
+
 ## 1.172.3
 
 - Pause one site in Sites → Site settings → Site while keeping the administration panel and other sites available. Visitors receive HTTP 503 with retry guidance until maintenance is turned off.

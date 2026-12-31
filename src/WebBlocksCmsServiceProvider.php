@@ -193,6 +193,7 @@ use WebBlocks\Cms\Support\System\Updates\CmsUpdateExtractor;
 use WebBlocks\Cms\Support\System\Updates\CmsUpdateProgress;
 use WebBlocks\Cms\Support\System\Updates\DependencySecurityContext;
 use WebBlocks\Cms\Support\System\Updates\ManagedComposerTool;
+use WebBlocks\Cms\Support\SystemPages\PayloadTooLargeResponse;
 use WebBlocks\Cms\Support\SystemPages\SystemPageRenderer;
 use WebBlocks\Cms\Support\Translations\NativeLanguageLoader;
 use WebBlocks\Cms\Support\Translations\SiteLocaleValidation;
@@ -1780,6 +1781,15 @@ class WebBlocksCmsServiceProvider extends ServiceProvider
         }
 
         $status = $exception->getStatusCode();
+        if ($status === 413) {
+          try {
+            return app(PayloadTooLargeResponse::class)->render($request, $exception);
+          } catch (Throwable) {
+            // An unknown site or an incomplete installation must keep the original 413.
+            return null;
+          }
+        }
+
         $message = match (true) {
           $status === 400 && $request->routeIs('webblocks.mcp.authorize') => 'mcp_bad_request',
           $status === 403 && $request->routeIs('admin.*', 'webblocks.mcp.authorize')

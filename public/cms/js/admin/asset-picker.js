@@ -861,7 +861,13 @@
                     return;
                 }
                 if ([403, 413, 422].includes(response.status)) {
-                    showFailure(failure.dataset.rejected);
+                    var message = response.status === 413 ? failure.dataset.tooLarge : failure.dataset.rejected;
+                    if (response.status === 422) {
+                        var validation = await response.json().catch(function () { return null; });
+                        var detail = validation?.errors?.file?.[0];
+                        if (typeof detail === 'string' && detail) message = detail;
+                    }
+                    showFailure(message);
                     return;
                 }
                 var receipt = await response.json();

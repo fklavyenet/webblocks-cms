@@ -24,7 +24,10 @@ class AdminMediaUploadFeedbackTest extends TestCase
 
   public function test_picker_receipt_confirms_a_stored_upload_and_native_form_still_redirects(): void
   {
-    $this->actingAs($this->cmsActor(new MaintenanceTestUser(['role' => 'super_admin'])));
+    if (! class_exists(User::class)) {
+      class_alias(MaintenanceTestUser::class, User::class);
+    }
+    $this->actingAs($this->cmsActor(new User(['role' => 'super_admin'])));
     $disk = Storage::fake('public');
     $url = route('admin.media.store');
 
@@ -38,6 +41,11 @@ class AdminMediaUploadFeedbackTest extends TestCase
     $this->post($url, ['file' => UploadedFile::fake()->image('library.png')])
       ->assertRedirectToRoute('admin.media.index')->assertSessionHas('status');
     $disk->assertExists(Media::query()->where('original_name', 'library.png')->sole()->path);
+
+    $this->post($url, ['file' => UploadedFile::fake()->image('modal.png'), '_media_modal' => 'upload-asset'], ['Accept' => 'application/json'])
+      ->assertCreated()->assertJsonPath('uploaded', true)->assertSessionHas('status', __('webblocks-cms::admin-feedback.media.uploaded'));
+    $this->get(route('admin.media.index', ['modal' => 'upload-asset']))->assertOk()
+      ->assertSee('data-wb-media-upload')->assertSee('error-413.webp')->assertSee('data-wb-upload-size-error');
   }
 
   public function test_webvtt_is_stored_as_a_public_document(): void

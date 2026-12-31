@@ -10,6 +10,7 @@ use WebBlocks\Cms\Models\Site;
 use WebBlocks\Cms\Models\SystemSetting;
 use WebBlocks\Cms\Support\Database\RequestSchema;
 use WebBlocks\Cms\Support\Mcp\McpConfiguration;
+use WebBlocks\Cms\Support\Media\MediaUploadLimits;
 use WebBlocks\Cms\Support\PublicRendering\RequestMemo;
 use WebBlocks\Cms\Support\Revisions\RevisionRetention;
 use WebBlocks\Cms\Support\WebBlocks;
@@ -136,6 +137,7 @@ class SystemSettings
     self::LOG_FORMAT,
     self::MCP_ENABLED,
     ...self::MCP_SCOPE_KEYS,
+    ...MediaUploadLimits::KEYS,
     ...self::CLEANUP_AUTOMATIC_KEYS,
     ...RevisionRetention::MODE_KEYS,
     ...self::BACKUP_LIFECYCLE_KEYS,
@@ -180,6 +182,7 @@ class SystemSettings
     self::LOG_FORMAT,
     self::MCP_ENABLED,
     ...self::MCP_SCOPE_KEYS,
+    ...MediaUploadLimits::KEYS,
     ...self::CLEANUP_AUTOMATIC_KEYS,
     ...RevisionRetention::MODE_KEYS,
     ...self::BACKUP_LIFECYCLE_KEYS,
