@@ -896,6 +896,12 @@ project-owned outline/check styles or choice-state JavaScript are introduced.
 
 ### Private catalog connection and extension dates
 
+Keep **Embedded applications** under **Extensions** with the existing
+`access-system` guard and `admin.embedded-applications.*` active route pattern.
+The registry and file manager retain their URLs. The local private catalog
+uses the shared connection screen. Keep package installation, version selection
+and enabling the application distinct in panel actions and feedback.
+
 Keep private catalog management in one Connection card. Pairing instructions
 and installation identity use native `wb-accordion` disclosures; the shared UI
 owns chevrons, keyboard focus and open-state presentation. Show the code form

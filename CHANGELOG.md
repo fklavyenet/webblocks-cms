@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.174.0
+
+- Find Embedded applications under Extensions. Existing links, system permissions and direct ZIP uploads keep their behavior.
+- On a single local test site, use the optional private catalog in the panel or API to verify and install a version, then select it separately. Select an earlier verified release to roll back while keeping the application ID and block references.
+- Let selected catalog iframes request supported Host v1 features for language, resizing, navigation and guest progress. Existing site scripts continue to handle their own messages.
+- Run update migrations and refresh public assets. The catalog pilot is off by default and unavailable in production.
+
 ## 1.173.0
 
 - Preview retained data across installation generations in Extensions, the management API and the CLI. Review linked sites, jobs and external services before planning maintenance.

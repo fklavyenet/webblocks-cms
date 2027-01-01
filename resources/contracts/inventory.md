@@ -1181,7 +1181,7 @@ Use `plain` for qualities, principles, benefits, process summaries, and other co
 | Settings and variants | `application_settings` is validated against the selected definition schema. CMS-owned presentation settings are `width`, `loading`, `aspect_ratio`, `min_height`, `show_loading_state`, and `show_failure_state`. |
 | Children/media | Neither. Executable assets belong to the registered application definition and cannot be supplied through block content or Media. |
 | HTML | Inline applications receive a generated `.wb-application__mount`; iframe applications receive a CMS-owned, sandboxed iframe. CSS and JavaScript declared by ready definitions load once per page. |
-| API authoring | Writable through content validate/apply and direct block settings patch. Discover handles with `GET /webadmin/api/applications` and schemas with `/applications/{application}/schema`; these reads require `applications.read`. Registry mutation is not exposed. |
+| API authoring | Writable through content validate/apply and direct block settings patch. Discover handles with `GET /webadmin/api/applications` and schemas with `/applications/{application}/schema`; these reads require `applications.read`. Definition writes require `applications.write` and deletion requires `applications.delete`. Content editing alone never grants these permissions. |
 | Render guard | Missing, invalid, or duplicate definitions do not load assets or execute. They render nothing unless the block's translated generic failure state is enabled. |
 
 The system administrator's site-scoped Application files screen lists installed ZIP
@@ -1198,6 +1198,24 @@ Only the selected site's registered application's valid release directories are
 inspected; staging folders, symlinked releases and symlinked members are excluded.
 The individual-file empty state explicitly refers to individually uploaded files
 and does not claim that no ZIP package is installed.
+
+**Extensions → Embedded applications** retains system access and the existing
+registry URLs. Direct multipart ZIP installation still selects the uploaded
+version immediately. The optional local private catalog pilot uses a different
+workflow. On a single test site, an unrestricted system token with
+`applications.read` can inspect `/webadmin/api/sites/{site}/application-catalog`.
+With `applications.write`, POST `install` verifies and retains a private ZIP.
+Adoption needs the existing iframe definition ID. POST `activate` selects a
+verified version, including an earlier version, without changing block settings,
+page state or Shared Slot ownership. Enabling a disabled definition is explicit.
+Catalog packages require exact tested CMS membership and all required features.
+A nonempty root `index.html` must be UTF-8 without NUL, reference packaged
+assets with matching case and preserve the base URL. Root `LICENSE.md` and `TRANSLATIONS.md` are
+accepted as plain UTF-8 text without NUL.
+Only selected catalog frames can negotiate declared Host v1 features over a
+dedicated channel. The iframe keeps `allow-scripts` alone. Locale, bounded
+resize, fragment navigation and guest progress are optional per manifest.
+No catalog operation supplies page content, site scripts or account access.
 
 ### `navigation-auto` — Navigation Auto
 

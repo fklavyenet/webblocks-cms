@@ -1,6 +1,7 @@
 <?php
 
 return [
+    'embedded_apps_pilot' => env('CMS_EMBEDDED_APPS_PILOT', false),
     'install' => [
         'guard_enabled' => env('CMS_INSTALL_GUARD_ENABLED', env('APP_ENV') !== 'testing'),
         'environment_path' => env('CMS_INSTALL_ENV_PATH', base_path('.env')),

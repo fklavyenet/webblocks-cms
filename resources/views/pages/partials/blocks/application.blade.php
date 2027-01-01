@@ -1,5 +1,7 @@
 @php
     $definition = $block->readyApplicationDefinition();
+    $hostApi = $definition?->renderMode === 'iframe' && \WebBlocks\Cms\Support\Applications\ApplicationCatalog::enabled()
+        ? app(\WebBlocks\Cms\Queries\ApplicationReleases::class)->host($block->renderSite(), $definition) : null;
     $settings = $block->applicationSettings();
     $showFailureState = (bool) $block->setting('show_failure_state', false);
     $width = in_array($block->setting('width'), ['content', 'wide', 'full'], true) ? $block->setting('width') : 'content';
@@ -22,6 +24,7 @@
         class="wb-application wb-application--{{ $definition->renderMode }} wb-application--{{ $width }}"
         data-wb-public-block-type="{{ $block->publicBlockTypeAttribute() }}" {{ $block->publicStyleAttributes() }}
         data-wb-application="{{ $definition->handle }}"
+        @if ($hostApi) data-wb-application-host="{{ json_encode($hostApi) }}" @endif
         data-wb-application-instance="application-block-{{ $block->id }}"
         data-wb-application-settings="{{ json_encode($settings, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) }}"
         data-wb-application-context="{{ json_encode($context, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) }}"
@@ -31,7 +34,7 @@
             <div class="wb-application__frame-wrap wb-application__frame-wrap--{{ str_replace('/', '-', $aspectRatio) }}">
                 <iframe
                     class="wb-application__frame"
-                    src="{{ $definition->entry }}"
+                    src="{{ $definition->entry }}{{ $hostApi ? '#wbHost='.$hostApi['challenge'] : '' }}"
                     title="{{ $definition->name }}"
                     loading="{{ $loading }}"
                     sandbox="allow-scripts"

@@ -352,6 +352,7 @@ class InternalApiDiscoveryController extends Controller
       'block_update' => '/webadmin/api/blocks/{block}',
       'applications' => '/webadmin/api/applications',
       'application' => '/webadmin/api/applications/{application}',
+      'application_catalog' => '/webadmin/api/sites/{site}/application-catalog',
       'application_schema' => '/webadmin/api/applications/{application}/schema',
       'notes' => '/webadmin/api/notes',
       'note' => '/webadmin/api/notes/{note}',
@@ -691,6 +692,13 @@ class InternalApiDiscoveryController extends Controller
       ],
       '/applications/{application}/schema' => ['get' => ['summary' => 'Read one Embedded Application settings schema', 'x-required-capability' => 'applications.read', 'parameters' => [$pathParameter('application', 'Application handle')], 'responses' => ['200' => ['description' => 'Application settings schema JSON', 'content' => $json], '404' => ['description' => 'Application not found', 'content' => $json]]]],
       '/sites/{site}/applications/{application}/assets' => ['get' => ['summary' => 'List physical CSS, JavaScript, and managed HTML entry assets owned by one application on one site', 'x-required-capability' => 'applications.read', 'x-public-root' => '/site/{site_handle}/applications/{application_handle}/', 'responses' => ['200' => ['description' => 'Application asset list without file contents', 'content' => $json], '403' => ['description' => 'Requires applications.read capability', 'content' => $json]]]],
+      '/sites/{site}/application-catalog' => [
+        'get' => ['summary' => 'List private and installed iframe releases in the local pilot. Check catalog_error for offline results.', 'x-required-capability' => 'applications.read', 'responses' => ['200' => ['description' => 'Catalog, compatibility and installed releases', 'content' => $json]]],
+        'post' => ['summary' => 'Install a verified release or activate an installed version in the single-site local pilot', 'x-required-capability' => 'applications.write',
+          'x-required-fields' => ['operation', 'handle', 'version', 'sha256'],
+          'x-workflow' => ['Use an unrestricted system token', 'install requires adopt_application_id for local definitions', 'activate requires application_id and accepts enable. Select an earlier verified release to roll back.'],
+          'responses' => ['200' => ['description' => 'Release result', 'content' => $json], '403' => ['description' => 'Pilot or access denied'], '422' => ['description' => 'Release rejected']]],
+      ],
       '/sites/{site}/applications/{application}/package' => ['post' => [
         'summary' => 'Install and activate an immutable versioned Embedded Application ZIP package',
         'x-required-capability' => 'applications.write',

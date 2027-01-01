@@ -140,6 +140,7 @@ class AdminSidebarGroupingTest extends TestCase
     $this->assertNotContains('/webadmin/system/api-tokens', $this->paths($xpath, $groups['System']));
     $this->assertSame([
       '/webadmin/system/plugins',
+      '/webadmin/embedded-applications',
       '/webadmin/system/themes',
       '/webadmin/system/extensions/residuals',
       '/webadmin/system/panel-languages',
@@ -148,7 +149,7 @@ class AdminSidebarGroupingTest extends TestCase
     foreach ($xpath->query('.//a/span', $groups['Extensions']) as $label) {
       $labels[] = trim($label->textContent);
     }
-    $this->assertSame(['Plugins', 'Public themes', 'Retained data', 'Language packs'], $labels);
+    $this->assertSame(['Plugins', 'Embedded applications', 'Public themes', 'Retained data', 'Language packs'], $labels);
     $nav = $xpath->query('//aside[@id="admin-sidebar"]/nav')->item(0);
     $primary = $xpath->query('./div[1]', $nav)->item(0);
     $this->assertSame(['/webadmin', '/webadmin/sites', '/webadmin/pages', '/webadmin/media', '/webadmin/notes', '/webadmin/assets'], $this->paths($xpath, $primary));
@@ -173,6 +174,10 @@ class AdminSidebarGroupingTest extends TestCase
       'admin.access.inspect' => 'Users & access',
       'admin.system.api-tokens.index' => 'Users & access',
       'admin.system.settings.edit' => 'System',
+      'admin.embedded-applications.index' => 'Extensions',
+      'admin.embedded-applications.catalog.index' => 'Extensions',
+      'admin.embedded-applications.edit' => 'Extensions',
+      'admin.embedded-applications.assets.index' => 'Extensions',
       'admin.system.themes.catalog.index' => 'Extensions',
       'admin.plugins.catalog.show' => 'Extensions',
       'admin.system.panel-languages.extensions.index' => 'Extensions',
@@ -201,6 +206,23 @@ class AdminSidebarGroupingTest extends TestCase
       $this->assertSame(1, $activeItems->length);
       $this->assertSame(route('admin.system.health.index'), $activeItems->item(0)->getAttribute('href'));
     }
+  }
+
+  #[Test]
+  public function application_links_and_breadcrumbs_follow_the_localized_extensions_group(): void
+  {
+    $actor = $this->user();
+    $actor->forceFill(['admin_locale' => 'tr'])->save();
+    $xpath = $this->sidebar($actor, 'admin.embedded-applications.edit');
+    $groups = $this->sidebarGroups($xpath);
+    $this->assertNotContains('/webadmin/embedded-applications', $this->paths($xpath, $groups['Sistem']));
+    $link = $xpath->query('//aside//a[normalize-space(.)="Gömülü uygulamalar"]');
+    $this->assertSame(1, $link->length);
+    $this->assertSame(route('admin.embedded-applications.index'), $link->item(0)->getAttribute('href'));
+    $breadcrumb = $xpath->query('//nav[contains(@class,"wb-breadcrumb")]')->item(0);
+    $this->assertStringContainsString('Gömülü uygulamalar', $breadcrumb->textContent);
+    $this->assertStringContainsString(trim($xpath->query('//aside/nav/details[@open]/summary/span')->item(0)->textContent), $breadcrumb->textContent);
+    $this->assertContains('/webadmin/system/search', $this->paths($xpath, $groups['Bakım']));
   }
 
   #[Test]

@@ -95,7 +95,6 @@ final class AdminNavigation
                             ['label' => $adminText('navigation.page_layouts'), 'route' => 'admin.page-layouts.index', 'active' => ['admin.page-layouts.*'], 'icon' => 'wb-icon-layout'],
                             ['label' => $adminText('navigation.slot_types'), 'route' => 'admin.slot-types.index', 'active' => ['admin.slot-types.*'], 'icon' => 'wb-icon-columns2'],
                             ['label' => $adminText('navigation.block_types'), 'route' => 'admin.block-types.index', 'active' => ['admin.block-types.*'], 'icon' => 'wb-icon-box'],
-                            ['label' => $adminText('navigation.embedded_applications'), 'route' => 'admin.embedded-applications.index', 'active' => ['admin.embedded-applications.*'], 'icon' => 'wb-icon-square-terminal'],
                             ['label' => $adminText('navigation.settings'), 'route' => 'admin.system.settings.edit', 'active' => ['admin.system.settings.*'], 'icon' => 'wb-icon-settings'],
                         ],
                 ];
@@ -106,6 +105,7 @@ final class AdminNavigation
                     'icon' => 'wb-icon-plug',
                     'items' => [
                         ['label' => $adminText('navigation.plugins'), 'route' => 'admin.system.plugins.index', 'active' => ['admin.system.plugins.*', 'admin.plugins.catalog.*', 'admin.plugins.connection.*'], 'icon' => 'wb-icon-plug'],
+                        ['label' => $adminText('navigation.embedded_applications'), 'route' => 'admin.embedded-applications.index', 'active' => ['admin.embedded-applications.*'], 'icon' => 'wb-icon-square-terminal'],
                         ...($user->can('manage-public-themes') && app(PublicThemes::class)->ready() ? [[
                             'label' => $adminTranslator->get('themes.title', $adminLocale), 'route' => 'admin.system.themes.index',
                             'active' => ['admin.system.themes.*'], 'icon' => 'wb-icon-palette',

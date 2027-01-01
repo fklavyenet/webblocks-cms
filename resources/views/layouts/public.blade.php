@@ -323,6 +323,9 @@
             @foreach ($applicationAssets['body_end_js'] as $applicationAsset)
                 <script src="{{ $applicationAsset['path'] }}" @if (($applicationAsset['type'] ?? 'classic') === 'module') type="module" @else defer @endif data-wb-application-asset></script>
             @endforeach
+            @if ($applicationAssets['has_applications'] && \WebBlocks\Cms\Support\Applications\ApplicationCatalog::capabilities())
+                <script src="{{ asset('cms/js/public/application-host.js') }}?v={{ filemtime(public_path('cms/js/public/application-host.js')) }}" defer></script>
+            @endif
             @if ($applicationAssets['has_applications'] && is_file($applicationRuntimePath))
                 <script src="{{ asset('cms/js/public/application-runtime.js') }}?v={{ filemtime($applicationRuntimePath) }}" defer></script>
             @endif

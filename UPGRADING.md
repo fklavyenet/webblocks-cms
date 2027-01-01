@@ -1,5 +1,25 @@
 # Upgrading and Installation Topologies
 
+## 1.174.0 — Embedded applications under Extensions
+
+Back up the database and application files, then use standard update
+finalization. For a manual upgrade, run the CMS update migrations, run
+`php artisan vendor:publish --tag=webblocks-cms-assets --force` and clear
+compiled views and cached routes and configuration. The migration adds
+`wbcms_application_releases`. If interrupted, correct the error and rerun it.
+Existing definitions, block references, ZIP versions and site scripts stay in
+place. Check **Extensions → Embedded applications** with system access and
+open a page using an existing application. No reinstallation is required.
+
+Leave `CMS_EMBEDDED_APPS_PILOT` unset on production hosts. The optional
+catalog requires a single isolated local or testing site and a loopback
+development catalog. Test packages must list this exact CMS version. Back up
+private archives alongside the database and record the original entry URL
+and version before adopting an existing definition. Catalog rollback only
+selects previously verified catalog releases. Switch back to a direct entry
+before turning off the pilot. Direct ZIP uploads still select the entry
+immediately.
+
 ## 1.173.0 — Extension ownership and retained data
 
 Run standard update finalization, including the database migrations. For a

@@ -18,6 +18,9 @@
                 <strong>{{ $text('title') }}</strong>
                 <p class="wb-card-description">{{ $text('description') }}</p>
             </div>
+            @if (\WebBlocks\Cms\Support\Applications\ApplicationCatalog::enabled())
+                <a class="wb-btn wb-btn--outline wb-btn--neutral" href="{{ route('admin.embedded-applications.catalog.index') }}">{{ app(\WebBlocks\Cms\Support\Translations\CmsTranslator::class)->get('application-catalog.title', $locale) }}</a>
+            @endif
             <a href="{{ route('admin.embedded-applications.create') }}" class="wb-btn wb-btn--solid wb-btn--primary">{{ $text('create') }}</a>
         </div>
         <div class="wb-card-body">

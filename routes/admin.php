@@ -3,6 +3,7 @@
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use WebBlocks\Cms\Http\Controllers\Admin\AppearanceController;
+use WebBlocks\Cms\Http\Controllers\Admin\ApplicationCatalogController;
 use WebBlocks\Cms\Http\Controllers\Admin\AutomaticPageController;
 use WebBlocks\Cms\Http\Controllers\Admin\BlockController;
 use WebBlocks\Cms\Http\Controllers\Admin\BlockTypeController;
@@ -245,6 +246,8 @@ Route::middleware(['web', 'install.required', 'throttle:internal-content-api', '
     Route::get('/applications/{application}', [InternalApplicationController::class, 'show'])->middleware('internal-api.capability:applications.read')->name('applications.show');
     Route::patch('/applications/{application}', [InternalApplicationController::class, 'update'])->middleware('internal-api.capability:applications.write')->name('applications.update');
     Route::delete('/applications/{application}', [InternalApplicationController::class, 'destroy'])->middleware('internal-api.capability:applications.delete')->name('applications.destroy');
+    Route::get('/sites/{site}/application-catalog', [ApplicationCatalogController::class, 'index'])->middleware('internal-api.capability:applications.read')->name('applications.catalog.index');
+    Route::post('/sites/{site}/application-catalog', [ApplicationCatalogController::class, 'store'])->middleware('internal-api.capability:applications.write')->name('applications.catalog.store');
     Route::get('/sites/{site}/applications/{application}/assets', [InternalApplicationAssetController::class, 'index'])->middleware('internal-api.capability:applications.read')->name('applications.assets.index');
     Route::post('/sites/{site}/applications/{application}/package', [InternalApplicationAssetController::class, 'installPackage'])->middleware('internal-api.capability:applications.write')->name('applications.package.store');
     Route::get('/sites/{site}/applications/{application}/assets/{type}/{filename}', [InternalApplicationAssetController::class, 'show'])->middleware('internal-api.capability:applications.read')->name('applications.assets.show');
@@ -636,6 +639,8 @@ Route::middleware(['web', 'install.required', UseCmsAuthenticationRedirect::clas
       Route::delete('page-layouts/{page_layout}/slots/{page_layout_slot}', [PageLayoutSlotController::class, 'destroy'])->name('page-layouts.slots.destroy');
       Route::resource('slot-types', SlotTypeController::class)->only(['index']);
       Route::resource('block-types', BlockTypeController::class)->except(['show']);
+      Route::get('embedded-applications/catalog', [ApplicationCatalogController::class, 'index'])->name('embedded-applications.catalog.index');
+      Route::post('embedded-applications/catalog/{site}', [ApplicationCatalogController::class, 'store'])->name('embedded-applications.catalog.store');
       Route::get('embedded-applications/{embedded_application}/assets', [EmbeddedApplicationAssetController::class, 'index'])->name('embedded-applications.assets.index');
       Route::post('embedded-applications/{embedded_application}/package', [EmbeddedApplicationAssetController::class, 'storePackage'])->name('embedded-applications.package.store');
       Route::post('embedded-applications/{embedded_application}/assets', [EmbeddedApplicationAssetController::class, 'store'])->name('embedded-applications.assets.store');

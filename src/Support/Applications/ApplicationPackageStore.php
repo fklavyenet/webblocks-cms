@@ -7,6 +7,7 @@ use Illuminate\Support\Facades\File;
 use RuntimeException;
 use WebBlocks\Cms\Models\EmbeddedApplication;
 use WebBlocks\Cms\Models\Site;
+use WebBlocks\Cms\Queries\ApplicationReleases;
 use WebBlocks\Cms\Support\Sites\SiteHandle;
 use ZipArchive;
 
@@ -29,7 +30,7 @@ class ApplicationPackageStore
     $version = $this->normalizeVersion((string) $application->version);
     $target = $this->releaseDirectory($site, $application, $version);
 
-    if (is_dir($target)) {
+    if (is_dir($target) || (ApplicationCatalog::enabled() && app(ApplicationReleases::class)->installed($site, $application)->where('version', $version)->exists())) {
       throw new RuntimeException(__('webblocks-cms::admin-feedback.application_assets.version_installed'));
     }
 
