@@ -9,6 +9,7 @@ use RuntimeException;
 use WebBlocks\Cms\Models\BlockType;
 use WebBlocks\Cms\Models\SlotType;
 use WebBlocks\Cms\Support\Blocks\BlockCopyCatalog;
+use WebBlocks\Cms\Support\Plugins\PluginBlockOwnership;
 use WebBlocks\Cms\Tests\TestCase;
 
 class BlockCopyCatalogTest extends TestCase
@@ -16,6 +17,33 @@ class BlockCopyCatalogTest extends TestCase
   protected function defineDatabaseMigrations(): void
   {
     $this->loadMigrationsFrom(dirname(__DIR__, 2).'/database/migrations/fresh');
+  }
+
+  #[Test]
+  public function copy_reuses_plugin_ownership_until_the_catalog_changes_or_rolls_back(): void
+  {
+    $type = BlockType::create(['name' => 'Owned', 'slug' => 'copy-owned']);
+    DB::transaction(fn () => app(BlockCopyCatalog::class)->during(function () use ($type): void {
+      $reads = 0;
+      DB::listen(function ($query) use (&$reads): void {
+        if (str_starts_with($query->sql, 'select') && str_contains($query->sql, 'wbcms_plugin_block_owners')) {
+          $reads++;
+        }
+      });
+      $this->assertArrayNotHasKey('copy-owned', PluginBlockOwnership::owners());
+      DB::table('wbcms_block_types')->where('id', $type->id)->update(['name' => 'Renamed']);
+      $this->assertArrayNotHasKey('copy-owned', PluginBlockOwnership::owners());
+      $this->assertArrayNotHasKey('copy-owned', PluginBlockOwnership::owners());
+      $this->assertSame(2, $reads);
+      DB::beginTransaction();
+      try {
+        $this->assertTrue(PluginBlockOwnership::record($type->id, 'copy', '1.0.0', 'copy::owned'));
+        $this->assertSame('copy', PluginBlockOwnership::owners()['copy-owned']->plugin_handle);
+      } finally {
+        DB::rollBack();
+      }
+      $this->assertArrayNotHasKey('copy-owned', PluginBlockOwnership::owners());
+    }));
   }
 
   #[Test]

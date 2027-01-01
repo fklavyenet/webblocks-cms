@@ -56,12 +56,33 @@ final class BlockCopyCatalog
     return $this->rows[$key] === null ? null : clone $this->rows[$key];
   }
 
+  /** Keep ownership reads from flushing a pending restore batch on each block. */
+  public function pluginOwners(callable $load): array
+  {
+    $connection = DB::connection();
+    if ($this->depth === 0 || ! $connection->transactionLevel() || $connection->getEventDispatcher() !== app('events')) {
+      return $load(false);
+    }
+    $key = serialize([spl_object_id($connection), spl_object_id($connection->getPdo()), $connection->getDatabaseName(), $connection->getTablePrefix(), 'plugin_owners']);
+    if (! isset($this->rows[$key])) {
+      $generation = $this->generation;
+      $owners = $load(true);
+      if ($this->generation !== $generation) {
+        return $owners;
+      }
+      $this->rows[$key] = $owners;
+    }
+
+    return $this->rows[$key];
+  }
+
   public function invalidate(?string $sql = null): void
   {
     if ($this->depth === 0 || ($sql !== null && preg_match('/^\s*(select|pragma|explain|show|describe)\b/i', $sql))) {
       return;
     }
-    if ($sql === null || stripos($sql, CmsTable::name('block_types')) !== false || stripos($sql, CmsTable::name('slot_types')) !== false) {
+    if ($sql === null || stripos($sql, 'wbcms_plugin_block_owners') !== false
+      || stripos($sql, CmsTable::name('block_types')) !== false || stripos($sql, CmsTable::name('slot_types')) !== false) {
       $this->generation++;
       $this->rows = [];
     }

@@ -3,6 +3,7 @@
 namespace WebBlocks\Cms\Support\Plugins;
 
 use Illuminate\Support\Facades\DB;
+use WebBlocks\Cms\Support\Blocks\BlockCopyCatalog;
 use WebBlocks\Cms\Support\Database\RequestSchema;
 use WebBlocks\Cms\Support\PublicRendering\RequestMemo;
 
@@ -12,14 +13,19 @@ final class PluginBlockOwnership
 
   public static function owners(): array
   {
-    return app(RequestMemo::class)->remember('plugins.owners', [], static function (): array {
+    $read = static function (bool $lock = false): array {
       if (! app(RequestSchema::class)->hasTable(self::TABLE)) {
         return [];
       }
 
       return DB::table(self::TABLE.' as o')->join('wbcms_block_types as t', 't.id', '=', 'o.block_type_id')
+        ->when($lock, fn ($query) => $query->sharedLock())
         ->get(['o.*', 't.slug'])->keyBy('slug')->all();
-    });
+    };
+
+    return app(BlockCopyCatalog::class)->pluginOwners(static fn (bool $lock) => $lock
+      ? $read(true)
+      : app(RequestMemo::class)->remember('plugins.owners', [], $read));
   }
 
   public static function record(int $id, string $handle, string $version, string $block): bool
