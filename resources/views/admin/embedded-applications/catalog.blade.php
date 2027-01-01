@@ -62,7 +62,10 @@
                                                 @endif
                                             @endforeach
                                         @endif
-                                        <details><summary>SHA-256</summary><code dir="ltr">{{ $release['sha256'] }}</code></details>
+                                        <details class="wb-collapse-panel">
+                                            <summary class="wb-collapse-trigger">SHA-256</summary>
+                                            <div class="wb-collapse-body"><code dir="ltr">{{ $release['sha256'] }}</code></div>
+                                        </details>
                                     </td>
                                     <td>
                                         {{ $text($conflict ? 'conflict' : ($active ? 'active' : (! $available ? 'incompatible' : ($installed ? 'installed' : ($update ? 'update' : 'compatible'))))) }}
