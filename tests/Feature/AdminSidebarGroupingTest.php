@@ -141,13 +141,14 @@ class AdminSidebarGroupingTest extends TestCase
     $this->assertSame([
       '/webadmin/system/plugins',
       '/webadmin/system/themes',
+      '/webadmin/system/extensions/residuals',
       '/webadmin/system/panel-languages',
     ], $this->paths($xpath, $groups['Extensions']));
     $labels = [];
     foreach ($xpath->query('.//a/span', $groups['Extensions']) as $label) {
       $labels[] = trim($label->textContent);
     }
-    $this->assertSame(['Plugins', 'Public themes', 'Language packs'], $labels);
+    $this->assertSame(['Plugins', 'Public themes', 'Retained data', 'Language packs'], $labels);
     $nav = $xpath->query('//aside[@id="admin-sidebar"]/nav')->item(0);
     $primary = $xpath->query('./div[1]', $nav)->item(0);
     $this->assertSame(['/webadmin', '/webadmin/sites', '/webadmin/pages', '/webadmin/media', '/webadmin/notes', '/webadmin/assets'], $this->paths($xpath, $primary));
