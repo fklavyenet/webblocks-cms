@@ -1,5 +1,5 @@
 /*!
- * WebBlocks UI v2.52.1 (https://webblocksui.com/)
+ * WebBlocks UI v2.52.2 (https://webblocksui.com/)
  * Copyright 2026 WebBlocks UI
  * Licensed under MIT
  */
@@ -1565,6 +1565,8 @@
   var instances = new WeakMap();
   var MENU = '.wb-dropdown-menu';
   var ITEM = '.wb-dropdown-item';
+  var ACTION = 'button' + ITEM + ', a' + ITEM + '[href]';
+  var NAVIGATION_KEYS = ['ArrowDown', 'ArrowUp', 'Home', 'End'];
   var SUBMENU_TRIGGER = 'button[data-wb-toggle="submenu"]';
   var HOVER_OPEN_DELAY = 120;
   var HOVER_GRACE_DELAY = 300;
@@ -1634,7 +1636,7 @@
   }
 
   function getItems(menu) {
-    return Array.from(menu.querySelectorAll('button' + ITEM + ', a' + ITEM + '[href]')).filter(function (item) {
+    return Array.from(menu.querySelectorAll(ACTION)).filter(function (item) {
       return item.closest(MENU) === menu;
     });
   }
@@ -1657,7 +1659,6 @@
       menu.classList.add('wb-dropdown-menu--cascade');
       menu.setAttribute('role', 'menu');
       menu.tabIndex = -1;
-      menu.addEventListener('keydown', function (event) { navigateMenu(event, instance); });
     }
     if (instance.trigger) {
       instance.trigger.setAttribute('aria-haspopup', 'menu');
@@ -1721,6 +1722,7 @@
     });
 
     instances.set(menu, instance);
+    menu.addEventListener('keydown', function (event) { navigateMenu(event, instance); });
     prepareCascade(instance);
     if (!parentOverlay) WBDom.overlay.mount(instance);
     return instance;
@@ -1743,12 +1745,19 @@
       clearHoverIntent(parentOverlay);
     }
     var instance = ensureInstance(menu, trigger, parentOverlay);
-    if (!instance.active || !instance.cascade) WBDom.overlay.open(instance);
-    if (instance.active && instance.cascade) {
+    // Arrow entry into an open panel must preserve the overlay's focus return target.
+    var keyboardEntry = activation === 'first' || activation === 'last';
+    if (!instance.active || (!instance.cascade && !keyboardEntry)) WBDom.overlay.open(instance);
+    if (!instance.active) return;
+    if (instance.cascade) {
       instance.hoverOpened = activation === 'hover';
       if (instance.hoverOpened) return;
+    }
+    if (instance.cascade || keyboardEntry) {
       var items = focusableItems(menu);
-      (items[activation === 'last' ? items.length - 1 : 0] || menu).focus();
+      var item = items[activation === 'last' ? items.length - 1 : 0];
+      if (item) item.focus();
+      else if (instance.cascade) menu.focus();
     }
   }
 
@@ -1865,38 +1874,37 @@
 
   function focusableItems(menu) {
     return getItems(menu).filter(function (item) {
-      return !isDisabled(item) && !item.closest('[inert], [aria-hidden="true"]') && item.getClientRects().length;
+      return !isDisabled(item) && !item.isContentEditable &&
+        !item.closest('[hidden], [inert], [aria-hidden="true"]') &&
+        item.getClientRects().length && getComputedStyle(item).visibility === 'visible';
     });
+  }
+
+  function exitOnTab(instance) {
+    // Keep native Tab order in rich panels that also contain fields or other controls.
+    if (!instance.cascade && Array.from(instance.element.querySelectorAll(WBDom.FOCUSABLE)).some(function (control) {
+      return !control.matches(ACTION) && control.getClientRects().length &&
+        (control.tabIndex >= 0 || control.isContentEditable || control.matches('audio, video'));
+    })) return;
+
+    // Anchor the browser's next Tab stop to the opener, even for portaled panels.
+    var root = getCascadeRoot(instance);
+    close(root.element);
+    root.trigger.focus({ preventScroll: true });
   }
 
   function navigateMenu(event, instance) {
     var menu = instance.element;
     if (!instance.active || event.defaultPrevented || event.target.closest(MENU) !== menu) return;
-    clearHoverIntent(instance);
+    var item = event.target;
+    if (item.isContentEditable || (!item.matches(ACTION) && item !== menu)) return;
+    if (instance.cascade) clearHoverIntent(instance);
     if (event.key === 'Tab') {
-      // Anchor the browser's next Tab stop to the opener, even for portaled panels.
-      var root = getCascadeRoot(instance);
-      close(root.element);
-      root.trigger.focus();
+      exitOnTab(instance);
       return;
     }
 
-    var item = event.target.closest(ITEM);
-    var rtl = getComputedStyle(menu).direction === 'rtl';
-    var forward = rtl ? 'ArrowLeft' : 'ArrowRight';
-    var backward = rtl ? 'ArrowRight' : 'ArrowLeft';
-    if (event.key === forward && item && item.matches(SUBMENU_TRIGGER)) {
-      var submenu = getSubmenu(item);
-      if (!submenu || isDisabled(item)) return;
-      event.preventDefault();
-      open(item, submenu);
-    } else if (event.key === backward && instance.parentOverlay) {
-      event.preventDefault();
-      WBDom.overlay.close(instance, 'submenu-back');
-    } else if (event.key === ' ' && item && item.matches('a[href]') && !isDisabled(item)) {
-      event.preventDefault();
-      item.click();
-    } else if (['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(event.key)) {
+    if (NAVIGATION_KEYS.includes(event.key)) {
       event.preventDefault();
       var items = focusableItems(menu);
       if (!items.length) return;
@@ -1906,6 +1914,24 @@
       else if (event.key === 'ArrowDown') index = (index + 1) % items.length;
       else index = index < 0 ? items.length - 1 : (index - 1 + items.length) % items.length;
       items[index].focus();
+      return;
+    }
+
+    if (!instance.cascade) return;
+    var rtl = getComputedStyle(menu).direction === 'rtl';
+    var forward = rtl ? 'ArrowLeft' : 'ArrowRight';
+    var backward = rtl ? 'ArrowRight' : 'ArrowLeft';
+    if (event.key === forward && item.matches(SUBMENU_TRIGGER)) {
+      var submenu = getSubmenu(item);
+      if (!submenu || isDisabled(item)) return;
+      event.preventDefault();
+      open(item, submenu);
+    } else if (event.key === backward && instance.parentOverlay) {
+      event.preventDefault();
+      WBDom.overlay.close(instance, 'submenu-back');
+    } else if (event.key === ' ' && item.matches('a[href]') && !isDisabled(item)) {
+      event.preventDefault();
+      item.click();
     }
   }
 
@@ -1915,13 +1941,19 @@
   document.addEventListener('pointerout', leaveHover);
 
   document.addEventListener('keydown', function (e) {
-    if (e.defaultPrevented || (e.key !== 'ArrowDown' && e.key !== 'ArrowUp')) return;
-    var trigger = e.target.closest('[data-wb-toggle="dropdown"]');
-    if (!trigger || isDisabled(trigger)) return;
+    if (e.defaultPrevented || (e.key !== 'Tab' && !NAVIGATION_KEYS.includes(e.key))) return;
+    var trigger = e.target;
+    if (!(trigger instanceof Element) || !trigger.matches('[data-wb-toggle="dropdown"]') ||
+        trigger.isContentEditable || trigger.matches('input, textarea, select') || isDisabled(trigger)) return;
     var menu = getMenu(trigger);
-    if (!menu || !ensureInstance(menu, trigger).cascade) return;
+    if (!menu) return;
+    var instance = instances.get(menu);
+    if (e.key === 'Tab' || e.key === 'Home' || e.key === 'End') {
+      if (!instance || !instance.active || instance.trigger !== trigger) return;
+      if (e.key === 'Tab') return exitOnTab(instance);
+    }
     e.preventDefault();
-    open(trigger, menu, e.key === 'ArrowUp' ? 'last' : 'first');
+    open(trigger, menu, e.key === 'ArrowUp' || e.key === 'End' ? 'last' : 'first');
   });
 
   document.addEventListener('click', function (e) {

@@ -1,5 +1,15 @@
 # Upgrading and Installation Topologies
 
+## 1.172.7 — WebBlocks UI 2.52.2
+
+Use standard update finalization. For a manual upgrade from 1.172.6, run
+`php artisan vendor:publish --tag=webblocks-cms-assets --force` and
+`php artisan view:clear`. No database or configuration changes are required.
+
+Click the language button in the admin header. Down Arrow should focus the
+first available language. Press Escape to close the menu without changing
+the language.
+
 ## 1.172.6 — Media upload validation
 
 Use the standard update and finalization flow. Upgrades from 1.172.5 require

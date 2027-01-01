@@ -4970,6 +4970,11 @@ fields, stored content, permissions and native Shared Slot ownership are unchang
 
 ## Accessibility behavior (1.170.0)
 
+WebBlocks UI 2.52.2 supports Up and Down Arrow, Home and End in standard
+dropdowns, including language buttons inside separate forms. Moving focus
+after opening the menu leaves the current selection unchanged. The shared
+runtime handles navigation without additional block settings or scripts.
+
 WebBlocks UI 2.52.1 keeps route links styled as tabs in their original navigation
 role when there are no paired in-page controls and panels. Error borders use
 the shared control error token, including on focus. The visible choice-card

@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.172.7
+
+- After clicking the admin language menu, use the arrow keys to move between languages. Home and End focus the first and last options. Moving focus leaves the current language unchanged.
+- Bundle WebBlocks UI 2.52.2 for keyboard navigation in standard dropdowns. Manual upgrades require a public asset refresh and a compiled view cache clear. No database migration is required.
+
 ## 1.172.6
 
 - The Media Library and asset picker now show the configured file size limit in the open upload dialog when a file exceeds it. This also works on installations that normally redirect after a validation error. The selected file and entered details stay in place without a page reload.
