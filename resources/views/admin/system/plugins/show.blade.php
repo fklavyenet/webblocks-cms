@@ -201,6 +201,26 @@
                     @include('webblocks-cms::admin.system.plugins.partials.appearance', ['accordion' => true])
                 @endif
 
+                @if (! empty($pluginUsage))
+                    <details class="wb-accordion-item" id="plugin-usage">
+                        <summary class="wb-accordion-trigger">{{ __('webblocks-cms::plugin-removal.usage') }}</summary>
+                        <div class="wb-accordion-body">
+                            <ul>
+                                @foreach ($pluginUsage as $placement)
+                                    <li>
+                                        {{ $placement->site }} · {{ $placement->code ?? '—' }} · {{ $placement->type }}
+                                        @if ($placement->slot)
+                                            <a href="{{ route('admin.shared-slots.edit', $placement->slot) }}">{{ __('webblocks-cms::admin.shared_slots.title') }} #{{ $placement->slot }}</a>
+                                        @elseif ($placement->page)
+                                            <a href="{{ route('admin.pages.edit', $placement->page) }}">{{ $placement->page_type }} #{{ $placement->page }}</a>
+                                        @endif
+                                    </li>
+                                @endforeach
+                            </ul>
+                        </div>
+                    </details>
+                @endif
+
                 @if ($plugin['can_disable'] || $plugin['can_uninstall'])
                     <details class="wb-accordion-item" id="plugin-management">
                         <summary class="wb-accordion-trigger">{{ $adminText('manage_plugin') }}</summary>
@@ -241,23 +261,6 @@
         </div>
     </section>
 
-    @if (! empty($pluginUsage))
-        <details class="wb-card">
-            <summary>{{ __('webblocks-cms::plugin-removal.usage') }}</summary>
-            <ul>
-                @foreach ($pluginUsage as $placement)
-                    <li>
-                        {{ $placement->site }} · {{ $placement->code ?? '—' }} · {{ $placement->type }}
-                        @if ($placement->slot)
-                            <a href="{{ route('admin.shared-slots.edit', $placement->slot) }}">{{ __('webblocks-cms::admin.shared_slots.title') }} #{{ $placement->slot }}</a>
-                        @elseif ($placement->page)
-                            <a href="{{ route('admin.pages.edit', $placement->page) }}">{{ $placement->page_type }} #{{ $placement->page }}</a>
-                        @endif
-                    </li>
-                @endforeach
-            </ul>
-        </details>
-    @endif
     @if ($plugin['can_uninstall'])
         @push('overlays')
             @component('webblocks-cms::admin.partials.destructive-confirmation-modal', [
