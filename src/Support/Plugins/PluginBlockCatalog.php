@@ -18,25 +18,36 @@ class PluginBlockCatalog
    */
   private ?array $enabledDefinitionsBySlug = null;
 
+  private ?array $declaredSlugs = null;
+
   public function __construct(
     private readonly PluginRegistry $plugins,
   ) {}
 
   public function enabledDefinitionForCatalogSlug(string $slug): ?PluginBlockTypeDefinition
   {
+    return $this->enabledDefinitions()[$slug] ?? null;
+  }
+
+  private function enabledDefinitions(): array
+  {
     if ($this->enabledDefinitionsBySlug === null) {
       $definitions = [];
 
       foreach ($this->plugins->enabled() as $plugin) {
         foreach ($this->blockTypeDefinitionsFor($plugin) as $blockType) {
-          $definitions[$this->catalogSlugForDefinition($blockType)] = $blockType;
+          $slug = $this->catalogSlugForDefinition($blockType);
+          $owner = PluginBlockOwnership::owners()[$slug] ?? null;
+          if (! $owner || ($owner->plugin_handle === $plugin->handle() && $owner->block_handle === $blockType->handle())) {
+            $definitions[$slug] = $blockType;
+          }
         }
       }
 
       $this->enabledDefinitionsBySlug = $definitions;
     }
 
-    return $this->enabledDefinitionsBySlug[$slug] ?? null;
+    return $this->enabledDefinitionsBySlug;
   }
 
   public function catalogSlugForHandle(string $handle): string
@@ -79,7 +90,7 @@ class PluginBlockCatalog
    */
   public function allCatalogSlugs(): array
   {
-    return $this->catalogSlugsFromPlugins($this->plugins->all());
+    return array_values(array_unique([...array_keys(PluginBlockOwnership::owners()), ...($this->declaredSlugs ??= $this->catalogSlugsFromPlugins($this->plugins->all()))]));
   }
 
   /**
@@ -87,7 +98,12 @@ class PluginBlockCatalog
    */
   public function enabledCatalogSlugs(): array
   {
-    return $this->catalogSlugsFromPlugins($this->plugins->enabled());
+    return array_keys($this->enabledDefinitions());
+  }
+
+  public function unavailable(?string $slug): bool
+  {
+    return $slug !== null && $this->isPluginCatalogSlug($slug) && ! $this->isEnabledCatalogSlug($slug);
   }
 
   /**

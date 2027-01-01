@@ -14,4 +14,7 @@
     'submitLabel' => $stateLabel,
 ])
     <p>{{ $plugin['label'] }}</p>
+    @if ($stateOperation === 'disable')
+        <p>{{ __('webblocks-cms::plugin-removal.pause') }}</p>
+    @endif
 @endcomponent

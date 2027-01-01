@@ -1,6 +1,10 @@
 <?php
 
 return [
+    // Maintenance-only. CLI additionally requires an explicit operating-system UID.
+    'removal_pilot' => env('WEBBLOCKS_REMOVAL_PILOT', false),
+    'removal_cli_uid' => env('WEBBLOCKS_REMOVAL_CLI_UID'),
+
     'catalog' => [
         'private_development_origin' => env('WEBBLOCKS_PRIVATE_CATALOG_DEVELOPMENT_ORIGIN'),
         'base_url' => env('WEBBLOCKS_PLUGIN_CATALOG_BASE_URL'),

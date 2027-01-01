@@ -41,6 +41,7 @@ final class JobProgress
     }
     $key = match ($run->reason) {
       'partial' => 'seo_workspace.incomplete', 'stale' => 'seo.stale_report',
+      'plugin_disabled' => 'plugin-removal.retired',
       'policy_changed' => 'jobs.policy_changed', 'manual_limit' => 'jobs.manual_limit',
       'busy', 'policy_disabled', 'nothing_to_do' => 'maintenance_workspace.outcomes.'.$run->reason,
       null => null, default => 'jobs.error',

@@ -209,7 +209,8 @@
                                                 @if ($plugin['enabled'])
                                                     <div class="wb-alert wb-alert--soft wb-alert-danger">{{ $systemPluginsIndexText('disable_before_uninstall') }}</div>
                                                 @else
-                                                    <p>{{ $systemPluginsIndexText('uninstall_version_help', ['version' => $plugin['version'] ?? $systemPluginsIndexText('unknown')]) }}</p>
+                                                    <p>{{ __('webblocks-cms::plugin-removal.versions', ['versions' => implode(', ', $plugin['code_versions'] ?? [$plugin['version']])]) }}</p>
+                                                    <div class="wb-alert wb-alert--soft wb-alert-warning">{{ __('webblocks-cms::plugin-removal.external') }}</div>
                                                     <p class="wb-text-sm wb-text-muted">{{ $systemPluginsIndexText('database_cleanup_help') }}</p>
                                                 @endif
                                             @endcomponent

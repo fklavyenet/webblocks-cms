@@ -2,6 +2,7 @@
 
 namespace WebBlocks\Cms\Support\Plugins;
 
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
 use WebBlocks\Cms\Models\BlockType;
@@ -33,7 +34,7 @@ class PluginBlockTypeCatalogSyncer
   public function sync(bool $dryRun = false, ?PluginDefinition $plugin = null): array
   {
     $summary = ['created' => 0, 'updated' => 0, 'unchanged' => 0, 'skipped' => 0];
-    $definitions = $this->definitions($plugin);
+    $definitions = $this->declarations($plugin);
 
     if ($definitions === []) {
       return $summary;
@@ -47,7 +48,8 @@ class PluginBlockTypeCatalogSyncer
 
     $coreSlugs = $this->coreBlockTypes->slugs();
 
-    foreach ($definitions as $definition) {
+    $track = Schema::hasTable('wbcms_plugin_block_owners');
+    foreach ($definitions as [$definition, $provider, $block]) {
       /*
        * A plugin handle always carries a namespace, so its catalog slug cannot
        * collide with a core slug by accident. Refusing to write anyway keeps a
@@ -63,6 +65,25 @@ class PluginBlockTypeCatalogSyncer
 
       if (! $blockType && ! $dryRun) {
         $blockType = BlockType::query()->firstOrCreate(['slug' => $definition['slug']], $definition);
+      }
+
+      if ($track && $blockType) {
+        $owner = PluginBlockOwnership::owners()[$definition['slug']] ?? null;
+        $matches = $owner
+          ? $owner->plugin_handle === $provider->handle() && $owner->block_handle === $block->handle()
+          : $blockType->wasRecentlyCreated || ($provider->handle() === 'webblocks-commerce'
+            && $block->handle() === 'webblocks-commerce::buy-button' && $blockType->slug === 'webblocks-commerce-buy-button'
+            && $blockType->name === $definition['name'] && $blockType->description === $definition['description']
+            && ! $blockType->is_system && $blockType->source_type === 'static'
+            && DB::table('migrations')
+              ->where('migration', '2026_07_02_130000_seed_webblocks_commerce_buy_button_block_type')->exists());
+        if (! $matches || (! $dryRun && ! PluginBlockOwnership::record($blockType->id, $provider->handle(),
+          (string) $provider->versionText(), $block->handle()))) {
+          $summary['skipped']++;
+          logger()->warning('Plugin block ownership requires review.', ['type_id' => $blockType->id]);
+
+          continue;
+        }
       }
 
       if (! $blockType || $blockType->wasRecentlyCreated) {
@@ -102,6 +123,11 @@ class PluginBlockTypeCatalogSyncer
    */
   public function definitions(?PluginDefinition $plugin = null): array
   {
+    return array_column($this->declarations($plugin), 0);
+  }
+
+  private function declarations(?PluginDefinition $plugin): array
+  {
     $definitions = [];
 
     foreach ($plugin ? [$plugin] : $this->plugins->all() as $definition) {
@@ -112,7 +138,7 @@ class PluginBlockTypeCatalogSyncer
           continue;
         }
 
-        $definitions[$slug] = $this->rowFor($slug, $blockType);
+        $definitions[$slug] = [$this->rowFor($slug, $blockType), $definition, $blockType];
       }
     }
 

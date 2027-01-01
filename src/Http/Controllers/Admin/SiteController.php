@@ -210,7 +210,7 @@ class SiteController extends Controller
 
     if (! $report->deleted) {
       if (Native::active()) {
-      return Native::error('site_delete_blocked');
+      return Native::error('site_delete_blocked', 409, ['blockers' => $report->blockers, 'warnings' => $report->warnings]);
       }
 
       return redirect()

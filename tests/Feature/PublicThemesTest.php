@@ -105,6 +105,8 @@ final class PublicThemesTest extends TestCase
     $this->get($assetUrl)->assertOk()->assertHeader('X-Content-Type-Options', 'nosniff')->assertSee('@scope', false);
     $this->get(route('public-theme-assets.show', [$version, $checksum, 'assets/dot.png'], false))->assertOk()->assertHeader('Content-Type', 'image/png');
     $this->assertDatabaseMissing('wbcms_site_theme_changes', ['site_id' => $other->id]);
+    $this->assertDatabaseHas('wbcms_ext_resources', ['kind' => 'theme', 'locator' => (string) $version, 'verification' => 'native']);
+    $this->assertDatabaseHas('wbcms_ext_bindings', ['kind' => 'site', 'reference' => (string) $site->id]);
 
     $this->from($overview)->post($activate, ['confirmation' => $matches[1]])->assertSessionHasErrors('confirmation');
     $revision = DB::table('wbcms_site_theme_changes')->where('site_id', $site->id)->value('id');

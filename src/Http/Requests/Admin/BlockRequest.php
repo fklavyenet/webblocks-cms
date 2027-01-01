@@ -511,6 +511,11 @@ class BlockRequest extends FormRequest
       $existingBlock = $existingBlock instanceof Block ? $existingBlock : null;
       $selectedBlockTypeId = (int) ($this->input('block_type_id') ?: $this->route('block')?->block_type_id ?: 0);
       $selectedBlockType = $selectedBlockTypeId > 0 ? BlockType::query()->find($selectedBlockTypeId) : null;
+      if (app(PluginBlockCatalog::class)->unavailable($selectedBlockType?->slug)) {
+        $validator->errors()->add('block_type_id', __('webblocks-cms::plugin-removal.missing'));
+
+        return;
+      }
       if ($selectedBlockType?->slug === 'external-content' && $localeCode === null
         && app(ConsentPresets::class)->embed((string) $this->input('url', $existingBlock?->url)) === null) {
         $validator->errors()->add('url', __('webblocks-cms::consent.embed_help'));

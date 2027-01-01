@@ -22,6 +22,7 @@ use WebBlocks\Cms\Support\InternalContentApi\NativeManagementResponse as Native;
 use WebBlocks\Cms\Support\Plugins\Catalog\PluginCatalogUpdates;
 use WebBlocks\Cms\Support\Plugins\InstalledPluginRepository;
 use WebBlocks\Cms\Support\Plugins\PluginAppearance;
+use WebBlocks\Cms\Support\Plugins\PluginBlockOwnership;
 use WebBlocks\Cms\Support\Plugins\PluginCompatibility;
 use WebBlocks\Cms\Support\Plugins\PluginDatabaseSetup;
 use WebBlocks\Cms\Support\Plugins\PluginDefinition;
@@ -101,6 +102,7 @@ class SystemPluginController extends Controller
       'title' => $definition->labelText(),
       'adminProjectIdentity' => $this->systemSettings->adminProjectIdentity(),
       'plugin' => $this->pluginSummary($definition->handle()),
+      'pluginUsage' => app(CmsAuthorization::class)->isSuperAdmin(request()->user()) ? PluginBlockOwnership::usage($plugin) : [],
       'pluginAppearanceEmbedded' => true,
     ]);
   }
@@ -409,6 +411,7 @@ class SystemPluginController extends Controller
       'can_enable' => $manual && ! $enabled && $compatible && $filesAvailable,
       'can_disable' => $manual && (bool) $summary['configured_enabled'],
       'can_uninstall' => $manual,
+      'code_versions' => $manual ? $this->installedPlugins->codeVersions($definition->handle()) : [],
       'can_setup' => $manual && $enabled && $compatible && $filesAvailable && $hasMigrations,
       'migrations_pending' => $migrationsPending,
       'database_setup_failed' => ($databaseSetup['status'] ?? null) === 'failed',

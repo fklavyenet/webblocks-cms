@@ -507,9 +507,11 @@ class InstalledPluginDefinitionFactory
     // Catalog packages are not in the host Composer map. Resolve source
     // dependencies before eager loading so inheritance never depends on filenames.
     $classes = [];
+    $symbols = [];
     foreach ($files as $file) {
       if ($file->getExtension() === 'php' && ($class = $this->fileDeclaredClass($file->getPathname())) !== null) {
         $classes[$class] = $file->getPathname();
+        $symbols[$file->getPathname()] = $class;
       }
     }
     $loader = static function (string $class) use ($classes): void {
@@ -520,7 +522,7 @@ class InstalledPluginDefinitionFactory
     spl_autoload_register($loader, true, true);
     try {
       foreach ($files as $file) {
-        $declaredClass = $this->fileDeclaredClass($file->getPathname());
+        $declaredClass = $symbols[$file->getPathname()] ?? null;
         if ($declaredClass !== null && $this->declaredSymbolLoaded($declaredClass)) {
           continue;
         }
@@ -626,17 +628,24 @@ class InstalledPluginDefinitionFactory
       return null;
     }
 
-    $namespace = preg_match('/\bnamespace\s+([^;]+);/', $contents, $namespaceMatches) === 1
-      ? trim($namespaceMatches[1])
-      : '';
-
-    if (preg_match('/\b(?:class|interface|trait|enum)\s+([A-Za-z_][A-Za-z0-9_]*)\b/', $contents, $classMatches) !== 1) {
-      return null;
+    // Comments, string literals and Foo::class are not declarations. During
+    // an upgrade the previous version can already be loaded in this process.
+    $namespace = '';
+    $previous = null;
+    foreach (\PhpToken::tokenize($contents) as $token) {
+      if ($token->isIgnorable()) {
+        continue;
+      }
+      if ($previous === T_NAMESPACE) {
+        $namespace = $token->is([T_STRING, T_NAME_QUALIFIED]) ? $token->text : '';
+      }
+      if ($token->id === T_STRING && in_array($previous, [T_CLASS, T_INTERFACE, T_TRAIT, T_ENUM], true)) {
+        return $namespace === '' ? $token->text : $namespace.'\\'.$token->text;
+      }
+      $previous = $token->id;
     }
 
-    return $namespace !== ''
-      ? $namespace.'\\'.$classMatches[1]
-      : $classMatches[1];
+    return null;
   }
 
   private function declaredSymbolLoaded(string $symbol): bool

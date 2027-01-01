@@ -2,6 +2,7 @@
 
 namespace WebBlocks\Cms\Http\Controllers\Admin;
 
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Routing\Controller;
@@ -17,6 +18,7 @@ use WebBlocks\Cms\Support\Admin\AdminPagination;
 use WebBlocks\Cms\Support\InternalApiTokens\CmsApiTokenCapabilities;
 use WebBlocks\Cms\Support\InternalApiTokens\CmsApiTokenIssuer;
 use WebBlocks\Cms\Support\Plugins\PluginApiCapabilityRegistrar;
+use WebBlocks\Cms\Support\Plugins\PluginReferences;
 use WebBlocks\Cms\Support\Relational\PersistentDocuments;
 use WebBlocks\Cms\Support\System\SystemSettings;
 use WebBlocks\Cms\WebBlocksCmsServiceProvider;
@@ -127,9 +129,14 @@ class CmsApiTokenController extends Controller
       ->with('status', __('webblocks-cms::admin-feedback.tokens.updated'));
   }
 
-  public function destroy(CmsApiToken $token): RedirectResponse
+  public function destroy(CmsApiToken $token): RedirectResponse|JsonResponse
   {
-    $token->delete();
+    $blockers = PluginReferences::deleteToken($token);
+    if ($blockers) {
+      return request()->expectsJson()
+        ? response()->json(['code' => 'token_delete_blocked', 'blockers' => $blockers], 409, ['Cache-Control' => 'private, no-store'])
+        : back()->withErrors(['token' => $blockers]);
+    }
 
     return redirect()
       ->route('admin.system.api-tokens.index')

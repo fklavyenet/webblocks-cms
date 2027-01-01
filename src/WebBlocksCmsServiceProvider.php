@@ -15,6 +15,7 @@ use Illuminate\Foundation\Exceptions\Handler as ExceptionsHandler;
 use Illuminate\Foundation\Http\Middleware\PreventRequestsDuringMaintenance;
 use Illuminate\Http\Request;
 use Illuminate\Log\Logger;
+use Illuminate\Queue\Events\JobProcessing;
 use Illuminate\Routing\Middleware\SubstituteBindings;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\File;
@@ -39,6 +40,8 @@ use WebBlocks\Cms\Console\DependencyCheckpointCommand;
 use WebBlocks\Cms\Console\DependencySecurityCommand;
 use WebBlocks\Cms\Console\DispatchSiteNotificationsCommand;
 use WebBlocks\Cms\Console\DoctorNativeLocalCommand;
+use WebBlocks\Cms\Console\ExtensionRemovalCommand;
+use WebBlocks\Cms\Console\ExtensionResidualsCommand;
 use WebBlocks\Cms\Console\FinalizeSystemUpdateCommand;
 use WebBlocks\Cms\Console\GenerateUpdateSigningKeyCommand;
 use WebBlocks\Cms\Console\ImportDemoMedia;
@@ -132,6 +135,7 @@ use WebBlocks\Cms\Support\ContentSources\ContentSourceRegistry;
 use WebBlocks\Cms\Support\ContentSources\ContentSourceRuntime;
 use WebBlocks\Cms\Support\Database\ContentVersionUpdates;
 use WebBlocks\Cms\Support\InternalContentApi\NativeManagementExceptions;
+use WebBlocks\Cms\Support\Jobs\CommerceDelivery;
 use WebBlocks\Cms\Support\Logging\CmsLogTap;
 use WebBlocks\Cms\Support\Logging\LogFormatSettings;
 use WebBlocks\Cms\Support\Media\MediaStoragePermissions;
@@ -961,6 +965,8 @@ class WebBlocksCmsServiceProvider extends ServiceProvider
     SchedulerStatusCommand::class,
     SchedulerSetupCommand::class,
     DispatchSiteNotificationsCommand::class,
+    ExtensionResidualsCommand::class,
+    ExtensionRemovalCommand::class,
     PluginMigrateCommand::class,
     PluginProbeCommand::class,
     PackageStatusCommand::class,
@@ -1218,6 +1224,9 @@ class WebBlocksCmsServiceProvider extends ServiceProvider
 
   public function boot(): void
   {
+    CommerceDelivery::tagLegacyEnvelopes();
+    $this->app['events']->listen(JobProcessing::class,
+      static fn ($event) => CommerceDelivery::guardLegacy($event));
     MediaStoragePermissions::configure();
     $this->configureEmbeddedPublisherClient();
     $this->callAfterResolving(ExceptionHandler::class, function (ExceptionHandler $handler): void {

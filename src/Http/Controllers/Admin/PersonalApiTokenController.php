@@ -2,6 +2,7 @@
 
 namespace WebBlocks\Cms\Http\Controllers\Admin;
 
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Routing\Controller;
 use Illuminate\Support\Facades\Schema;
@@ -12,6 +13,7 @@ use WebBlocks\Cms\Queries\AdminTableSort;
 use WebBlocks\Cms\Support\InternalApiTokens\CmsApiTokenCapabilities;
 use WebBlocks\Cms\Support\InternalApiTokens\CmsApiTokenIssuer;
 use WebBlocks\Cms\Support\InternalApiTokens\PersonalApiTokenPolicy;
+use WebBlocks\Cms\Support\Plugins\PluginReferences;
 
 class PersonalApiTokenController extends Controller
 {
@@ -83,9 +85,14 @@ class PersonalApiTokenController extends Controller
     return back()->with('status_key', 'profile.api_tokens.revoked');
   }
 
-  public function destroy(CmsApiToken $token): RedirectResponse
+  public function destroy(CmsApiToken $token): RedirectResponse|JsonResponse
   {
-    $this->ownedToken($token)->delete();
+    $blockers = PluginReferences::deleteToken($this->ownedToken($token), personal: true);
+    if ($blockers) {
+      return request()->expectsJson()
+        ? response()->json(['code' => 'token_delete_blocked', 'blockers' => $blockers], 409, ['Cache-Control' => 'private, no-store'])
+        : back()->withErrors(['token' => $blockers]);
+    }
 
     return back()->with('status_key', 'profile.api_tokens.deleted');
   }

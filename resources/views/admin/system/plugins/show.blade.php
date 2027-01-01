@@ -241,6 +241,23 @@
         </div>
     </section>
 
+    @if (! empty($pluginUsage))
+        <details class="wb-card">
+            <summary>{{ __('webblocks-cms::plugin-removal.usage') }}</summary>
+            <ul>
+                @foreach ($pluginUsage as $placement)
+                    <li>
+                        {{ $placement->site }} · {{ $placement->code ?? '—' }} · {{ $placement->type }}
+                        @if ($placement->slot)
+                            <a href="{{ route('admin.shared-slots.edit', $placement->slot) }}">{{ __('webblocks-cms::admin.shared_slots.title') }} #{{ $placement->slot }}</a>
+                        @elseif ($placement->page)
+                            <a href="{{ route('admin.pages.edit', $placement->page) }}">{{ $placement->page_type }} #{{ $placement->page }}</a>
+                        @endif
+                    </li>
+                @endforeach
+            </ul>
+        </details>
+    @endif
     @if ($plugin['can_uninstall'])
         @push('overlays')
             @component('webblocks-cms::admin.partials.destructive-confirmation-modal', [
@@ -256,7 +273,8 @@
                 @if ($plugin['enabled'])
                     <div class="wb-alert wb-alert--soft wb-alert-danger">{{ $adminText('disable_before_uninstall') }}</div>
                 @else
-                    <p>{{ $adminText('remove_version_help', ['version' => $plugin['version'] ?? $adminText('unknown')]) }}</p>
+                    <p>{{ __('webblocks-cms::plugin-removal.versions', ['versions' => implode(', ', $plugin['code_versions'] ?? [$plugin['version']])]) }}</p>
+                    <div class="wb-alert wb-alert--soft wb-alert-warning">{{ __('webblocks-cms::plugin-removal.external') }}</div>
                     <p class="wb-text-sm wb-text-muted">{{ $adminText('uninstall_help') }}</p>
                 @endif
             @endcomponent

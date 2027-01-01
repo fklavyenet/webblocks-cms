@@ -22,6 +22,7 @@ use WebBlocks\Cms\Models\PageSlot;
 use WebBlocks\Cms\Models\PageTranslation;
 use WebBlocks\Cms\Models\Site;
 use WebBlocks\Cms\Models\SiteLocale;
+use WebBlocks\Cms\Support\Plugins\PluginReferences;
 
 class SiteDeleteService
 {
@@ -34,7 +35,8 @@ class SiteDeleteService
   {
     $resolvedSite = $this->resolveSite($site);
     $counts = $this->deletionCounts($resolvedSite);
-    $blockers = $this->blockersFor($resolvedSite, $counts);
+    $links = PluginReferences::site($resolvedSite);
+    $blockers = [...$this->blockersFor($resolvedSite, $counts), ...$links['blockers']];
 
     return new SiteDeleteResult(
       site: $resolvedSite->loadMissing('locales'),
@@ -42,7 +44,7 @@ class SiteDeleteService
       deleted: false,
       counts: $counts,
       blockers: $blockers,
-      warnings: ['Shared assets and physical files are left intact.'],
+      warnings: ['Shared assets and physical files are left intact.', ...$links['warnings']],
     );
   }
 
@@ -55,7 +57,8 @@ class SiteDeleteService
               ?? throw new RuntimeException('Site could not be resolved.');
 
       $counts = $this->deletionCounts($site);
-      $blockers = $this->blockersFor($site, $counts);
+      $links = PluginReferences::site($site);
+      $blockers = [...$this->blockersFor($site, $counts), ...$links['blockers']];
 
       if ($blockers !== []) {
         return new SiteDeleteResult(
@@ -64,7 +67,7 @@ class SiteDeleteService
           deleted: false,
           counts: $counts,
           blockers: $blockers,
-          warnings: ['Shared assets and physical files are left intact.'],
+          warnings: ['Shared assets and physical files are left intact.', ...$links['warnings']],
         );
       }
 
@@ -77,7 +80,7 @@ class SiteDeleteService
         deleted: true,
         counts: $counts,
         blockers: [],
-        warnings: ['Shared assets and physical files are left intact.'],
+        warnings: ['Shared assets and physical files are left intact.', ...$links['warnings']],
       );
     });
   }

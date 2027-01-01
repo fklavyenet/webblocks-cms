@@ -20,6 +20,7 @@ use WebBlocks\Cms\Http\Controllers\Admin\EditorRecoveryController;
 use WebBlocks\Cms\Http\Controllers\Admin\EmbeddedApplicationAssetController;
 use WebBlocks\Cms\Http\Controllers\Admin\EmbeddedApplicationController;
 use WebBlocks\Cms\Http\Controllers\Admin\EngagementController;
+use WebBlocks\Cms\Http\Controllers\Admin\ExtensionResidualController;
 use WebBlocks\Cms\Http\Controllers\Admin\IconCatalogController;
 use WebBlocks\Cms\Http\Controllers\Admin\InstallationController;
 use WebBlocks\Cms\Http\Controllers\Admin\JobController;
@@ -708,6 +709,15 @@ Route::middleware(['web', 'install.required', UseCmsAuthenticationRedirect::clas
       Route::get('plugins/catalog', [PluginCatalogController::class, 'index'])->name('plugins.catalog.index');
       Route::get('plugins/catalog/{handle}', [PluginCatalogController::class, 'show'])->name('plugins.catalog.show');
       Route::post('plugins/catalog/{handle}/install', [PluginCatalogController::class, 'install'])->name('plugins.catalog.install');
+      Route::post('system/extensions/removal-plans/{id}', [ExtensionResidualController::class, 'plan'])
+        ->where('id', '[1-9][0-9]{0,17}')->middleware('throttle:12,1')->name('system.residuals.plan');
+      Route::post('system/extensions/removal-plans/{id}/execute', [ExtensionResidualController::class, 'execute'])
+        ->where('id', '[1-9][0-9]{0,17}')->middleware('throttle:12,1')->name('system.residuals.execute');
+      Route::get('system/extensions/removals/{id}', [ExtensionResidualController::class, 'result'])
+        ->whereUuid('id')->name('system.residuals.result');
+      Route::get('system/extensions/residuals', [ExtensionResidualController::class, 'index'])->name('system.residuals.index');
+      Route::post('system/extensions/residuals/{id}', [ExtensionResidualController::class, 'preview'])
+        ->where('id', '[1-9][0-9]{0,17}')->middleware('throttle:12,1')->name('system.residuals.preview');
       Route::get('system/plugins', [SystemPluginController::class, 'index'])->name('system.plugins.index');
       Route::post('system/plugins/update-indicator', [SystemPluginController::class, 'updateIndicator'])->name('system.plugins.update-indicator');
       Route::post('system/plugins/check-catalog-updates', [SystemPluginController::class, 'checkCatalogUpdates'])->name('system.plugins.check-catalog-updates');

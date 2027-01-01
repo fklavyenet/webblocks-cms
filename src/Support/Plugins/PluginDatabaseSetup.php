@@ -7,6 +7,8 @@ use Illuminate\Support\Facades\Process;
 use RuntimeException;
 use Throwable;
 use WebBlocks\Cms\Support\Extensions\ExtensionOperation;
+use WebBlocks\Cms\Support\Extensions\Ownership\PilotRemoval;
+use WebBlocks\Cms\Support\Extensions\Ownership\PluginObservation;
 use WebBlocks\Cms\Support\Updates\Client\Updates\UpdateCommandRunner;
 
 class PluginDatabaseSetup
@@ -41,7 +43,10 @@ class PluginDatabaseSetup
       throw new RuntimeException(__('webblocks-cms::admin.system_plugins_show.database_update_busy'));
     }
     $operation?->during('database');
+    $retry = null;
     try {
+      PilotRemoval::fence($plugin->handle());
+      $retry = PluginObservation::retry($plugin);
       $this->plugins->recordSetupResult($plugin->handle(), $version, ['status' => 'running']);
       $pending = $repairRecordedMigrations || $this->migrations->hasPendingMigrations($plugin);
       if ($pending || $syncBlockCatalog) {
@@ -66,9 +71,16 @@ class PluginDatabaseSetup
       $setup = ['status' => 'completed', 'ran' => $pending, 'paths_count' => count($plugin->migrationPaths())];
       $this->plugins->recordSetupResult($plugin->handle(), $version, $setup);
 
+      $retry?->finish(true);
+
       return $setup;
     } catch (Throwable $exception) {
       $this->plugins->disable($plugin->handle());
+      try {
+        $retry?->finish(false);
+      } catch (Throwable) {
+        // Preserve the original setup failure and leave the attempt unverified.
+      }
       $this->plugins->recordSetupResult($plugin->handle(), $version, ['status' => 'failed']);
 
       // Subprocess output and SQL exceptions can contain host secrets. Keep the

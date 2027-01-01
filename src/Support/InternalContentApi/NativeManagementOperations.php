@@ -6,6 +6,7 @@ use Illuminate\Support\Facades\Route;
 use WebBlocks\Cms\Http\Controllers\Admin\AutomaticPageController;
 use WebBlocks\Cms\Http\Controllers\Admin\BlockTypeController;
 use WebBlocks\Cms\Http\Controllers\Admin\DynamicContentAuthoringController;
+use WebBlocks\Cms\Http\Controllers\Admin\ExtensionResidualController;
 use WebBlocks\Cms\Http\Controllers\Admin\IconCatalogController;
 use WebBlocks\Cms\Http\Controllers\Admin\JobController;
 use WebBlocks\Cms\Http\Controllers\Admin\PageLayoutController;
@@ -22,11 +23,17 @@ use WebBlocks\Cms\Http\Controllers\Admin\SystemSettingsController;
 use WebBlocks\Cms\Http\Controllers\Admin\VerificationEmailSettingsController;
 use WebBlocks\Cms\Http\Controllers\InternalContentApi\InternalNativeManagementController;
 use WebBlocks\Cms\Http\Middleware\AuthorizeNativeManagementApi;
+use WebBlocks\Cms\Support\Extensions\Ownership\ResidualInventory;
 
 /** Explicit native operations; controller and FormRequest are shared with the panel. */
 final class NativeManagementOperations
 {
   public const OPERATIONS = [
+    ['post', '/extension-removal-plans/{id}', ExtensionResidualController::class, 'plan', 'extensions.residuals.erase', 'extension-removal-plans.store', false],
+    ['post', '/extension-removal-plans/{id}/execute', ExtensionResidualController::class, 'execute', 'extensions.residuals.erase', 'extension-removal-plans.execute', true],
+    ['get', '/extension-removals/{id}', ExtensionResidualController::class, 'result', 'extensions.residuals.erase', 'extension-removals.show', false],
+    ['get', '/extensions/residuals', ExtensionResidualController::class, 'index', 'extensions.residuals.read', 'extensions.residuals', false],
+    ['post', '/extensions/{id}/removal-plans', ExtensionResidualController::class, 'preview', 'extensions.residuals.read', 'extensions.removal-plans', false],
     ['post', '/system/backups/{backup}/restore', SystemBackupController::class, 'restore', 'backups.restore', 'system.backups.restore', true],
     ['get', '/dynamic-content/use', DynamicContentAuthoringController::class, 'edit', 'content.read', 'dynamic-content.author', false],
     ['get', '/system/settings', InternalNativeManagementController::class, 'settings', 'system-settings.read', 'system.settings.show', false],
@@ -106,10 +113,16 @@ final class NativeManagementOperations
       $route = Route::{$method}($path, [$controller, $action])->name($name)
         ->middleware([AuthorizeNativeManagementApi::class.($confirmed ? ':confirmed' : ''), 'internal-api.capability:'.$capability]);
       $throttle = match ($name) {
-      'jobs.store' => '12,1', 'jobs.step', 'jobs.progress' => '60,1', 'jobs.automation' => '6,1', default => null
+      'extension-removal-plans.store', 'extension-removal-plans.execute', 'extensions.removal-plans' => '12,1', 'jobs.store' => '12,1', 'jobs.step', 'jobs.progress' => '60,1', 'jobs.automation' => '6,1', default => null
       };
       if ($throttle !== null) {
       $route->middleware('throttle:'.$throttle);
+      }
+      if ($name === 'extension-removals.show') {
+        $route->whereUuid('id');
+      }
+      if ($name === 'extensions.removal-plans' || str_starts_with($name, 'extension-removal-plans.')) {
+        $route->where('id', '[1-9][0-9]{0,17}');
       }
       if ($name === 'sites.promote.show') {
       $route->where('plan', '[a-z0-9]{24}');
@@ -134,6 +147,7 @@ final class NativeManagementOperations
       }
       if ($method === 'get') {
         $queries = match ($name) {
+          'extensions.residuals' => ['kind', 'package', 'version', 'removed', 'since', 'site', 'size', 'verification', 'blocker', 'page'],
           'dynamic-content.author' => ['source', 'site', 'page_id', 'block_id', 'template_id', 'locale'],
           'automatic-pages.preview' => ['record', 'locale'], 'automatic-pages.records' => ['cursor', 'record'],
           'system.settings.mail.verification.show' => ['locale'],
@@ -157,6 +171,37 @@ final class NativeManagementOperations
         'parameters' => $parameters,
         'responses' => ['200' => ['description' => 'Native operation result'], '201' => ['description' => 'Native record created'], '202' => ['description' => 'Native background operation admitted'], '404' => ['description' => 'Record or unused plan not found'], '403' => ['description' => 'Token authority or native policy denied'], '409' => ['description' => 'State conflict; inspect saved state before retry'], '422' => ['description' => 'Native validation or confirmation failed']],
       ];
+      if ($capability === 'extensions.residuals.erase') {
+        $paths[$path][$method]['x-additional-capabilities'] = ['extensions.residuals.read'];
+        $paths[$path][$method]['description'] = match ($name) {
+          'extension-removal-plans.store' => 'Disabled by default. In maintenance, request an installation-wide Polls or Forms approval using the retained installation ID. Check executable, site_ids, tables, files and migrations. Expires in five minutes.',
+          'extension-removal-plans.execute' => 'Use the installation ID, encrypted plan, exact package, idempotency_key, confirm=1 and an offered action. Inspect status and blocked even on HTTP 200.',
+          default => 'Use the operation UUID with the same actor. Interrupted operations return fresh recovery options.',
+        };
+        $paths[$path][$method]['x-retry-policy'] = 'Repeat the same execution key to read the receipt. Recovery requires a fresh approval from the result.';
+      }
+      if (str_starts_with($name, 'extensions.')) {
+        $preview = $method === 'post';
+        $entry = &$paths[$path][$method];
+        $entry['summary'] = $preview ? 'Preview retained resources without executing removal' : 'List retained resources by installation generation';
+        $entry['description'] = $preview
+          ? 'Use the id returned by the residuals list. A five-minute preview is bound to the caller, scope, release history and observed dependencies. It cannot authorize execution. Optional measurement reads at most 1001 rows per eligible table, up to five tables. exact=false denotes a lower bound.'
+          : 'Read-only metadata, including retained versions after code removal. Site IDs indicate known links. Estimated bytes can be null. Filter by removal date with since (YYYY-MM-DD). Size buckets split at 1 MiB.';
+        foreach ($entry['parameters'] as $index => $parameter) {
+          $choices = ResidualInventory::FILTERS[$parameter['name']] ?? null;
+          if ($choices) {
+            $entry['parameters'][$index]['schema']['enum'] = $choices;
+          }
+        }
+        $entry['x-retry-policy'] = 'Read-only. Request a fresh preview after changes or expiry.';
+        $entry['responses'] = [
+          '200' => ['description' => $preview ? 'Non-executable preview with delete (empty), keep, blocked and external groups' : 'Paginated data, page, last_page and total'],
+          '403' => ['description' => 'Explicit installation review capability required'],
+          '404' => ['description' => 'Installation not found'], '422' => ['description' => 'Invalid filters or preview options'],
+          '503' => ['description' => 'Ownership history unavailable'],
+        ];
+        unset($entry);
+      }
     }
 
     $site = ['name' => 'site', 'in' => 'path', 'required' => true, 'schema' => ['type' => 'integer']];

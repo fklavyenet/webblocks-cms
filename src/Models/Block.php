@@ -13,6 +13,7 @@ use Illuminate\Support\Facades\View;
 use Illuminate\Support\HtmlString;
 use Illuminate\Support\Str;
 use Illuminate\Support\Stringable;
+use Illuminate\Validation\ValidationException;
 use WebBlocks\Cms\Models\Concerns\HasRevisionIdentity;
 use WebBlocks\Cms\Models\Concerns\ReusesMediaRelationAliases;
 use WebBlocks\Cms\Support\Appearance\BlockStyleCatalog;
@@ -119,6 +120,11 @@ class Block extends CmsModel
 
         $block->type = $resolvedBlockType?->slug ?? $block->type;
         $block->source_type = $resolvedBlockType?->source_type ?? $block->source_type ?? 'static';
+      }
+
+      if ((! $block->exists || $block->isDirty(['block_type_id', 'type']))
+        && app(PluginBlockCatalog::class)->unavailable($block->typeSlug())) {
+        throw ValidationException::withMessages(['block_type_id' => __('webblocks-cms::plugin-removal.missing')]);
       }
 
       if ($block->slot_type_id) {
@@ -1476,6 +1482,10 @@ class Block extends CmsModel
 
   public function adminFormView(): string
   {
+    if (app(PluginBlockCatalog::class)->unavailable($this->typeSlug())) {
+      return WebBlocksCmsServiceProvider::VIEW_NAMESPACE.'::admin.blocks.types.provider-unavailable';
+    }
+
     $pluginView = $this->pluginBlockView(fn (PluginBlockTypeDefinition $definition): ?string => $definition->adminViewName());
 
     if ($pluginView !== null) {
@@ -1499,6 +1509,10 @@ class Block extends CmsModel
 
   public function publicRenderView(): string
   {
+    if (app(PluginBlockCatalog::class)->unavailable($this->typeSlug())) {
+      return WebBlocksCmsServiceProvider::VIEW_NAMESPACE.'::pages.partials.blocks.provider-unavailable';
+    }
+
     $pluginView = $this->pluginBlockView(fn (PluginBlockTypeDefinition $definition): ?string => $definition->publicViewName());
 
     if ($pluginView !== null) {

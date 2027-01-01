@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.173.0
+
+- Preview retained data across installation generations in Extensions, the management API and the CLI. Review linked sites, jobs and external services before planning maintenance.
+- Uninstall keeps business data. Disabled providers no longer accept new blocks or jobs. Reinstalling a plugin preserves block identities and leaves previous work paused.
+- Check file ownership, site and token dependencies and package integrity during removal. Avoid duplicate PHP declarations when updating a running plugin.
+- Apply the new database migrations. Permanent deletion remains disabled by default. Normal uninstall requires no new deletion permission.
+
 ## 1.172.7
 
 - After clicking the admin language menu, use the arrow keys to move between languages. Home and End focus the first and last options. Moving focus leaves the current language unchanged.

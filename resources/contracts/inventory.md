@@ -1821,7 +1821,94 @@ validation contracts.
 Panel and API uninstall share the installed-package check. A package must be
 disabled before either entry point removes its code and published assets.
 The panel requires Super admin access and the API requires `plugins.uninstall`.
-Plugin-owned database tables are preserved.
+Plugin-owned database tables are preserved. The confirmation lists the installed
+code versions that will be removed, including retained rollback versions. Review
+external schedules, payment subscriptions, webhooks, browser storage and remote
+sessions separately. Removal verifies that the package tree and published copy
+are gone. A conflicting install lock, unsafe link, changed recorded digest or
+incomplete removal prevents a success result.
+
+A plugin can include an optional `removal` object in `webblocks-plugin.json`.
+Schema version 1 describes tables, migrations, local files, registered CMS
+keys and external services. CMS validates the declaration before extraction.
+Existing packages can omit it. Run the CMS database migrations before using
+a declaration. The six `wbcms_ext_*` tables record installation generations,
+resource identities, claims, dependencies, operations and verification steps.
+The installation root and local file identities are hashed. The journal
+excludes file contents, form submissions, credentials and executable actions.
+
+A table creation observation requires a new table, a matching migration
+inside the installed package, a new migration record, the provider prefix
+and the declared column names. A declaration or name prefix alone leaves
+ownership unconfirmed. Shared resources, existing data, conflicts and
+incomplete installation attempts remain available for review. A later
+release can omit an earlier resource without erasing its history. Updates,
+retries, rollback and reinstallation preserve the previous observations.
+A historical ZIP can supply evidence after checksum verification without
+activating its provider. CMS supplies the theme version identity and language
+code directly. These records grant no permission to erase retained data.
+Normal uninstall keeps plugin data. Permanent removal is disabled by default.
+
+Super admins can inspect **Extensions → Retained data** even after package
+code is gone. The list groups observations by installation generation and
+keeps earlier versions visible. Previews distinguish retained resources,
+blockers and external checks. The deletion group stays empty. Reports use
+resource and linked site IDs. Site links include automatic page rules,
+system pages and current collection and field bindings in pages and Shared
+Slots, including draft content. Reports omit file paths, table names, credentials
+and content samples. Unknown sizes remain unknown. Optional row counts
+cover at most five eligible tables and report a lower bound above 1,000.
+
+The installation-wide system token capability `extensions.residuals.read`
+is opt-in. It permits listing and preview only. Neither `plugins.read` nor
+`plugins.uninstall` grants it. The panel, `cms:extension-residuals` and the
+native API share the same inventory. A five-minute preview is bound to the
+actor, scope, installation history and observed dependencies. Its identifier
+cannot authorize a write. The optional `removal_status` field identifies
+the latest removal attempt for that installation.
+
+A separate maintenance pilot covers the pinned Polls 0.2.0 and Forms 0.10.11
+archives on MySQL 8. The CMS must have witnessed a fresh install and sealed
+the exact migration origins, schema and migration records before uninstall.
+A legacy observation, changed schema, other claimant, block reference,
+dependent plugin, pending job or unknown upload prevents execution. The
+installation-wide approval names every affected site, table, migration and
+file count. Super admins must type the package handle and confirm the action.
+System tokens need both `extensions.residuals.read` and
+`extensions.residuals.erase` plus the confirmation header on execution.
+The CLI requires a configured operating-system UID. Approvals expire after
+five minutes and bind the actor, installation, snapshot and operation UUID.
+
+Before deletion the CMS rehearses row recovery in temporary tables and
+checks the encrypted backup. Private Forms files move to quarantine before
+any table is dropped. Child tables go first. Exact migration records are
+reconciled only after all mapped tables are absent. An interrupted operation
+blocks reactivation and reinstallation until the same actor resumes it or
+restores the affected data. A fresh PHP process checks the final state.
+The encrypted recovery backup, audit trail and shared catalog remain.
+Separate recovery instructions are in the native management API contract.
+
+The CMS retains the relationship between each synchronized plugin block type
+and its provider, version and declared block handle. An unavailable type is
+excluded from page and Shared Slot pickers, recovery and API authoring. New
+placements and copies are rejected. Existing placements and translations remain
+stored. The editor explains the missing provider and public rendering omits
+the block. Reinstalling the matching provider reuses its type and respects the
+operator’s category, order and publication choices. Historical ownership requires
+matching installation evidence and a verified definition. A similar name alone
+does not establish ownership.
+
+Disabling a managed plugin closes job admission and pauses outstanding runs.
+A live worker lease blocks removal. A later activation uses a new generation
+and requires fresh automation consent. Retired runs can be cancelled but cannot
+resume. Their attempts and prior automation settings remain recorded. Commerce
+deliveries held on disable or with uncertain outcomes require separate review.
+The CMS checks the generation of queued deliveries before handing them to
+an active provider.
+
+Site deletion reports blocking plugin references and warns about cascading
+deletes and cleared fields, even after package removal. A referenced API token
+can still be revoked while physical deletion is blocked.
 
 From 1.144.17, Super admins can use **Restore** in the **Extensions → Plugins**
 list when a different retained version is available and marked safe to restore. The

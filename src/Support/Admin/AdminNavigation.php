@@ -110,6 +110,8 @@ final class AdminNavigation
                             'label' => $adminTranslator->get('themes.title', $adminLocale), 'route' => 'admin.system.themes.index',
                             'active' => ['admin.system.themes.*'], 'icon' => 'wb-icon-palette',
                         ]] : []),
+                        ['label' => $adminTranslator->get('residuals.title', $adminLocale), 'route' => 'admin.system.residuals.index',
+                            'active' => ['admin.system.residuals.*'], 'icon' => 'wb-icon-box'],
                         ...($user->can('manage-panel-languages') ? [[
                             'label' => $adminTranslator->get('panel-languages.language_packs', $adminLocale), 'route' => 'admin.system.panel-languages.index',
                             'active' => ['admin.system.panel-languages.*'], 'icon' => 'wb-icon-languages',

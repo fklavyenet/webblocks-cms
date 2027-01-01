@@ -9,6 +9,9 @@ final class JobCommandBridge
 {
   public static function run(string $key, Closure $work): int
   {
+    if (str_contains($key, ':') && ! JobSchema::ready()) {
+      return 0;
+    }
     if (JobRunner::executing($key) || ! JobSchema::ready()) {
       $result = $work();
 

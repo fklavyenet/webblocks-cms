@@ -45,6 +45,9 @@
                     <div>
                         <div class="wb-alert-title">{{ $adminText('warning') }}</div>
                         <div>{{ $adminText('delete_site_warning') }}</div>
+                        @foreach (array_slice($report->warnings, 1) as $warning)
+                            <div>{{ $warning }}</div>
+                        @endforeach
                     </div>
                 </div>
 
@@ -52,7 +55,9 @@
                     <div class="wb-alert wb-alert--soft wb-alert-danger">
                         <div>
                             <div class="wb-alert-title">{{ $adminText('delete_blocked') }}</div>
-                            <div>{{ $report->firstBlocker() }}</div>
+                            @foreach ($report->blockers as $blocker)
+                                <div>{{ $blocker }}</div>
+                            @endforeach
                         </div>
                     </div>
                 @endif

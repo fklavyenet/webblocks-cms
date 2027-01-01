@@ -1,5 +1,20 @@
 # Upgrading and Installation Topologies
 
+## 1.173.0 — Extension ownership and retained data
+
+Run standard update finalization, including the database migrations. For a
+manual installation run the CMS update migrations and clear compiled views
+and cached configuration. Preserve a tested database and file backup first.
+After an interrupted update, correct the underlying error and rerun the
+migrations before accepting changes. Existing data with incomplete ownership
+history stays protected.
+
+Super admins can inspect Extensions → Retained data. Grant installation-wide
+system tokens the extensions.residuals.read capability only when needed.
+Standard uninstall retains plugin data. Leave WEBBLOCKS_REMOVAL_PILOT unset
+or false. No erase capability, CLI identity or maintenance action is needed
+for this upgrade. Review paused work explicitly after a reinstall.
+
 ## 1.172.7 — WebBlocks UI 2.52.2
 
 Use standard update finalization. For a manual upgrade from 1.172.6, run

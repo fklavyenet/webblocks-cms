@@ -4,6 +4,7 @@ namespace WebBlocks\Cms\Tests\Feature;
 
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Schema;
+use Illuminate\Validation\ValidationException;
 use PHPUnit\Framework\Attributes\Test;
 use WebBlocks\Cms\Http\Controllers\Admin\PageController;
 use WebBlocks\Cms\Http\Controllers\InternalContentApi\InternalContentResourceController;
@@ -20,10 +21,13 @@ use WebBlocks\Cms\Models\SlotType;
 use WebBlocks\Cms\Support\Blocks\BlockTranslationRegistry;
 use WebBlocks\Cms\Support\Blocks\CoreBlockTypeCatalogSyncer;
 use WebBlocks\Cms\Support\BlockTypes\BlockTypeContractRegistry;
+use WebBlocks\Cms\Support\InternalContentApi\InternalContentApiOperations;
 use WebBlocks\Cms\Support\InternalContentApi\InternalContentPlanService;
 use WebBlocks\Cms\Support\Pages\PublicPagePresenter;
 use WebBlocks\Cms\Support\Plugins\InstalledPluginDefinitionFactory;
 use WebBlocks\Cms\Support\Plugins\PluginBlockCatalog;
+use WebBlocks\Cms\Support\Plugins\PluginBlockOwnership;
+use WebBlocks\Cms\Support\Plugins\PluginBlockTypeCatalogSyncer;
 use WebBlocks\Cms\Support\Plugins\PluginBlockTypeDefinition;
 use WebBlocks\Cms\Support\Plugins\PluginDefinition;
 use WebBlocks\Cms\Support\Plugins\PluginRegistry;
@@ -94,6 +98,51 @@ class PluginBlockContentPlanTest extends TestCase
       'sort_order' => 0,
       'status' => 'published',
     ]);
+  }
+
+  #[Test]
+  public function removal_hides_types_and_rejects_new_placements_without_changing_content(): void
+  {
+    $payload = $this->minimalPlan();
+    $service = app(InternalContentPlanService::class);
+    $this->assertTrue($service->apply($payload)->ok);
+    $block = Block::query()->sole();
+    $type = $block->blockType;
+    $type->update(['sort_order' => 523]);
+    $translations = $block->pluginTranslations()->pluck('id')->all();
+    $original = app(PluginRegistry::class);
+    PluginBlockOwnership::record($type->id, 'webblocks-appointments', '0.10.1', 'webblocks-appointments::form');
+    $this->assertCount(2, PluginBlockOwnership::usage('webblocks-appointments'));
+    $custom = BlockType::create(['name' => 'Custom', 'slug' => 'webblocks-appointments-other', 'source_type' => 'static']);
+    foreach ([$original->get('webblocks-appointments'), null] as $disabled) {
+      $plugins = new PluginRegistry;
+      if ($disabled) {
+        $plugins->register($disabled);
+      }
+      $this->app->instance(PluginRegistry::class, $plugins);
+      $this->app->forgetInstance(PluginBlockCatalog::class);
+      $catalog = app(PluginBlockCatalog::class);
+      $this->assertSame([$custom->id], $catalog->filterDiscoverableBlockTypes(collect([$type, $custom]))->pluck('id')->all());
+      $errors = $warnings = [];
+      $this->assertNull(app(InternalContentApiOperations::class)
+        ->normalizeBlock(['type' => $type->slug], 'block', null, $errors, $warnings));
+      $this->assertNotEmpty($errors);
+      $this->assertStringContainsString('provider-unavailable', $block->adminFormView());
+      $this->assertSame('', trim(view($block->publicRenderView())->render()));
+      try {
+        $block->replicate()->save();
+        $this->fail('A copied block cannot bypass the picker.');
+      } catch (ValidationException $exception) {
+        $this->assertArrayHasKey('block_type_id', $exception->errors());
+      }
+      $this->assertSame($translations, $block->fresh()->pluginTranslations()->pluck('id')->all());
+    }
+    $this->app->instance(PluginRegistry::class, $original);
+    $this->app->forgetInstance(PluginBlockCatalog::class);
+    app(PluginBlockTypeCatalogSyncer::class)->sync();
+    $this->assertSame(523, $type->fresh()->sort_order);
+    $this->assertSame($type->id, $block->fresh()->block_type_id);
+    $this->assertTrue(app(PluginBlockCatalog::class)->isEnabledCatalogSlug($type->slug));
   }
 
   #[Test]

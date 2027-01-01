@@ -3,6 +3,7 @@
 namespace WebBlocks\Cms\Actions\Jobs;
 
 use Illuminate\Support\Facades\DB;
+use WebBlocks\Cms\Support\Jobs\JobRegistry;
 use WebBlocks\Cms\Support\System\SystemSettings;
 
 /** One explicit write path; historical disagreements are never enabled by a read. */
@@ -22,6 +23,9 @@ final class UpdateAutomationSettings
   {
     DB::transaction(function () use ($key, $enabled): void {
       DB::table('wbcms_job_automation')->where('id', 1)->lockForUpdate()->first();
+      if (str_contains($key, ':')) {
+        abort_unless(app(JobRegistry::class)->get($key), 409);
+      }
       DB::table('wbcms_job_settings')->updateOrInsert(['job_key' => $key], ['automatic' => $enabled]);
     });
   }

@@ -1,6 +1,8 @@
 <?php
 
 return [
+  'extensions_residuals_erase' => 'Permanently remove or restore retained plugin data',
+  'extensions_residuals_read' => 'Inspect retained extension data and preview dependencies',
   'installation_read' => 'Read the installation identity and reporting status',
   'installation_manage' => 'Manage installation identity, relocation and history migration',
   'backups_restore' => 'Restore the full installation from a checksum-approved backup',

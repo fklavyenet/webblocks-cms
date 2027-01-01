@@ -180,7 +180,11 @@ class CmsApiTokenCapabilities
 
   public const BACKUPS_DOWNLOAD = 'backups.download';
 
+  public const EXTENSION_RESIDUALS_READ = 'extensions.residuals.read';
+
   public const MANAGEMENT = [
+    self::EXTENSION_RESIDUALS_READ,
+    'extensions.residuals.erase',
     self::INSTALLATION_READ,
     self::INSTALLATION_MANAGE,
     self::BACKUPS_RESTORE,
@@ -281,6 +285,7 @@ class CmsApiTokenCapabilities
   ];
 
   public const DESTRUCTIVE = [
+    'extensions.residuals.erase',
     self::INSTALLATION_MANAGE,
     self::BACKUPS_RESTORE,
     self::SITES_CLONE,

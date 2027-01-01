@@ -16,6 +16,9 @@ use Monolog\Handler\NullHandler;
 use PHPUnit\Framework\Attributes\TestWith;
 use RuntimeException;
 use WebBlocks\Cms\Models\BlockType;
+use WebBlocks\Cms\Support\Extensions\Ownership\OwnershipLedger;
+use WebBlocks\Cms\Support\Extensions\Ownership\OwnershipSchema;
+use WebBlocks\Cms\Support\Extensions\Ownership\ResidualInventory;
 use WebBlocks\Cms\Support\Plugins\Catalog\CatalogPlugin;
 use WebBlocks\Cms\Support\Plugins\Catalog\PluginCatalogClient;
 use WebBlocks\Cms\Support\Plugins\Catalog\PluginCatalogDetailResult;
@@ -99,6 +102,7 @@ class AutomaticPluginDatabaseSetupTest extends TestCase
   public function test_failed_update_is_disabled_and_retry_preserves_data_and_does_not_repeat_completed_migrations(): void
   {
     $installer = app(PluginZipInstaller::class);
+    $this->loadMigrationsFrom(dirname(__DIR__, 2).'/database/migrations/fresh');
     // Exercise real migrations via the registered command; the separate test
     // above covers actual PHP process isolation with a shared SQLite file.
     $this->mock(PluginBootProbe::class)->shouldReceive('check');
@@ -118,6 +122,8 @@ class AutomaticPluginDatabaseSetupTest extends TestCase
     }
     $this->assertNull($repository->enabledVersion('example-auto'));
     $this->assertSame('failed', $repository->setupResult('example-auto', '2.0.0')['status']);
+    $failed = OwnershipLedger::installs('plugin', 'example-auto')->first();
+    $this->assertSame('partial', $failed->status);
     config(['webblocks-plugins.enabled.example-auto' => true]);
     $this->app->forgetInstance(PluginRegistry::class);
     $this->assertFalse(app(PluginRegistry::class)->isConfiguredEnabled('example-auto'));
@@ -129,6 +135,8 @@ class AutomaticPluginDatabaseSetupTest extends TestCase
     app(PluginDatabaseSetup::class)->run($definition);
     $repository->enable('example-auto', '2.0.0');
     $this->assertSame('completed', $repository->setupResult('example-auto', '2.0.0')['status']);
+    $this->assertSame($failed->generation, OwnershipLedger::installs('plugin', 'example-auto')->first()->generation);
+    $this->assertDatabaseHas('wbcms_ext_operations', ['action' => 'retry', 'status' => 'complete']);
     $this->assertSame('Existing message', DB::table('example_plugin_messages')->value('body'));
     Process::swap(new Factory);
     Process::fake();
@@ -303,6 +311,55 @@ class AutomaticPluginDatabaseSetupTest extends TestCase
     $this->assertTrue($repository->installedAt('example-auto')->greaterThan($original));
     $this->assertNull($repository->enabledVersion('example-auto'));
     $this->travelBack();
+  }
+
+  public function test_worker_links_actual_migration_and_provider_and_keeps_omitted_resources(): void
+  {
+    $this->isolatedHost();
+    OwnershipSchema::up();
+    $file = $this->zip('1.0.0');
+    $zip = new ZipArchive;
+    $zip->open($file);
+    $migration = '2026_10_01_000000_create_messages';
+    $common = ['scope' => 'installation', 'sensitivity' => 'personal', 'retention' => 'keep',
+      'sharing' => 'exclusive', 'since' => '1.0.0', 'until' => null];
+    $manifest = $this->manifest('1.0.0');
+    $manifest['removal'] = ['schema_version' => 1, 'resources' => [
+      $common + ['id' => 'messages', 'type' => 'table', 'action' => 'observe', 'name' => 'example_plugin_messages',
+        'migration' => $migration, 'columns' => ['body', 'id'], 'previous_names' => []],
+      $common + ['id' => 'create', 'type' => 'migration', 'name' => $migration, 'action' => 'observe'],
+      $common + ['id' => 'message', 'type' => 'block', 'key' => 'example-auto::message', 'action' => 'reference'],
+    ]];
+    $zip->addFromString('webblocks-plugin.json', json_encode($manifest));
+    $zip->addFromString('src/Provider.php', str_replace('->blockTypes(', "->databasePrefix('example_plugin_')->blockTypes(", $zip->getFromName('src/Provider.php')));
+    $zip->close();
+    $installer = app(PluginZipInstaller::class);
+    $installer->install($file);
+    $owners = DB::table('wbcms_ext_owners')->pluck('evidence', 'declaration_id');
+    $this->assertSame('created', $owners['messages'], json_encode(DB::table('wbcms_ext_steps')->get()));
+    $this->assertSame('created', $owners['create']);
+    $this->assertSame('reference', $owners['message']);
+    $first = OwnershipLedger::installs('plugin', 'example-auto')->first();
+    $this->assertSame(hash_file('sha256', $file), $first->zip_sha256);
+    $repository = app(InstalledPluginRepository::class);
+    $repository->enable('example-auto', '1.0.0');
+    $installer->update($this->zip('2.0.0'), 'example-auto', '1.0.0');
+    $second = OwnershipLedger::installs('plugin', 'example-auto')->first();
+    $this->assertSame($first->generation, $second->generation);
+    $this->assertEquals($first->id, $second->previous_id);
+    $this->assertSame('active', $second->status);
+    $this->assertSame('created', DB::table('wbcms_ext_owners')->where('declaration_id', 'messages')->value('evidence'));
+    $repository->disable('example-auto');
+    $report = app(ResidualInventory::class);
+    $before = $report->preview($second->id, 'panel:1', []);
+    $repository->uninstall('example-auto', '2.0.0');
+    $after = $report->preview($second->id, 'panel:1', []);
+    $this->assertSame($before['groups'], $after['groups']);
+    $this->assertGreaterThan(0, $after['summary']['resource_count']);
+    $this->assertNotNull($after['summary']['removed_at']);
+    $this->assertSame('removed', OwnershipLedger::installs('plugin', 'example-auto')->first()->status);
+    $this->assertTrue(Schema::hasTable('example_plugin_messages'));
+    $this->assertFalse(OwnershipLedger::allowsPermanentRemoval());
   }
 
   private function manifest(string $version): array

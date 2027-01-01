@@ -5,6 +5,7 @@ namespace WebBlocks\Cms\Support\Plugins;
 use Illuminate\Console\Command;
 use Illuminate\Contracts\Auth\Authenticatable;
 use Illuminate\Support\Collection;
+use WebBlocks\Cms\Support\Jobs\PluginJobs;
 
 class PluginRegistry
 {
@@ -14,6 +15,13 @@ class PluginRegistry
   private array $suppressed = [];
 
   private array $checkingDependencies = [];
+
+  private array $jobGenerations = [];
+
+  public function jobGeneration(string $handle): ?string
+  {
+    return $this->jobGenerations[$handle] ?? null;
+  }
 
   public function suppress(string $handle): void
   {
@@ -39,6 +47,9 @@ class PluginRegistry
     $this->assertUniqueDatabasePrefix($plugin);
     $this->assertValidCommandNames($plugin);
 
+    if ($plugin->jobsList() || $plugin->handle() === 'webblocks-commerce') {
+      $this->jobGenerations[$plugin->handle()] = PluginJobs::current($plugin->handle());
+    }
     $this->plugins[$plugin->handle()] = clone $plugin;
 
     return $this;

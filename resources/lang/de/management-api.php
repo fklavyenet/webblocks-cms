@@ -1,6 +1,8 @@
 <?php
 
 return [
+  'extensions_residuals_erase' => 'Verbliebene Plugin-Daten endgültig löschen oder wiederherstellen',
+  'extensions_residuals_read' => 'Gespeicherte Erweiterungsdaten und Abhängigkeiten prüfen',
   'installation_read' => 'Installationsidentität und Meldestatus lesen',
   'installation_manage' => 'Installationsidentität, Umzug und Verlaufsmigration verwalten',
   'backups_restore' => 'Die gesamte Installation aus einer per Prüfsumme bestätigten Sicherung wiederherstellen',

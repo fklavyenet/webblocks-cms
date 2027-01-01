@@ -104,6 +104,12 @@ class PluginAssetPublisher
     }
 
     $target = $this->targetFor($plugin->handle());
+    $this->checkParents($target);
+    $recorded = app(InstalledPluginRepository::class)->digest($plugin->handle());
+    if ($recorded && is_dir($target) && PluginFiles::digest($target) !== $recorded) {
+      // Refreshing a disabled package must not replace a locally edited public copy.
+      return ['published' => 0, 'skipped' => 1];
+    }
     $parent = dirname($target);
     $staging = $parent.DIRECTORY_SEPARATOR.'.'.$plugin->handle().'.publishing-'.bin2hex(random_bytes(8));
     $previous = $parent.DIRECTORY_SEPARATOR.'.'.$plugin->handle().'.previous-'.bin2hex(random_bytes(8));
@@ -166,6 +172,8 @@ class PluginAssetPublisher
       return ['published' => 0, 'skipped' => $skipped + 1];
     }
 
+    app(InstalledPluginRepository::class)->rememberDigest($plugin->handle(), '', $target);
+
     return ['published' => $published, 'skipped' => $skipped];
   }
 
@@ -186,7 +194,14 @@ class PluginAssetPublisher
       return;
     }
 
-    File::deleteDirectory($this->targetFor($handle));
+    $target = $this->targetFor($handle);
+    $this->checkParents($target);
+    PluginFiles::remove($target, app(InstalledPluginRepository::class)->digest($handle));
+  }
+
+  private function checkParents(string $target): void
+  {
+    PluginFiles::check(! is_link($target) && ! is_link(dirname($target)) && ! is_link(dirname($target, 2)));
   }
 
   /**

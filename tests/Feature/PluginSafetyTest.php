@@ -206,6 +206,22 @@ class PluginSafetyTest extends TestCase
     $this->get('/webadmin')->assertOk()->assertSee('Core admin');
   }
 
+  public function test_catalog_update_ignores_class_names_in_comments(): void
+  {
+    foreach (['1.0.0', '1.0.1'] as $version) {
+      $path = $this->extract($version, '<?php namespace LoaderSafety; class Provider {}');
+      File::put($path.'/src/Service.php', <<<'PHP'
+        <?php
+        namespace LoaderSafety\Services;
+        /** An example class for the catalog. */
+        final class Service {}
+        PHP);
+      $installed = app(InstalledPluginRepository::class)->findVersion('safety-example', $version);
+      app(InstalledPluginDefinitionFactory::class)->make($installed['manifest'], $path, true);
+    }
+    $this->assertTrue(class_exists('LoaderSafety\Services\Service', false));
+  }
+
   public function test_catalog_loader_resolves_inheritance_without_filename_ordering(): void
   {
     $path = $this->extract('1.0.0', '<?php namespace InheritanceSafety; class Provider {}');

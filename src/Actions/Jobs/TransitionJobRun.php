@@ -14,6 +14,7 @@ final class TransitionJobRun
   {
     DB::transaction(function () use ($run, $action): void {
       $run = JobRun::query()->lockForUpdate()->findOrFail($run->id);
+      abort_if($action === 'resume' && $run->reason === 'plugin_disabled', 409, __('webblocks-cms::plugin-removal.retired'));
       if ($run->job_key === RevisionMaintenance::JOB) {
         abort_if($action === 'resume', 409, __('webblocks-cms::revision-storage.resume_preview'));
         if (! $run->lease_until?->isFuture()) {

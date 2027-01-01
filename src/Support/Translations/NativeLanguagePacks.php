@@ -10,6 +10,7 @@ use Illuminate\Support\Facades\Schema;
 use Illuminate\Validation\ValidationException;
 use WebBlocks\Cms\Models\Locale;
 use WebBlocks\Cms\Support\Extensions\ExtensionOperation;
+use WebBlocks\Cms\Support\Extensions\Ownership\OwnershipLedger;
 use WebBlocks\Cms\Support\PublicRendering\RequestMemo;
 use WebBlocks\Cms\Support\WebBlocks;
 
@@ -71,6 +72,7 @@ final class NativeLanguagePacks
       }
       DB::table(self::LINES)->where('language_code', $code)->delete();
       DB::table(self::PACKS)->where('code', $code)->delete();
+      OwnershipLedger::transition('language', $code, null, 'removed');
     });
     $this->memo->clear();
   }
@@ -165,6 +167,8 @@ final class NativeLanguagePacks
             DB::table(self::PACKS)->where('code', $code)->update(['release_version' => $metadata['release_version']]);
           }
 
+          OwnershipLedger::native('language', $code, $metadata['release_version'] ?: ($installed->release_version ?: $metadata['source_version']), $metadata['checksum'], $code);
+
           return;
         }
 
@@ -179,6 +183,7 @@ final class NativeLanguagePacks
       foreach (array_chunk($lines, 150) as $chunk) {
         DB::table(self::LINES)->insert($chunk);
       }
+      OwnershipLedger::native('language', $code, $metadata['release_version'] ?: $metadata['source_version'], $metadata['checksum'], $code);
     });
     $this->memo->clear();
 

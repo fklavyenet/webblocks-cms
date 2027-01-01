@@ -5,6 +5,7 @@ namespace WebBlocks\Cms\Console;
 use Illuminate\Console\Command;
 use Illuminate\Support\ServiceProvider;
 use Throwable;
+use WebBlocks\Cms\Support\Extensions\Ownership\PluginObservation;
 use WebBlocks\Cms\Support\Plugins\InstalledPluginDefinitionFactory;
 use WebBlocks\Cms\Support\Plugins\InstalledPluginRepository;
 use WebBlocks\Cms\Support\Plugins\PluginApiRouteRegistrar;
@@ -52,6 +53,7 @@ class PluginProbeCommand extends Command
       foreach ($plugin->commandClasses() as $command) {
         app($command);
       }
+      PluginObservation::registered($plugin);
       $this->line(PluginBootProbe::SUCCESS);
 
       return self::SUCCESS;

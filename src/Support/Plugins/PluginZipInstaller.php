@@ -7,6 +7,9 @@ use Illuminate\Support\Facades\File;
 use RuntimeException;
 use Throwable;
 use WebBlocks\Cms\Support\Extensions\ExtensionOperation;
+use WebBlocks\Cms\Support\Extensions\Ownership\PilotRemoval;
+use WebBlocks\Cms\Support\Extensions\Ownership\PluginObservation;
+use WebBlocks\Cms\Support\Extensions\Ownership\RemovalManifest;
 use WebBlocks\Cms\Support\Translations\AdminLocaleResolver;
 use ZipArchive;
 
@@ -43,6 +46,7 @@ class PluginZipInstaller
     $operation?->during('package');
     $zip = new ZipArchive;
     $installLock = null;
+    $observation = null;
 
     if ($zip->open($zipPath) !== true) {
       throw new RuntimeException(__('webblocks-cms::admin-feedback.panel_validation.plugin_zip_unreadable'));
@@ -52,7 +56,23 @@ class PluginZipInstaller
       $entries = $this->safeEntries($zip);
       $operation?->during('manifest');
       [$manifestPath, $stripPrefix] = $this->locateManifest($entries);
-      $manifest = $this->manifest($zip, $manifestPath);
+      $candidates = array_intersect($entries, array_map(fn ($name) => $stripPrefix.$name, self::MANIFEST_NAMES));
+      $resources = [];
+      $manifest = [];
+      foreach ($candidates as $path) {
+        $contents = $zip->getFromName($path, 524289);
+        if (! is_string($contents) || strlen($contents) > 524288 || count(array_keys($entries, $path, true)) > 1) {
+          throw new RuntimeException(__('webblocks-cms::admin-feedback.panel_copy.plugin_manifest_invalid_json'));
+        }
+        $items = RemovalManifest::read($contents);
+        if ($items && (count($candidates) !== 1 || $path !== $stripPrefix.'webblocks-plugin.json')) {
+          throw new RuntimeException('Ambiguous plugin removal declaration.');
+        }
+        if ($path === $manifestPath) {
+          $manifest = json_decode($contents, true);
+          $resources = $items;
+        }
+      }
       $manifestHandle = is_string($manifest['handle'] ?? null) ? $manifest['handle'] : null;
       $manifestVersion = is_string($manifest['version'] ?? null) ? $manifest['version'] : null;
       if (($expectedHandle !== null && $manifestHandle !== $expectedHandle) || ($expectedVersion !== null && $manifestVersion !== $expectedVersion)) {
@@ -76,6 +96,7 @@ class PluginZipInstaller
         throw new RuntimeException(__('webblocks-cms::admin.system_plugins_show.database_update_busy'));
       }
 
+      PilotRemoval::fence($handle);
       $operation?->during('package');
       if ($currentVersion !== null && version_compare($version, $currentVersion, '<=')) {
         throw new RuntimeException('The catalog artifact is not newer than the installed plugin version.');
@@ -104,12 +125,15 @@ class PluginZipInstaller
         app(PluginDependencyManager::class)->assertReplacement($manifest);
       }
       $operation?->during('package');
+      File::ensureDirectoryExists($this->plugins->rootPath());
+      $observation = PluginObservation::start($handle, $version, $zipPath, $resources, $currentVersion !== null);
       $this->extract($zip, $entries, $stripPrefix, $target);
 
       $wasEnabled = $currentVersion !== null && ($this->plugins->enabledVersion($handle) === $currentVersion || (! $this->plugins->isDisabled($handle) && (bool) config("webblocks-plugins.enabled.{$handle}", false)));
       $setupStarted = false;
       $probePassed = false;
       try {
+        $this->plugins->rememberDigest($handle, $version, $target);
         $operation?->during('startup');
         $definition = app(InstalledPluginDefinitionFactory::class)->make($manifest, $target, false);
         app(PluginBootProbe::class)->check($definition);
@@ -143,12 +167,21 @@ class PluginZipInstaller
         $this->plugins->recordInstalled($handle);
       }
 
+      $observation?->finish(true, $wasEnabled);
+
       return [
         'handle' => $handle,
         'version' => $version,
         'path' => $target,
         'database_setup' => $setup,
       ];
+    } catch (Throwable $exception) {
+      try {
+        $observation?->finish(false);
+      } catch (Throwable) {
+        // Preserve the original failure. Unfinished observations remain unverified.
+      }
+      throw $exception;
     } finally {
       $installLock?->release();
       $zip->close();
@@ -171,6 +204,9 @@ class PluginZipInstaller
 
       $this->assertSafePath($name);
       $this->assertNotSymlink($zip, $index);
+      if (in_array(strtolower(basename($name)), self::MANIFEST_NAMES, true) && basename($name) !== strtolower(basename($name))) {
+        throw new RuntimeException('Ambiguous plugin manifest name.');
+      }
       $entries[] = $name;
     }
 
@@ -206,21 +242,6 @@ class PluginZipInstaller
     }
 
     throw new RuntimeException(__('webblocks-cms::admin-feedback.panel_copy.plugin_manifest_missing'));
-  }
-
-  /**
-   * @return array<string, mixed>
-   */
-  private function manifest(ZipArchive $zip, string $path): array
-  {
-    $contents = $zip->getFromName($path);
-    $manifest = is_string($contents) ? json_decode($contents, true) : null;
-
-    if (! is_array($manifest)) {
-      throw new RuntimeException(__('webblocks-cms::admin-feedback.panel_copy.plugin_manifest_invalid_json'));
-    }
-
-    return $manifest;
   }
 
   /**
@@ -303,7 +324,7 @@ class PluginZipInstaller
     }
 
     foreach (explode('/', $normalized) as $segment) {
-      if ($segment === '..' || $segment === '') {
+      if ($segment === '.' || $segment === '..' || $segment === '') {
         throw new RuntimeException('Plugin package paths must not contain traversal segments.');
       }
     }

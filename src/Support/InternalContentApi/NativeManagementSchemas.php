@@ -2,6 +2,7 @@
 
 namespace WebBlocks\Cms\Support\InternalContentApi;
 
+use WebBlocks\Cms\Support\Extensions\Ownership\ResidualInventory;
 use WebBlocks\Cms\Support\Mail\VerificationEmailTemplates;
 use WebBlocks\Cms\Support\Pages\LayoutMarkup;
 use WebBlocks\Cms\Support\System\RequestSecuritySettings;
@@ -19,7 +20,14 @@ final class NativeManagementSchemas
     $fields = [];
     $required = [];
     $multipart = false;
-    if (str_starts_with($name, 'page-layouts.slots.')) {
+    if ($name === 'extension-removal-plans.execute') {
+      $fields = ['plan' => $s, 'package' => $s, 'idempotency_key' => $s + ['format' => 'uuid'],
+        'confirm' => ['type' => 'integer', 'const' => 1], 'action' => $s + ['enum' => ['execute', 'resume', 'restore']]];
+      $required = array_keys($fields);
+    } elseif ($name === 'extensions.removal-plans') {
+      $fields = ['scope' => ['type' => 'string', 'enum' => ResidualInventory::SCOPES, 'default' => 'all'],
+        'measure' => ['type' => 'boolean', 'default' => false]];
+    } elseif (str_starts_with($name, 'page-layouts.slots.')) {
       $fields = ['slot_type_id' => $i, 'slot_name' => $s, 'label' => $s, 'description' => $s,
         'html_element' => ['type' => 'string', 'enum' => LayoutMarkup::allowedElements()],
         'html_id' => $s, 'css_classes' => $s, 'is_required' => $b, 'is_active' => $b, 'sort_order' => $i];

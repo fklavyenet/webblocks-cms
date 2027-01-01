@@ -1,6 +1,8 @@
 <?php
 
 return [
+  'extensions_residuals_erase' => 'Saklanan eklenti verilerini kalıcı olarak silme veya geri yükleme',
+  'extensions_residuals_read' => 'Saklanan uzantı verilerini inceleme ve bağımlılıkları önizleme',
   'installation_read' => 'Kurulum kimliğini ve bildirim durumunu oku',
   'installation_manage' => 'Kurulum kimliğini, taşımayı ve geçmiş geçişini yönet',
   'backups_restore' => 'Sağlama toplamıyla onaylanmış bir yedekten tüm kurulumu geri yükle',

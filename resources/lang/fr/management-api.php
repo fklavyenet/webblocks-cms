@@ -1,6 +1,8 @@
 <?php
 
 return [
+  'extensions_residuals_erase' => 'Supprimer définitivement ou restaurer les données conservées des extensions',
+  'extensions_residuals_read' => 'Consulter les données conservées des extensions et leurs dépendances',
   'installation_read' => 'Lire l’identité de l’installation et l’état des signalements',
   'installation_manage' => 'Gérer l’identité de l’installation, son déplacement et la migration de l’historique',
   'backups_restore' => 'Restaurer toute l’installation depuis une sauvegarde approuvée par sa somme de contrôle',

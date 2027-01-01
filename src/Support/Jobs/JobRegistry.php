@@ -23,6 +23,9 @@ class JobRegistry
     }
     $value = JobSchema::ready() ? DB::table('wbcms_job_settings')->where('job_key', $job->key)->value('automatic') : null;
 
+    if ($job->owner && (! $this->available($job->owner) || ($value === null && PluginJobs::current($job->owner) !== null))) {
+      return false;
+    }
     $enabled = $value === null ? $job->automatic : (bool) $value;
 
     return $enabled;
@@ -45,7 +48,11 @@ class JobRegistry
         '* * * * *', web: true, effects: true, automatic: true, system: true);
     }
     $indexed = collect($jobs)->keyBy('key')->all();
-    foreach (app(PluginRegistry::class)->enabled() as $plugin) {
+    $plugins = app(PluginRegistry::class);
+    foreach ($plugins->enabled() as $plugin) {
+      if ($plugin->jobsList() && ! $this->available($plugin->handle())) {
+        continue;
+      }
       foreach ($plugin->jobsList() as $job) {
         if (! $job instanceof JobDefinition || $job->system || $job->owner !== $plugin->handle() || ! str_starts_with($job->key, $plugin->handle().':') || isset($indexed[$job->key])) {
           throw new \LogicException('Invalid plugin job registration.');
@@ -55,6 +62,11 @@ class JobRegistry
     }
 
     return $indexed;
+  }
+
+  public function available(string $owner): bool
+  {
+    return PluginJobs::accepts($owner, app(PluginRegistry::class)->jobGeneration($owner));
   }
 
   public function get(string $key): ?JobDefinition

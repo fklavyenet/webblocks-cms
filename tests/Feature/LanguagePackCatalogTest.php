@@ -195,6 +195,8 @@ final class LanguagePackCatalogTest extends TestCase
       $this->post($this->browseUrl(), $this->selection($release))->assertRedirect();
       $this->get(route('admin.profile.edit'))->assertOk()->assertSee('Язык панели');
       $this->assertDatabaseHas('wbcms_native_language_packs', ['code' => 'ru', 'release_version' => '1.1.0']);
+      $this->assertDatabaseHas('wbcms_ext_installs', ['kind' => 'language', 'handle' => 'ru', 'version' => '1.1.0', 'status' => 'installed']);
+      $this->assertDatabaseHas('wbcms_ext_resources', ['kind' => 'language', 'locator' => 'ru', 'verification' => 'native']);
       $this->assertSame($installedAt, DB::table('wbcms_native_language_packs')->where('code', 'ru')->value('installed_at'));
       DB::table('wbcms_native_language_packs')->where('code', 'ru')->update(['installed_at' => null]);
       app(RequestMemo::class)->clear();

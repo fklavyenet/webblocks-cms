@@ -8,6 +8,10 @@ use Illuminate\Support\Facades\File;
 use RuntimeException;
 use WebBlocks\Cms\Models\PluginLifecycle;
 use WebBlocks\Cms\Support\Database\RequestSchema;
+use WebBlocks\Cms\Support\Extensions\Ownership\FileObservation;
+use WebBlocks\Cms\Support\Extensions\Ownership\OwnershipLedger;
+use WebBlocks\Cms\Support\Extensions\Ownership\PilotRemoval;
+use WebBlocks\Cms\Support\Jobs\PluginJobs;
 use WebBlocks\Cms\Support\PublicRendering\RequestMemo;
 use WebBlocks\Cms\Support\Relational\PersistentDocuments;
 use WebBlocks\Cms\Support\Relational\PersistentSchema;
@@ -26,6 +30,8 @@ class InstalledPluginRepository
 
   public function recordInstalled(string $handle): void
   {
+    // Close any orphaned work left by a removal on a pre-generation host.
+    PluginJobs::retire($handle);
     $this->state($handle)->forceFill(['installed_at' => now()->utc()])->save();
     app(RequestMemo::class)->clear();
   }
@@ -148,15 +154,19 @@ class InstalledPluginRepository
 
   private function enableUnlocked(string $handle, string $version): void
   {
+    PilotRemoval::fence($handle);
     $this->assertValidCoordinates($handle, $version);
     $candidate = $this->findVersion($handle, $version);
     if ($candidate !== null) {
       app(PluginDependencyManager::class)->assertEnable($candidate['manifest']);
     }
+    File::ensureDirectoryExists($this->rootPath().'/'.$handle);
     $state = $this->state($handle);
     $state->forceFill(['enabled_version' => $version, 'enabled_at' => $state->enabled_at ?? now()->toIso8601String(), 'disabled_at' => null])->save();
     $this->state($handle, $version)->forceFill(['failed_at' => null])->save();
+    PluginJobs::enable($handle);
     File::delete([$this->rootPath().'/'.$handle.'/.disabled', $this->rootPath().'/'.$handle.'/'.$version.'/.runtime-failure']);
+    OwnershipLedger::transition('plugin', $handle, $version, 'active');
   }
 
   /**
@@ -240,9 +250,9 @@ class InstalledPluginRepository
   public function disable(string $handle, bool $force = false): void
   {
     if ($force) {
-    $this->disableUnlocked($handle, true);
+      $this->disableUnlocked($handle, true);
 
-    return;
+      return;
     }
     $this->withDependencyLock(fn () => $this->disableUnlocked($handle, false));
   }
@@ -256,11 +266,18 @@ class InstalledPluginRepository
       app(PluginDependencyManager::class)->assertRemoval($handle);
     }
     $directory = $this->rootPath().'/'.$handle;
+    PluginFiles::check(! is_link($directory) && ! is_link($directory.'/.disabled'));
+    if (! $force) {
+      PluginJobs::retire($handle);
+    }
     File::ensureDirectoryExists($directory);
     // Minimal plain-text emergency switch also works without a database.
-    File::put($directory.'/.disabled', now()->toIso8601String());
+    PluginFiles::check(File::put($directory.'/.disabled', now()->toIso8601String()) !== false);
     try {
       $this->state($handle)->forceFill(['enabled_version' => null, 'disabled_at' => now()->toIso8601String()])->save();
+      if (! $force) {
+        OwnershipLedger::transition('plugin', $handle, null, 'disabled');
+      }
     } catch (\Throwable) {
       // The durable emergency switch already prevents booting this plugin.
     }
@@ -268,49 +285,83 @@ class InstalledPluginRepository
 
   public function uninstall(string $handle, string $version, bool $requireDisabled = false): void
   {
-    $this->withDependencyLock(function () use ($handle, $version, $requireDisabled): void {
-      $this->assertValidCoordinates($handle, $version);
-      if ($requireDisabled && $this->enabledVersion($handle) !== null) {
-        throw new RuntimeException('Disable the plugin before uninstalling it.');
-      }
+    $this->assertValidCoordinates($handle, $version);
+    $lock = Cache::lock('webblocks-plugin-install-'.hash('sha256', $this->rootPath().'/'.$handle), 180);
+    if (! $lock->get()) {
+      throw new RuntimeException(__('webblocks-cms::admin.system_plugins_show.database_update_busy'));
+    }
+    try {
+      $this->withDependencyLock(function () use ($handle, $version, $requireDisabled): void {
+        if ($requireDisabled && $this->enabledVersion($handle) !== null) {
+          throw new RuntimeException('Disable the plugin before uninstalling it.');
+        }
+        $this->uninstallUnlocked($handle, $version);
+      });
+    } finally {
+      $lock->release();
+    }
+  }
 
-      $this->uninstallUnlocked($handle, $version);
-    });
+  public function rememberDigest(string $handle, string $version, string $path): void
+  {
+    if (PluginJobs::ready()) {
+      $this->state($handle, $version)->forceFill(['package_digest' => PluginFiles::digest($path)])->save();
+    }
+  }
+
+  public function digest(string $handle, string $version = ''): ?string
+  {
+    return PluginJobs::ready() ? $this->findState($handle, $version)?->package_digest : null;
+  }
+
+  public function codeVersions(string $handle): array
+  {
+    $path = $this->rootPath().'/'.$handle;
+    if (! PluginDefinition::isValidHandle($handle) || is_link($path) || ! is_dir($path)) {
+      return [];
+    }
+
+    return array_map('basename', File::directories($path));
   }
 
   private function uninstallUnlocked(string $handle, string $version): void
   {
     $root = $this->canonicalRootPath();
-    $pluginPath = $this->rootPath().DIRECTORY_SEPARATOR.$handle;
-    $versionPath = $pluginPath.DIRECTORY_SEPARATOR.$version;
+    $path = $this->rootPath().'/'.$handle;
+    $this->assertPathInsideRoot($path, $root);
+    PluginFiles::check(! is_link($this->rootPath()) && ! is_link($path) && is_writable($root));
+    if (is_dir($path) && scandir($path) === ['.', '..']) {
+      // Only a previously removed handle in this root qualifies for empty-directory recovery.
+      $state = $this->stateTableExists() ? $this->findState($handle) : null;
+      PluginFiles::check($state && $state->disabled_at && ! $state->installed_at);
+      $assets = public_path('cms/plugins/'.$handle);
+      PluginFiles::check(! file_exists($assets) && ! is_link($assets));
+      PluginFiles::check(rmdir($path) && ! is_dir($path));
 
-    $this->assertPathInsideRoot($versionPath, $root);
-    $this->disable($handle);
-
-    if (is_dir($pluginPath)) {
-      $this->assertPathInsideRoot($pluginPath, $root);
-      if (is_link($pluginPath)) {
-        throw new RuntimeException('Plugin install path is not a removable plugin directory.');
-      }
-      foreach (File::directories($pluginPath) as $directory) {
-        $this->assertPathInsideRoot($directory, $root);
-        if (is_link($directory)) {
-          throw new RuntimeException('Plugin install path is not a removable plugin directory.');
-        }
-      }
-      // An uninstall removes retained code packages too, never database tables.
-      File::deleteDirectory($pluginPath);
+      return;
     }
-
-    /*
-     * The published copy lives in the document root rather than under the plugin
-     * root, so removing the package does not remove it. Left behind, the site would
-     * keep serving the scripts of a plugin that is no longer installed, from a path
-     * whose name still claims it is.
-     */
+    PluginFiles::digest($path);
+    $versions = $this->codeVersions($handle);
+    PluginFiles::check(in_array($version, $versions, true));
+    $selected = collect($this->installed())->firstWhere('manifest.handle', $handle);
+    PluginFiles::check(($selected['manifest']['version'] ?? null) === $version);
+    foreach ($versions as $code) {
+      $installed = $this->findVersion($handle, $code);
+      PluginFiles::check($installed !== null);
+      $expected = $this->digest($handle, $code);
+      PluginFiles::check(! $expected || $expected === PluginFiles::digest($path.'/'.$code));
+      if ($expected) {
+        FileObservation::recheck($handle, $code, $installed['manifest']);
+      }
+    }
+    PluginFiles::check(array_diff(scandir($path), ['.', '..', '.disabled', 'enabled.json', 'disabled.json', 'previous.json'], $versions) === []);
+    $this->disableUnlocked($handle, false);
+    $snapshot = PluginFiles::digest($path);
     app(PluginAssetPublisher::class)->unpublish($handle);
+    PluginFiles::remove($path, $snapshot);
+    OwnershipLedger::transition('plugin', $handle, $version, 'removed');
     if ($this->stateTableExists()) {
-      $this->state($handle)->forceFill(['installed_at' => null])->save();
+      $this->state($handle)->forceFill(['installed_at' => null, 'enabled_version' => null, 'disabled_at' => now()])->save();
       app(RequestMemo::class)->clear();
     }
   }
@@ -494,7 +545,6 @@ class InstalledPluginRepository
 
   private function state(string $handle, string $version = ''): PluginLifecycle
   {
-    File::ensureDirectoryExists($this->rootPath().'/'.$handle);
     if (! app(PersistentDocuments::class)->available()) {
       PersistentSchema::ensure();
     }

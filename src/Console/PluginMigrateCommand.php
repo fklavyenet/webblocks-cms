@@ -7,6 +7,8 @@ use Illuminate\Support\Facades\DB;
 use RuntimeException;
 use Throwable;
 use WebBlocks\Cms\Support\Extensions\ExtensionOperation;
+use WebBlocks\Cms\Support\Extensions\Ownership\MigrationTrace;
+use WebBlocks\Cms\Support\Extensions\Ownership\PilotRemoval;
 use WebBlocks\Cms\Support\Plugins\InstalledPluginDefinitionFactory;
 use WebBlocks\Cms\Support\Plugins\InstalledPluginRepository;
 use WebBlocks\Cms\Support\Plugins\PluginBlockTypeCatalogSyncer;
@@ -27,6 +29,7 @@ class PluginMigrateCommand extends Command
     $version = (string) $this->argument('version');
     $operation->identify($handle, $version);
     try {
+      PilotRemoval::fence($handle);
       $installed = $plugins->findVersion($handle, $version);
       if ($installed === null) {
         $this->error($operation->fail());
@@ -51,7 +54,12 @@ class PluginMigrateCommand extends Command
       $repair = (bool) $this->option('repair');
       $syncBlockCatalog = (bool) $this->option('sync-block-catalog');
       if ($repair || ! $syncBlockCatalog || $migrations->hasPendingMigrations($plugin)) {
-        $migrations->run($plugin, repairRecordedMigrations: $repair);
+        $trace = MigrationTrace::watch($plugin);
+        try {
+          $migrations->run($plugin, repairRecordedMigrations: $repair);
+        } finally {
+          $trace?->close();
+        }
       }
 
       if ($migrations->hasPendingMigrations($plugin)) {

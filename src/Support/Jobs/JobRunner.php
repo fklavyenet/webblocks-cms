@@ -31,6 +31,13 @@ class JobRunner
     // Serialize admissions without relying on a cache driver's lock support.
     return DB::transaction(function () use ($key, $site, $subject, $actor, $source, $slot, $active, $definition): JobRun {
       DB::table('wbcms_job_automation')->where('id', 1)->lockForUpdate()->first();
+      $extra = [];
+      if ($definition->owner && PluginJobs::ready()) {
+        if (! $this->registry->available($definition->owner) || ($slot && ! $this->registry->automatic($definition))) {
+          throw new \RuntimeException('Plugin job unavailable.');
+        }
+        $extra['plugin_generation'] = PluginJobs::current($definition->owner);
+      }
       $existing = JobRun::query()->where('active_key', $active)->first();
       if ($existing) {
         if ($definition->system && $existing->state === 'paused') {
@@ -43,7 +50,7 @@ class JobRunner
         return $existing;
       }
 
-      return JobRun::create(['job_key' => $key, 'site_id' => $site, 'subject_id' => $subject, 'requested_by' => $actor,
+      return JobRun::create([...$extra, 'job_key' => $key, 'site_id' => $site, 'subject_id' => $subject, 'requested_by' => $actor,
         'source' => $source, 'active_key' => $active, 'slot_key' => $slot,
         'policy_hash' => $definition->guard ? ($definition->guard)() : null]);
     });
@@ -57,8 +64,17 @@ class JobRunner
     }
     $token = (string) Str::uuid();
     $claimed = DB::transaction(function () use ($run, $token, $source, $definition): bool {
+      if ($definition->owner && PluginJobs::ready()) {
+        PluginJobs::lock();
+        if (! $this->registry->available($definition->owner)) {
+          return false;
+        }
+      }
       $current = JobRun::query()->lockForUpdate()->find($run->id);
       if (! $current || ! in_array($current->state, ['queued', 'running'], true) || $current->lease_until?->isFuture()) {
+        return false;
+      }
+      if ($definition->owner && $current->plugin_generation !== PluginJobs::current($definition->owner)) {
         return false;
       }
       $hash = $definition->guard ? ($definition->guard)() : null;
@@ -157,7 +173,15 @@ class JobRunner
       }
       foreach ($job->scopes ? ($job->scopes)() : [[null, null]] as [$site, $subject]) {
         $slot = hash('sha256', $job->key.'|'.$site.'|'.$subject.'|'.$minute->timestamp);
-        $this->request($job->key, $site, $subject, source: $source, slot: $slot);
+        try {
+          $this->request($job->key, $site, $subject, source: $source, slot: $slot);
+        } catch (\RuntimeException $error) {
+          if (! $job->owner || ($this->registry->available($job->owner) && $this->registry->automatic($job))) {
+            throw $error;
+          }
+          // Retired between selection and admission. Keep processing unrelated tasks.
+          break;
+        }
       }
     }
     $deadline = microtime(true) + ($source === 'cli' ? 40 : 5);
@@ -177,7 +201,8 @@ class JobRunner
       if (microtime(true) >= $deadline) {
         break;
       }
-      if ($run->source !== 'panel' && ! $this->registry->automatic($this->registry->get($run->job_key))) {
+      $job = $this->registry->get($run->job_key);
+      if (! $job || ($run->source !== 'panel' && ! $this->registry->automatic($job))) {
         continue;
       }
       $result = $this->advance($run, $source, max(1, (int) ($deadline - microtime(true))));

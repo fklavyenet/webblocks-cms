@@ -14,6 +14,7 @@ use WebBlocks\Cms\Models\Site;
 use WebBlocks\Cms\Support\Appearance\BlockStyles;
 use WebBlocks\Cms\Support\Database\RequestSchema;
 use WebBlocks\Cms\Support\Extensions\ExtensionOperation;
+use WebBlocks\Cms\Support\Extensions\Ownership\OwnershipLedger;
 use WebBlocks\Cms\Support\PublicRendering\RequestMemo;
 use WebBlocks\Cms\Support\PublicRendering\SiteAssetResolver;
 
@@ -108,6 +109,9 @@ final class PublicThemes
           }
         }
 
+        $v = $package['version'];
+        OwnershipLedger::native('theme', $v['handle'], $v['version'], $v['checksum'], (string) $id);
+
         return $id;
       });
     } catch (QueryException $exception) {
@@ -136,11 +140,12 @@ final class PublicThemes
   public function delete(int $id): void
   {
     DB::transaction(function () use ($id): void {
-      $this->version($id, lock: true);
+      $version = $this->version($id, lock: true);
       if (DB::table(self::CHANGES)->where('theme_version_id', $id)->exists()) {
         $this->invalid('package', 'in_use');
       }
       DB::table(self::VERSIONS)->where('id', $id)->delete();
+      OwnershipLedger::transition('theme', $version->handle, $version->version, 'removed');
     }, 3);
   }
 
@@ -323,6 +328,10 @@ final class PublicThemes
       }
       if ((int) ($current?->theme_version_id ?? 0) === (int) $versionId && ($current?->button_corners ?? 'default') === $corners) {
         return (int) ($current?->id ?? 0);
+      }
+
+      if ($versionId !== null) {
+        OwnershipLedger::bindTheme($versionId, $locked->id);
       }
 
       return DB::table(self::CHANGES)->insertGetId([
